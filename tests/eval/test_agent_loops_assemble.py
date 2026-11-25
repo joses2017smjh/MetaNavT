@@ -49,7 +49,7 @@ def world(tmp_path_factory):
     (root / "bench" / "results").mkdir(parents=True)
     for rel in ("bench/corpus", "bench/gold", "bench/prereg"):
         os.symlink(ROOT / rel, root / rel)
-    for rel in (al.DESIGN_FILE, "bench/results/jury_v2.json"):
+    for rel in (al.DESIGN_FILE, "bench/results/jury_v2.json", al.M42_ANSWERS, al.JURY_V3_JUDGE):
         os.symlink(ROOT / rel, root / rel)
     index = build_index(ROOT / "bench" / "corpus" / "files", embedder_name="hash")
     clusters = cluster_versions(index.chunks)
@@ -228,3 +228,12 @@ def test_the_readme_block_and_the_chart_render_from_the_results_alone(world, tmp
     svg = paths[0].read_text()
     assert svg.startswith("<svg") and svg.count("<circle") >= 6 and "DR+" in svg
     assert write_agent_loops_figure(tmp_path / "nothing", tmp_path) == []
+
+
+def test_the_m42_comparison_splits_on_the_pre_and_post_staleness_top8(world):
+    judge = _fake_judge(world, _sanity_label)
+    out = al.compute(world, [judge], {"trials": {"P0": [1, 2, 3, 4, 5]}, "not_run": {"P1": "x", "P2": "x"}, "not_run_models": {"gemma4:26b": "x"}})
+    m = out["m42_comparison"]
+    g = m["groups"]
+    assert g["top8_coincide"].get("n", 0) + g["top8_differ"].get("n", 0) == 136
+    assert g["top8_coincide"].get("byte_identical_answers", 0) == 0  # the fake replies are not M42's

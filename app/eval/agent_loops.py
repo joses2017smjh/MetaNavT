@@ -1432,6 +1432,7 @@ def compute(root: Path, judge_files: Sequence[Path], run_log: dict) -> dict[str,
         "replication": {"R0_vs_V0": replication_reading(computed.get("V0"), computed.get("R0")),
                         **{f"{r}_vs_{s}": replication_reading(computed.get(s), computed.get(r)) for r, s in (("R1.1", "S1.1"), ("R1.2", "S1.2"))}},
         "per_arm": per_arm, "per_category": per_category, "costs": costs,
+        "m42_comparison": m42_comparison(labelled, verdicts, root),
         "episodes": {"rows": len(rows_all), "last_attempts": len(rows),
                      "by_stage_model": dict(Counter(f"{r['stage']}|{r['model']}" for r in rows))},
     }
@@ -1484,9 +1485,48 @@ def judge_answer_files(root: Path) -> list[Path]:
     return sanity + rest
 
 
+M42_ANSWERS = "bench/results/jury_v3_answers_qwen3.5-27b_think-off.json"
+
+
+def m42_comparison(labelled: Sequence[dict], verdicts: dict, root: Path) -> dict[str, Any]:
+    """Trial 0 of single-shot with qwen3.5:27b against M42's committed answers (same prompt, request, digest and
+    server; descriptive, not a reproduction). M42's generator was shown the pre-staleness top 8, so equal answers are
+    expected only where the pre- and post-staleness top 8 coincide; the two groups are reported apart."""
+    m42 = {r["id"]: r for r in json.loads((root / M42_ANSWERS).read_text())["rows"]}
+    judge = json.loads((root / JURY_V3_JUDGE).read_text())
+    m42_labels = {}
+    for aset in judge["answer_sets"]:
+        if aset["file"] == M42_ANSWERS:
+            m42_labels = {r["id"]: (r.get("correctness") or {}).get("label") for r in aset["rows"]}
+    groups = {"top8_coincide": Counter(), "top8_differ": Counter()}
+    gpus = set()
+    for e in labelled:
+        if (e["stage"], e["model"], e["arm"], e["trial"], e["corpus"]) != ("P0", "qwen3.5:27b", "single-shot", 0, "fixture"):
+            continue
+        gpus.add(str(e.get("gpu")))
+        pre8 = e["searches"][0]["top50"][:TOP_N] if e.get("searches") else None
+        post8 = (e.get("answer") or {}).get("shown")
+        g = groups["top8_coincide" if pre8 is not None and pre8 == post8 else "top8_differ"]
+        old = m42.get(e["id"])
+        if not old:
+            continue
+        g["n"] += 1
+        g["byte_identical_answers"] += int(e.get("answer") is not None and e["answer"]["raw"].strip() == old["answer"].strip())
+        mine = e["labels"]["bar"]["label"]
+        theirs = old["checks"].get("exact_match_label") if e["q"].category == SIMPLE else m42_labels.get(e["id"])
+        if mine is not None and theirs is not None:
+            g["labelled_both"] += 1
+            g["labels_agree"] += int((mine == "correct") == (theirs == "correct"))
+    return {"m42_file": M42_ANSWERS, "m42_card": "Quadro RTX 8000 (its device.device_name)", "trial0_gpus": sorted(gpus),
+            "same_card": sorted(gpus) == ["Quadro RTX 8000"],
+            "groups": {k: dict(v) for k, v in groups.items()},
+            "note": ("M42's labels: bounded exact match on simple_factual, gpt-oss:120b's verdict elsewhere; equal answers are not "
+                     "expected where the top 8 differ, and Ollama on different GPUs is not bitwise deterministic")}
+
+
 RUN_LOG = "bench/prereg/agent_loops.freeze.json"  # F1, F2, the first fixture job, drops recorded before any verdict
 COMPUTED_KEYS = ("bar_population", "bar_label_rule", "judge", "export", "verdicts", "reading", "replication", "per_arm",
-                 "per_category", "costs", "episodes")
+                 "per_category", "costs", "m42_comparison", "episodes")
 
 
 def bar_text(root: Path) -> str:
