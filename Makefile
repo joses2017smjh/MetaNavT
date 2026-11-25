@@ -284,6 +284,14 @@ search-policy-eval: ## M44: the held-out arms on a GPU (untrained, single-shot R
 search-policy-rescore: ## recompute bench/results/search_policy.json from its sidecars on a CPU (every episode scored again, every interval redrawn; no model, no torch); exit 1 unless every value equals the file
 	$(PYTHON) -m app.rl.results --check
 
+# ---- agent loops against single-shot RAG (M47): app/eval/agent_loops.py ----------------------------------------
+# The pre-registration is bench/prereg/agent_loops.md (F1, appended once at F2); GPU work runs through the Slurm scripts
+# named in its header. AGENT_LOOPS_WORK is a directory OUTSIDE the repository (variant corpora, trajectories in flight).
+.PHONY: bench-agent-loops-design
+AGENT_LOOPS_WORK ?=
+bench-agent-loops-design: ## M47: the outcome-free design reads and the bootstrap simulation of the declared verdict rule (CPU, hash embedder, no model) -> bench/results/agent_loops_design.json
+	$(PYTHON) -m app.eval.agent_loops --design-findings --bootstrap-sim
+
 TRUSTED_ACTIONS_OUT ?= bench/results/trusted_actions_v2.json
 bench-trusted-actions: ## approval-gate regression on temporary fixtures (no LLM); each row names the refusing check -> $(TRUSTED_ACTIONS_OUT)
 	$(PYTHON) -m app.eval.trusted_actions --output $(TRUSTED_ACTIONS_OUT)
