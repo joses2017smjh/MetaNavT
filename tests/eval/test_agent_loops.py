@@ -241,3 +241,53 @@ def test_sanity_sets_follow_the_rules():
     assert donors["q088"] == "q082"  # q088 wraps to q081, which shares 3e-04 with it, and skips to q082
     for r in s["sets"]["truncated"]:
         assert len(al.gold_parts(gold[r["id"]].answer)) >= 2 and gold[r["id"]].answer.startswith(r["answer"])
+
+
+# ---- the pre-registration (F1) and the design file ---------------------------------------------------------------
+PREREG = ROOT / al.PREREG
+
+
+def _blocks(text: str) -> dict[str, object]:
+    return {m.group(1): json.loads(m.group(2)) for m in re.finditer(r"```json agent_loops:(\w+)\n(.*?)\n```", text, re.S)}
+
+
+def test_prereg_holds_the_prompt_texts_and_digests():
+    text = PREREG.read_text(encoding="utf-8")
+    assert f"GRADER (`grader.v1`):\n```\n{llm_nodes.GRADER_V1}\n```" in text
+    assert f"REWRITE (`rewrite.v1`):\n```\n{llm_nodes.REWRITE_V1}\n```" in text
+    for digest in ("1c63c7be88850975f16864ce239755f71da212cbb8e64581083c13ca181cc118",
+                   "d602f828f03484dd9917089790fcc4491e8b2773f47dee171b831afb14a1cfa2"):
+        assert text.count(digest) >= 2  # the resolved list and the copied brief text
+    copied = text.split("\n# Copied from the brief\n\n", 1)[1]
+    assert f"GRADER:\n```\n{llm_nodes.GRADER_V1}\n```" in copied and f"REWRITE:\n```\n{llm_nodes.REWRITE_V1}\n```" in copied
+
+
+def test_prereg_blocks_equal_the_code_constants():
+    blocks = _blocks(PREREG.read_text(encoding="utf-8"))
+    assert set(blocks) == {"sampling", "constants", "verdicts", "bootstrap_sim"}
+    for m, row in blocks["sampling"].items():
+        assert row["options_trials_1_to_5"] == al.SAMPLED_OPTIONS[m] and row["sources"] == al.SAMPLED_SOURCES[m]
+        assert row["params"] == al.MODELS[m]["params"] and row["params_blob"] == al.MODELS[m]["params_blob"]
+        assert (row["hf_repo"], row["hf_revision"]) == (al.MODELS[m]["hf_repo"], al.MODELS[m]["hf_revision"])
+        assert row["card_lines"] and all(re.fullmatch(r"[0-9a-f]{64}", row[k]) for k in ("card_readme_sha256", "card_generation_config_sha256"))
+    c = blocks["constants"]
+    assert c["prompts"] == {"grader.v1": llm_nodes.GRADER_V1_SHA256, "rewrite.v1": llm_nodes.REWRITE_V1_SHA256}
+    assert (c["n_declared"], c["margins"], c["bar_population"], c["bar_label_rule"]) == (al.N_DECLARED, al.MARGINS, al.BAR_POPULATION, al.BAR_LABEL_RULE)
+    assert c["label_rules"] == al.LABEL_RULES and c["arms"] == list(al.ARMS) and c["trial0_options"] == al.TRIAL0_OPTIONS
+    assert (c["node_num_predict"], c["search_k"], c["max_iters"], c["scratchpad_tokens"], c["deep_n_queries"]) == (
+        al.NODE_NUM_PREDICT, al.SEARCH_K, al.MAX_ITERS, al.SCRATCHPAD_TOKENS, al.DEEP_N_QUERIES)
+    assert c["dev_seeds"] == list(al.DEV_SEEDS) and c["replication_seeds"] == list(al.REPLICATION_SEEDS)
+    assert c["judge"] == {"model": al.JUDGE_MODEL, "digest_prefix": al.JUDGE_DIGEST_PREFIX, "threads": al.JUDGE_THREADS}
+    for m, row in c["models"].items():
+        assert row == {k: al.MODELS[m][k] for k in ("key", "stage", "think", "digest_prefix")}
+    cols = ("id", "stage", "config", "reference", "population", "statistic", "label_rule", "role")
+    assert blocks["verdicts"] == [{k: r[k] for k in cols} for r in al.VERDICTS]
+    assert blocks["bootstrap_sim"] == json.loads(json.dumps(al.SIM_SPEC))
+
+
+def test_the_committed_design_file_recomputes(tmp_path):
+    committed = json.loads((ROOT / al.DESIGN_FILE).read_text())
+    fresh = al.write_design(ROOT, tmp_path / "design.json", findings=True, sim=True)
+    assert committed["findings"] == json.loads(json.dumps(fresh["findings"]))
+    assert committed["bootstrap_sim"] == json.loads(json.dumps(fresh["bootstrap_sim"]))
+    assert committed["prereg"] == al.PREREG and committed["does_not_show"]
