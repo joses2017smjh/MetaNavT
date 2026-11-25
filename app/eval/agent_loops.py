@@ -576,13 +576,208 @@ def write_design(root: Path, out: Path, *, findings: bool, sim: bool) -> dict[st
     return blob
 
 
+# ---- the freeze (bench/prereg/agent_loops.md, F1 and F2) ----------------------------------------------------------
+FREEZE_FILE = "bench/prereg/agent_loops.freeze.json"  # {"F1": sha, "F2": sha}, each recorded in a commit after it
+
+
+def _git(root: Path, *args: str):
+    import subprocess
+
+    return subprocess.run(["git", "-c", "pack.threads=1", *args], cwd=root, capture_output=True)
+
+
+def git_head_sha(root: Path) -> str:
+    return _git(root, "rev-parse", "HEAD").stdout.decode().strip()
+
+
+def freeze_problems(root: Path, need: str, *, clean: bool = True) -> list[str]:
+    """Why this checkout may not run a stage that needs freeze `need`: F1 (preflight, pilot) needs F1 an ancestor of
+    HEAD with F1's prereg a byte prefix of HEAD's; F2 (fixture generation, judge) also needs F2 an ancestor with HEAD's
+    prereg byte-identical to F2's, and F1's a byte prefix of F2's."""
+    path = root / FREEZE_FILE
+    if not path.exists():
+        return [f"{FREEZE_FILE} is missing"]
+    freeze = json.loads(path.read_text())
+    probs: list[str] = []
+    now = (root / PREREG).read_bytes()
+    if clean and _git(root, "status", "--porcelain").stdout.strip():
+        probs.append("the working tree is not clean")
+    texts: dict[str, bytes] = {}
+    for name in ("F1", "F2") if need == "F2" else ("F1",):
+        sha = freeze.get(name)
+        if not sha:
+            probs.append(f"{name} is not recorded in {FREEZE_FILE}")
+            continue
+        if _git(root, "merge-base", "--is-ancestor", sha, "HEAD").returncode != 0:
+            probs.append(f"{name} {sha[:12]} is not an ancestor of HEAD")
+        at = _git(root, "show", f"{sha}:{PREREG}")
+        if at.returncode != 0:
+            probs.append(f"{PREREG} is not in {name}")
+            continue
+        texts[name] = at.stdout
+    if "F1" in texts and not now.startswith(texts["F1"]):
+        probs.append(f"F1's {PREREG} is not a byte prefix of HEAD's")
+    if "F2" in texts:
+        if now != texts["F2"]:
+            probs.append(f"HEAD's {PREREG} differs from F2's")
+        if "F1" in texts and not texts["F2"].startswith(texts["F1"]):
+            probs.append(f"F1's {PREREG} is not a byte prefix of F2's")
+    return probs
+
+
+# ---- the pilot summary (dev corpora 201 and 202 only; decides F2's values) ----------------------------------------
+PILOT_FILE = "bench/results/agent_loops_pilot.json"
+SEARCH_CACHE = "bench/results/agent_loops.search_cache.json.gz"
+FORMAT_TRIGGER = 0.20  # qwen3.5:27b grader_unparsed or rewrite_empty rate that triggers the one v2 revision
+FORMAT_MIN_CALLS = 20
+THINK_RULE = {"answer_empty_or_uncited_below": 0.05, "grader_parse_at_least": 0.80, "grader_min_calls": 40}
+CONTEXTS = (16384, 32768)
+HALF_JOB_LIMIT_H = 2.5
+REASONING_ON_BUDGET_H = 20.0
+
+
+def _rows(work: Path, stage: str) -> list[dict]:
+    rows: list[dict] = []
+    for path in sorted((Path(work) / "trajectories" / stage).rglob("*.jsonl")):
+        last: dict[tuple, dict] = {}
+        for line in path.read_text(encoding="utf-8").splitlines():
+            if line.strip():
+                r = json.loads(line)
+                last[(r["id"], r["trial"])] = r
+        rows.extend(last.values())
+    return rows
+
+
+def _rate(k: int, n: int) -> float | None:
+    return round(k / n, 4) if n else None
+
+
+def pilot_model_summary(rows: Sequence[dict], model: str) -> dict[str, Any]:
+    mine = [r for r in rows if r["model"] == model]
+    calls = [c for r in mine for c in r["calls"]]
+    answers = [r for r in mine if r.get("answer") is not None]
+    empty_or_uncited = sum(1 for r in mine if r.get("answer") is None or not r["answer"]["raw"].strip()
+                           or (r.get("checks") or {}).get("uncited"))
+    grader = [g for r in mine for g in (r.get("grader") or [])]
+    rewriter = [w for r in mine for w in (r.get("rewriter") or [])]
+    expander = [r for r in mine if r["arm"] == "deep-research+llm"]
+    by_arm: dict[str, Any] = {}
+    for arm in ARMS:
+        ep = [r for r in mine if r["arm"] == arm]
+        by_arm[arm] = {"episodes": len(ep), "llm_seconds_mean": round(sum(r["llm_seconds"] for r in ep) / len(ep), 3) if ep else None,
+                       "wall_seconds_mean": round(sum(r["wall_seconds"] for r in ep) / len(ep), 3) if ep else None,
+                       "calls": sum(len(r["calls"]) for r in ep),
+                       "failures": dict(Counter((r.get("failure") or {}).get("kind") for r in ep if r.get("failure")))}
+    ratios = [c["prompt_chars"] / c["prompt_eval_count"] for c in calls if c.get("prompt_eval_count")]
+    authors = Counter(a for r in expander for a in (r.get("authors") or []))
+    per_q_wall = sum(by_arm[a]["wall_seconds_mean"] or 0 for a in ARMS)
+    return {
+        "episodes": len(mine), "answer_calls": len(answers), "calls": len(calls),
+        "thinking_nonempty_calls": sum(1 for c in calls if c.get("thinking_chars")),
+        "answer_empty_or_uncited": {"count": empty_or_uncited, "n": len(mine), "rate": _rate(empty_or_uncited, len(mine))},
+        "grader": {"calls": len(grader), "unparsed": sum(1 for g in grader if g["unparsed"]),
+                   "unparsed_rate": _rate(sum(1 for g in grader if g["unparsed"]), len(grader)),
+                   "out_of_range": sum(g["out_of_range"] for g in grader)},
+        "rewriter": {"calls": len(rewriter), "empty": sum(1 for w in rewriter if w["empty"]),
+                     "empty_rate": _rate(sum(1 for w in rewriter if w["empty"]), len(rewriter))},
+        "expander": {"calls": len(expander), "authors": dict(authors)},
+        "node_capped": sum(1 for c in calls if c["role"] != "answer" and c.get("capped")),
+        "answer_length_capped": sum(1 for c in calls if c["role"] == "answer" and c.get("capped")),
+        "truncated_prompts": sum(1 for c in calls if c.get("truncated_prompt")),
+        "errors": dict(Counter((c.get("error") or {}).get("kind") for c in calls if c.get("error"))),
+        "chars_per_token_min": round(min(ratios), 4) if ratios else None,
+        "by_arm": by_arm,
+        "projected_seconds_per_question_all_arms": round(per_q_wall, 2),
+        "gpus": sorted({str(r.get("gpu")) for r in mine}),
+    }
+
+
+def pilot_summary(work: Path, root: Path | None = None, cache_path: Path | None = None) -> dict[str, Any]:
+    """F2's pilot-decided values from the pilot's dev-corpus trajectories, the cache probes and the preflight's
+    outcome-free prompt lengths (fixture and dev wide prompts; no LLM ran on fixture v1)."""
+    import gzip
+
+    root = root or project_root()
+    rows = _rows(work, "pilot")
+    models = sorted({r["model"] for r in rows})
+    out: dict[str, Any] = {"models": {m: pilot_model_summary(rows, m) for m in models}}
+    probes = {}
+    for p in sorted((Path(work) / "pilot").glob("cache_probe_*.json")):
+        b = json.loads(p.read_text())
+        probes[b["model"]] = b
+    out["cache_probe"] = probes
+    falls = any(b.get("falls") for b in probes.values())
+    out["token_method"] = ("tokenizer recount (prompt_eval_count fell when a prompt was sent twice)" if falls else
+                           "server counts: prompt_eval_count did not fall when the same prompt was sent twice")
+    cache = json.loads(gzip.decompress(Path(cache_path or root / SEARCH_CACHE).read_bytes()))
+    lengths = {c: max((max(v.values()) for v in blob["wide_prompt_chars"].values()), default=0) for c, blob in cache["corpora"].items()}
+    longest = max(v for c, v in lengths.items() if c == "fixture" or int(c[1:]) in DEV_SEEDS)
+    r = min(s["chars_per_token_min"] for s in out["models"].values() if s["chars_per_token_min"])
+    need = longest / r * 1.25 + 2048
+    out["context"] = {"wide_prompt_chars_max_by_corpus": lengths, "L": longest, "r_chars_per_token_min": r,
+                      "bound_tokens": round(need, 1), "rule": "16384 if L / r x 1.25 + 2048 <= 16384, else 32768",
+                      "context_length": CONTEXTS[0] if need <= CONTEXTS[0] else CONTEXTS[1]}
+    q = out["models"].get("qwen3.5:27b")
+    trig = []
+    if q:
+        if q["grader"]["calls"] >= FORMAT_MIN_CALLS and (q["grader"]["unparsed_rate"] or 0) > FORMAT_TRIGGER:
+            trig.append("grader")
+        if q["rewriter"]["calls"] >= FORMAT_MIN_CALLS and (q["rewriter"]["empty_rate"] or 0) > FORMAT_TRIGGER:
+            trig.append("rewriter")
+    out["format_rule"] = {"trigger": FORMAT_TRIGGER, "min_calls": FORMAT_MIN_CALLS, "triggered_nodes": trig,
+                          "v2": "required for " + ", ".join(trig) if trig else "not triggered: v1 runs on the fixture"}
+    g = out["models"].get("gemma4:26b")
+    if g:
+        keep = (g["thinking_nonempty_calls"] == 0
+                and (g["answer_empty_or_uncited"]["rate"] or 0) < THINK_RULE["answer_empty_or_uncited_below"]
+                and g["grader"]["calls"] >= THINK_RULE["grader_min_calls"]
+                and (1 - (g["grader"]["unparsed_rate"] or 0)) >= THINK_RULE["grader_parse_at_least"])
+        out["gemma_think_rule"] = {**THINK_RULE, "think_false_kept": keep,
+                                   "branch": "think: false kept" if keep else "the reasoning-on branch (reduced, labelled budget)"}
+    sizing = {}
+    for m, s in out["models"].items():
+        hours = s["projected_seconds_per_question_all_arms"] * 68 / 3600
+        sizing[m] = {"projected_hours_per_half_job": round(hours, 2), "shard": "half" if hours <= HALF_JOB_LIMIT_H else "quarter"}
+    out["job_sizing"] = {"limit_hours_per_half_job": HALF_JOB_LIMIT_H, "by_model": sizing,
+                         "basis": "the pilot's mean wall seconds per episode on multi-step dev questions, summed over the six arms, x 68 questions"}
+    return out
+
+
+def write_pilot(root: Path, work: Path, out: Path) -> dict[str, Any]:
+    started = git_state(root)
+    blob = {"git_sha": git_sha(root), **run_provenance(root=root, started=started),
+            "timestamp": datetime.now(timezone.utc).isoformat(), "command": command_line(),
+            "what": ("M47 pilot on the dev corpora (seeds 201 and 202) only: the fixed pilot sample (the first 10 multi-step "
+                     "questions of each, six arms, trials 0 and 1) and the cache-count probe; it decides F2's values"),
+            "does_not_show": ["any fixture v1 outcome: no LLM call touched fixture v1; the fixture enters only through the "
+                              "preflight's retrieval-only prompt lengths",
+                              "template-blind behaviour: the dev corpora share the fixture's 34 multi-step templates"],
+            **pilot_summary(work, root)}
+    blob = scrub(blob, root=root)
+    out.write_text(json.dumps(blob, indent=1) + "\n")
+    return blob
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--design-findings", action="store_true")
     ap.add_argument("--bootstrap-sim", action="store_true")
+    ap.add_argument("--pilot-summary", action="store_true", help="the pilot summary from --work's dev trajectories")
+    ap.add_argument("--freeze-check", choices=("F1", "F2"), help="exit 1 unless HEAD satisfies that freeze")
+    ap.add_argument("--work", type=Path, default=None)
     ap.add_argument("--out", default=None)
     args = ap.parse_args(argv)
     root = project_root()
+    if args.freeze_check:
+        probs = freeze_problems(root, args.freeze_check)
+        print("freeze", args.freeze_check, "ok" if not probs else "FAILED: " + "; ".join(probs))
+        return 1 if probs else 0
+    if args.pilot_summary:
+        out = Path(args.out) if args.out else root / PILOT_FILE
+        blob = write_pilot(root, args.work, out)
+        print(json.dumps({k: blob[k] for k in ("context", "format_rule", "job_sizing", "token_method")}, indent=1))
+        print(json.dumps(blob.get("gemma_think_rule"), indent=1))
+        return 0
     if args.design_findings or args.bootstrap_sim:
         out = Path(args.out) if args.out else root / DESIGN_FILE
         blob = write_design(root, out, findings=args.design_findings, sim=args.bootstrap_sim)
