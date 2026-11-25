@@ -2636,12 +2636,15 @@ def agent_loops_table(blob: dict | None) -> str:
              f"F2 `{(blob['freeze']['F2'] or '')[:7]}`). Success is pass^1 over sampled trials 1 to 5; "
              f"label rule `{rule}` on `{pop}`" + ("" if blob["judge"]["judge_label_used"] else f" ({blob['judge']['fallback']})") + ". "
              f"Every verdict except V0 and R0 is {blob['exploratory_label']}."]
-    for model in ("qwen3.5:27b", "gemma4:26b", "qwen3.5:122b"):
+    # a model under gemma's reasoning-on branch carries the -think label in its configs
+    for model in (m + sfx for m in ("qwen3.5:27b", "gemma4:26b", "qwen3.5:122b") for sfx in ("", "-think")):
         arms = [a for a in ("single-shot", "single-shot-wide", "retrieval-loop", "retrieval-loop+llm", "deep-research", "deep-research+llm")
                 if f"{a}@{model}" in blob["per_arm"]]
         if not arms:
             continue
-        lines += ["", f"**{model}**" + (" (P2, exploratory scale point)" if model == "qwen3.5:122b" else ""), "",
+        lines += ["", f"**{model}**" + (" (P2, exploratory scale point)" if model == "qwen3.5:122b" else "")
+                  + (" (reasoning on: four arms on the multi-step questions; its simple-factual rows were not run)"
+                     if model.endswith("-think") else ""), "",
                   "| arm | multi-step success | vs control | vs single-shot | pass^5 | simple-factual vs single-shot | uncited | low-confidence | cited in shown | calls / q | tokens / q | LLM s / q |",
                   "|---|---|---|---|---|---|---|---|---|---|---|---|"]
         for a in arms:

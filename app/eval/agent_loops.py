@@ -137,6 +137,36 @@ MODELS = {
                      "hf_repo": "Qwen/Qwen3.5-122B-A10B", "hf_revision": "dc4d348443bc740c68e2d77492492c11606384d5"},
 }
 MODEL_BY_KEY = {v["key"]: k for k, v in MODELS.items()}
+# gemma's reasoning-on branch (Protocol, think-mode rule): four arms on the 34 multi-step questions, trials 1 to 5, no
+# num_predict on any call; configs <arm>@gemma4:26b-think, every row labelled "reasoning on"; S4 and S5 for gemma not run.
+BRANCH_MODEL = "gemma4:26b"
+BRANCH_ARMS = ("single-shot", "single-shot-wide", "retrieval-loop+llm", "deep-research+llm")
+BRANCH_SUFFIX = "-think"
+BRANCH_LABEL = "reasoning on"
+BRANCH_NOT_RUN = ("S4", "S5")
+BRANCH_NOT_RUN_REASON = ("not run: under gemma's reasoning-on branch it runs four arms on the multi-step questions only, "
+                         "so S4 and S5 for gemma are not run (declared)")
+
+
+def reasoning_on_models(rows: Sequence[dict]) -> set[str]:
+    """The models whose fixture and replication episodes ran under the reasoning-on branch, read off the stored calls
+    (every call sent `think` true and no num_predict). A model with calls of both kinds is refused: one configuration
+    per model."""
+    kinds: dict[str, set[bool]] = {}
+    for r in rows:
+        if r.get("stage") == "pilot":
+            continue
+        for c in r.get("calls") or []:
+            kinds.setdefault(r["model"], set()).add(c.get("think") is True and "num_predict" not in (c.get("options") or {}))
+    mixed = sorted(m for m, k in kinds.items() if len(k) > 1)
+    if mixed:
+        raise ValueError(f"episodes with and without the reasoning-on branch for {', '.join(mixed)}")
+    return {m for m, k in kinds.items() if k == {True}}
+
+
+def model_label(model: str, branch: set[str] | frozenset[str] = frozenset()) -> str:
+    """The name configs carry: the Ollama tag, with -think under the reasoning-on branch."""
+    return model + BRANCH_SUFFIX if model in branch else model
 JUDGE_MODEL = "gpt-oss:120b"
 JUDGE_DIGEST_PREFIX = "714d86958b6e"
 JUDGE_THREADS = 16
@@ -729,8 +759,53 @@ def pilot_truncation(work: Path, rows: Sequence[dict], server_logs: Path) -> dic
                      "every call's prompt and output tokens with the job's context. The fixture runs record both per call")}
 
 
+M42_GEMMA_REASONING = "bench/results/jury_v3_answers_gemma4-26b.json"  # the brief's cost basis for the branch
+
+
+def branch_projection(probe_work: Path, root: Path, server_logs: Path | None = None) -> dict[str, Any]:
+    """The reasoning-on branch's budget from the dev-only branch probe (gemma, the four branch arms, `think` true, no
+    num_predict, its own WORK): the mean wall seconds per episode of each arm, summed over the arms, x the multi-step
+    questions x the sampled trials; the drop rule compares it with REASONING_ON_BUDGET_H. Beside it, the brief's cost
+    basis: the probe's calls per question x the mean seconds per answer of the committed reasoning-on single-shot
+    answers (M42), node calls charged as answers. The probe's success or citation rates decide nothing."""
+    from app.eval.agent_loops_run import BLOCK
+
+    rows = [r for r in _rows(probe_work, "pilot") if r["model"] == BRANCH_MODEL]
+    if not rows:
+        return {"status": "not run", "reason": f"no branch-probe episodes in {probe_work.name}"}
+    if reasoning_on_models([{**r, "stage": "probe"} for r in rows]) != {BRANCH_MODEL}:
+        raise ValueError("the branch probe's calls are not all think true without num_predict")
+    gold = load_gold(root / "bench" / "gold" / "questions.jsonl")
+    n_q = sum(1 for q in gold if q.category in MULTI_STEP)
+    by_arm: dict[str, Any] = {}
+    for arm in BRANCH_ARMS:
+        ep = [r for r in rows if r["arm"] == arm]
+        calls = [c for r in ep for c in r["calls"]]
+        by_arm[arm] = {"episodes": len(ep), "calls_per_episode": _r(len(calls) / len(ep), 3) if ep else None,
+                       "wall_seconds_mean": _r(sum(r["wall_seconds"] for r in ep) / len(ep), 3) if ep else None,
+                       "llm_seconds_mean": _r(sum(r["llm_seconds"] for r in ep) / len(ep), 3) if ep else None,
+                       "output_tokens_per_call": _r(_tokens(calls, "eval_count") / len(calls), 1) if calls else None,
+                       "thinking_nonempty_calls": sum(1 for c in calls if c.get("thinking_chars")), "calls": len(calls)}
+    if any(b["episodes"] == 0 for b in by_arm.values()):
+        return {"status": "incomplete", "by_arm": by_arm}
+    per_qt = sum(b["wall_seconds_mean"] for b in by_arm.values())
+    hours = per_qt * n_q * len(SAMPLED_TRIALS) / 3600
+    m42 = json.loads((root / M42_GEMMA_REASONING).read_text())["rows"]
+    m42_s = sum(x["generation"]["seconds"] for x in m42) / len(m42)
+    calls_q = sum(b["calls_per_episode"] for b in by_arm.values())
+    return {"status": "computed", "episodes": len(rows), "corpora": sorted({r["corpus"] for r in rows}),
+            "trials": sorted({r["trial"] for r in rows}), "gpus": sorted({str(r.get("gpu")) for r in rows}), "by_arm": by_arm,
+            "seconds_per_question_trial": _r(per_qt, 2), "questions": n_q, "sampled_trials": len(SAMPLED_TRIALS),
+            "projected_gpu_hours": _r(hours, 2), "budget_hours": REASONING_ON_BUDGET_H, "drops": hours > REASONING_ON_BUDGET_H,
+            "per_block_job_hours": _r(per_qt * BLOCK / 3600, 2),
+            "m42_basis": {"file": M42_GEMMA_REASONING, "seconds_per_answer_mean": _r(m42_s, 2), "calls_per_question": _r(calls_q, 3),
+                          "projected_gpu_hours": _r(calls_q * m42_s * n_q * len(SAMPLED_TRIALS) / 3600, 2),
+                          "note": "M42's committed reasoning-on single-shot answers (fixture v1, seconds only), node calls charged as answers"},
+            "truncation": pilot_truncation(probe_work, rows, Path(server_logs) if server_logs else Path(probe_work).parent / "logs")}
+
+
 def pilot_summary(work: Path, root: Path | None = None, cache_path: Path | None = None,
-                  server_logs: Path | None = None) -> dict[str, Any]:
+                  server_logs: Path | None = None, branch_probe: Path | None = None) -> dict[str, Any]:
     """F2's pilot-decided values from the pilot's dev-corpus trajectories, the cache probes and the preflight's
     outcome-free prompt lengths (fixture and dev wide prompts; no LLM ran on fixture v1). server_logs: the pilot jobs'
     kept Ollama logs (ollama-<job>.log; default WORK/../logs, where m47_common.sh keeps them)."""
@@ -774,16 +849,23 @@ def pilot_summary(work: Path, root: Path | None = None, cache_path: Path | None 
                 and (1 - (g["grader"]["unparsed_rate"] or 0)) >= THINK_RULE["grader_parse_at_least"])
         out["gemma_think_rule"] = {**THINK_RULE, "think_false_kept": keep,
                                    "branch": "think: false kept" if keep else "the reasoning-on branch (reduced, labelled budget)"}
+        if not keep:
+            out["gemma_think_rule"]["branch_projection"] = (branch_projection(Path(branch_probe), root, server_logs) if branch_probe
+                                                            else {"status": "not run", "reason": "no branch probe given"})
     sizing = {}
     for m, s in out["models"].items():
         hours = s["projected_seconds_per_question_all_arms"] * 68 / 3600
         sizing[m] = {"projected_hours_per_half_job": round(hours, 2), "shard": "half" if hours <= HALF_JOB_LIMIT_H else "quarter"}
+    bp = (out.get("gemma_think_rule") or {}).get("branch_projection") or {}
+    if bp.get("status") == "computed":  # the branch runs 34 questions (two blocks) per trial: one block per job
+        sizing[BRANCH_MODEL] = {"projected_hours_per_block_job": bp["per_block_job_hours"], "shard": "block",
+                                "basis": "the branch probe's mean wall seconds per episode, summed over the four branch arms, x 17 questions"}
     out["job_sizing"] = {"limit_hours_per_half_job": HALF_JOB_LIMIT_H, "by_model": sizing,
                          "basis": "the pilot's mean wall seconds per episode on multi-step dev questions, summed over the six arms, x 68 questions"}
     return out
 
 
-def write_pilot(root: Path, work: Path, out: Path, server_logs: Path | None = None) -> dict[str, Any]:
+def write_pilot(root: Path, work: Path, out: Path, server_logs: Path | None = None, branch_probe: Path | None = None) -> dict[str, Any]:
     started = git_state(root)
     blob = {"git_sha": git_sha(root), **run_provenance(root=root, started=started),
             "timestamp": datetime.now(timezone.utc).isoformat(), "command": command_line(),
@@ -792,7 +874,7 @@ def write_pilot(root: Path, work: Path, out: Path, server_logs: Path | None = No
             "does_not_show": ["any fixture v1 outcome: no LLM call touched fixture v1; the fixture enters only through the "
                               "preflight's retrieval-only prompt lengths",
                               "template-blind behaviour: the dev corpora share the fixture's 34 multi-step templates"],
-            **pilot_summary(work, root, server_logs=server_logs)}
+            **pilot_summary(work, root, server_logs=server_logs, branch_probe=branch_probe)}
     blob = scrub(blob, root=root)
     out.write_text(json.dumps(blob, indent=1) + "\n")
     return blob
@@ -885,12 +967,13 @@ def export_sets(rows: Sequence[dict], chunk_tables: dict[str, list[dict]], gold_
     by_key: dict[tuple, list[dict]] = {}
     for r in rows:
         by_key.setdefault((r["stage"], r["model"], r["arm"], r["trial"]), []).append(r)
+    branch = reasoning_on_models(rows)  # a reasoning-on model's files carry its -think label
     seen: dict[tuple[str, str], str] = {}
     files: dict[str, str] = {}
     mapping: dict[str, Any] = {}
     groups: Counter = Counter()
     for stage, model, arm, trial, part in export_plan(rows):
-        name = f"{stage}_{slug(model)}_{arm}_t{trial}_{part}.jsonl"
+        name = f"{stage}_{slug(model_label(model, branch))}_{arm}_t{trial}_{part}.jsonl"
         out = []
         for r in sorted(by_key[(stage, model, arm, trial)], key=lambda x: (x["corpus"], x["id"])):
             q = gold_by_corpus[r["corpus"]][r["id"]]
@@ -1056,6 +1139,8 @@ def compute_verdict(spec: dict, tables: dict, ctx: dict) -> dict[str, Any]:
     rule = "bar" if spec["label_rule"] in ("bar", "bar_rule_neutralised") else spec["label_rule"]
     if ctx["bar_label_rule"] == FALLBACK_LABEL_RULE and rule == "bar":
         rule = FALLBACK_LABEL_RULE
+    if spec.get("not_run_reason"):
+        return {**row, "status": "not run", "reason": spec["not_run_reason"]}
     if stage in ctx["not_run"]:
         return {**row, "status": "not run", "reason": ctx["not_run"][stage]}
     if model in ctx.get("not_run_models", {}):
@@ -1111,7 +1196,7 @@ def _iv(v: dict) -> str:
     return f"{v['delta']:+.3f} [{v['lo']:+.3f}, {v['hi']:+.3f}]"
 
 
-def reading_sentences(verdicts: dict[str, dict], costs: dict) -> list[dict[str, str]]:
+def reading_sentences(verdicts: dict[str, dict], costs: dict, branch: set[str] | frozenset[str] = frozenset()) -> list[dict[str, str]]:
     """The declared reading rules (first match wins), for the LLM-policy arms only, with the harm clause. Each
     sentence names which of its inputs is the primary and which are exploratory."""
     out = []
@@ -1124,7 +1209,7 @@ def reading_sentences(verdicts: dict[str, dict], costs: dict) -> list[dict[str, 
                 return v
         return None
 
-    for model in MODEL_ORDER:
+    for model in (model_label(m, branch) for m in MODEL_ORDER):
         for arm in LLM_POLICY_ARMS:
             cfg = f"{arm}@{model}"
             ms = next((v["population"] for v in verdicts.values() if v["config"] == cfg and v["label_rule"] == "bar"
@@ -1172,6 +1257,8 @@ def reading_sentences(verdicts: dict[str, dict], costs: dict) -> list[dict[str, 
                     s += f"; harms simple lookups: Δ [{hv['lo']:+.3f}, {hv['hi']:+.3f}]"
                 else:
                     s += f"; harm to simple lookups not excluded: Δ [{hv['lo']:+.3f}, {hv['hi']:+.3f}]"
+            elif any(v["config"] == cfg and v["population"] == SF_POPULATION and v.get("status") == "not run" for v in verdicts.values()):
+                s += "; harm to simple lookups not measured (not run under the reasoning-on branch)"
             out.append({"config": cfg, "sentence": f"{cfg}: {s} ({roles})", "inputs": ids})
     return out
 
@@ -1376,6 +1463,7 @@ def compute(root: Path, judge_files: Sequence[Path], run_log: dict) -> dict[str,
 
     rows_all, chunks = load_sidecars(root)
     rows = last_attempts(rows_all)
+    branch = reasoning_on_models(rows)
     gold = load_gold(root / "bench" / "gold" / "questions.jsonl")
     gold_by_corpus: dict[str, dict[str, GoldQuestion]] = {"fixture": {q.id: q for q in gold}}
     templates: dict[str, dict[str, str]] = {}
@@ -1432,6 +1520,11 @@ def compute(root: Path, judge_files: Sequence[Path], run_log: dict) -> dict[str,
             s["population"] = bar_population
         if s["label_rule"] == "bar":
             s["label_rule"] = bar_label_rule
+        if s["model"] in branch:
+            lab = model_label(s["model"], branch)
+            s.update(config=f"{s['arm']}@{lab}", reference=f"{s['reference_arm']}@{lab}", label=f"{s['label']}; {BRANCH_LABEL}")
+            if s["id"].split(".")[0] in BRANCH_NOT_RUN:
+                s["not_run_reason"] = BRANCH_NOT_RUN_REASON
         specs.append(s)
     computed = {s["id"]: compute_verdict(s, tables, ctx) for s in specs}
     split_train, split_test = split_questions(gold)
@@ -1442,10 +1535,15 @@ def compute(root: Path, judge_files: Sequence[Path], run_log: dict) -> dict[str,
             for arm in ARMS:
                 eps = [e for e in labelled if (e["stage"], e["model"], e["arm"]) == (stage, model, arm)]
                 if eps:
-                    per_arm[f"{arm}@{model}"] = {"stage": stage, **arm_metrics(eps, gold, trials[stage], held_out)}
+                    block = {"stage": stage, "model": model, "arm": arm, **arm_metrics(eps, gold, trials[stage], held_out)}
+                    if model in branch:
+                        block["label"] = BRANCH_LABEL
+                        for pop in ("simple_factual", "all"):
+                            block[pop] = {"status": "not run", "reason": BRANCH_NOT_RUN_REASON}
+                    per_arm[f"{arm}@{model_label(model, branch)}"] = block
     per_category: dict[str, Any] = {}
     for cfg, block in per_arm.items():
-        arm, model = cfg.split("@")
+        arm, model = block["arm"], block["model"]
         eps = [e for e in labelled if e["model"] == model and e["arm"] == arm and e["stage"] in ("P0", "P2") and e["trial"] in trials["P0"]]
         per_category[cfg] = {}
         for cat in MULTI_STEP:
@@ -1455,7 +1553,7 @@ def compute(root: Path, judge_files: Sequence[Path], run_log: dict) -> dict[str,
                 per_category[cfg][cat] = _mean_ci([sum(v) / len(v) for v in vals])
     costs: dict[str, dict] = {}
     for cfg, block in per_arm.items():
-        arm, model = cfg.split("@")
+        arm, model = block["arm"], model_label(block["model"], branch)
         ref = per_arm.get(f"{CONTROL.get(arm, PARENT)}@{model}", {})
         par = per_arm.get(f"{PARENT}@{model}", {})
         tok = lambda b: (b.get("cost_per_question") or {}).get("prompt_tokens", 0) + (b.get("cost_per_question") or {}).get("output_tokens", 0)  # noqa: E731
@@ -1470,7 +1568,7 @@ def compute(root: Path, judge_files: Sequence[Path], run_log: dict) -> dict[str,
                    "dedup_group_sizes": {str(k): v for k, v in sorted(exp["group_sizes"].items())},
                    "reasons": dict(Counter(v["reason"] for v in exp["mapping"].values()))},
         "verdicts": list(computed.values()),
-        "reading": reading_sentences(computed, costs),
+        "reading": reading_sentences(computed, costs, branch),
         "replication": {"R0_vs_V0": replication_reading(computed.get("V0"), computed.get("R0")),
                         **{f"{r}_vs_{s}": replication_reading(computed.get(s), computed.get(r)) for r, s in (("R1.1", "S1.1"), ("R1.2", "S1.2"))}},
         "per_arm": per_arm, "per_category": per_category, "costs": costs,
@@ -1496,7 +1594,9 @@ def export(root: Path, groups: Sequence[str]) -> dict[str, Any]:
     out_dir = root / ANSWERS_DIR
     out_dir.mkdir(parents=True, exist_ok=True)
     written, same = [], []
-    targets = {**sanity_files(root), **{k: v for k, v in files.items() if tuple(k.split("_")[:2]) in {(s, slug(m)) for s, m in wanted}}}
+    branch = reasoning_on_models(upto)
+    labels = {(s, slug(model_label(m, branch))) for s, m in wanted}
+    targets = {**sanity_files(root), **{k: v for k, v in files.items() if tuple(k.split("_")[:2]) in labels}}
     for name, text in sorted(targets.items()):
         path = out_dir / name
         if path.exists():
@@ -1512,7 +1612,8 @@ def export(root: Path, groups: Sequence[str]) -> dict[str, Any]:
 def _answer_file_key(p: Path) -> tuple[int, int, int]:
     _, model_slug, rest = p.stem.split("_", 2)
     arm, trial, _part = rest.rsplit("_", 2)
-    return (next(i for i, m in enumerate(MODEL_ORDER) if slug(m) == model_slug), int(trial[1:]), ARMS.index(arm))
+    base = model_slug.removesuffix(BRANCH_SUFFIX)
+    return (next(i for i, m in enumerate(MODEL_ORDER) if slug(m) == base), int(trial[1:]), ARMS.index(arm))
 
 
 def judge_answer_files(root: Path) -> list[Path]:
@@ -1704,6 +1805,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--freeze-check", choices=("F1", "F2"), help="exit 1 unless HEAD satisfies that freeze")
     ap.add_argument("--work", type=Path, default=None)
     ap.add_argument("--server-logs", type=Path, default=None, help="--pilot-summary: the pilot jobs' kept Ollama logs")
+    ap.add_argument("--branch-probe", type=Path, default=None, help="--pilot-summary: the reasoning-on branch probe's WORK")
     ap.add_argument("--corpora-dir", type=Path, default=None)
     ap.add_argument("--pack", default=None, help="comma-separated stages: collect --work's trajectories into the sidecars")
     ap.add_argument("--export", default=None, help="comma-separated complete groups, e.g. P0:qwen3.5:27b (sanity sets always)")
@@ -1743,7 +1845,7 @@ def main(argv: list[str] | None = None) -> int:
         return 1 if probs else 0
     if args.pilot_summary:
         out = Path(args.out) if args.out else root / PILOT_FILE
-        blob = write_pilot(root, args.work, out, args.server_logs)
+        blob = write_pilot(root, args.work, out, args.server_logs, args.branch_probe)
         print(json.dumps({k: blob[k] for k in ("context", "format_rule", "job_sizing", "token_method")}, indent=1))
         print(json.dumps(blob.get("gemma_think_rule"), indent=1))
         return 0

@@ -309,8 +309,9 @@ bench-agent-loops-preflight: ## M47 (GPU, retrieval only, no LLM; refuses unless
 bench-agent-loops-run: ## M47 (GPU, Ollama): one shard of episodes, every arm, resumed from its files: AGENT_LOOPS_STAGE=pilot|P0|P1|P2 AGENT_LOOPS_MODEL AGENT_LOOPS_CORPUS AGENT_LOOPS_TRIALS AGENT_LOOPS_SHARD -> $(AGENT_LOOPS_WORK)/trajectories
 	$(PYTHON) -m app.eval.agent_loops_run run --stage $(AGENT_LOOPS_STAGE) --model $(AGENT_LOOPS_MODEL) --corpus $(AGENT_LOOPS_CORPUS) --trials $(AGENT_LOOPS_TRIALS) --shard $(AGENT_LOOPS_SHARD) --think $(AGENT_LOOPS_THINK) --work $(AGENT_LOOPS_WORK) --corpora-dir $(AGENT_LOOPS_CORPORA) $(if $(filter pilot,$(AGENT_LOOPS_STAGE)),,--search-cache $(AGENT_LOOPS_CACHE)) --resume
 
-bench-agent-loops-pilot: ## M47 (CPU): the pilot summary from the dev-corpus trajectories, the cache probes and the preflight's prompt lengths -> bench/results/agent_loops_pilot.json
-	$(PYTHON) -m app.eval.agent_loops --pilot-summary --work $(AGENT_LOOPS_WORK)
+AGENT_LOOPS_BRANCH_PROBE ?=
+bench-agent-loops-pilot: ## M47 (CPU): the pilot summary from the dev-corpus trajectories, the cache probes, the kept server logs, the preflight's prompt lengths and (AGENT_LOOPS_BRANCH_PROBE) gemma's reasoning-on branch probe -> bench/results/agent_loops_pilot.json
+	$(PYTHON) -m app.eval.agent_loops --pilot-summary --work $(AGENT_LOOPS_WORK) $(if $(AGENT_LOOPS_BRANCH_PROBE),--branch-probe $(AGENT_LOOPS_BRANCH_PROBE),)
 
 AGENT_LOOPS_STAGES ?= P0
 AGENT_LOOPS_GROUPS ?=

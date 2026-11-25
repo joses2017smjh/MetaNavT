@@ -55,7 +55,8 @@ from app.retrieval.types import RetrievalHit
 EXPANDER_TEMPLATE = "expander.as_built"  # deep_research.expand_queries' own prompt, rebuilt from (question, n)
 ANSWER_TEMPLATE = "answer.build_prompt"  # app/agent/generate.py build_prompt(question, shown, n)
 BLOCK = 17  # questions per block, in gold order
-SHARDS = {"h0": (0, 4), "h1": (4, 8), "q0": (0, 2), "q1": (2, 4), "q2": (4, 6), "q3": (6, 8), "all": (0, 99)}
+SHARDS = {"h0": (0, 4), "h1": (4, 8), "q0": (0, 2), "q1": (2, 4), "q2": (4, 6), "q3": (6, 8), "all": (0, 99),
+          **{f"b{i}": (i, i + 1) for i in range(8)}}  # b<i>: one block (the reasoning-on branch's job size)
 
 
 def sha256_text(text: str) -> str:
@@ -102,23 +103,26 @@ def corpus_gold(corpus: str, root: Path | None = None) -> list[GoldQuestion]:
     return list(build_gold(variant_spec(int(corpus[1:])), []))
 
 
-def stage_questions(stage: str, corpus: str, gold: Sequence[GoldQuestion]) -> list[GoldQuestion]:
-    """pilot: the first 10 multi-step questions in gold order; P0/P2: all of fixture v1; P1: the multi-step
-    questions whose template's answer is not a builder constant (app/rl/corpora.py rule (b))."""
+def stage_questions(stage: str, corpus: str, gold: Sequence[GoldQuestion], reasoning_on: bool = False) -> list[GoldQuestion]:
+    """pilot: the first 10 multi-step questions in gold order; P0/P2: all of fixture v1 (the reasoning-on branch: its
+    34 multi-step questions); P1: the multi-step questions whose template's answer is not a builder constant
+    (app/rl/corpora.py rule (b))."""
     ms = [q for q in gold if q.category in al.MULTI_STEP]
     if stage == "pilot":
         return ms[: al.PILOT_PER_CORPUS]
     if stage in ("P0", "P2"):
         if corpus != "fixture":
             raise SystemExit(f"stage {stage} runs on fixture v1 only")
-        return list(gold)
+        return ms if reasoning_on else list(gold)
     if stage == "P1":
         meta = {m["id"]: m for m in p1_template_meta(int(corpus[1:]))}
         return [q for q in ms if not meta[q.id]["constant_answer"]]
     raise SystemExit(f"unknown stage {stage}")
 
 
-def stage_arms(stage: str) -> tuple[str, ...]:
+def stage_arms(stage: str, reasoning_on: bool = False) -> tuple[str, ...]:
+    if reasoning_on:
+        return al.BRANCH_ARMS
     return al.P1_ARMS if stage == "P1" else al.ARMS
 
 
@@ -521,11 +525,14 @@ def run_job(args) -> int:
         probs = al.freeze_problems(root, need)
         if probs:
             raise SystemExit(f"refusing to run stage {stage}: " + "; ".join(probs))
+    reasoning_on_branch = args.think == "on"
+    if reasoning_on_branch and (model != al.BRANCH_MODEL or stage not in ("pilot", "P0")):
+        raise SystemExit(f"the reasoning-on branch is declared for {al.BRANCH_MODEL} on the pilot's dev corpora and P0 only")
     files_root, gold_path = corpus_paths(corpus, args.corpora_dir, root)
     gold = load_gold(gold_path)
     if [(q.id, q.question) for q in gold] != [(q.id, q.question) for q in corpus_gold(corpus, root)]:
         raise SystemExit(f"{corpus}: the written gold file is not the builder's")
-    questions = stage_questions(stage, corpus, gold)
+    questions = stage_questions(stage, corpus, gold, reasoning_on_branch)
     trials = [int(t) for t in args.trials.split(",")]
     cache, cache_sha = load_cache(args.search_cache, corpus)
     if stage in ("P0", "P1", "P2") and not cache:
@@ -536,14 +543,13 @@ def run_job(args) -> int:
     base_url = os.environ.get("OLLAMA_BASE_URL")
     checks = ollama_checks(model, base_url)
     think = al.MODELS[model]["think"] if args.think == "model" else {"off": False, "on": True, "default": None}[args.think]
-    reasoning_on_branch = args.think == "on"
     templates = {"grader": args.grader_template, "rewriter": args.rewrite_template}
     segment = {"job": os.environ.get("SLURM_JOB_ID"), "array_task": os.environ.get("SLURM_ARRAY_TASK_ID"),
                "stage": stage, "model": model, "corpus": corpus, "trials": trials, "shard": args.shard,
                "commit": al.git_head_sha(root), "device": device_info("auto"),
                "ollama": checks, "context_length_env": os.environ.get("OLLAMA_CONTEXT_LENGTH"),
                "threads": os.environ.get("LLAMA_ARG_THREADS"), "search_cache_sha256": cache_sha, "think": think,
-               "templates": templates, "started": time.strftime("%Y-%m-%dT%H:%M:%S%z")}
+               "templates": templates, "reasoning_on_branch": reasoning_on_branch, "started": time.strftime("%Y-%m-%dT%H:%M:%S%z")}
     server_log = os.environ.get("OLLAMA_LOG")
     done_episodes = 0
     stopped = None
@@ -551,7 +557,7 @@ def run_job(args) -> int:
         client = MeteredClient(model, trial=trial, think=think, base_url=base_url, reasoning_on_branch=reasoning_on_branch,
                                server_log=server_log)
         for b, qs in blocks(questions, args.shard):
-            for arm in arm_order(stage_arms(stage), trial, b):
+            for arm in arm_order(stage_arms(stage, reasoning_on_branch), trial, b):
                 path = shard_file(args.work, stage, model, corpus, arm, trial, args.shard)
                 last = last_attempts(read_rows(path, repair=True))
                 for q in qs:
@@ -716,11 +722,12 @@ def read_tasks(path: Path) -> list[dict[str, str]]:
 
 def task_missing(task: dict[str, str], work: Path, root: Path | None = None) -> int:
     """Episodes of one task that are missing or whose last attempt is an infrastructure failure."""
-    questions = stage_questions(task["stage"], task["corpus"], corpus_gold(task["corpus"], root))
+    reasoning_on = task.get("think") == "on"
+    questions = stage_questions(task["stage"], task["corpus"], corpus_gold(task["corpus"], root), reasoning_on)
     missing = 0
     for trial in (int(t) for t in task["trials"].split(",")):
         for b, qs in blocks(questions, task["shard"]):
-            for arm in stage_arms(task["stage"]):
+            for arm in stage_arms(task["stage"], reasoning_on):
                 last = last_attempts(read_rows(shard_file(work, task["stage"], task["model"], task["corpus"], arm, trial, task["shard"])))
                 missing += sum(1 for q in qs if needs_run(last.get(q.id)))
     return missing

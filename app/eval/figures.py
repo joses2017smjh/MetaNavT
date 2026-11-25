@@ -921,13 +921,13 @@ def write_agent_loops_figure(root: Path, out_dir: Path) -> list[Path]:
         e += 1
     out.append(f'<text x="{(L + W - R) / 2:.0f}" y="{H - 14}" fill="{MUTED}" font-size="11" text-anchor="middle">tokens per question (prompt + output, log scale)</text>')
     for arm, model, tok, m, lo, hi in sorted(pts, key=lambda p: (p[1], p[0])):
-        c = AGENT_LOOPS_MODEL_COLORS.get(model, LAVENDER)
+        c = AGENT_LOOPS_MODEL_COLORS.get(model.removesuffix("-think"), LAVENDER)  # gemma's reasoning-on branch: its colour
         out.append(f'<line x1="{X(tok):.1f}" x2="{X(tok):.1f}" y1="{Y(lo):.1f}" y2="{Y(hi):.1f}" stroke="{c}" stroke-width="1.5"/>'
                    f'<circle cx="{X(tok):.1f}" cy="{Y(m):.1f}" r="4.5" fill="{c}" stroke="{PANEL}" stroke-width="1.5"/>'
                    f'<text x="{X(tok) + 7:.1f}" y="{Y(m) - 6:.1f}" fill="{TEXT}" font-size="10">{AGENT_LOOPS_ARM_SHORT.get(arm, arm)}</text>')
     lx_ = L + 8
-    for model, c in AGENT_LOOPS_MODEL_COLORS.items():
-        if any(p[1] == model for p in pts):
+    for base, c in AGENT_LOOPS_MODEL_COLORS.items():
+        for model in sorted({p[1] for p in pts if p[1].removesuffix("-think") == base}):
             out.append(f'<circle cx="{lx_ + 5}" cy="{H - B - 12}" r="4.5" fill="{c}"/><text x="{lx_ + 14}" y="{H - B - 8}" fill="{TEXT}" font-size="11">{_esc(model)}</text>')
             lx_ += 130
     out.append(f'<text x="{W - R}" y="{H - B - 8}" fill="{MUTED}" font-size="10" text-anchor="end">'

@@ -237,3 +237,55 @@ def test_the_m42_comparison_splits_on_the_pre_and_post_staleness_top8(world):
     g = m["groups"]
     assert g["top8_coincide"].get("n", 0) + g["top8_differ"].get("n", 0) == 136
     assert g["top8_coincide"].get("byte_identical_answers", 0) == 0  # the fake replies are not M42's
+
+
+@pytest.fixture(scope="module")
+def branch_world(tmp_path_factory):
+    """gemma4:26b under the reasoning-on branch alone: the four branch arms on the 34 multi-step questions, trials 1
+    to 5, every call `think` true without num_predict."""
+    root = tmp_path_factory.mktemp("branch")
+    (root / "bench" / "results").mkdir(parents=True)
+    for rel in ("bench/corpus", "bench/gold", "bench/prereg"):
+        os.symlink(ROOT / rel, root / rel)
+    for rel in (al.DESIGN_FILE, "bench/results/jury_v2.json", al.M42_ANSWERS, al.JURY_V3_JUDGE):
+        os.symlink(ROOT / rel, root / rel)
+    index = build_index(ROOT / "bench" / "corpus" / "files", embedder_name="hash")
+    clusters = cluster_versions(index.chunks)
+    proxy = run.SearchProxy(index)
+    fake = Fake({q.question: q.answer for q in GOLD if q.category in al.MULTI_STEP})
+    work = root / "work"
+    for trial in al.SAMPLED_TRIALS:
+        client = run.MeteredClient(al.BRANCH_MODEL, trial=trial, think=True, reasoning_on_branch=True, post=fake)
+        for arm in run.stage_arms("P0", reasoning_on=True):
+            for b, qs in run.blocks(run.stage_questions("P0", "fixture", GOLD, reasoning_on=True), "all"):
+                for q in qs:
+                    row = run.run_episode(arm, q, proxy=proxy, clusters=clusters, client=client)
+                    row.update(stage="P0", model=al.BRANCH_MODEL, corpus="fixture", trial=trial, shard=f"b{b}", attempt=1)
+                    run.append_row(run.shard_file(work, "P0", al.BRANCH_MODEL, "fixture", arm, trial, f"b{b}"), row)
+    al.pack(work, None, root, ["P0"])
+    return root
+
+
+def test_the_reasoning_on_branch_is_labelled_and_its_undeclared_rows_not_run(branch_world):
+    rows, _ = al.load_sidecars(branch_world)
+    assert al.reasoning_on_models(rows) == {al.BRANCH_MODEL}
+    assert all(c["think"] is True and "num_predict" not in c["options"] for r in rows for c in r["calls"])
+    exported = [n for n in al.export(branch_world, ["P0:gemma4:26b"])["written"] if not n.startswith("sanity_")]
+    assert exported and all(n.startswith("P0_gemma4-26b-think_") and n.endswith("_ms.jsonl") for n in exported)
+    assert {p.name for p in al.judge_answer_files(branch_world)} >= set(exported)
+    judge = _fake_judge(branch_world, _sanity_label)
+    out = al.compute(branch_world, [judge], {"trials": {"P0": [1, 2, 3, 4, 5]}, "not_run": {"P1": "x", "P2": "x"},
+                                             "not_run_models": {"qwen3.5:27b": "not in this test"}})
+    v = {x["id"]: x for x in out["verdicts"]}
+    assert len(v) == al.N_DECLARED and v["V0"]["status"] == "not run"
+    for vid in ("S1.3", "S1.4", "S2", "S3.2", "S6.3", "S6.4", "E.4", "E.5", "N.3"):  # gemma's rows from the arms that ran
+        assert v[vid]["status"] == "computed" and v[vid]["n"] == 34, vid
+        assert v[vid]["config"].endswith("@gemma4:26b-think") and v[vid]["reference"].endswith("@gemma4:26b-think"), vid
+        assert v[vid]["label"].endswith("; reasoning on"), vid
+    for vid in ("S4.3", "S4.4", "S5.5", "S5.6", "S5.7", "S5.8"):
+        assert v[vid]["status"] == "not run" and v[vid]["reason"] == al.BRANCH_NOT_RUN_REASON, vid
+    assert set(out["per_arm"]) == {f"{a}@gemma4:26b-think" for a in al.BRANCH_ARMS}
+    block = out["per_arm"]["single-shot@gemma4:26b-think"]
+    assert block["simple_factual"]["status"] == "not run" and block["multi_step"]["success_pass1"]["mean"] == 0.4
+    sentence = {r["config"]: r["sentence"] for r in out["reading"]}["deep-research+llm@gemma4:26b-think"]
+    assert "harm to simple lookups not measured" in sentence and "no harm" not in sentence

@@ -302,3 +302,48 @@ def test_a_truncated_call_anywhere_in_the_episode_fails_it():
         assert al.scored_answer({**row, "calls": [{"role": "grader", flag: True}, answer]}, chunks)["failed"] == "truncated_call"
         assert al.scored_answer({**row, "calls": [{**answer, flag: True}]}, chunks)["failed"] == "truncated_call"
     assert al.scored_answer({**row, "calls": [{**answer, "done_reason": "length"}]}, chunks)["failed"] == "truncated_call"
+
+
+def test_the_reasoning_on_branch_runs_four_arms_on_the_multi_step_questions(tmp_path):
+    assert [q.id for q in run.stage_questions("P0", "fixture", GOLD, reasoning_on=True)] == [q.id for q in MS]
+    assert run.stage_arms("P0", reasoning_on=True) == al.BRANCH_ARMS
+    assert [len(qs) for _, qs in run.blocks(MS, "b0")] == [17] and [b for b, _ in run.blocks(MS, "b1")] == [1]
+    assert run.blocks(MS, "b2") == []  # two blocks of 17: a third block job would have nothing to run
+    assert "num_predict" not in al.request_options(al.BRANCH_MODEL, 1, node=True, reasoning_on_branch=True)
+    # the sweeper counts a branch task against the branch's own population, so a finished shard reads complete
+    task = {"stage": "P0", "model": al.BRANCH_MODEL, "corpus": "fixture", "trials": "1", "shard": "b0", "think": "on"}
+    assert run.task_missing(task, tmp_path) == 17 * len(al.BRANCH_ARMS)
+    for arm in al.BRANCH_ARMS:
+        for q in MS[:17]:
+            run.append_row(run.shard_file(tmp_path, "P0", al.BRANCH_MODEL, "fixture", arm, 1, "b0"),
+                           {"id": q.id, "trial": 1, "failure": None, "attempt": 1})
+    assert run.task_missing(task, tmp_path) == 0
+    assert run.task_missing({**task, "think": "model"}, tmp_path) > 0  # think off: six arms on every question
+
+
+def test_the_reasoning_on_branch_is_refused_outside_its_declaration(tmp_path):
+    with pytest.raises(SystemExit, match="reasoning-on branch"):
+        run.main(["run", "--stage", "P0", "--model", "qwen3.5:27b", "--corpus", "fixture", "--trials", "1",
+                  "--work", str(tmp_path), "--think", "on", "--no-freeze-check"])
+
+
+def test_the_branch_projection_reads_the_probe_and_the_cost_basis(env, tmp_path):
+    _, index, clusters = env
+
+    def probe(think: bool):
+        work = tmp_path / f"probe-{think}"
+        for arm in al.BRANCH_ARMS:
+            for q in MS[:2]:
+                client = run.MeteredClient(al.BRANCH_MODEL, trial=1, think=think, reasoning_on_branch=think, post=FakeOllama())
+                row = run.run_episode(arm, q, proxy=run.SearchProxy(index), clusters=clusters, client=client)
+                row.update(stage="pilot", model=al.BRANCH_MODEL, corpus="v0201", trial=1, gpu="cpu", job="jp")
+                run.append_row(run.shard_file(work, "pilot", al.BRANCH_MODEL, "v0201", arm, 1, "all"), row)
+        return work
+
+    b = al.branch_projection(probe(True), ROOT, server_logs=tmp_path / "logs")
+    per_qt = sum(x["wall_seconds_mean"] for x in b["by_arm"].values())
+    assert b["status"] == "computed" and b["questions"] == 34 and b["drops"] is (b["projected_gpu_hours"] > al.REASONING_ON_BUDGET_H)
+    assert abs(b["projected_gpu_hours"] - per_qt * 34 * 5 / 3600) < 0.01
+    assert b["m42_basis"]["seconds_per_answer_mean"] > 0 and b["truncation"]["by_job"]["jp"]["server_log"] == "missing"
+    with pytest.raises(ValueError, match="not all think true"):
+        al.branch_projection(probe(False), ROOT)
