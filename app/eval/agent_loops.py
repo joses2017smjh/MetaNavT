@@ -40,6 +40,7 @@ import argparse
 import inspect
 import json
 import math
+import re
 import statistics
 import sys
 from collections import Counter
@@ -159,6 +160,11 @@ SAMPLED_TRIALS = (1, 2, 3, 4, 5)
 NODE_NUM_PREDICT = 256  # grader, rewriter and expander calls (not under gemma's reasoning-on branch); answers: none
 CLIENT_TIMEOUT_S = 600.0
 MAX_ERRORS_IN_A_ROW = 5
+# A prompt cut by the server, as Ollama 0.40.16 logs it: Ollama's own warning when it cuts an input to the context
+# (msg="truncating input prompt"; llama-server then reports `truncated = 0` for that task), or llama-server's release
+# line with a non-zero `truncated` (the context filled during generation). llama-server prints `truncated = 0` on
+# every request, so a bare "truncat" match flags every call: the detector the pilot ran with at ef7a587.
+TRUNCATION_RE = re.compile(r"truncating input prompt|truncated = [1-9]")
 
 
 def request_options(model: str, trial: int, *, node: bool, reasoning_on_branch: bool = False) -> dict[str, Any]:
@@ -684,7 +690,8 @@ def pilot_model_summary(rows: Sequence[dict], model: str) -> dict[str, Any]:
         "expander": {"calls": len(expander), "authors": dict(authors)},
         "node_capped": sum(1 for c in calls if c["role"] != "answer" and c.get("capped")),
         "answer_length_capped": sum(1 for c in calls if c["role"] == "answer" and c.get("capped")),
-        "truncated_prompts": sum(1 for c in calls if c.get("truncated_prompt")),
+        "truncated_prompts_flagged_in_rows": sum(1 for c in calls if c.get("truncated_prompt")),  # see "truncation"
+        "max_prompt_plus_output_tokens": max(((c.get("prompt_eval_count") or 0) + (c.get("eval_count") or 0) for c in calls), default=None),
         "errors": dict(Counter((c.get("error") or {}).get("kind") for c in calls if c.get("error"))),
         "chars_per_token_min": round(min(ratios), 4) if ratios else None,
         "by_arm": by_arm,
@@ -693,15 +700,47 @@ def pilot_model_summary(rows: Sequence[dict], model: str) -> dict[str, Any]:
     }
 
 
-def pilot_summary(work: Path, root: Path | None = None, cache_path: Path | None = None) -> dict[str, Any]:
+def pilot_truncation(work: Path, rows: Sequence[dict], server_logs: Path) -> dict[str, Any]:
+    """The pilot's truncated calls, recounted per job: the job's kept server log read with TRUNCATION_RE, and every
+    call's prompt and output tokens against the job's context. The rows' own `truncated_prompt` flags were written by
+    the detector of ef7a587 (a bare "truncat" match), which every request's `truncated = 0` line set."""
+    ctx = {str(s.get("job")): int(s["context_length_env"]) for p in sorted((Path(work) / "segments").glob("pilot-*.json"))
+           for s in [json.loads(p.read_text())] if s.get("context_length_env")}
+    by_job: dict[str, Any] = {}
+    for job in sorted({str(r.get("job")) for r in rows}):
+        calls = [c for r in rows if str(r.get("job")) == job for c in r["calls"]]
+        tokens = [(c.get("prompt_eval_count") or 0) + (c.get("eval_count") or 0) for c in calls]
+        log = Path(server_logs) / f"ollama-{job}.log"
+        n_log = sum(1 for line in open(log, errors="replace") if TRUNCATION_RE.search(line)) if log.exists() else None
+        c = ctx.get(job)
+        by_job[job] = {"models": sorted({r["model"] for r in rows if str(r.get("job")) == job}), "calls": len(calls),
+                       "flagged_in_rows": sum(1 for x in calls if x.get("truncated_prompt")),
+                       "server_log": log.name if log.exists() else "missing", "server_log_truncations": n_log,
+                       "context_length": c, "max_prompt_plus_output_tokens": max(tokens, default=None),
+                       "context_filled_calls": sum(1 for t in tokens if t >= c - 1) if c else None}
+    return {"rule": TRUNCATION_RE.pattern, "by_job": by_job,
+            # a cut input shows in both counts, so they are not summed; None where a log or a context is missing
+            "jobs_with_a_truncation": (sorted(j for j, v in by_job.items() if v["server_log_truncations"] or v["context_filled_calls"])
+                                       if all(v["server_log_truncations"] is not None and v["context_filled_calls"] is not None
+                                              for v in by_job.values()) else None),
+            "note": ("the rows' truncated_prompt flags (flagged_in_rows) come from the pilot's detector at ef7a587, which "
+                     "matched llama-server's `truncated = 0` release line and so flagged every call; they are not "
+                     "truncations. The counts here re-read each job's kept server log with the corrected rule and compare "
+                     "every call's prompt and output tokens with the job's context. The fixture runs record both per call")}
+
+
+def pilot_summary(work: Path, root: Path | None = None, cache_path: Path | None = None,
+                  server_logs: Path | None = None) -> dict[str, Any]:
     """F2's pilot-decided values from the pilot's dev-corpus trajectories, the cache probes and the preflight's
-    outcome-free prompt lengths (fixture and dev wide prompts; no LLM ran on fixture v1)."""
+    outcome-free prompt lengths (fixture and dev wide prompts; no LLM ran on fixture v1). server_logs: the pilot jobs'
+    kept Ollama logs (ollama-<job>.log; default WORK/../logs, where m47_common.sh keeps them)."""
     import gzip
 
     root = root or project_root()
     rows = _rows(work, "pilot")
     models = sorted({r["model"] for r in rows})
     out: dict[str, Any] = {"models": {m: pilot_model_summary(rows, m) for m in models}}
+    out["truncation"] = pilot_truncation(work, rows, Path(server_logs) if server_logs else Path(work).parent / "logs")
     probes = {}
     for p in sorted((Path(work) / "pilot").glob("cache_probe_*.json")):
         b = json.loads(p.read_text())
@@ -744,7 +783,7 @@ def pilot_summary(work: Path, root: Path | None = None, cache_path: Path | None 
     return out
 
 
-def write_pilot(root: Path, work: Path, out: Path) -> dict[str, Any]:
+def write_pilot(root: Path, work: Path, out: Path, server_logs: Path | None = None) -> dict[str, Any]:
     started = git_state(root)
     blob = {"git_sha": git_sha(root), **run_provenance(root=root, started=started),
             "timestamp": datetime.now(timezone.utc).isoformat(), "command": command_line(),
@@ -753,7 +792,7 @@ def write_pilot(root: Path, work: Path, out: Path) -> dict[str, Any]:
             "does_not_show": ["any fixture v1 outcome: no LLM call touched fixture v1; the fixture enters only through the "
                               "preflight's retrieval-only prompt lengths",
                               "template-blind behaviour: the dev corpora share the fixture's 34 multi-step templates"],
-            **pilot_summary(work, root)}
+            **pilot_summary(work, root, server_logs=server_logs)}
     blob = scrub(blob, root=root)
     out.write_text(json.dumps(blob, indent=1) + "\n")
     return blob
@@ -792,7 +831,10 @@ def scored_answer(row: dict, chunks: Sequence[dict]) -> dict[str, Any]:
     raw = ans["raw"]
     if not raw.strip():
         return {"failed": "empty_reply", "class": "model"}
-    if call.get("truncated_prompt") or call.get("done_reason") == "length":
+    # a truncated call (failure taxonomy): a prompt the server cut, or a context that filled, on any call of the
+    # episode; or an answer call that ended at its length limit
+    cut = any(c.get("truncated_prompt") or c.get("context_filled") for c in row["calls"])
+    if cut or call.get("done_reason") == "length":
         return {"failed": "truncated_call", "class": "model"}
     info = cited_answer(raw, shown)
     out = {"failed": None, "citations": info["citations"], "abstained": info["abstained"], "uncited": info["uncited"],
@@ -1661,6 +1703,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--pilot-summary", action="store_true", help="the pilot summary from --work's dev trajectories")
     ap.add_argument("--freeze-check", choices=("F1", "F2"), help="exit 1 unless HEAD satisfies that freeze")
     ap.add_argument("--work", type=Path, default=None)
+    ap.add_argument("--server-logs", type=Path, default=None, help="--pilot-summary: the pilot jobs' kept Ollama logs")
     ap.add_argument("--corpora-dir", type=Path, default=None)
     ap.add_argument("--pack", default=None, help="comma-separated stages: collect --work's trajectories into the sidecars")
     ap.add_argument("--export", default=None, help="comma-separated complete groups, e.g. P0:qwen3.5:27b (sanity sets always)")
@@ -1700,7 +1743,7 @@ def main(argv: list[str] | None = None) -> int:
         return 1 if probs else 0
     if args.pilot_summary:
         out = Path(args.out) if args.out else root / PILOT_FILE
-        blob = write_pilot(root, args.work, out)
+        blob = write_pilot(root, args.work, out, args.server_logs)
         print(json.dumps({k: blob[k] for k in ("context", "format_rule", "job_sizing", "token_method")}, indent=1))
         print(json.dumps(blob.get("gemma_think_rule"), indent=1))
         return 0

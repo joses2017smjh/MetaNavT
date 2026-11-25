@@ -222,14 +222,83 @@ def test_pilot_summary_reads_the_rules_off_the_trajectories(env, tmp_path):
             for q in MS[:3]:
                 row = run.run_episode(arm, q, proxy=run.SearchProxy(index), clusters=clusters,
                                       client=run.MeteredClient(model, trial=1, think=False, post=FakeOllama(grader="nope")))
-                row.update(stage="pilot", model=model, corpus="v0201", trial=1, gpu="cpu")
+                row.update(stage="pilot", model=model, corpus="v0201", trial=1, gpu="cpu", job=f"j-{model[:4]}")
+                for c in row["calls"]:
+                    c["truncated_prompt"] = True  # what the detector of ef7a587 wrote on every call
                 run.append_row(run.shard_file(tmp_path, "pilot", model, "v0201", arm, 1, "all"), row)
+    logs = tmp_path / "logs"
+    logs.mkdir()
+    (logs / "ollama-j-qwen.log").write_text(f"{LOG_RELEASE}\n{LOG_RELEASE}\n")
+    (logs / "ollama-j-gemm.log").write_text(f"{LOG_RELEASE}\n{LOG_CUT_INPUT}\n")
+    (tmp_path / "segments").mkdir()
+    (tmp_path / "segments" / "pilot-q.json").write_text(json.dumps({"job": "j-qwen", "context_length_env": "32768"}))
     cache = tmp_path / "cache.json.gz"
     cache.write_bytes(gzip.compress(json.dumps({"corpora": {"fixture": {"wide_prompt_chars": {"q1": {"single-shot-wide": 30000}}},
                                                             "v0201": {"wide_prompt_chars": {"q1": {"deep-research": 1000}}}}}).encode()))
-    s = al.pilot_summary(tmp_path, ROOT, cache)
+    s = al.pilot_summary(tmp_path, ROOT, cache, server_logs=logs)
     q = s["models"]["qwen3.5:27b"]
     assert q["episodes"] == 18 and q["grader"]["unparsed_rate"] == 1.0 and q["grader"]["calls"] == 3
     assert s["format_rule"]["triggered_nodes"] == []  # fewer than 20 grader calls: no trigger
     assert s["context"]["L"] == 30000 and s["context"]["context_length"] in al.CONTEXTS
     assert not s["gemma_think_rule"]["think_false_kept"]  # 3 grader calls < 40 and every reply unparsed
+    t = s["truncation"]["by_job"]
+    assert t["j-qwen"]["flagged_in_rows"] == t["j-qwen"]["calls"] > 0  # the stored flags are not the count
+    assert t["j-qwen"]["server_log_truncations"] == 0 and t["j-qwen"]["context_filled_calls"] == 0
+    assert t["j-gemm"]["server_log_truncations"] == 1 and t["j-gemm"]["context_filled_calls"] is None  # no segment
+    assert s["truncation"]["jobs_with_a_truncation"] is None  # a context is unknown: not computed
+    (tmp_path / "segments" / "pilot-g.json").write_text(json.dumps({"job": "j-gemm", "context_length_env": "32768"}))
+    assert al.pilot_summary(tmp_path, ROOT, cache, server_logs=logs)["truncation"]["jobs_with_a_truncation"] == ["j-gemm"]
+
+
+# Captured from Ollama 0.40.16 server logs (the 2026 store): llama-server's release line, printed on EVERY request;
+# Ollama's own warning when it cuts an input to the context (llama-server then reports `truncated = 0` for that
+# task); and llama-server's release line when generation filled the context.
+LOG_RELEASE = "slot      release: id  0 | task 0 | stop processing: n_tokens = 923, truncated = 0"
+LOG_CUT_INPUT = ('time=2026-11-25T10:57:24.429-08:00 level=WARN source=llama_server.go:344 msg="truncating input prompt" '
+                 "limit=16386 prompt=54353 keep=4 new=16386")
+LOG_CONTEXT_FULL = "slot      release: id  0 | task 5320 | stop processing: n_tokens = 16383, truncated = 1"
+
+
+def test_the_truncation_rule_reads_the_reported_value_not_the_word():
+    """A bare "truncat" match flagged every call of the pilot (each request's release line says `truncated = 0`)."""
+    assert not al.TRUNCATION_RE.search(LOG_RELEASE)
+    assert al.TRUNCATION_RE.search(LOG_CUT_INPUT) and al.TRUNCATION_RE.search(LOG_CONTEXT_FULL)
+
+
+def _logging_post(log: Path, lines: list[str], prompt_eval_count: int = 900, eval_count: int = 20):
+    def post(route, body):
+        with open(log, "a") as f:
+            f.write("".join(line + "\n" for line in lines))
+        return {"response": "An answer", "prompt_eval_count": prompt_eval_count, "eval_count": eval_count, "done_reason": "stop"}
+    return post
+
+
+def test_a_call_is_flagged_only_by_a_real_truncation(tmp_path):
+    log = tmp_path / "ollama.log"
+    log.write_text(LOG_RELEASE + "\n")  # written before the client starts: never read
+    client = run.MeteredClient("qwen3.5:27b", trial=1, think=False, server_log=str(log), context_length=16384,
+                               post=_logging_post(log, [LOG_RELEASE]))
+    client.call("p", role="answer", template="answer.build_prompt", ref={})
+    assert client.records[-1]["truncated_prompt"] is False and client.records[-1]["context_filled"] is False
+    client.post = _logging_post(log, [LOG_CUT_INPUT, LOG_RELEASE], prompt_eval_count=16386, eval_count=1)
+    client.call("p", role="grader", template="grader.v1", ref={})
+    assert client.records[-1]["truncated_prompt"] is True and client.records[-1]["context_filled"] is True
+    # the context filled during generation; its release line may reach the log after the reply, so the call's own
+    # counts flag it whatever the log shows
+    client.post = _logging_post(log, [], prompt_eval_count=1037, eval_count=15346)
+    client.call("p", role="answer", template="answer.build_prompt", ref={})
+    assert client.records[-1]["truncated_prompt"] is False and client.records[-1]["context_filled"] is True
+    with open(log, "a") as f:
+        f.write(LOG_CONTEXT_FULL + "\n")
+    assert run._count_truncations(str(log)) == 2  # the whole-log count, per job
+
+
+def test_a_truncated_call_anywhere_in_the_episode_fails_it():
+    chunks = [{"id": "c0", "path": "configs/run_340.yaml", "text": "lr: 0.0003", "start": 0, "end": 10}]
+    answer = {"role": "answer", "done_reason": "stop", "truncated_prompt": False, "context_filled": False}
+    row = {"failure": None, "answer": {"raw": "0.0003 [configs/run_340.yaml:0-10]", "shown": [0], "n": 1}, "calls": [answer]}
+    assert al.scored_answer(row, chunks)["failed"] is None
+    for flag in ("truncated_prompt", "context_filled"):
+        assert al.scored_answer({**row, "calls": [{"role": "grader", flag: True}, answer]}, chunks)["failed"] == "truncated_call"
+        assert al.scored_answer({**row, "calls": [{**answer, flag: True}]}, chunks)["failed"] == "truncated_call"
+    assert al.scored_answer({**row, "calls": [{**answer, "done_reason": "length"}]}, chunks)["failed"] == "truncated_call"

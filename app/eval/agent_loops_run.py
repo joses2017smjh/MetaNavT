@@ -9,7 +9,8 @@ and the shard runner (app/eval/agent_loops.py holds the protocol's constants and
 Every LLM call of every arm goes through MeteredClient, which stores the role, the prompt's template id, a reference
 from which the CPU check rebuilds the prompt (question, chunk ids, queries) and its sha256, the raw reply, the
 server's token counts and durations, `done_reason`, the options sent, `think`, any error with its class (the failure
-taxonomy of bench/prereg/agent_loops.md) and whether the server log reported a truncated prompt. Every search goes
+taxonomy of bench/prereg/agent_loops.md), whether the server log reported a truncated prompt (al.TRUNCATION_RE) and
+whether the call's prompt and output tokens filled the server's context. Every search goes
 through SearchProxy: a query string the preflight searched is served from the committed search cache (identical chunk
 ids on any GPU); any other query (written by an LLM) is searched in the job and kept in a cache inside the job. The
 proxy builds fresh hits on every call, because prefer_current rewrites `hit.rank` in place.
@@ -205,8 +206,12 @@ class JobStop(RuntimeError):
 class MeteredClient:
     def __init__(self, model: str, *, trial: int, think: bool | None, base_url: str | None = None,
                  reasoning_on_branch: bool = False, timeout: float = al.CLIENT_TIMEOUT_S, server_log: str | None = None,
-                 post: Callable[[str, dict], dict] | None = None, keep_alive: str = "60m"):
+                 post: Callable[[str, dict], dict] | None = None, keep_alive: str = "60m", context_length: int | None = None):
         self.model, self.trial, self.think = model, trial, think
+        # the server's context (the job's OLLAMA_CONTEXT_LENGTH): a call whose prompt and output tokens reach it filled
+        # the context, which its own counts show whenever the server writes its log line
+        env_ctx = int(os.environ.get("OLLAMA_CONTEXT_LENGTH") or 0) or None
+        self.context_length = context_length if context_length is not None else env_ctx
         self.base_url = (base_url or os.environ.get("OLLAMA_BASE_URL", "http://localhost:11434")).rstrip("/")
         self.reasoning_on_branch = reasoning_on_branch
         self.timeout, self.server_log, self.post, self.keep_alive = timeout, server_log, post, keep_alive
@@ -273,7 +278,7 @@ class MeteredClient:
             if cls == "infrastructure" and re.search(r"out of memory", log, re.I):
                 kind = "cuda_oom"
             rec["error"] = {"class": cls, "kind": kind, "message": f"{type(e).__name__}: {e}"[:400]}
-            rec["truncated_prompt"] = bool(re.search(r"truncat", log, re.I))
+            rec["truncated_prompt"] = bool(al.TRUNCATION_RE.search(log))
             self.records.append(rec)
             self.errors_in_a_row += 1
             raise CallError(cls, kind, rec["error"]["message"]) from e
@@ -286,7 +291,9 @@ class MeteredClient:
             "durations_ns": {k: payload.get(k) for k in ("total_duration", "load_duration", "prompt_eval_duration", "eval_duration")},
             "cache_fields": {k: v for k, v in payload.items() if "cache" in k.lower()},
         })
-        rec["truncated_prompt"] = bool(re.search(r"truncat", self._new_log(), re.I))
+        rec["truncated_prompt"] = bool(al.TRUNCATION_RE.search(self._new_log()))
+        pe, ec = rec["prompt_eval_count"], rec["eval_count"]
+        rec["context_filled"] = bool(self.context_length and pe is not None and ec is not None and pe + ec >= self.context_length - 1)
         rec["capped"] = rec["done_reason"] == "length"
         self.records.append(rec)
         self.errors_in_a_row = 0
@@ -587,7 +594,7 @@ def run_job(args) -> int:
 def _count_truncations(server_log: str | None) -> int | None:
     if not server_log or not os.path.exists(server_log):
         return None
-    return sum(1 for line in open(server_log, errors="replace") if re.search(r"truncat", line, re.I))
+    return sum(1 for line in open(server_log, errors="replace") if al.TRUNCATION_RE.search(line))
 
 
 # ---- the preflight (retrieval only, no LLM) ----------------------------------------------------------------------------
