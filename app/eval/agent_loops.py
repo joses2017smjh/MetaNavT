@@ -1580,13 +1580,18 @@ def compute(root: Path, judge_files: Sequence[Path], run_log: dict) -> dict[str,
 
 def export(root: Path, groups: Sequence[str]) -> dict[str, Any]:
     """Write the judge's input sets for the complete (stage, model) `groups` ("P0:qwen3.5:27b") and the sanity sets,
-    from the committed sidecars. An exported file is never rewritten: an existing file must come out byte-identical."""
+    from the committed sidecars. An exported file is never rewritten: an existing file must come out byte-identical.
+    With no group, only the sanity sets (built from the gold file alone) are written, so the judge's first segment
+    (both gates) can run before any fixture episode exists."""
     from app.eval.agent_loops_run import corpus_gold
 
-    rows_all, chunks = load_sidecars(root)
+    wanted = [tuple(g.split(":", 1)) for g in groups]
+    if not wanted and not (root / TRAJECTORIES).exists():
+        rows_all, chunks = [], {}
+    else:
+        rows_all, chunks = load_sidecars(root)
     rows = last_attempts(rows_all)
     gold_by_corpus = {c: {q.id: q for q in corpus_gold(c, root)} for c in sorted({r["corpus"] for r in rows})}
-    wanted = [tuple(g.split(":", 1)) for g in groups]
     order = [(s, m) for s in STAGE_ORDER for m in MODEL_ORDER]
     last = max(order.index(w) for w in wanted) if wanted else -1
     upto = [r for r in rows if (r["stage"], r["model"]) in order[: last + 1]]

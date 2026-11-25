@@ -289,3 +289,15 @@ def test_the_reasoning_on_branch_is_labelled_and_its_undeclared_rows_not_run(bra
     assert block["simple_factual"]["status"] == "not run" and block["multi_step"]["success_pass1"]["mean"] == 0.4
     sentence = {r["config"]: r["sentence"] for r in out["reading"]}["deep-research+llm@gemma4:26b-think"]
     assert "harm to simple lookups not measured" in sentence and "no harm" not in sentence
+
+
+def test_the_sanity_sets_export_before_any_episode_exists(tmp_path):
+    for rel in ("bench/corpus", "bench/gold", "bench/prereg"):
+        (tmp_path / rel).parent.mkdir(parents=True, exist_ok=True)
+        os.symlink(ROOT / rel, tmp_path / rel)
+    out = al.export(tmp_path, [])
+    assert sorted(out["written"]) == sorted(f"sanity_{n}.jsonl" for n in al.SANITY_SETS)
+    assert [p.name for p in al.judge_answer_files(tmp_path)] == [f"sanity_{n}.jsonl" for n in al.SANITY_SETS]
+    assert sorted(al.export(tmp_path, [])["unchanged"]) == sorted(out["written"])  # never rewritten
+    with pytest.raises(FileNotFoundError):  # a group needs the sidecars
+        al.export(tmp_path, ["P0:qwen3.5:27b"])
