@@ -52,7 +52,7 @@ import numpy as np
 
 from app.agent import llm_nodes
 from app.agent.deep_research import DeepResearchAgent, expand_queries
-from app.agent.generate import OllamaGenerator, sources_block
+from app.agent.generate import OllamaGenerator, sources_block, strip_citations
 from app.agent.retrieval_loop import RetrievalAgent
 from app.eval.gold import GoldQuestion, load_gold
 from app.eval.harness import _paths_from_hits, _retrieve, project_root
@@ -63,7 +63,8 @@ from app.eval.llm_eval import DEFAULT_CONFIG, TOP_N
 from app.eval.provenance import command_line, git_sha, git_state, run_provenance, scrub
 from app.eval.report import verdict as verdict_word
 from app.eval.rerank_arms import split_questions
-from app.eval.stats import DEFAULT_N_BOOT, DEFAULT_SEED, RNG_NAME, mean_ci, resample_indices
+from app.eval.agent_injection import pass_hat_k
+from app.eval.stats import DEFAULT_N_BOOT, DEFAULT_SEED, RNG_NAME, mean_ci, paired_delta_ci, resample_indices
 from app.graph.staleness import cluster_versions, prefer_current
 from app.rl.results import gold_form
 from app.rl.reward import normalise
@@ -758,6 +759,861 @@ def write_pilot(root: Path, work: Path, out: Path) -> dict[str, Any]:
     return blob
 
 
+# ---- the export to the judge (app/eval/judge_stored.py JSONL) -----------------------------------------------------
+ANSWERS_DIR = "bench/results/agent_loops_answers"
+SANITY_SETS = ("verbatim", "truncated", "donor", "over_inclusion")
+STAGE_ORDER = ("P0", "P1", "P2")
+MODEL_ORDER = ("qwen3.5:27b", "gemma4:26b", "qwen3.5:122b")
+
+
+def slug(model: str) -> str:
+    return model.replace(":", "-")
+
+
+def export_id(corpus: str, qid: str) -> str:
+    return qid if corpus == "fixture" else f"{corpus}/{qid}"
+
+
+def scored_answer(row: dict, chunks: Sequence[dict]) -> dict[str, Any]:
+    """M47's rules on one episode's raw answer reply (the scored text): whether it failed, and its valid citations
+    against the context the answer call was shown (cited_answer). chunks: the corpus's chunk table."""
+    from app.agent.generate import cited_answer
+    from app.retrieval.types import Chunk, RetrievalHit
+
+    fail = row.get("failure")
+    if fail:
+        return {"failed": fail["kind"], "class": fail["class"]}
+    ans = row["answer"]
+    calls = [c for c in row["calls"] if c["role"] == "answer"]
+    call = calls[-1] if calls else {}
+    shown = [RetrievalHit(chunk=Chunk(chunk_id=chunks[i]["id"], path=chunks[i]["path"], text=chunks[i]["text"],
+                                      start_byte=chunks[i]["start"], end_byte=chunks[i]["end"]), score=0.0, rank=k + 1)
+             for k, i in enumerate(ans["shown"])]
+    raw = ans["raw"]
+    if not raw.strip():
+        return {"failed": "empty_reply", "class": "model"}
+    if call.get("truncated_prompt") or call.get("done_reason") == "length":
+        return {"failed": "truncated_call", "class": "model"}
+    info = cited_answer(raw, shown)
+    out = {"failed": None, "citations": info["citations"], "abstained": info["abstained"], "uncited": info["uncited"],
+           "cited_paths": list(dict.fromkeys(c["path"] for c in info["citations"])),
+           "shown_paths": list(dict.fromkeys(h.chunk.path for h in shown)), "judged_text": strip_citations(raw)}
+    if info["uncited"]:
+        out.update(failed="uncited_answer", **{"class": "model"})
+    return out
+
+
+def export_plan(rows: Sequence[dict]) -> list[tuple[str, str, str, int, str]]:
+    """The fixed export order: stage, then multi-step before the other non-simple sets, then model, trial, arm."""
+    keys = sorted({(r["stage"], r["model"], r["arm"], r["trial"]) for r in rows},
+                  key=lambda k: (STAGE_ORDER.index(k[0]), MODEL_ORDER.index(k[1]), k[3], ARMS.index(k[2])))
+    plan = []
+    for stage in STAGE_ORDER:
+        for part in ("ms", "other"):
+            plan += [(s, m, a, t, part) for s, m, a, t in keys if s == stage]
+    return plan
+
+
+def _jsonl(rows: Sequence[dict]) -> str:
+    return "".join(json.dumps(r, ensure_ascii=False, sort_keys=True) + "\n" for r in rows)
+
+
+def sanity_files(root: Path) -> dict[str, str]:
+    """Gate 2's constructed answer sets as JSONL text (ids unique per set; cited paths = the question's relevant
+    paths, so none is uncited)."""
+    gold = load_gold(root / "bench" / "gold" / "questions.jsonl")
+    by_id = {q.id: q for q in gold}
+    sets = sanity_sets(gold)["sets"]
+    out = {}
+    for name in SANITY_SETS:
+        rows = [{"id": r["id"], "category": by_id[r["id"]].category, "question": by_id[r["id"]].question, "gold": by_id[r["id"]].answer,
+                 "answer": r["answer"], "cited_paths": list(by_id[r["id"]].relevant_paths)} for r in sets[name]]
+        out[f"sanity_{name}.jsonl"] = _jsonl(rows)
+    return out
+
+
+def export_sets(rows: Sequence[dict], chunk_tables: dict[str, list[dict]], gold_by_corpus: dict[str, dict[str, GoldQuestion]]
+                ) -> tuple[dict[str, str], dict[str, Any]]:
+    """(file name -> JSONL text, the mapping). Only rows whose success needs the judge are exported: non-simple
+    questions, not failed by M47's rules, with at least one valid citation; the answer is the raw reply (judge_stored
+    strips the citations), cited_paths the paths of cited_answer's valid citations on the shown context. Deduplication
+    key (export id, strip_citations(raw)); first exported wins in export_plan's order; a later set dedupes only against
+    earlier sets. mapping[(stage, model, arm, trial, export id)] = (file, export id) of the row that carries the verdict,
+    or the reason no verdict is needed."""
+    by_key: dict[tuple, list[dict]] = {}
+    for r in rows:
+        by_key.setdefault((r["stage"], r["model"], r["arm"], r["trial"]), []).append(r)
+    seen: dict[tuple[str, str], str] = {}
+    files: dict[str, str] = {}
+    mapping: dict[str, Any] = {}
+    groups: Counter = Counter()
+    for stage, model, arm, trial, part in export_plan(rows):
+        name = f"{stage}_{slug(model)}_{arm}_t{trial}_{part}.jsonl"
+        out = []
+        for r in sorted(by_key[(stage, model, arm, trial)], key=lambda x: (x["corpus"], x["id"])):
+            q = gold_by_corpus[r["corpus"]][r["id"]]
+            if q.category == SIMPLE or (part == "ms") != (q.category in MULTI_STEP):
+                continue
+            eid = export_id(r["corpus"], r["id"])
+            key = f"{stage}|{model}|{arm}|{trial}|{eid}"
+            s = scored_answer(r, chunk_tables[r["corpus"]])
+            if s["failed"]:
+                mapping[key] = {"verdict": None, "reason": s["failed"]}
+                continue
+            if not s["citations"]:  # an abstention alone: wrong by rule, no judge
+                mapping[key] = {"verdict": None, "reason": "abstention_only"}
+                continue
+            dkey = (eid, s["judged_text"])
+            groups[dkey] += 1
+            if dkey in seen:
+                mapping[key] = {"verdict": seen[dkey], "reason": "deduplicated"}
+                continue
+            seen[dkey] = name
+            mapping[key] = {"verdict": name, "reason": "exported"}
+            out.append({"id": eid, "category": q.category, "question": q.question, "gold": q.answer, "answer": r["answer"]["raw"],
+                        "cited_paths": s["cited_paths"], "retrieved_paths": s["shown_paths"]})
+        if out:
+            files[name] = _jsonl(out)
+    return files, {"mapping": mapping, "group_sizes": Counter(groups.values())}
+
+
+# ---- labels: the bar's rule on one episode ----------------------------------------------------------------------
+LABEL_SCORE = {"correct": 1.0, "partial": 0.5, "wrong": 0.0}
+
+
+def episode_label(q: GoldQuestion, s: dict, verdict: str | None, rule: str) -> dict[str, Any]:
+    """success (1 correct, else 0), the 1/0.5/0 score and where the label came from, under `rule`: bar (bounded exact
+    match on simple_factual, the judge elsewhere), em_bounded, or judge_with_em_on_single_value (E rows). A failed
+    episode, an abstention alone and a missing verdict are distinguished; only a missing verdict is not a label."""
+    if s["failed"]:
+        return {"success": 0, "score": 0.0, "label": "wrong", "by": f"failure:{s['failed']}"}
+    em = exact_match_label(s["judged_text"], q.answer, bounded=True)
+    use_em = q.category == SIMPLE or rule == "em_bounded" or (
+        rule == "judge_with_em_on_single_value" and q.category in MULTI_STEP and gold_form(q.answer) == "single_value")
+    if use_em:
+        return {"success": int(em == "correct"), "score": LABEL_SCORE[em], "label": em, "by": "exact_match_bounded"}
+    if not s["citations"]:
+        return {"success": 0, "score": 0.0, "label": "wrong", "by": "rule:abstention_only"}
+    if verdict is None:
+        return {"success": None, "score": None, "label": None, "by": "missing_verdict"}
+    return {"success": int(verdict == "correct"), "score": LABEL_SCORE.get(verdict, 0.5), "label": verdict, "by": "judge"}
+
+
+def load_verdicts(judge_files: Sequence[Path], root: Path) -> tuple[dict[tuple[str, str], str], list[dict]]:
+    """{(answers file name, id): correctness label} from judge_stored files, and each file's gate block."""
+    verdicts: dict[tuple[str, str], str] = {}
+    info = []
+    for path in judge_files:
+        blob = json.loads(Path(path).read_text())
+        info.append({"file": str(Path(path).name), "judge": blob["judge"].get("model"), "status": blob.get("status"),
+                     "gate": {k: (blob.get("gate") or {}).get(k) for k in ("kappa", "interval", "n", "complete", "passes")},
+                     "segments": len(blob.get("segments") or [])})
+        for aset in blob.get("answer_sets", []):
+            name = Path(aset["file"]).name
+            for r in aset["rows"]:
+                label = (r.get("correctness") or {}).get("label")
+                if label is not None and (name, r["id"]) not in verdicts:
+                    verdicts[(name, r["id"])] = label
+    return verdicts, info
+
+
+def gate2(verdicts: dict[tuple[str, str], str], root: Path) -> dict[str, Any]:
+    """The model-free sanity gate: binary kappa of the judge's correct / not correct against the constructed labels
+    (gold verbatim correct; truncated gold and the donor gold not correct) >= KAPPA_GATE, and at most
+    floor(n_truncated / 10) truncated golds labelled correct. Also the 3-class kappa (verbatim correct, truncated
+    partial, donor wrong), each set's label rates and the over-inclusion set's rate labelled correct."""
+    from app.eval.jury import KAPPA_GATE, cohens_kappa
+    from app.eval.llm_eval import kappa_interval
+
+    gold = load_gold(root / "bench" / "gold" / "questions.jsonl")
+    sets = sanity_sets(gold)["sets"]
+    constructed = {"verbatim": ("correct", "correct"), "truncated": ("not correct", "partial"), "donor": ("not correct", "wrong")}
+    pairs, pairs3, ids, missing = [], [], [], 0
+    rates: dict[str, Any] = {}
+    for name in SANITY_SETS:
+        labels = [verdicts.get((f"sanity_{name}.jsonl", r["id"])) for r in sets[name]]
+        missing += sum(1 for x in labels if x is None) if name != "over_inclusion" else 0
+        rates[name] = {"n": len(labels), "labelled": dict(Counter(x for x in labels if x))}
+        if name in constructed:
+            for r, x in zip(sets[name], labels):
+                if x is None:
+                    continue
+                pairs.append((constructed[name][0], "correct" if x == "correct" else "not correct"))
+                pairs3.append((constructed[name][1], x))
+                ids.append(r["id"])
+    n_trunc = len(sets["truncated"])
+    trunc_correct = rates["truncated"]["labelled"].get("correct", 0)
+    k = cohens_kappa([a for a, _ in pairs], [b for _, b in pairs]) if pairs else 0.0
+    oi = rates["over_inclusion"]
+    return {"kappa_binary": round(k, 4), "interval": kappa_interval(pairs, ids) if pairs else None, "n": len(pairs),
+            "kappa_3class": round(cohens_kappa([a for a, _ in pairs3], [b for _, b in pairs3]), 4) if pairs3 else None,
+            "truncated_labelled_correct": trunc_correct, "truncated_correct_allowed": n_trunc // 10, "n_truncated": n_trunc,
+            "complete": missing == 0 and bool(pairs), "missing": missing, "set_rates": rates,
+            "over_inclusion_rate_correct": _rate(oi["labelled"].get("correct", 0), sum(oi["labelled"].values())),
+            "passes": missing == 0 and bool(pairs) and k >= KAPPA_GATE and trunc_correct <= n_trunc // 10}
+
+
+# ---- per-question success tables --------------------------------------------------------------------------------------
+def question_key(stage: str, corpus: str, qid: str, templates: dict[str, dict[str, str]]) -> str:
+    return templates[corpus][qid] if stage == "P1" else qid
+
+
+def success_tables(labelled: Sequence[dict], templates: dict[str, dict[str, str]]) -> dict[tuple, dict[str, dict[tuple, int | None]]]:
+    """{(stage, model, arm, rule): {question key: {(corpus, trial): success}}}."""
+    out: dict[tuple, dict[str, dict[tuple, int | None]]] = {}
+    for e in labelled:
+        for rule, lab in e["labels"].items():
+            key = (e["stage"], e["model"], e["arm"], rule)
+            qk = question_key(e["stage"], e["corpus"], e["id"], templates)
+            out.setdefault(key, {}).setdefault(qk, {})[(e["corpus"], e["trial"])] = lab["success"]
+    return out
+
+
+def _pop_keys(population: str, stage: str, gold: Sequence[GoldQuestion], templates: dict[str, dict[str, str]]) -> list[str]:
+    if population == P1_POPULATION:
+        return sorted({t for corpus in templates for t in templates[corpus].values()})
+    if population == SF_POPULATION:
+        return [q.id for q in gold if q.category == SIMPLE]
+    if population == FALLBACK_POPULATION:
+        return [q.id for q in gold if q.category in MULTI_STEP and gold_form(q.answer) == "single_value"]
+    return [q.id for q in gold if q.category in MULTI_STEP]
+
+
+def _cells(stage: str, templates: dict[str, dict[str, str]], trials: Sequence[int]) -> list[tuple]:
+    corpora = sorted(templates) if stage == "P1" else ["fixture"]
+    return [(c, t) for c in corpora for t in trials]
+
+
+def per_question(table: dict[str, dict[tuple, int | None]], keys: Sequence[str], cells: Sequence[tuple], statistic: str
+                 ) -> tuple[list[float] | None, list[str]]:
+    """Per-question pass^1 (mean success over the cells) or pass^5 (all five sampled trials succeed), or None with the
+    missing (question, cell) ids. A missing cell is never imputed."""
+    missing = [f"{k}@{c[0]}/t{c[1]}" for k in keys for c in cells if (table.get(k) or {}).get(c) is None]
+    if missing:
+        return None, missing
+    vals = []
+    for k in keys:
+        xs = [table[k][c] for c in cells]
+        if statistic == "pass^1":
+            vals.append(sum(xs) / len(xs))
+        else:
+            n, c = len(xs), sum(xs)
+            vals.append(pass_hat_k(c, n, int(statistic.split("^")[1])))
+    return vals, []
+
+
+
+
+# ---- verdicts -------------------------------------------------------------------------------------------------------
+def compute_verdict(spec: dict, tables: dict, ctx: dict) -> dict[str, Any]:
+    """One declared verdict: the paired percentile bootstrap over the population's questions (P1: templates), the
+    stored word from the raw bounds, and beside it the sign counts, the structural ties, the exact sign-flip p and the
+    truncation / node_capped / infrastructure re-run counts of both arms."""
+    row = {**{k: spec[k] for k in ("id", "stage", "config", "reference", "model", "population", "metric", "statistic", "label_rule", "role", "label")}}
+    stage, model = spec["stage"], spec["model"]
+    rule = "bar" if spec["label_rule"] in ("bar", "bar_rule_neutralised") else spec["label_rule"]
+    if ctx["bar_label_rule"] == FALLBACK_LABEL_RULE and rule == "bar":
+        rule = FALLBACK_LABEL_RULE
+    if stage in ctx["not_run"]:
+        return {**row, "status": "not run", "reason": ctx["not_run"][stage]}
+    if model in ctx.get("not_run_models", {}):
+        return {**row, "status": "not run", "reason": ctx["not_run_models"][model]}
+    if rule == "judge_with_em_on_single_value" and ctx["bar_label_rule"] == FALLBACK_LABEL_RULE:
+        return {**row, "status": "not computed", "reason": "the judge failed its gates: no judge label to replace"}
+    ta = tables.get((stage, model, spec["arm"], rule))
+    tb = tables.get((stage, model, spec["reference_arm"], rule))
+    keys = _pop_keys(spec["population"], stage, ctx["gold"], ctx["templates"])
+    trials = ctx["trials"][stage]
+    cells = _cells(stage, ctx["templates"], trials)
+    statistic = spec["statistic"]
+    if statistic == "pass^5" and len(trials) < 5:
+        return {**row, "status": "not computed", "reason": f"pass^5 needs five sampled trials; {len(trials)} ran"}
+    if ta is None or tb is None:
+        return {**row, "status": "incomplete", "reason": "incomplete: not computed", "missing": ["no episodes of " + (spec["config"] if ta is None else spec["reference"])]}
+    if spec["label_rule"] == "bar_rule_neutralised":
+        ta = {k: dict(v) for k, v in ta.items()}
+        authored = ctx["rule_authored"].get((stage, model, spec["arm"]), set())
+        n_neutral = 0
+        for k in keys:
+            for c in cells:
+                if (k, c) in authored and (tb.get(k) or {}).get(c) is not None:
+                    ta.setdefault(k, {})[c] = tb[k][c]
+                    n_neutral += 1
+        row["neutralised_share"] = _rate(n_neutral, len(keys) * len(cells))
+    a, miss_a = per_question(ta, keys, cells, statistic)
+    b, miss_b = per_question(tb, keys, cells, statistic)
+    if a is None or b is None:
+        return {**row, "status": "incomplete", "reason": "incomplete: not computed", "missing": sorted(set(miss_a + miss_b))[:50],
+                "n_missing": len(set(miss_a + miss_b))}
+    idx = resample_indices(len(keys))
+    delta, lo, hi = paired_delta_ci(a, b, idx)
+    d = np.asarray(a) - np.asarray(b)
+    units = len(cells) if statistic == "pass^1" else 1
+    ties = ctx["structural_ties"].get((stage, model, spec["arm"], spec["reference_arm"]), set())
+    counts = ctx["arm_counts"]
+    row.update({
+        "status": "computed", "n": len(keys), "trials": list(trials), "a": _r(float(np.mean(a))), "b": _r(float(np.mean(b))),
+        "delta": _r(delta), "lo": _r(lo), "hi": _r(hi), "word": interval_word(lo, hi),
+        "raw_bounds": {"lo": float(lo), "hi": float(hi)},
+        "per_question_deltas": {"positive": int((d > 1e-12).sum()), "negative": int((d < -1e-12).sum()), "zero": int((abs(d) <= 1e-12).sum())},
+        "structural_ties": sum(1 for k in keys if k in ties),
+        "sign_flip_p": _r(sign_flip_p(d, units), 6),
+        "arms": {spec["arm"]: counts.get((stage, model, spec["arm"]), {}), spec["reference_arm"]: counts.get((stage, model, spec["reference_arm"]), {})},
+    })
+    if (row["sign_flip_p"] <= SIM_ALPHA) != (row["word"] != "covers zero") and spec["id"] in ("V0", "R0"):
+        row["interval_and_sign_flip_disagree"] = True
+    return row
+
+
+def _iv(v: dict) -> str:
+    return f"{v['delta']:+.3f} [{v['lo']:+.3f}, {v['hi']:+.3f}]"
+
+
+def reading_sentences(verdicts: dict[str, dict], costs: dict) -> list[dict[str, str]]:
+    """The declared reading rules (first match wins), for the LLM-policy arms only, with the harm clause. Each
+    sentence names which of its inputs is the primary and which are exploratory."""
+    out = []
+    margin, harm = MARGINS["equivalence"], MARGINS["harm"]
+
+    def by(cfg: str, ref_arm: str, pop: str, stat: str = "pass^1", rule: str = "bar") -> dict | None:
+        for v in verdicts.values():
+            if v["config"] == cfg and v["reference"].split("@")[0] == ref_arm and v["population"] == pop and v["statistic"] == stat \
+                    and v["label_rule"] == rule and v.get("status") == "computed":
+                return v
+        return None
+
+    for model in MODEL_ORDER:
+        for arm in LLM_POLICY_ARMS:
+            cfg = f"{arm}@{model}"
+            ms = next((v["population"] for v in verdicts.values() if v["config"] == cfg and v["label_rule"] == "bar"
+                       and v["population"] != SF_POPULATION and v["stage"] != "P1"), BAR_POPULATION)
+            ap = by(cfg, PARENT, ms)
+            ac = by(cfg, "single-shot-wide", ms) if arm == "deep-research+llm" else None
+            cp = by(f"single-shot-wide@{model}", PARENT, ms) if arm == "deep-research+llm" else None
+            hv = by(cfg, PARENT, SF_POPULATION, rule="em_bounded")
+            if ap is None and ac is None:
+                continue
+            tok = costs.get(model, {})
+            mult_c = (tok.get(arm) or {}).get("tokens_ratio_to_control")
+            mult_p = (tok.get(arm) or {}).get("tokens_ratio_to_parent")
+            ids = [v["id"] for v in (ac, ap, cp, hv) if v]
+            roles = "; ".join(f"{v['id']}: {'the declared primary' if v['role'] == 'primary' else 'exploratory'}" for v in (ac, ap, cp, hv) if v)
+            s = None
+            if ac and ac["lo"] > 0:
+                s = (f"the loop's searching adds correctness that the same context budget from one search does not: Δ [{ac['lo']:+.3f}, {ac['hi']:+.3f}], "
+                     f"at x{mult_c} the tokens of single-shot-wide" + (f"; vs single-shot: {_iv(ap)}, {ap['word']}" if ap else ""))
+            elif ac and ac["hi"] < 0:
+                s = (f"the loop's searching costs correctness against one search with the same context budget: Δ [{ac['lo']:+.3f}, {ac['hi']:+.3f}]"
+                     + (f"; vs single-shot: {_iv(ap)}, {ap['word']}" if ap else ""))
+            elif ac and ap and cp and ap["lo"] > 0 and cp["lo"] > 0 and ac["hi"] < margin:
+                s = (f"the gain over single-shot is a context gain: one wider retrieval gets it with one call; any extra gain from the "
+                     f"loop's searching is below +{margin:.2f} at 95%")
+            elif ap and ap["lo"] > 0:
+                if arm == "deep-research+llm":
+                    s = (f"beats single-shot: Δ [{ap['lo']:+.3f}, {ap['hi']:+.3f}]; this design cannot separate searching from context"
+                         + (f" (vs single-shot-wide: Δ [{ac['lo']:+.3f}, {ac['hi']:+.3f}])" if ac else ""))
+                else:
+                    s = f"beats single-shot while showing at most single-shot's eight chunks: Δ [{ap['lo']:+.3f}, {ap['hi']:+.3f}], at x{mult_p} the tokens"
+            elif ap and ap["hi"] < 0:
+                s = f"costs correctness against single-shot as well as tokens: Δ [{ap['lo']:+.3f}, {ap['hi']:+.3f}]"
+            elif ap and ap["hi"] < margin:
+                s = (f"not worth its tokens on these questions: any gain over single-shot is below +{margin:.2f} at 95% "
+                     f"(Δ [{ap['lo']:+.3f}, {ap['hi']:+.3f}]), at x{mult_p} the tokens")
+            elif ap:
+                s = f"no difference detected at n = {ap['n']}: Δ [{ap['lo']:+.3f}, {ap['hi']:+.3f}] vs single-shot; a gain up to {ap['hi']:+.3f} is not excluded"
+            if s is None:
+                continue
+            if hv:
+                if hv["lo"] >= harm:
+                    s += f"; no harm to simple lookups beyond {harm:.2f} at 95%"
+                elif hv["hi"] < 0:
+                    s += f"; harms simple lookups: Δ [{hv['lo']:+.3f}, {hv['hi']:+.3f}]"
+                else:
+                    s += f"; harm to simple lookups not excluded: Δ [{hv['lo']:+.3f}, {hv['hi']:+.3f}]"
+            out.append({"config": cfg, "sentence": f"{cfg}: {s} ({roles})", "inputs": ids})
+    return out
+
+
+def replication_reading(fixture: dict | None, variants: dict | None) -> str | None:
+    if not fixture or not variants or fixture.get("status") != "computed" or variants.get("status") != "computed":
+        return None
+    fw, vw = fixture["word"], variants["word"]
+    if fw == vw == "above zero":
+        return "replicated: a win on fixture v1 and on the variant corpora"
+    if fw == vw == "below zero":
+        return "replicated: a loss on both"
+    if fw == vw == "covers zero":
+        return "consistent: no effect detected in either"
+    if "covers zero" in (fw, vw):
+        return f"not replicated: fixture {fw}, variants {vw}"
+    return f"contradicted: fixture {fw}, variants {vw}"
+
+
+# ---- the sidecars -----------------------------------------------------------------------------------------------------
+RESULTS_FILE = "bench/results/agent_loops.json"
+TRAJECTORIES = "bench/results/agent_loops.trajectories.jsonl.gz"
+CHUNKS = "bench/results/agent_loops.chunks.json.gz"
+
+
+def write_gz(path: Path, data: bytes) -> None:
+    import gzip
+
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with open(path, "wb") as f, gzip.GzipFile(fileobj=f, mode="wb", compresslevel=9, mtime=0, filename="") as gz:
+        gz.write(data)
+
+
+def read_gz(path: Path) -> bytes:
+    import gzip
+
+    return gzip.decompress(Path(path).read_bytes())
+
+
+def chunk_table(corpus: str, corpora_dir: Path | None, root: Path) -> list[dict]:
+    """Every chunk of a corpus in index order (the trajectories' integer chunk references), from the chunker alone."""
+    from app.eval.agent_loops_run import corpus_paths
+
+    files_root, _ = corpus_paths(corpus, corpora_dir, root)
+    index = build_index(files_root, embedder_name="hash", enable_rerank=False)
+    return [{"id": c.chunk_id, "path": c.path, "start": c.start_byte, "end": c.end_byte, "text": c.text,
+             "sha256": llm_nodes.sha256_text(c.text)} for c in index.chunks]
+
+
+def pack(work: Path, corpora_dir: Path | None, root: Path, stages: Sequence[str]) -> dict[str, Any]:
+    """Collect every trajectory line of `stages` (every attempt, in a fixed order) and the chunk tables of their
+    corpora into the two gzip sidecars (gzip mtime 0, level 9: a re-run is byte-identical)."""
+    lines: list[str] = []
+    for stage in stages:
+        for path in sorted((Path(work) / "trajectories" / stage).rglob("*.jsonl")):
+            lines += [ln for ln in path.read_text(encoding="utf-8").splitlines() if ln.strip()]
+    rows = [json.loads(ln) for ln in lines]
+    rows.sort(key=lambda r: (STAGE_ORDER.index(r["stage"]) if r["stage"] in STAGE_ORDER else 9, MODEL_ORDER.index(r["model"]),
+                             r["corpus"], ARMS.index(r["arm"]), r["trial"], r["id"], r["attempt"]))
+    write_gz(root / TRAJECTORIES, "".join(json.dumps(r, ensure_ascii=False, sort_keys=True) + "\n" for r in rows).encode())
+    corpora = sorted({r["corpus"] for r in rows})
+    tables = {c: chunk_table(c, corpora_dir, root) for c in corpora}
+    write_gz(root / CHUNKS, json.dumps(tables, sort_keys=True, ensure_ascii=False).encode())
+    segs = [json.loads(p.read_text()) for p in sorted((Path(work) / "segments").glob("*.json"))]
+    segs = [s for s in segs if s.get("stage") in stages]
+    old = json.loads((root / SEGMENTS).read_text()) if (root / SEGMENTS).exists() else []
+    keep = [s for s in old if s.get("stage") not in stages]
+    (root / SEGMENTS).write_text(json.dumps(scrub(keep + segs, root=root), indent=1, sort_keys=True) + "\n")
+    return {"rows": len(rows), "corpora": corpora, "segments": len(segs)}
+
+
+def load_sidecars(root: Path) -> tuple[list[dict], dict[str, list[dict]]]:
+    rows = [json.loads(ln) for ln in read_gz(root / TRAJECTORIES).decode("utf-8").splitlines() if ln.strip()]
+    return rows, json.loads(read_gz(root / CHUNKS))
+
+
+def last_attempts(rows: Sequence[dict]) -> list[dict]:
+    last: dict[tuple, dict] = {}
+    for r in rows:
+        last[(r["stage"], r["model"], r["corpus"], r["arm"], r["trial"], r["id"])] = r
+    return list(last.values())
+
+
+# ---- the prompt rebuild (declared infrastructure defect 3) --------------------------------------------------------------
+def _hits(ids: Sequence[int], chunks: Sequence[dict]):
+    from app.retrieval.types import Chunk, RetrievalHit
+
+    return [RetrievalHit(chunk=Chunk(chunk_id=chunks[i]["id"], path=chunks[i]["path"], text=chunks[i]["text"],
+                                     start_byte=chunks[i]["start"], end_byte=chunks[i]["end"]), score=0.0, rank=k + 1)
+            for k, i in enumerate(ids)]
+
+
+def prompt_of(call: dict, chunks: Sequence[dict]) -> str:
+    """The exact prompt of a stored call, rebuilt from its reference and the chunk table."""
+    from app.agent.generate import build_prompt
+
+    ref, t = call["ref"], call["template"]
+    if t == "answer.build_prompt":
+        return build_prompt(ref["question"], _hits(ref["shown"], chunks), n=ref["n"])
+    if t.startswith("grader."):
+        return llm_nodes.grader_prompt(ref["question"], _hits(ref["shown"], chunks), llm_nodes.TEMPLATES[t])
+    if t.startswith("rewrite."):
+        return llm_nodes.rewrite_prompt(ref["question"], ref["queries"], _hits(ref["hits"], chunks), llm_nodes.TEMPLATES[t])
+    if t == "expander.as_built":
+        q = (ref["question"] or "").strip()
+        return f"Write {ref['n'] - 1} short alternative search queries for: {q}\nOne per line, no numbering."
+    raise ValueError(f"unknown template {t}")
+
+
+SEGMENTS = "bench/results/agent_loops.segments.json"
+RULES = ("bar", "em_bounded", "judge_with_em_on_single_value")
+
+
+def _mean_ci(values: Sequence[float]) -> dict[str, Any]:
+    if not values:
+        return {"mean": None, "lo": None, "hi": None, "n": 0}
+    m, lo, hi = mean_ci(values, resample_indices(len(values)))
+    return {"mean": _r(m), "lo": _r(lo), "hi": _r(hi), "n": len(values)}
+
+
+def _tokens(calls: Sequence[dict], key: str) -> int:
+    return sum(int(c.get(key) or 0) for c in calls)
+
+
+def arm_metrics(eps: Sequence[dict], gold: Sequence[GoldQuestion], trials: Sequence[int], held_out: set[str]) -> dict[str, Any]:
+    """Descriptive per-(model, arm) block on fixture v1 (P0, P2): success by population (pass^1 over the sampled trials,
+    and pass^2..5), the 1/0.5/0 score, trial 0, failures, grounding, over-inclusion, cost and loop behaviour."""
+    from app.eval.llm_eval import deterministic_checks
+
+    by_q: dict[str, dict[int, dict]] = {}
+    for e in eps:
+        by_q.setdefault(e["id"], {})[e["trial"]] = e
+    pops = {"multi_step": [q for q in gold if q.category in MULTI_STEP], "multi_step_held_out": [q for q in gold if q.id in held_out],
+            "simple_factual": [q for q in gold if q.category == SIMPLE], "all": list(gold)}
+    out: dict[str, Any] = {}
+    for name, qs in pops.items():
+        complete = all(t in by_q.get(q.id, {}) and by_q[q.id][t]["labels"]["bar"]["success"] is not None for q in qs for t in trials)
+        if not complete or not trials:
+            out[name] = {"status": "incomplete"}
+            continue
+        succ = [[by_q[q.id][t]["labels"]["bar"]["success"] for t in trials] for q in qs]
+        block = {"success_pass1": _mean_ci([sum(x) / len(x) for x in succ]),
+                 "score_1_05_0": _mean_ci([sum(by_q[q.id][t]["labels"]["bar"]["score"] for t in trials) / len(trials) for q in qs])}
+        for k in range(2, len(trials) + 1):
+            block[f"pass^{k}"] = _r(sum(pass_hat_k(sum(x), len(x), k) for x in succ) / len(succ))
+        t0 = [by_q.get(q.id, {}).get(0) for q in qs]
+        if all(e and e["labels"]["bar"]["success"] is not None for e in t0):
+            block["trial0_success"] = _r(sum(e["labels"]["bar"]["success"] for e in t0) / len(t0))
+        out[name] = block
+    sampled = [e for e in eps if e["trial"] in trials]
+    fails = Counter(e["scored"]["failed"] for e in sampled if e["scored"]["failed"])
+    answered = [e for e in sampled if not e["scored"]["failed"]]
+    checks = []
+    for e in answered:
+        q = e["q"]
+        checks.append(deterministic_checks(q, e["answer"]["raw"], e["shown_hits"]))
+    calls = [c for e in sampled for c in e["calls"]]
+    n = max(1, len(sampled))
+    out["failures"] = dict(sorted(fails.items()))
+    out["low_confidence_rate"] = _rate(sum(1 for e in sampled if e.get("confidence") == "low"), len(sampled))
+    out["grounding"] = {
+        "uncited_rate": _rate(fails.get("uncited_answer", 0), len(sampled)),
+        "cited_in_retrieved": _rate(sum(1 for c in checks if c["cited_in_retrieved"]), sum(1 for c in checks if c["cited_in_retrieved"] is not None)),
+        "values_in_cited_bytes": _rate(sum(1 for c in checks if c["values_in_cited_bytes"] and c["n_values"]), sum(1 for c in checks if c["n_values"])),
+        "abstention_only_rate": _rate(sum(1 for c in checks if c["abstention_only"]), len(sampled)),
+    }
+    out["over_inclusion"] = {
+        "answer_chars_mean": _r(sum(len(e["scored"]["judged_text"]) for e in answered) / max(1, len(answered)), 1),
+        "values_stated_mean": _r(sum(c["n_values"] for c in checks) / max(1, len(checks)), 3),
+        "gold_parts_mean": _r(sum(len(gold_parts(e["q"].answer)) for e in answered) / max(1, len(answered)), 3),
+        "cited_paths_mean": _r(sum(len(e["scored"]["cited_paths"]) for e in answered) / max(1, len(answered)), 3),
+        "gold_paths_mean": _r(sum(len(e["q"].relevant_paths) for e in answered) / max(1, len(answered)), 3),
+    }
+    out["cost_per_question"] = {
+        "llm_calls": _r(len(calls) / n, 3), "searches": _r(sum(len(e["searches"]) for e in sampled) / n, 3),
+        "prompt_tokens": _r(_tokens(calls, "prompt_eval_count") / n, 1), "output_tokens": _r(_tokens(calls, "eval_count") / n, 1),
+        "cached_tokens": _r(sum(sum(int(v or 0) for v in (c.get("cache_fields") or {}).values() if isinstance(v, (int, float))) for c in calls) / n, 1),
+        "llm_seconds": _r(sum(e["llm_seconds"] for e in sampled) / n, 3),
+        "answer_prompt_tokens": _r(_tokens([c for c in calls if c["role"] == "answer"], "prompt_eval_count") / n, 1),
+        "shown_chunks": _r(sum(len(e["answer"]["shown"]) for e in answered) / max(1, len(answered)), 2),
+    }
+    out["loop"] = {
+        "iterations": dict(sorted(Counter(e.get("iterations") for e in sampled).items(), key=lambda kv: str(kv[0]))),
+        "stop": dict(Counter(e.get("stop") for e in sampled if e.get("stop"))),
+        "authors": dict(Counter(a for e in sampled for a in (e.get("authors") or []))),
+        "distinct_queries_mean": _r(sum(len({x.lower() for x in (e.get("queries") or [])}) for e in sampled) / n, 3),
+        "grader_calls": sum(len(e.get("grader") or []) for e in sampled),
+        "grader_unparsed": sum(1 for e in sampled for g in (e.get("grader") or []) if g["unparsed"]),
+        "grader_out_of_range": sum(g["out_of_range"] for e in sampled for g in (e.get("grader") or [])),
+        "rewriter_calls": sum(len(e.get("rewriter") or []) for e in sampled),
+        "rewrite_empty": sum(1 for e in sampled for w in (e.get("rewriter") or []) if w["empty"]),
+        "node_capped": sum(1 for c in calls if c["role"] != "answer" and c.get("capped")),
+        "truncated_calls": sum(1 for e in sampled if e["scored"]["failed"] == "truncated_call"),
+        "infrastructure_reruns": sum(1 for e in sampled if e["attempt"] > 1),
+    }
+    return out
+
+
+def compute(root: Path, judge_files: Sequence[Path], run_log: dict) -> dict[str, Any]:
+    """Every value of the results file that is computed (no header): from the sidecars, the judge files and the gold."""
+    from app.eval.agent_loops_run import corpus_gold, p1_template_meta
+
+    rows_all, chunks = load_sidecars(root)
+    rows = last_attempts(rows_all)
+    gold = load_gold(root / "bench" / "gold" / "questions.jsonl")
+    gold_by_corpus: dict[str, dict[str, GoldQuestion]] = {"fixture": {q.id: q for q in gold}}
+    templates: dict[str, dict[str, str]] = {}
+    for corpus in sorted({r["corpus"] for r in rows} - {"fixture"}):
+        gold_by_corpus[corpus] = {q.id: q for q in corpus_gold(corpus, root)}
+        templates[corpus] = {m["id"]: m["template"] for m in p1_template_meta(int(corpus[1:]))
+                             if not m["constant_answer"] and gold_by_corpus[corpus][m["id"]].category in MULTI_STEP}
+    files, exp = export_sets(rows, chunks, gold_by_corpus)
+    verdicts, judge_info = load_verdicts(judge_files, root)
+    g2 = gate2(verdicts, root)
+    gate1 = bool(judge_info) and all(j["gate"]["passes"] for j in judge_info)
+    judge_ok = gate1 and g2["passes"]
+    bar_population = BAR_POPULATION if judge_ok else FALLBACK_POPULATION
+    bar_label_rule = BAR_LABEL_RULE if judge_ok else FALLBACK_LABEL_RULE
+    labelled = []
+    for r in rows:
+        q = gold_by_corpus[r["corpus"]][r["id"]]
+        s = scored_answer(r, chunks[r["corpus"]])
+        m = exp["mapping"].get(f"{r['stage']}|{r['model']}|{r['arm']}|{r['trial']}|{export_id(r['corpus'], r['id'])}") or {}
+        verdict = verdicts.get((m["verdict"], export_id(r["corpus"], r["id"]))) if m.get("verdict") else None
+        e = dict(r)
+        e.update(q=q, scored=s, labels={rule: episode_label(q, s, verdict, rule) for rule in RULES},
+                 shown_hits=_hits(r["answer"]["shown"], chunks[r["corpus"]]) if r.get("answer") else [])
+        labelled.append(e)
+    tables = success_tables(labelled, templates)
+    trials = {st: list(run_log.get("trials", {}).get(st, SAMPLED_TRIALS)) for st in STAGE_ORDER}
+    rule_authored: dict[tuple, set] = {}
+    prompts: dict[tuple, dict] = {}
+    counts: dict[tuple, Counter] = {}
+    for e in labelled:
+        qk = question_key(e["stage"], e["corpus"], e["id"], templates)
+        if e["arm"] == "deep-research+llm" and {"rule-id", "rule-current"} & set(e.get("authors") or []):
+            rule_authored.setdefault((e["stage"], e["model"], e["arm"]), set()).add((qk, (e["corpus"], e["trial"])))
+        ans = [c for c in e["calls"] if c["role"] == "answer"]
+        prompts.setdefault((e["stage"], e["model"], e["arm"]), {}).setdefault(qk, {})[(e["corpus"], e["trial"])] = ans[-1]["prompt_sha256"] if ans else None
+        if e["trial"] in trials[e["stage"]]:
+            c = counts.setdefault((e["stage"], e["model"], e["arm"]), Counter())
+            c["truncated_calls"] += int(e["scored"]["failed"] == "truncated_call")
+            c["node_capped"] += sum(1 for x in e["calls"] if x["role"] != "answer" and x.get("capped"))
+            c["infrastructure_reruns"] += int(e["attempt"] > 1)
+    ties: dict[tuple, set] = {}
+    for spec in VERDICTS:
+        st, m, a, b = spec["stage"], spec["model"], spec["arm"], spec["reference_arm"]
+        pa, pb = prompts.get((st, m, a), {}), prompts.get((st, m, b), {})
+        ties[(st, m, a, b)] = {k for k in pa if k in pb and all(pa[k].get(c) is not None and pa[k].get(c) == pb[k].get(c)
+                                                                    for c in _cells(st, templates, trials[st]))}
+    ctx = {"gold": gold, "templates": templates, "trials": trials, "not_run": run_log.get("not_run", {}),
+           "not_run_models": run_log.get("not_run_models", {}), "bar_label_rule": bar_label_rule, "rule_authored": rule_authored,
+           "structural_ties": ties, "arm_counts": {k: dict(v) for k, v in counts.items()}}
+    specs = []
+    for spec in VERDICTS:
+        s = dict(spec)
+        if s["population"] == BAR_POPULATION:
+            s["population"] = bar_population
+        if s["label_rule"] == "bar":
+            s["label_rule"] = bar_label_rule
+        specs.append(s)
+    computed = {s["id"]: compute_verdict(s, tables, ctx) for s in specs}
+    split_train, split_test = split_questions(gold)
+    held_out = {gold[i].id for i in split_test} & {q.id for q in gold if q.category in MULTI_STEP}
+    per_arm: dict[str, Any] = {}
+    for stage in ("P0", "P2"):
+        for model in MODEL_ORDER:
+            for arm in ARMS:
+                eps = [e for e in labelled if (e["stage"], e["model"], e["arm"]) == (stage, model, arm)]
+                if eps:
+                    per_arm[f"{arm}@{model}"] = {"stage": stage, **arm_metrics(eps, gold, trials[stage], held_out)}
+    per_category: dict[str, Any] = {}
+    for cfg, block in per_arm.items():
+        arm, model = cfg.split("@")
+        eps = [e for e in labelled if e["model"] == model and e["arm"] == arm and e["stage"] in ("P0", "P2") and e["trial"] in trials["P0"]]
+        per_category[cfg] = {}
+        for cat in MULTI_STEP:
+            qs = [q.id for q in gold if q.category == cat]
+            vals = [[e["labels"]["bar"]["success"] for e in eps if e["id"] == qid] for qid in qs]
+            if all(len(v) == len(trials["P0"]) and None not in v for v in vals):
+                per_category[cfg][cat] = _mean_ci([sum(v) / len(v) for v in vals])
+    costs: dict[str, dict] = {}
+    for cfg, block in per_arm.items():
+        arm, model = cfg.split("@")
+        ref = per_arm.get(f"{CONTROL.get(arm, PARENT)}@{model}", {})
+        par = per_arm.get(f"{PARENT}@{model}", {})
+        tok = lambda b: (b.get("cost_per_question") or {}).get("prompt_tokens", 0) + (b.get("cost_per_question") or {}).get("output_tokens", 0)  # noqa: E731
+        costs.setdefault(model, {})[arm] = {"tokens_per_question": _r(tok(block), 1),
+                                            "tokens_ratio_to_control": _r(tok(block) / tok(ref), 2) if tok(ref) else None,
+                                            "tokens_ratio_to_parent": _r(tok(block) / tok(par), 2) if tok(par) else None}
+    return {
+        "bar_population": bar_population, "bar_label_rule": bar_label_rule,
+        "judge": {"files": judge_info, "gate1_passes": gate1, "gate2": g2, "judge_label_used": judge_ok,
+                  **({} if judge_ok else {"fallback": FALLBACK_LABEL})},
+        "export": {"files": {k: llm_nodes.sha256_text(v) for k, v in sorted(files.items())},
+                   "dedup_group_sizes": {str(k): v for k, v in sorted(exp["group_sizes"].items())},
+                   "reasons": dict(Counter(v["reason"] for v in exp["mapping"].values()))},
+        "verdicts": list(computed.values()),
+        "reading": reading_sentences(computed, costs),
+        "replication": {"R0_vs_V0": replication_reading(computed.get("V0"), computed.get("R0")),
+                        **{f"{r}_vs_{s}": replication_reading(computed.get(s), computed.get(r)) for r, s in (("R1.1", "S1.1"), ("R1.2", "S1.2"))}},
+        "per_arm": per_arm, "per_category": per_category, "costs": costs,
+        "episodes": {"rows": len(rows_all), "last_attempts": len(rows),
+                     "by_stage_model": dict(Counter(f"{r['stage']}|{r['model']}" for r in rows))},
+    }
+
+
+def export(root: Path, groups: Sequence[str]) -> dict[str, Any]:
+    """Write the judge's input sets for the complete (stage, model) `groups` ("P0:qwen3.5:27b") and the sanity sets,
+    from the committed sidecars. An exported file is never rewritten: an existing file must come out byte-identical."""
+    from app.eval.agent_loops_run import corpus_gold
+
+    rows_all, chunks = load_sidecars(root)
+    rows = last_attempts(rows_all)
+    gold_by_corpus = {c: {q.id: q for q in corpus_gold(c, root)} for c in sorted({r["corpus"] for r in rows})}
+    wanted = [tuple(g.split(":", 1)) for g in groups]
+    order = [(s, m) for s in STAGE_ORDER for m in MODEL_ORDER]
+    last = max(order.index(w) for w in wanted) if wanted else -1
+    upto = [r for r in rows if (r["stage"], r["model"]) in order[: last + 1]]
+    files, _ = export_sets(upto, chunks, gold_by_corpus)
+    out_dir = root / ANSWERS_DIR
+    out_dir.mkdir(parents=True, exist_ok=True)
+    written, same = [], []
+    targets = {**sanity_files(root), **{k: v for k, v in files.items() if tuple(k.split("_")[:2]) in {(s, slug(m)) for s, m in wanted}}}
+    for name, text in sorted(targets.items()):
+        path = out_dir / name
+        if path.exists():
+            if path.read_text(encoding="utf-8") != text:
+                raise SystemExit(f"{name} exists and would change: an exported set is never rewritten")
+            same.append(name)
+            continue
+        path.write_text(text, encoding="utf-8")
+        written.append(name)
+    return {"written": written, "unchanged": same}
+
+
+def _answer_file_key(p: Path) -> tuple[int, int, int]:
+    _, model_slug, rest = p.stem.split("_", 2)
+    arm, trial, _part = rest.rsplit("_", 2)
+    return (next(i for i, m in enumerate(MODEL_ORDER) if slug(m) == model_slug), int(trial[1:]), ARMS.index(arm))
+
+
+def judge_answer_files(root: Path) -> list[Path]:
+    """The judge's answer files in the fixed order: the sanity sets, then each stage's multi-step sets, then its others."""
+    d = root / ANSWERS_DIR
+    sanity = [d / f"sanity_{n}.jsonl" for n in SANITY_SETS if (d / f"sanity_{n}.jsonl").exists()]
+    rest = []
+    for stage in STAGE_ORDER:
+        for part in ("ms", "other"):
+            names = [p for p in d.glob(f"{stage}_*_{part}.jsonl")]
+            rest += sorted(names, key=_answer_file_key)
+    return sanity + rest
+
+
+RUN_LOG = "bench/prereg/agent_loops.freeze.json"  # F1, F2, the first fixture job, drops recorded before any verdict
+COMPUTED_KEYS = ("bar_population", "bar_label_rule", "judge", "export", "verdicts", "reading", "replication", "per_arm",
+                 "per_category", "costs", "episodes")
+
+
+def bar_text(root: Path) -> str:
+    text = (root / PREREG).read_text(encoding="utf-8")
+    start = text.index("## The declared bar")
+    return text[start: text.index("\n## ", start + 1)].strip()
+
+
+def not_blind(root: Path) -> dict[str, Any]:
+    design = json.loads((root / DESIGN_FILE).read_text())
+    f = design["findings"]
+    return {"read_during_design": ("findings 1 to 9 of the brief, including the committed gpt-oss:120b verdicts used to size "
+                                   "headroom and the four exact-match / judge disagreements; recomputed outcome-free in "
+                                   f"{DESIGN_FILE}"),
+            "headroom": f["finding_5_headroom"]["sets"], "exact_match_vs_judge": f["finding_6_exact_match_vs_judge"],
+            "retrieval_loop_as_built": {k: v for k, v in f["finding_2_retrieval_loop_iterations"].items() if k != "evidence"},
+            "expander_rules": {k: v for k, v in f["finding_8_expander_rules"].items() if k != "authors_by_id"},
+            "staleness_context": {k: v for k, v in f["finding_4_staleness_context"].items() if k != "differ_ids"},
+            "nothing_in_the_bar_was_set_from_m47_outputs": True}
+
+
+def does_not_show(root: Path) -> list[str]:
+    sim = json.loads((root / DESIGN_FILE).read_text())["bootstrap_sim"]
+    rates = ", ".join(f"{100 * n['interval_false_verdict_rate']['rate']:.1f}% (s = {n['saturated']})" for n in sim["nulls"])
+    four = next(d for d in sim["deterministic"] if d["k"] == 4 and d["per_question_delta"] == 1.0)
+    return [
+        "agents in general: the two loops as built with an LLM at the named nodes; the retrieval loop replaces evidence instead of "
+        "accumulating it, neither loop has an LLM verifier or critic, and no ReAct or Search-R1 tool loop ran; a loss is a loss of these loops",
+        "a treatment free of fixture rules: deep-research+llm keeps the as-built expander's identifier and 'current' additions whenever "
+        "the LLM yields too few lines; the N rows bound their effect and do not remove it from the main rows",
+        "prompt sensitivity: one frozen prompt per node",
+        "template-level generalisation: the dev and replication corpora share the fixture's multi-step templates; development was "
+        "not template-blind and P1 replicates across corpora, not templates",
+        "any corpus but a synthetic one: fixture v1 has 61 files and 34 multi-step questions, 8 to 10 per category",
+        f"small-n error control: at n = 34 with mostly-zero deltas the percentile bootstrap is anti-conservative; the committed "
+        f"simulation's false-verdict rates under the declared nulls are {rates} against a nominal 5%, and 4 questions at +1 "
+        f"(the rest 0) read '{four['word']}' while the exact sign-flip p is {four['sign_flip_p']}; "
+        f"{N_DECLARED} comparisons are declared and the secondaries are not corrected for multiplicity",
+        "another retrieval stack: one, the jury configuration with bge-small and bge-reranker-v2-m3",
+        "other models or settings: open models at Q4_K_M through Ollama, reasoning off, at one sampling setting each",
+        "judge correctness beyond its gates: the judge is gated on single values (calibration) and constructed composite strings "
+        "(the sanity sets), not on paraphrased real composite answers; it and bounded matching can credit an answer that lists the "
+        "gold among extra values (over-inclusion is measured, not removed)",
+        "production cost: server token counts and LLM wall time on one GPU per job, one request at a time, searches charged at the "
+        "preflight median; not production latency, dollar cost or the served Claude path",
+        "semantic support: grounding is literal (paths in the shown context, values in the cited bytes), not entailment",
+        "long-run reliability: pass^k from five trials per question",
+        "a fully neutral answer prompt: the committed answer prompt's example citation names configs/run_047.yaml, behind several "
+        "multi-step golds (q091, q107, q109, q111); it is the same in every arm and absent from the replication corpora",
+        "the committed jury rows: the single-shot rows here show post-staleness chunks; M42's answers were generated from "
+        "pre-staleness chunks (harness._retrieve), so the two are not the same measurement",
+        "a comparison with M44: a 1.5B model under strict exact match; its numbers are not placed beside these",
+        "memorisation: whether a policy model saw the synthetic corpus in training cannot be checked; the replication corpora are "
+        "generated fresh from unused seeds",
+        "cited_in_corpus for P1 rows: judge_stored computes it against fixture v1's MANIFEST, so it is meaningless there and not published",
+    ]
+
+
+def header(root: Path, run_log: dict, judge_files: Sequence[Path]) -> dict[str, Any]:
+    from app.eval.corpus import load_manifest
+    from app.eval.harness import bench_settings
+    from app.eval.provenance import sha256_file
+
+    segs = json.loads((root / SEGMENTS).read_text()) if (root / SEGMENTS).exists() else []
+    return {
+        "freeze": {"F1": run_log.get("F1"), "F2": run_log.get("F2"), "prereg_sha256": sha256_file(root / PREREG),
+                   "first_fixture_job": run_log.get("first_fixture_job")},
+        "models": {m: {"digest": sorted({(s.get("ollama") or {}).get("digest") for s in segs if s.get("model") == m} - {None}),
+                       "params_blob": v["params_blob"], "params": v["params"], "think": v["think"],
+                       "sampled_options": SAMPLED_OPTIONS[m], "trial0_options": TRIAL0_OPTIONS} for m, v in MODELS.items()},
+        "judge_model": JUDGE_MODEL, "judge_files": [Path(p).name for p in judge_files],
+        "server": {"ollama": OLLAMA_VERSION, "num_parallel": 1, "context_length": run_log.get("context_length"),
+                   "node_num_predict": NODE_NUM_PREDICT},
+        "segments": [{k: s.get(k) for k in ("job", "array_task", "stage", "model", "corpus", "trials", "shard", "commit",
+                                            "episodes_written", "stopped", "server_log_truncations", "threads")}
+                     | {"gpu": (s.get("device") or {}).get("device_name")} for s in segs],
+        "retrieval": bench_settings(DEFAULT_CONFIG),
+        "search_cache_sha256": sha256_file(root / SEARCH_CACHE) if (root / SEARCH_CACHE).exists() else None,
+        "prompt_sha256": {k: llm_nodes.sha256_text(v) for k, v in llm_nodes.TEMPLATES.items()},
+        "corpus_sha256": load_manifest(root / "bench" / "corpus" / "MANIFEST.json")["aggregate_sha256"],
+        "gold_sha256": sha256_file(root / "bench" / "gold" / "questions.jsonl"),
+        "variant_corpora": run_log.get("variant_corpora"),
+        "sidecars": {p: sha256_file(root / p) for p in (TRAJECTORIES, CHUNKS) if (root / p).exists()},
+        "slurm_jobs": run_log.get("slurm_jobs"),
+    }
+
+
+def assemble(root: Path, judge_files: Sequence[Path]) -> dict[str, Any]:
+    started = git_state(root)
+    run_log = json.loads((root / RUN_LOG).read_text())
+    blob = {"git_sha": git_sha(root), **run_provenance(root=root, started=started),
+            "timestamp": datetime.now(timezone.utc).isoformat(), "command": command_line(),
+            "what": ("M47: agent loops against single-shot RAG with open LLMs as the policy, on fixture v1's multi-step questions "
+                     "(P0), the variant corpora (P1) and a larger model (P2); the bar and the 42 comparisons were declared in "
+                     f"{PREREG} before any run"),
+            **header(root, run_log, judge_files), "bar": bar_text(root), "not_blind": not_blind(root),
+            "n_declared": N_DECLARED, "exploratory_label": EXPLORATORY_LABEL.format(n=N_DECLARED),
+            **compute(root, judge_files, run_log), "does_not_show": does_not_show(root)}
+    return json.loads(json.dumps(scrub(blob, root=root)))
+
+
+def check(root: Path) -> list[str]:
+    """The CPU re-score path: the freeze, every prompt rebuilt from the chunk table, every computed value of the
+    committed results file recomputed, the design file, and judge_stored --check on each judge file."""
+    from app.eval import judge_stored
+
+    probs = [f"freeze: {p}" for p in freeze_problems(root, "F2", clean=False)]
+    committed = json.loads((root / RESULTS_FILE).read_text())
+    if committed["freeze"]["prereg_sha256"] != llm_nodes.hashlib.sha256((root / PREREG).read_bytes()).hexdigest():
+        probs.append("the prereg file does not hash to the header's value")
+    rows, chunks = load_sidecars(root)
+    bad = [i for i, r in enumerate(rows) for c in r["calls"] if llm_nodes.sha256_text(prompt_of(c, chunks[r["corpus"]])) != c["prompt_sha256"]]
+    if bad:
+        probs.append(f"{len(bad)} stored prompts do not rebuild from the chunk table (first row {bad[0]})")
+    judge_files = [root / "bench" / "results" / f for f in committed["judge_files"]]
+    fresh = json.loads(json.dumps(scrub(compute(root, judge_files, json.loads((root / RUN_LOG).read_text())), root=root)))
+    for k in COMPUTED_KEYS:
+        if fresh.get(k) != committed.get(k):
+            probs.append(f"{k} differs from the recomputation")
+    design = json.loads((root / DESIGN_FILE).read_text())
+    if json.loads(json.dumps(bootstrap_sim())) != design["bootstrap_sim"]:
+        probs.append("the bootstrap simulation does not recompute")
+    for jf in judge_files:
+        probs += [f"{jf.name}: {p}" for p in judge_stored.check(jf, root)]
+    return probs
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--design-findings", action="store_true")
@@ -765,9 +1621,39 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--pilot-summary", action="store_true", help="the pilot summary from --work's dev trajectories")
     ap.add_argument("--freeze-check", choices=("F1", "F2"), help="exit 1 unless HEAD satisfies that freeze")
     ap.add_argument("--work", type=Path, default=None)
+    ap.add_argument("--corpora-dir", type=Path, default=None)
+    ap.add_argument("--pack", default=None, help="comma-separated stages: collect --work's trajectories into the sidecars")
+    ap.add_argument("--export", default=None, help="comma-separated complete groups, e.g. P0:qwen3.5:27b (sanity sets always)")
+    ap.add_argument("--answer-files", action="store_true", help="print the judge's answer files in the fixed order")
+    ap.add_argument("--assemble", action="store_true", help="write bench/results/agent_loops.json from the sidecars and judge files")
+    ap.add_argument("--check", action="store_true", help="recompute the committed results file on a CPU; exit 1 on any difference")
+    ap.add_argument("--judge-files", default=None, help="comma-separated judge files (default: every agent_loops_judge_*.json)")
     ap.add_argument("--out", default=None)
     args = ap.parse_args(argv)
     root = project_root()
+    judge_files = ([Path(p) for p in args.judge_files.split(",")] if args.judge_files
+                   else sorted((root / "bench" / "results").glob("agent_loops_judge_*.json")))
+    if args.pack:
+        print(json.dumps(pack(args.work, args.corpora_dir, root, args.pack.split(","))))
+        return 0
+    if args.export:
+        print(json.dumps(export(root, [g for g in args.export.split(",") if g and g != "sanity"])))
+        return 0
+    if args.answer_files:
+        print(" ".join(str(p.relative_to(root)) for p in judge_answer_files(root)))
+        return 0
+    if args.assemble:
+        blob = assemble(root, judge_files)
+        out = Path(args.out) if args.out else root / RESULTS_FILE
+        out.write_text(json.dumps(blob, indent=1) + "\n")
+        for x in blob["verdicts"]:
+            if x["id"] in ("V0", "R0"):
+                print(x["id"], x.get("status"), x.get("delta"), x.get("lo"), x.get("hi"), x.get("word"))
+        return 0
+    if args.check:
+        probs = check(root)
+        print("check:", "OK" if not probs else "\n".join(probs))
+        return 1 if probs else 0
     if args.freeze_check:
         probs = freeze_problems(root, args.freeze_check)
         print("freeze", args.freeze_check, "ok" if not probs else "FAILED: " + "; ".join(probs))

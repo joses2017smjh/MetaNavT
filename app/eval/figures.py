@@ -527,6 +527,7 @@ def write_from_results(root: Path) -> None:
             )
     write_models_2026_figures(root, out_dir)  # M41: nothing is drawn while its results files are missing
     write_small_rerankers_figure(root, out_dir)  # M43: likewise
+    write_agent_loops_figure(root, out_dir)  # M47: likewise
 
 
 # ---- M41: the current open models beside the app's default ones (make figures; app/eval/models_2026.py)
@@ -860,6 +861,80 @@ def write_small_rerankers_figure(root: Path, out_dir: Path) -> list[Path]:
     out.write_text(svg)
     return [out]
 
+
+
+# ---- M47: agent loops against single-shot RAG, success against tokens (make figures; app/eval/agent_loops.py) ------
+AGENT_LOOPS_FIGURE = "agent-loops.svg"
+AGENT_LOOPS_MODEL_COLORS = {"qwen3.5:27b": "#3987E5", "gemma4:26b": "#D95926", "qwen3.5:122b": "#199E70"}
+AGENT_LOOPS_ARM_SHORT = {"single-shot": "SS", "single-shot-wide": "SSW", "retrieval-loop": "RL", "retrieval-loop+llm": "RL+",
+                         "deep-research": "DR", "deep-research+llm": "DR+"}
+
+
+def write_agent_loops_figure(root: Path, out_dir: Path) -> list[Path]:
+    """M47's chart from bench/results/agent_loops.json (nothing is drawn while it is missing): one point per arm and
+    model, multi-step success (pass^1 over the sampled trials, with its 95% interval) against tokens per question
+    (prompt + output, log axis). Colour is the model; every point is labelled with its arm, so no reading depends on
+    telling hues apart."""
+    import json
+    import math
+
+    path = root / "bench" / "results" / "agent_loops.json"
+    if not path.exists():
+        return []
+    blob = json.loads(path.read_text())
+    pop = blob["bar_population"] if blob["bar_population"] in ("multi_step", "multi_step_single_value") else "multi_step"
+    pts = []
+    for cfg, block in blob["per_arm"].items():
+        arm, model = cfg.split("@")
+        ms = (block.get("multi_step") or {}).get("success_pass1") or {}
+        cost = block.get("cost_per_question") or {}
+        tok = (cost.get("prompt_tokens") or 0) + (cost.get("output_tokens") or 0)
+        if ms.get("mean") is None or tok <= 0:
+            continue
+        pts.append((arm, model, tok, ms["mean"], ms["lo"], ms["hi"]))
+    if not pts:
+        return []
+    W, H, L, R, T, B = 760, 460, 70, 30, 70, 60
+    lx = [math.log10(p[2]) for p in pts]
+    x0, x1 = math.floor(min(lx) * 2) / 2, math.ceil(max(lx) * 2) / 2 + (0.5 if min(lx) == max(lx) else 0)
+
+    def X(t: float) -> float:
+        return L + (math.log10(t) - x0) / (x1 - x0) * (W - L - R)
+
+    def Y(v: float) -> float:
+        return T + (1 - v) * (H - T - B)
+
+    out = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" font-family="Inter, Arial, sans-serif">',
+           f'<rect width="{W}" height="{H}" fill="{BG}"/><rect x="{L}" y="{T}" width="{W - L - R}" height="{H - T - B}" fill="{PANEL}"/>',
+           f'<text x="{L}" y="26" fill="{TEXT}" font-size="16">Agent loops against single-shot RAG  ·  multi-step success vs tokens per question</text>',
+           f'<text x="{L}" y="46" fill="{MUTED}" font-size="11">{_esc(f"pass^1 over the sampled trials, 95% interval; population {pop}; from bench/results/agent_loops.json")}</text>']
+    for v in (0, 0.25, 0.5, 0.75, 1.0):
+        out.append(f'<line x1="{L}" x2="{W - R}" y1="{Y(v):.1f}" y2="{Y(v):.1f}" stroke="{GRID}"/>'
+                   f'<text x="{L - 8}" y="{Y(v) + 4:.1f}" fill="{MUTED}" font-size="11" text-anchor="end">{v:.2f}</text>')
+    e = x0
+    while e <= x1 + 1e-9:
+        for m in (1, 2, 5):
+            t = m * 10 ** math.floor(e)
+            if x0 <= math.log10(t) <= x1 and abs(math.log10(t) - e) < 0.51:
+                out.append(f'<text x="{X(t):.1f}" y="{H - B + 18}" fill="{MUTED}" font-size="11" text-anchor="middle">{t:g}</text>')
+        e += 1
+    out.append(f'<text x="{(L + W - R) / 2:.0f}" y="{H - 14}" fill="{MUTED}" font-size="11" text-anchor="middle">tokens per question (prompt + output, log scale)</text>')
+    for arm, model, tok, m, lo, hi in sorted(pts, key=lambda p: (p[1], p[0])):
+        c = AGENT_LOOPS_MODEL_COLORS.get(model, LAVENDER)
+        out.append(f'<line x1="{X(tok):.1f}" x2="{X(tok):.1f}" y1="{Y(lo):.1f}" y2="{Y(hi):.1f}" stroke="{c}" stroke-width="1.5"/>'
+                   f'<circle cx="{X(tok):.1f}" cy="{Y(m):.1f}" r="4.5" fill="{c}" stroke="{PANEL}" stroke-width="1.5"/>'
+                   f'<text x="{X(tok) + 7:.1f}" y="{Y(m) - 6:.1f}" fill="{TEXT}" font-size="10">{AGENT_LOOPS_ARM_SHORT.get(arm, arm)}</text>')
+    lx_ = L + 8
+    for model, c in AGENT_LOOPS_MODEL_COLORS.items():
+        if any(p[1] == model for p in pts):
+            out.append(f'<circle cx="{lx_ + 5}" cy="{H - B - 12}" r="4.5" fill="{c}"/><text x="{lx_ + 14}" y="{H - B - 8}" fill="{TEXT}" font-size="11">{_esc(model)}</text>')
+            lx_ += 130
+    out.append(f'<text x="{W - R}" y="{H - B - 8}" fill="{MUTED}" font-size="10" text-anchor="end">'
+               f'{_esc(" ".join(f"{v}={k}" for k, v in AGENT_LOOPS_ARM_SHORT.items()))}</text>')
+    out.append("</svg>")
+    target = out_dir / AGENT_LOOPS_FIGURE
+    target.write_text("\n".join(out) + "\n")
+    return [target]
 
 
 def main() -> None:

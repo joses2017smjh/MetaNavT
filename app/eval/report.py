@@ -19,10 +19,11 @@ from pathlib import Path
 FULL = "hybrid+rerank+router+staleness"
 ROUTER_OFF, ROUTER_ON = "hybrid+rerank", "hybrid+rerank+router"
 REFERENCE = "bm25_only"
-BLOCKS = ("bench-headline", "bench-table", "demo-stats", "bench-rrf-sweep-hash", "bench-neural", "bench-file-depth", "bench-models-2026", "bench-models-2026-cpu", "bench-beir", "bench-beir-bm25", "bench-beir-fiqa", "bench-beir-models-2026", "bench-beir-fiqa-models-2026", "bench-served-scale", "bench-pgvector-hnsw", "bench-parity", "api-latency", "bench-jury", "bench-jury-v3", "agent-injection", "agent-injection-v3", "agent-injection-adaptive", "bench-frontier", "bench-frontier-neural", "bench-rerank-arms", "search-policy", "bench-small-rerankers")
-FILES = {"README.md": ("bench-headline", "bench-table", "bench-rrf-sweep-hash", "bench-neural", "bench-file-depth", "bench-models-2026", "bench-models-2026-cpu", "bench-beir", "bench-beir-bm25", "bench-beir-fiqa", "bench-beir-models-2026", "bench-beir-fiqa-models-2026", "bench-served-scale", "bench-pgvector-hnsw", "bench-parity", "api-latency", "bench-jury", "bench-jury-v3", "agent-injection", "agent-injection-v3", "agent-injection-adaptive", "bench-frontier", "bench-frontier-neural", "bench-rerank-arms", "search-policy", "bench-small-rerankers"), "doc/demo.html": ("demo-stats",)}
+BLOCKS = ("bench-headline", "bench-table", "demo-stats", "bench-rrf-sweep-hash", "bench-neural", "bench-file-depth", "bench-models-2026", "bench-models-2026-cpu", "bench-beir", "bench-beir-bm25", "bench-beir-fiqa", "bench-beir-models-2026", "bench-beir-fiqa-models-2026", "bench-served-scale", "bench-pgvector-hnsw", "bench-parity", "api-latency", "bench-jury", "bench-jury-v3", "agent-injection", "agent-injection-v3", "agent-injection-adaptive", "bench-frontier", "bench-frontier-neural", "bench-rerank-arms", "search-policy", "bench-small-rerankers", "bench-agent-loops")
+FILES = {"README.md": ("bench-headline", "bench-table", "bench-rrf-sweep-hash", "bench-neural", "bench-file-depth", "bench-models-2026", "bench-models-2026-cpu", "bench-beir", "bench-beir-bm25", "bench-beir-fiqa", "bench-beir-models-2026", "bench-beir-fiqa-models-2026", "bench-served-scale", "bench-pgvector-hnsw", "bench-parity", "api-latency", "bench-jury", "bench-jury-v3", "agent-injection", "agent-injection-v3", "agent-injection-adaptive", "bench-frontier", "bench-frontier-neural", "bench-rerank-arms", "search-policy", "bench-small-rerankers", "bench-agent-loops"), "doc/demo.html": ("demo-stats",)}
 RERANK_ARMS_FILE = "bench/results/rerank_arms.json"
 SEARCH_POLICY_FILE = "bench/results/search_policy.json"  # M44: the RL search policy, trained once
+AGENT_LOOPS_FILE = "bench/results/agent_loops.json"  # M47: agent loops against single-shot RAG, open LLMs as the policy
 FRONTIER_FILE = "bench/results/frontier.json"
 FRONTIER_NEURAL_FILE = "bench/results/frontier_neural.json"
 JURY_FILE = "bench/results/jury_v2.json"  # M29; bench/results/jury.json is the M4 run, linked from the block
@@ -100,6 +101,7 @@ SOURCES = {
     "bench-frontier-neural": FRONTIER_NEURAL_FILE,
     "bench-rerank-arms": RERANK_ARMS_FILE,
     "search-policy": SEARCH_POLICY_FILE,
+    "bench-agent-loops": f"{AGENT_LOOPS_FILE} and bench/prereg/agent_loops.md",
     "bench-small-rerankers": f"{SMALL_RERANKERS_FILE}, {BEIR_SMALL_RERANKERS_FILE}, {BEIR_FIQA_SMALL_RERANKERS_FILE}, {SMALL_RERANKERS_CPU_FILE} and bench/distill/",
 }
 NEURAL_REFERENCE = "bm25_only"
@@ -2601,6 +2603,80 @@ def _jury_v3_judges(root: Path | None) -> dict[str, dict | None]:
     return out
 
 
+def agent_loops_table(blob: dict | None) -> str:
+    """M47: the agent loops against single-shot RAG, one table per model, from bench/results/agent_loops.json and nothing
+    else: multi-step success with its interval, the delta against the arm's control and against single-shot with the
+    stored words, pass^5 and the simple-factual no-harm delta, grounding, cost; the declared primary marked, every other
+    verdict labelled exploratory with the count; per-category intervals; the generated reading sentences; the chart;
+    what the result does not show."""
+    if not blob:
+        return f"_{AGENT_LOOPS_FILE} is missing; the runs are `make bench-agent-loops-run` on a GPU, then `make bench-agent-loops`._"
+    v = {x["id"]: x for x in blob["verdicts"]}
+    by_cfg: dict[tuple[str, str, str, str], dict] = {}
+    for x in blob["verdicts"]:
+        by_cfg.setdefault((x["config"], x["reference"].split("@")[0], x["statistic"], x["label_rule"]), x)
+
+    def iv(x: dict | None, word: bool = True) -> str:
+        if not x:
+            return "—"
+        if x.get("status") != "computed":
+            return x.get("status", "—")
+        tag = "" if x["role"] in ("primary", "replication of the primary") else f" ({x['id']})"
+        tag = f" (**{x['id']}, declared primary**)" if x["role"] == "primary" else tag
+        return f"{x['delta']:+.3f} [{x['lo']:+.3f}, {x['hi']:+.3f}]" + (f" {x['word']}" if word else "") + tag
+
+    def ci(b: dict | None) -> str:
+        if not b or b.get("mean") is None:
+            return "—"
+        return f"{b['mean']:.3f} [{b['lo']:.3f}, {b['hi']:.3f}]"
+
+    rule, pop = blob["bar_label_rule"], blob["bar_population"]
+    lines = [f"The bar and all {blob['n_declared']} comparisons were declared in "
+             f"[bench/prereg/agent_loops.md](bench/prereg/agent_loops.md) before any run (F1 `{(blob['freeze']['F1'] or '')[:7]}`, "
+             f"F2 `{(blob['freeze']['F2'] or '')[:7]}`). Success is pass^1 over sampled trials 1 to 5; "
+             f"label rule `{rule}` on `{pop}`" + ("" if blob["judge"]["judge_label_used"] else f" ({blob['judge']['fallback']})") + ". "
+             f"Every verdict except V0 and R0 is {blob['exploratory_label']}."]
+    for model in ("qwen3.5:27b", "gemma4:26b", "qwen3.5:122b"):
+        arms = [a for a in ("single-shot", "single-shot-wide", "retrieval-loop", "retrieval-loop+llm", "deep-research", "deep-research+llm")
+                if f"{a}@{model}" in blob["per_arm"]]
+        if not arms:
+            continue
+        lines += ["", f"**{model}**" + (" (P2, exploratory scale point)" if model == "qwen3.5:122b" else ""), "",
+                  "| arm | multi-step success | vs control | vs single-shot | pass^5 | simple-factual vs single-shot | uncited | low-confidence | cited in shown | calls / q | tokens / q | LLM s / q |",
+                  "|---|---|---|---|---|---|---|---|---|---|---|---|"]
+        for a in arms:
+            pa = blob["per_arm"][f"{a}@{model}"]
+            ms = pa.get(pop if pop in pa else "multi_step") or {}
+            ctrl = {"deep-research+llm": "single-shot-wide", "retrieval-loop+llm": "retrieval-loop"}.get(a)
+            vc = by_cfg.get((f"{a}@{model}", ctrl, "pass^1", rule)) if ctrl else None
+            vp = by_cfg.get((f"{a}@{model}", "single-shot", "pass^1", rule)) if a != "single-shot" else None
+            v5 = by_cfg.get((f"{a}@{model}", "single-shot", "pass^5", rule))
+            vh = by_cfg.get((f"{a}@{model}", "single-shot", "pass^1", "em_bounded"))
+            g, c = pa.get("grounding", {}), pa.get("cost_per_question", {})
+            label = f"{a} (as built)" if a in ("retrieval-loop", "deep-research") else a
+            lines.append(f"| {label} | {ci(ms.get('success_pass1'))} | {iv(vc)} | {iv(vp)} | {iv(v5)} | {iv(vh)} | "
+                         f"{g.get('uncited_rate')} | {pa.get('low_confidence_rate')} | {g.get('cited_in_retrieved')} | "
+                         f"{c.get('llm_calls')} | {(c.get('prompt_tokens') or 0) + (c.get('output_tokens') or 0):.0f} | {c.get('llm_seconds')} |")
+    cats = blob.get("per_category") or {}
+    if cats:
+        lines += ["", "Per category (descriptive, intervals only; n = 8 to 10 each):", "",
+                  "| config | aggregation | comparative | conditional | multi_hop |", "|---|---|---|---|---|"]
+        for cfg, block in cats.items():
+            lines.append(f"| {cfg} | " + " | ".join(ci(block.get(c)) for c in ("aggregation", "comparative", "conditional", "multi_hop")) + " |")
+    if blob.get("reading"):
+        lines += ["", "Reading (generated from the declared rules; LLM-policy arms only):", ""]
+        lines += [f"- {r['sentence']}" for r in blob["reading"]]
+    rep = blob.get("replication") or {}
+    if rep.get("R0_vs_V0"):
+        lines += ["", f"Replication of the primary on the variant corpora (R0): {iv(v.get('R0'))}; {rep['R0_vs_V0']}."]
+    lines += ["", "![success against tokens per question](doc/figures/agent-loops.svg)", "",
+              "What this does not show: " + "; ".join(blob["does_not_show"]) + ".", "",
+              f"Results: [{AGENT_LOOPS_FILE}]({AGENT_LOOPS_FILE}) (commit `{blob['git_sha']}`) · every episode: "
+              f"[agent_loops.trajectories.jsonl.gz](bench/results/agent_loops.trajectories.jsonl.gz) · "
+              "`make bench-agent-loops-check` re-scores it on a CPU."]
+    return "\n".join(lines)
+
+
 def _load(root: Path | None, rel: str) -> dict | None:
     if root is None:
         return None
@@ -3142,6 +3218,7 @@ def render(blob: dict, root: Path | None = None) -> dict[str, str]:
         "bench-rerank-arms": rerank_arms_table(_load(root, RERANK_ARMS_FILE)),
         "search-policy": search_policy_table(_load(root, SEARCH_POLICY_FILE)),
         "bench-small-rerankers": small_rerankers_table(root),
+        "bench-agent-loops": agent_loops_table(_load(root, AGENT_LOOPS_FILE)),
     }
 
 

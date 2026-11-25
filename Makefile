@@ -287,7 +287,7 @@ search-policy-rescore: ## recompute bench/results/search_policy.json from its si
 # ---- agent loops against single-shot RAG (M47): app/eval/agent_loops.py ----------------------------------------
 # The pre-registration is bench/prereg/agent_loops.md (F1, appended once at F2); GPU work runs through the Slurm scripts
 # named in its header. AGENT_LOOPS_WORK is a directory OUTSIDE the repository (variant corpora, trajectories in flight).
-.PHONY: bench-agent-loops-design bench-agent-loops-corpora bench-agent-loops-preflight bench-agent-loops-run bench-agent-loops-pilot
+.PHONY: bench-agent-loops-design bench-agent-loops-corpora bench-agent-loops-preflight bench-agent-loops-run bench-agent-loops-pilot bench-agent-loops-pack bench-agent-loops-export bench-agent-loops-judge bench-agent-loops bench-agent-loops-check
 AGENT_LOOPS_WORK ?=
 bench-agent-loops-design: ## M47: the outcome-free design reads and the bootstrap simulation of the declared verdict rule (CPU, hash embedder, no model) -> bench/results/agent_loops_design.json
 	$(PYTHON) -m app.eval.agent_loops --design-findings --bootstrap-sim
@@ -311,6 +311,26 @@ bench-agent-loops-run: ## M47 (GPU, Ollama): one shard of episodes, every arm, r
 
 bench-agent-loops-pilot: ## M47 (CPU): the pilot summary from the dev-corpus trajectories, the cache probes and the preflight's prompt lengths -> bench/results/agent_loops_pilot.json
 	$(PYTHON) -m app.eval.agent_loops --pilot-summary --work $(AGENT_LOOPS_WORK)
+
+AGENT_LOOPS_STAGES ?= P0
+AGENT_LOOPS_GROUPS ?=
+AGENT_LOOPS_JUDGE ?= gpt-oss:120b
+AGENT_LOOPS_JUDGE_FLAGS ?=
+bench-agent-loops-pack: ## M47 (CPU): collect AGENT_LOOPS_STAGES' trajectories (every attempt) and job segments from AGENT_LOOPS_WORK into the sidecars -> bench/results/agent_loops.{trajectories.jsonl.gz,chunks.json.gz,segments.json}
+	$(PYTHON) -m app.eval.agent_loops --pack $(AGENT_LOOPS_STAGES) --work $(AGENT_LOOPS_WORK) --corpora-dir $(AGENT_LOOPS_CORPORA)
+
+bench-agent-loops-export: ## M47 (CPU): the judge's input sets of the complete groups AGENT_LOOPS_GROUPS (e.g. P0:qwen3.5:27b) and the gate-2 sanity sets; an existing file must come out byte-identical -> bench/results/agent_loops_answers/
+	$(PYTHON) -m app.eval.agent_loops --export sanity,$(AGENT_LOOPS_GROUPS)
+
+bench-agent-loops-judge: ## M47 (GPU, Ollama; refuses unless HEAD descends from F2): the judge, gated on jury_v2's calibration answers, over the answer sets in the declared order (AGENT_LOOPS_JUDGE_FLAGS=--resume continues a file) -> bench/results/agent_loops_judge_<judge>.json
+	$(PYTHON) -m app.eval.agent_loops --freeze-check F2
+	$(PYTHON) -m app.eval.judge_stored --judge $(AGENT_LOOPS_JUDGE) --answers $$($(PYTHON) -m app.eval.agent_loops --answer-files | tr ' ' ',') --out bench/results/agent_loops_judge_$(subst :,-,$(AGENT_LOOPS_JUDGE)).json --no-pairs $(AGENT_LOOPS_JUDGE_FLAGS)
+
+bench-agent-loops: ## M47 (CPU): the results file from the sidecars and the judge files -> bench/results/agent_loops.json
+	$(PYTHON) -m app.eval.agent_loops --assemble
+
+bench-agent-loops-check: ## M47 (CPU, no model, no torch): the freeze, every prompt rebuilt from the chunk table, every value of bench/results/agent_loops.json recomputed, the bootstrap simulation, judge_stored --check on each judge file; exit 1 on any difference
+	$(PYTHON) -m app.eval.agent_loops --check
 
 TRUSTED_ACTIONS_OUT ?= bench/results/trusted_actions_v2.json
 bench-trusted-actions: ## approval-gate regression on temporary fixtures (no LLM); each row names the refusing check -> $(TRUSTED_ACTIONS_OUT)

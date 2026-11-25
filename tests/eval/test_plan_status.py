@@ -22,6 +22,7 @@ ROOT = Path(__file__).resolve().parents[2]
 VERDICT_FILES = ("bench/results/main.json", "bench/results/neural.json", "bench/results/frontier.json",
                  "bench/results/frontier_neural.json", "bench/results/rerank_arms.json")
 SEARCH_POLICY_FILE = "bench/results/search_policy.json"  # M44: its verdicts are of exact match (`em`), not nDCG@10
+AGENT_LOOPS_FILE = "bench/results/agent_loops.json"  # M47: its verdicts are of success (pass^1) under the bar's label rule
 CLAIM = re.compile(r"`([^`]+)` ((?:(?:above zero|covers zero|below zero) vs `[^`]+`(?:,? and |, )?)+)")
 SUB = re.compile(r"(above zero|covers zero|below zero) vs `([^`]+)`")
 DEFAULT = re.compile(r"`([A-Z][A-Z0-9_]+)` \(default (\d+)\)")
@@ -67,12 +68,26 @@ def recorded_verdicts(root: Path = ROOT) -> dict[tuple[str, str], set[str]]:
                 out.setdefault((row["config"], dp["reference"]), set()).add(verdict(dp.get("ndcg@10")))
     for v in search_policy_verdicts(root):
         out.setdefault((v["config"], v["reference"]), set()).add(v["interval"])
+    for v in agent_loops_verdicts(root):
+        out.setdefault((v["config"], v["reference"]), set()).add(v["word"])
     return out
 
 
 def search_policy_verdicts(root: Path = ROOT) -> list[dict]:
     """The search policy's verdicts in exact match: its headline row (the seed mean) against each reference."""
     return [v for v in json.loads((root / SEARCH_POLICY_FILE).read_text())["verdicts"] if v["metric"] == "em"]
+
+
+def agent_loops_verdicts(root: Path = ROOT) -> list[dict]:
+    """M47's verdicts PLAN.md states: success, pass^1, the bar's population and label rule (the header's, so the judge
+    fallback stays single-valued), stages P0 and P2, computed. One per (config, reference); none while the file is missing."""
+    path = root / AGENT_LOOPS_FILE
+    if not path.exists():
+        return []
+    blob = json.loads(path.read_text())
+    return [v for v in blob["verdicts"] if v["metric"] == "success" and v["statistic"] == "pass^1"
+            and v["population"] == blob["bar_population"] and v["label_rule"] == blob["bar_label_rule"]
+            and v["stage"] in ("P0", "P2") and v.get("status") == "computed"]
 
 
 def evaluated_arms(root: Path = ROOT) -> set[tuple[str, str]]:
@@ -94,6 +109,7 @@ def evaluated_arms(root: Path = ROOT) -> set[tuple[str, str]]:
             if row["config"] not in parents:
                 pairs |= {(row["config"], block["reference"]) for block in row.get("deltas") or []}
     pairs |= {(v["config"], v["reference"]) for v in search_policy_verdicts(root)}
+    pairs |= {(v["config"], v["reference"]) for v in agent_loops_verdicts(root)}
     return pairs
 
 

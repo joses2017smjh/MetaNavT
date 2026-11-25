@@ -161,6 +161,7 @@ bench/results/agent_injection_adaptive_tune/
 !bench/results/agent_loops_design.json
 !bench/results/agent_loops_pilot.json
 !bench/results/agent_loops_judge_*.json
+!bench/results/agent_loops.segments.json
 
 # Task-local service and Slurm logs stay out of the measured evidence commit.
 bench/results/revamp_20261007/**/*.log
