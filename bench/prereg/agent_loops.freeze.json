@@ -3,5 +3,36 @@
  "F1_note": "the first freeze commit: bench/prereg/agent_loops.md and bench/results/agent_loops_design.json, before any M47 run",
  "F2": "b1ad0941e70bc7dc7e64fd70745be2144b43e241",
  "F2_note": "the second freeze commit: the pilot-decided values appended to bench/prereg/agent_loops.md and the pilot summary, before any fixture LLM call",
- "context_length": 16384
+ "context_length": 16384,
+ "first_fixture_job": {
+  "job": "22153703",
+  "submit": "2026-11-25T19:35:51",
+  "note": "the generation array (P0 then P1), submitted at 90ab5e1 (G); sacct Submit, the cluster's clock (PST)"
+ },
+ "slurm_jobs": {
+  "preflight": [
+   "22150783"
+  ],
+  "pilot": [
+   "22150784",
+   "22150785"
+  ],
+  "branch_probe": [
+   "22152549"
+  ],
+  "generation_array": [
+   "22153703"
+  ],
+  "sweeper": [
+   "22153704"
+  ],
+  "p2": [
+   "22153705",
+   "22153706",
+   "22153707"
+  ],
+  "judge": [
+   "22152753"
+  ]
+ }
 }
