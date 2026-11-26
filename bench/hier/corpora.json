@@ -1,5 +1,53 @@
 [
  {
+  "seed": 501,
+  "n_files": 61,
+  "n_gold": 136,
+  "corpus_sha256": "8a2a1519447adf79324626f9841a310487205355874c1ab451eb00cabc513829",
+  "gold_sha256": "3b32238340f66fa2f0b98e261f5dd86d155f776f0a01940d6a707033000e5b3e",
+  "written": "2026-11-26T18:07:08.200678+00:00"
+ },
+ {
+  "seed": 502,
+  "n_files": 61,
+  "n_gold": 136,
+  "corpus_sha256": "4cc089dc09184b86c484351fecdcca6403c63ae579a8ecfce21d54cab6f2a34a",
+  "gold_sha256": "4d9a145cea08e3c816e7dca1cf6159b107381dfbb034ce1562d0c43eea5f7328",
+  "written": "2026-11-26T18:07:08.322006+00:00"
+ },
+ {
+  "seed": 503,
+  "n_files": 61,
+  "n_gold": 136,
+  "corpus_sha256": "19fc3cf9bb2a86285f718efd668846a4c1e8c23d0d4d42829d0d6488ce3a8a37",
+  "gold_sha256": "b18ae89fc3385d3a6ebdf348882ae73340287b41d8cc97c7595ca360501aaa5a",
+  "written": "2026-11-26T19:23:57.229927+00:00"
+ },
+ {
+  "seed": 504,
+  "n_files": 61,
+  "n_gold": 136,
+  "corpus_sha256": "572fbcf9dccbde9fce1d19679f871e2d4ff260d4ced80746ce9d37697180bb09",
+  "gold_sha256": "04935572cc69db26b34bf6027b197a9e66bfa853b3a52e295288916701fd92e3",
+  "written": "2026-11-26T19:23:57.353078+00:00"
+ },
+ {
+  "seed": 505,
+  "n_files": 61,
+  "n_gold": 136,
+  "corpus_sha256": "a2ffcc3dde9552a8c006564cab8cee8f1f3a52af7130d6ffea20d64e4fa10a80",
+  "gold_sha256": "d7fb737708ad90e19d9a04f3a1d7a0d74cfff4d86600a5a68d8bc64c07fc6262",
+  "written": "2026-11-26T20:38:32.038752+00:00"
+ },
+ {
+  "seed": 506,
+  "n_files": 61,
+  "n_gold": 136,
+  "corpus_sha256": "1445902d9a226eaf97c81d91d7b4ff7eafe24ea28e6e15ad9dfdfba3b2485087",
+  "gold_sha256": "03ac7f7c4eeeeab58000c7e55801865964a7ba51aaa61b21315617fdb3bd8930",
+  "written": "2026-11-26T20:38:32.156371+00:00"
+ },
+ {
   "seed": 1001,
   "n_files": 61,
   "n_gold": 136,
