@@ -883,6 +883,87 @@ def write_pilot(root: Path, work: Path, out: Path, server_logs: Path | None = No
     return blob
 
 
+# ---- the pilot's inputs in git (so F2's values recompute from a clone on a CPU) ---------------------------------------
+PILOT_TRAJECTORIES = "bench/results/agent_loops_pilot.trajectories.jsonl.gz"
+PROBE_TRAJECTORIES = "bench/results/agent_loops_branch_probe.trajectories.jsonl.gz"
+PILOT_INPUTS = "bench/results/agent_loops_pilot.inputs.json.gz"
+PILOT_LOG_RE = re.compile(r"stop processing|truncating input prompt")  # llama-server's release line (every request), Ollama's cut warning
+
+
+def pack_pilot(root: Path, pilot_work: Path, probe_work: Path, server_logs: Path) -> dict[str, Any]:
+    """The pilot's and the dev-only branch probe's inputs as committed sidecars (gzip mtime 0): every trajectory line
+    of each run verbatim, in its own file (the two share stage, model, corpus, arm, trial and ids, so one file would
+    collapse them), and one gzip JSON with each run's trajectory-file index, job segments (digests, Ollama version,
+    context, threads, commit), cache-count probes and the server-log lines the truncation recount reads (llama-server's
+    release line and Ollama's cut warning; every other log line is left out)."""
+    from app.eval.provenance import scrub_names
+
+    inputs: dict[str, Any] = {}
+    for name, work, out in (("pilot", pilot_work, PILOT_TRAJECTORIES), ("branch_probe", probe_work, PROBE_TRAJECTORIES)):
+        files = [(str(p.relative_to(work)), p.read_bytes()) for p in sorted((Path(work) / "trajectories").rglob("*.jsonl"))]
+        jobs: set[str] = set()
+        for rel, data in files:
+            if not data.endswith(b"\n"):
+                raise SystemExit(f"{rel} does not end with a complete line")
+            for line in data.decode("utf-8").splitlines():
+                if line.strip():
+                    row = json.loads(line)
+                    if scrub_names(row) != row:
+                        raise SystemExit(f"{rel}: a row carries a user or host name")
+                    jobs.add(str(row["job"]))
+        write_gz(root / out, b"".join(data for _, data in files))
+        logs = {}
+        for job in sorted(jobs):
+            log = Path(server_logs) / f"ollama-{job}.log"
+            logs[log.name] = [ln for ln in log.read_text(errors="replace").splitlines() if PILOT_LOG_RE.search(ln)] if log.exists() else None
+        inputs[name] = {"trajectories": out, "trajectory_files": [{"path": rel, "lines": data.count(b"\n")} for rel, data in files],
+                        "segments": {p.name: json.loads(p.read_text()) for p in sorted((Path(work) / "segments").glob("*.json"))},
+                        "cache_probes": {p.name: json.loads(p.read_text()) for p in sorted((Path(work) / "pilot").glob("cache_probe_*.json"))},
+                        "server_logs": logs}
+    write_gz(root / PILOT_INPUTS, json.dumps(scrub(inputs, root=root), sort_keys=True, indent=1).encode())
+    return {name: {"files": len(v["trajectory_files"]), "lines": sum(f["lines"] for f in v["trajectory_files"]),
+                   "segments": len(v["segments"]), "logs": sorted(v["server_logs"])} for name, v in inputs.items()}
+
+
+def unpack_pilot(root: Path, out: Path) -> tuple[Path, Path, Path]:
+    """The pilot's and the branch probe's WORK directories and kept server logs, rebuilt from the committed sidecars
+    (out/pilot-work, out/branch-probe-work, out/logs), as pilot_summary reads them."""
+    inputs = json.loads(read_gz(root / PILOT_INPUTS))
+    logs = Path(out) / "logs"
+    logs.mkdir(parents=True, exist_ok=True)
+    works = {"pilot": Path(out) / "pilot-work", "branch_probe": Path(out) / "branch-probe-work"}
+    for name, work in works.items():
+        v = inputs[name]
+        lines = [x + b"\n" for x in read_gz(root / v["trajectories"]).split(b"\n")[:-1]]
+        i = 0
+        for f in v["trajectory_files"]:
+            path = work / f["path"]
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(b"".join(lines[i: i + f["lines"]]))
+            i += f["lines"]
+        if i != len(lines):
+            raise SystemExit(f"{v['trajectories']}: {len(lines)} lines, the index lists {i}")
+        for sub, blobs in (("segments", v["segments"]), ("pilot", v["cache_probes"])):
+            for fname, blob in blobs.items():
+                (work / sub).mkdir(parents=True, exist_ok=True)
+                (work / sub / fname).write_text(json.dumps(blob, indent=1) + "\n")
+        for fname, kept in v["server_logs"].items():
+            if kept is not None:
+                (logs / fname).write_text("".join(ln + "\n" for ln in kept))
+    return works["pilot"], works["branch_probe"], logs
+
+
+def pilot_check(root: Path) -> list[str]:
+    """Recompute the committed pilot file's decided values from the committed pilot inputs (CPU, no model)."""
+    import tempfile
+
+    committed = json.loads((root / PILOT_FILE).read_text())
+    with tempfile.TemporaryDirectory(prefix="m47-pilot-") as tmp:
+        pilot_work, probe_work, _ = unpack_pilot(root, Path(tmp))
+        fresh = json.loads(json.dumps(scrub(pilot_summary(pilot_work, root, branch_probe=probe_work), root=root)))
+    return [f"{k} differs from the recomputation" for k in fresh if fresh[k] != committed.get(k)]
+
+
 # ---- the export to the judge (app/eval/judge_stored.py JSONL) -----------------------------------------------------
 ANSWERS_DIR = "bench/results/agent_loops_answers"
 SANITY_SETS = ("verbatim", "truncated", "donor", "over_inclusion")
@@ -2188,6 +2269,7 @@ def check(root: Path) -> list[str]:
         probs.append("the bootstrap simulation does not recompute")
     for jf in judge_files:
         probs += [f"{jf.name}: {p}" for p in judge_stored.check(jf, root)]
+    probs += [f"pilot: {p}" for p in pilot_check(root)]
     return probs
 
 
@@ -2200,6 +2282,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--work", type=Path, default=None)
     ap.add_argument("--server-logs", type=Path, default=None, help="--pilot-summary: the pilot jobs' kept Ollama logs")
     ap.add_argument("--branch-probe", type=Path, default=None, help="--pilot-summary: the reasoning-on branch probe's WORK")
+    ap.add_argument("--pack-pilot", action="store_true", help="the pilot's and branch probe's inputs (--work, --branch-probe, --server-logs) into sidecars")
+    ap.add_argument("--pilot-check", action="store_true", help="recompute the pilot file from its committed inputs; exit 1 on any difference")
     ap.add_argument("--corpora-dir", type=Path, default=None)
     ap.add_argument("--pack", default=None, help="comma-separated stages: collect --work's trajectories into the sidecars")
     ap.add_argument("--export", default=None, help="comma-separated complete groups, e.g. P0:qwen3.5:27b (sanity sets always)")
@@ -2215,6 +2299,13 @@ def main(argv: list[str] | None = None) -> int:
     if args.pack:
         print(json.dumps(pack(args.work, args.corpora_dir, root, args.pack.split(","))))
         return 0
+    if args.pack_pilot:
+        print(json.dumps(pack_pilot(root, args.work, args.branch_probe, args.server_logs or Path(args.work).parent / "logs")))
+        return 0
+    if args.pilot_check:
+        probs = pilot_check(root)
+        print("pilot check:", "OK" if not probs else "\n".join(probs))
+        return 1 if probs else 0
     if args.export:
         print(json.dumps(export(root, [g for g in args.export.split(",") if g and g != "sanity"])))
         return 0

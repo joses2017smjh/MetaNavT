@@ -181,6 +181,68 @@ def test_the_gold_row_never_reaches_a_loop(env):
             assert sentinel not in json.dumps(row) and not any(sentinel in p for p in fake.prompts)
 
 
+def test_sentinel_gold_and_jury_answers_reach_no_prompt_query_reply_or_cache(tmp_path, monkeypatch):
+    """Leakage check 2, as declared: bench/gold/questions.jsonl and jury_v3_answers_qwen3.5-27b_think-off.json are
+    replaced by copies whose answers, extractive answers and paths are sentinel strings never present in the corpus.
+    The preflight (the one runner path that reads the jury file, its retrieved_paths field only) and a fixture shard of
+    every arm then run through the real entry points (hash embedder, overlap reranker and a fake Ollama in place of the
+    GPU pieces), and no stored prompt, query, reply, segment or cache entry carries a sentinel."""
+    import gzip
+    import os
+
+    sentinel = "SENTINEL-c41d0e"
+    root = tmp_path / "root"
+    (root / "bench" / "gold").mkdir(parents=True)
+    (root / "bench" / "results").mkdir(parents=True)
+    for rel in ("bench/corpus", "bench/prereg"):
+        os.symlink(ROOT / rel, root / rel)
+    lines = []
+    for line in (ROOT / "bench" / "gold" / "questions.jsonl").read_text().splitlines():
+        q = json.loads(line)
+        q.update(answer=f"{sentinel} answer {q['id']}", relevant_paths=[f"{sentinel}/{q['id']}.yaml"], notes=sentinel)
+        if q.get("relevant_chunk_ids"):
+            q["relevant_chunk_ids"] = [f"{sentinel}-chunk"]
+        lines.append(json.dumps(q))
+    (root / "bench" / "gold" / "questions.jsonl").write_text("\n".join(lines) + "\n")
+    jury_rel = "bench/results/jury_v3_answers_qwen3.5-27b_think-off.json"
+    jury = json.loads((ROOT / jury_rel).read_text())
+    for r in jury["rows"]:
+        r.update(answer=f"{sentinel} reply {r['id']}", extractive=f"{sentinel} extractive", gold=sentinel,
+                 retrieved_paths=[f"{sentinel}/{r['id']}.yaml"])
+    (root / jury_rel).write_text(json.dumps(jury))
+    assert [q.question for q in load_gold(root / "bench" / "gold" / "questions.jsonl")] == [q.question for q in GOLD]
+
+    fake = FakeOllama()
+
+    class Client(run.MeteredClient):
+        def __init__(self, *a, **kw):
+            super().__init__(*a, **{**kw, "post": fake})
+
+    def hash_index(files_root):
+        return build_index(files_root, embedder_name="hash", retrieve_k=al.SEARCH_K, rerank_n=al.TOP_N, enable_router=True,
+                           enable_rerank=True, reranker="overlap")
+
+    monkeypatch.setattr(run, "project_root", lambda: root)
+    monkeypatch.setattr(run, "build_real_index", hash_index)
+    monkeypatch.setattr(run, "device_info", lambda requested: {"device_name": "cpu"})
+    monkeypatch.setattr(run, "ollama_checks", lambda model, base: {"version": al.OLLAMA_VERSION, "digest": "test"})
+    monkeypatch.setattr(run, "ps_entry", lambda model, base: {})
+    monkeypatch.setattr(run, "MeteredClient", Client)
+    cache = tmp_path / "cache.json.gz"
+    rc = run.main(["preflight", "--corpora", "fixture", "--out", str(cache), "--no-freeze-check"])
+    blob = json.loads(gzip.decompress(cache.read_bytes()))
+    assert rc == 3 and blob["corpora"]["fixture"]["parity"]["equal"] == 0  # the sentinel paths were read, and matched nothing
+    work = tmp_path / "work"
+    assert run.main(["run", "--stage", "P0", "--model", "qwen3.5:27b", "--corpus", "fixture", "--trials", "1", "--shard", "b0",
+                     "--work", str(work), "--search-cache", str(cache), "--no-freeze-check"]) == 0
+    stored = [p.read_text() for p in sorted(work.rglob("*.json*"))]  # trajectories (prompts by reference, queries, replies) and the segment
+    rows = [json.loads(x) for p in sorted(work.rglob("*.jsonl")) for x in p.read_text().splitlines()]
+    assert len(rows) == 17 * len(al.ARMS) and all(r["calls"] and r["searches"] for r in rows)
+    assert len(fake.prompts) == sum(len(r["calls"]) for r in rows)  # every prompt the model saw
+    assert not any(sentinel in t for t in stored) and sentinel not in json.dumps(blob)
+    assert not any(sentinel in p for p in fake.prompts)
+
+
 def test_arm_rotation_and_blocks():
     assert run.arm_order(al.ARMS, 0, 0) == list(al.ARMS)
     assert run.arm_order(al.ARMS, 1, 2) == list(al.ARMS[3:]) + list(al.ARMS[:3])

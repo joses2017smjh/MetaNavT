@@ -311,3 +311,18 @@ def test_the_pilot_decided_values_match_the_pilot_file_the_cache_and_the_code():
     assert d["prompt_versions_on_the_fixture"] == {"grader": "grader.v1", "rewriter": "rewrite.v1"}
     if not pilot["gemma_think_rule"]["think_false_kept"]:
         assert d["reasoning_on_budget"]["drops"] == pilot["gemma_think_rule"]["branch_projection"]["drops"]
+
+
+def test_the_pilot_file_recomputes_from_its_committed_inputs():
+    """F2's values come from bench/results/agent_loops_pilot.json. Its inputs are committed (the pilot's and the dev-only
+    branch probe's trajectories, job segments, cache-count probes and the server-log lines the truncation recount
+    reads), and the file recomputes from them on a CPU; the segments carry what the file does not (digests, Ollama
+    version, context, threads)."""
+    import gzip
+
+    assert al.pilot_check(ROOT) == []
+    inputs = json.loads(gzip.decompress((ROOT / al.PILOT_INPUTS).read_bytes()))
+    segs = [s for run in inputs.values() for s in run["segments"].values()]
+    assert {s["ollama"]["version"] for s in segs} == {al.OLLAMA_VERSION}
+    assert all(s["ollama"]["digest"].startswith(al.MODELS[s["model"]]["digest_prefix"]) for s in segs)
+    assert {s["threads"] for s in segs} == {"8"}

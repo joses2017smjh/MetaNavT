@@ -287,7 +287,7 @@ search-policy-rescore: ## recompute bench/results/search_policy.json from its si
 # ---- agent loops against single-shot RAG (M47): app/eval/agent_loops.py ----------------------------------------
 # The pre-registration is bench/prereg/agent_loops.md (F1, appended once at F2); GPU work runs through the Slurm scripts
 # named in its header. AGENT_LOOPS_WORK is a directory OUTSIDE the repository (variant corpora, trajectories in flight).
-.PHONY: bench-agent-loops-design bench-agent-loops-corpora bench-agent-loops-preflight bench-agent-loops-run bench-agent-loops-pilot bench-agent-loops-pack bench-agent-loops-export bench-agent-loops-judge bench-agent-loops bench-agent-loops-check
+.PHONY: bench-agent-loops-design bench-agent-loops-corpora bench-agent-loops-preflight bench-agent-loops-run bench-agent-loops-pilot bench-agent-loops-pilot-pack bench-agent-loops-pilot-check bench-agent-loops-pack bench-agent-loops-export bench-agent-loops-judge bench-agent-loops bench-agent-loops-check
 AGENT_LOOPS_WORK ?=
 bench-agent-loops-design: ## M47: the outcome-free design reads and the bootstrap simulation of the declared verdict rule (CPU, hash embedder, no model) -> bench/results/agent_loops_design.json
 	$(PYTHON) -m app.eval.agent_loops --design-findings --bootstrap-sim
@@ -312,6 +312,12 @@ bench-agent-loops-run: ## M47 (GPU, Ollama): one shard of episodes, every arm, r
 AGENT_LOOPS_BRANCH_PROBE ?=
 bench-agent-loops-pilot: ## M47 (CPU): the pilot summary from the dev-corpus trajectories, the cache probes, the kept server logs, the preflight's prompt lengths and (AGENT_LOOPS_BRANCH_PROBE) gemma's reasoning-on branch probe -> bench/results/agent_loops_pilot.json
 	$(PYTHON) -m app.eval.agent_loops --pilot-summary --work $(AGENT_LOOPS_WORK) $(if $(AGENT_LOOPS_BRANCH_PROBE),--branch-probe $(AGENT_LOOPS_BRANCH_PROBE),)
+
+bench-agent-loops-pilot-pack: ## M47 (CPU): the pilot's and the branch probe's inputs (AGENT_LOOPS_WORK, AGENT_LOOPS_BRANCH_PROBE, the kept server logs beside them) into sidecars -> bench/results/agent_loops_pilot.{trajectories.jsonl.gz,inputs.json.gz}, agent_loops_branch_probe.trajectories.jsonl.gz
+	$(PYTHON) -m app.eval.agent_loops --pack-pilot --work $(AGENT_LOOPS_WORK) --branch-probe $(AGENT_LOOPS_BRANCH_PROBE)
+
+bench-agent-loops-pilot-check: ## M47 (CPU, no model): bench/results/agent_loops_pilot.json (F2's values) recomputed from its committed inputs; exit 1 on any difference
+	$(PYTHON) -m app.eval.agent_loops --pilot-check
 
 AGENT_LOOPS_STAGES ?= P0
 AGENT_LOOPS_GROUPS ?=
