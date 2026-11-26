@@ -1,12 +1,12 @@
 """M46: the memorisation and grader audit, from the cached LLM outputs (make llm-query-audit; CPU, after generation).
 
     python -m app.eval.llm_query_audit --data-dir <beir> --out bench/results/llm_query_audit.json
-    python -m app.eval.llm_query_audit --data-dir <beir> --models qwen3.5-122b   # the stretch alone -> llm_query_audit_122b.json
 
 Every share here is descriptive; nothing decides anything. It reads the merged caches and parents.json.gz of
 bench/llm_query, the fixture's gold questions and files, and (a named qrels reader, like scoring) the BEIR corpora and
 test qrels, and the M46 results sidecars for the subgroup delta of (c) (the qwen3.5:122b stretch's own sidecars for its
-HyDE arm). The stretch is audited into its own file, so the bar models' audit file is never rewritten by it.
+HyDE arm). The stretch is audited alone into its own file, so the bar models' audit file is never rewritten by it:
+`make llm-query-audit MODEL=qwen3.5-122b` (--models qwen3.5-122b) -> bench/results/llm_query_audit_122b.json.
 
   (a) fixture answers   per model and kind, the share of query-only outputs (HyDE, multi-query, decomposition, rewrite)
                         that contain the gold answer (judge.contains_bounded on lowercased text, the 80 simple_factual
