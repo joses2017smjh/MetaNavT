@@ -48,6 +48,38 @@
   "written": "2026-11-26T20:38:32.156371+00:00"
  },
  {
+  "seed": 507,
+  "n_files": 61,
+  "n_gold": 136,
+  "corpus_sha256": "6bf227c3e9987575c0409d39007f743fdabe169a68d929075b5f592a4fcb7dbd",
+  "gold_sha256": "81c93467f2cd37e42188b7411f58a1f76730708ce0e56fddac3c482a94a81385",
+  "written": "2026-11-26T21:55:19.968994+00:00"
+ },
+ {
+  "seed": 508,
+  "n_files": 61,
+  "n_gold": 136,
+  "corpus_sha256": "ead04b1dec1f39f3c7788c073486342aac302d47cf4da62ed3a6525b95bc099a",
+  "gold_sha256": "76a4d9c3f05e7f46a5dceabd0ce1a1b2538753db9e7db6b41a39fcdd4faa3ff1",
+  "written": "2026-11-26T21:55:20.092964+00:00"
+ },
+ {
+  "seed": 509,
+  "n_files": 61,
+  "n_gold": 136,
+  "corpus_sha256": "5dc1e9bfe23c027f61d88c5d96455879ca396689af7c46503d030d4382f25e23",
+  "gold_sha256": "3ded513c080eb7a9f017cec05f9470fba5b20616f4416d0de7024b059a050ac5",
+  "written": "2026-11-26T23:11:48.355647+00:00"
+ },
+ {
+  "seed": 510,
+  "n_files": 61,
+  "n_gold": 136,
+  "corpus_sha256": "2fa9e36fdf9f56658a50b5ebeecf471b4906b47243fd9468d5043807d02374f4",
+  "gold_sha256": "8907a4ceda993fe9d07f6951e668b2052b23f4f943a3a2036e710d9da37da8e4",
+  "written": "2026-11-26T23:11:48.478880+00:00"
+ },
+ {
   "seed": 1001,
   "n_files": 61,
   "n_gold": 136,

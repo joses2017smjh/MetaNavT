@@ -479,6 +479,374 @@
    "probe": false,
    "seconds_this_job": 2022.5,
    "texts_embedded": 294
+  },
+  "variants/0505": {
+   "calls_issued_this_job": 287,
+   "code_sha": [
+    "ca1ec11d7ea133f34b6cc112e5a3a7f9338e84c4"
+   ],
+   "corpus": "0505",
+   "counts": {
+    "answers": {
+     "calls": 215,
+     "empty": 0,
+     "failed": 0,
+     "overflowed": 0,
+     "thinking": 0,
+     "truncated": 3
+    },
+    "omitted": {
+     "cluster": 0,
+     "path": 0,
+     "path (H3)": 0
+    },
+    "summaries": {
+     "calls": 72,
+     "empty": 0,
+     "failed": 0,
+     "overflowed": 0,
+     "thinking": 0,
+     "truncated": 24
+    }
+   },
+   "dataset": "variants",
+   "determinism": [
+    {
+     "byte_identical": 18,
+     "log": "0505.determinism.jsonl",
+     "n": 20
+    }
+   ],
+   "embedder": "st:BAAI/bge-small-en-v1.5",
+   "gpu": "Quadro RTX 8000",
+   "ingest": {
+    "chunks_embedded": 71,
+    "files_indexed": 61,
+    "files_seen": 61
+   },
+   "job_server": {
+    "22155384": {
+     "build_exit": 0,
+     "context_length": 8192,
+     "cpus": 4,
+     "dataset": "variants",
+     "digest": "64ae5b1d651fb2709d5928ccb8dcfb4bb2cc9c2c8001ac34497e36a6cf905b59",
+     "gpu": "Quadro RTX 8000",
+     "job": "22155384",
+     "load_check": "passed",
+     "load_seconds": 13,
+     "memory_used_mib": 17421,
+     "model": "qwen3.5:27b",
+     "offloaded": "offloaded 65/65 layers",
+     "params_blob": {
+      "details": {
+       "families": [
+        "qwen35"
+       ],
+       "family": "qwen35",
+       "format": "gguf",
+       "parameter_size": "26.9B",
+       "parent_model": "qwen35-validation-20261004:27b-q4",
+       "quantization_level": "Q4_K_M",
+       "runner": "llamacpp"
+      },
+      "parameters": "presence_penalty               1.5\ntemperature                    1\ntop_k                          20\ntop_p                          0.95",
+      "template_sha256": "b507b9c2f6ca642bffcd06665ea7c91f235fd32daeefdf875a0f938db05fb315"
+     },
+     "seeds": "505-506",
+     "server_log_truncated": 0,
+     "sha": "ca1ec11d7ea133f34b6cc112e5a3a7f9338e84c4",
+     "size": 17089775533,
+     "size_vram": 17089775533,
+     "threads": 4
+    }
+   },
+   "jobs": [
+    "22155384"
+   ],
+   "k1_context_chars": 13189,
+   "n_files": 61,
+   "n_leaves": 71,
+   "p0_ranking_sha256": "b602fb358a7094860e735012f9f1b3a29c1d3fb600867d5ed72d96482d53801c",
+   "probe": false,
+   "seconds_this_job": 2017.8,
+   "texts_embedded": 294
+  },
+  "variants/0506": {
+   "calls_issued_this_job": 322,
+   "code_sha": [
+    "ca1ec11d7ea133f34b6cc112e5a3a7f9338e84c4"
+   ],
+   "corpus": "0506",
+   "counts": {
+    "answers": {
+     "calls": 249,
+     "empty": 0,
+     "failed": 0,
+     "overflowed": 0,
+     "thinking": 0,
+     "truncated": 3
+    },
+    "omitted": {
+     "cluster": 0,
+     "path": 0,
+     "path (H3)": 0
+    },
+    "summaries": {
+     "calls": 73,
+     "empty": 0,
+     "failed": 0,
+     "overflowed": 0,
+     "thinking": 0,
+     "truncated": 28
+    }
+   },
+   "dataset": "variants",
+   "determinism": [
+    {
+     "byte_identical": 16,
+     "log": "0506.determinism.jsonl",
+     "n": 20
+    }
+   ],
+   "embedder": "st:BAAI/bge-small-en-v1.5",
+   "gpu": "Quadro RTX 8000",
+   "ingest": {
+    "chunks_embedded": 71,
+    "files_indexed": 61,
+    "files_seen": 61
+   },
+   "job_server": {
+    "22155384": {
+     "build_exit": 0,
+     "context_length": 8192,
+     "cpus": 4,
+     "dataset": "variants",
+     "digest": "64ae5b1d651fb2709d5928ccb8dcfb4bb2cc9c2c8001ac34497e36a6cf905b59",
+     "gpu": "Quadro RTX 8000",
+     "job": "22155384",
+     "load_check": "passed",
+     "load_seconds": 13,
+     "memory_used_mib": 17421,
+     "model": "qwen3.5:27b",
+     "offloaded": "offloaded 65/65 layers",
+     "params_blob": {
+      "details": {
+       "families": [
+        "qwen35"
+       ],
+       "family": "qwen35",
+       "format": "gguf",
+       "parameter_size": "26.9B",
+       "parent_model": "qwen35-validation-20261004:27b-q4",
+       "quantization_level": "Q4_K_M",
+       "runner": "llamacpp"
+      },
+      "parameters": "presence_penalty               1.5\ntemperature                    1\ntop_k                          20\ntop_p                          0.95",
+      "template_sha256": "b507b9c2f6ca642bffcd06665ea7c91f235fd32daeefdf875a0f938db05fb315"
+     },
+     "seeds": "505-506",
+     "server_log_truncated": 0,
+     "sha": "ca1ec11d7ea133f34b6cc112e5a3a7f9338e84c4",
+     "size": 17089775533,
+     "size_vram": 17089775533,
+     "threads": 4
+    }
+   },
+   "jobs": [
+    "22155384"
+   ],
+   "k1_context_chars": 13267,
+   "n_files": 61,
+   "n_leaves": 71,
+   "p0_ranking_sha256": "913d7f25d2858e32bcb8e92925ffb820e28341fa05b11ecd80c2c812317d5f53",
+   "probe": false,
+   "seconds_this_job": 2210.1,
+   "texts_embedded": 297
+  },
+  "variants/0507": {
+   "calls_issued_this_job": 309,
+   "code_sha": [
+    "ca1ec11d7ea133f34b6cc112e5a3a7f9338e84c4"
+   ],
+   "corpus": "0507",
+   "counts": {
+    "answers": {
+     "calls": 237,
+     "empty": 0,
+     "failed": 0,
+     "overflowed": 0,
+     "thinking": 0,
+     "truncated": 1
+    },
+    "omitted": {
+     "cluster": 0,
+     "path": 0,
+     "path (H3)": 0
+    },
+    "summaries": {
+     "calls": 72,
+     "empty": 0,
+     "failed": 0,
+     "overflowed": 0,
+     "thinking": 0,
+     "truncated": 24
+    }
+   },
+   "dataset": "variants",
+   "determinism": [
+    {
+     "byte_identical": 14,
+     "log": "0507.determinism.jsonl",
+     "n": 20
+    }
+   ],
+   "embedder": "st:BAAI/bge-small-en-v1.5",
+   "gpu": "Quadro RTX 8000",
+   "ingest": {
+    "chunks_embedded": 71,
+    "files_indexed": 61,
+    "files_seen": 61
+   },
+   "job_server": {
+    "22155385": {
+     "build_exit": 0,
+     "context_length": 8192,
+     "cpus": 4,
+     "dataset": "variants",
+     "digest": "64ae5b1d651fb2709d5928ccb8dcfb4bb2cc9c2c8001ac34497e36a6cf905b59",
+     "gpu": "Quadro RTX 8000",
+     "job": "22155385",
+     "load_check": "passed",
+     "load_seconds": 14,
+     "memory_used_mib": 17421,
+     "model": "qwen3.5:27b",
+     "offloaded": "offloaded 65/65 layers",
+     "params_blob": {
+      "details": {
+       "families": [
+        "qwen35"
+       ],
+       "family": "qwen35",
+       "format": "gguf",
+       "parameter_size": "26.9B",
+       "parent_model": "qwen35-validation-20261004:27b-q4",
+       "quantization_level": "Q4_K_M",
+       "runner": "llamacpp"
+      },
+      "parameters": "presence_penalty               1.5\ntemperature                    1\ntop_k                          20\ntop_p                          0.95",
+      "template_sha256": "b507b9c2f6ca642bffcd06665ea7c91f235fd32daeefdf875a0f938db05fb315"
+     },
+     "seeds": "507-508",
+     "server_log_truncated": 0,
+     "sha": "ca1ec11d7ea133f34b6cc112e5a3a7f9338e84c4",
+     "size": 17089775533,
+     "size_vram": 17089775533,
+     "threads": 4
+    }
+   },
+   "jobs": [
+    "22155385"
+   ],
+   "k1_context_chars": 13074,
+   "n_files": 61,
+   "n_leaves": 71,
+   "p0_ranking_sha256": "8fe84d36c57cf34a51aea29a3893ac25b6937db9e805719220d56c9a74d526c2",
+   "probe": false,
+   "seconds_this_job": 2133.9,
+   "texts_embedded": 297
+  },
+  "variants/0508": {
+   "calls_issued_this_job": 313,
+   "code_sha": [
+    "ca1ec11d7ea133f34b6cc112e5a3a7f9338e84c4"
+   ],
+   "corpus": "0508",
+   "counts": {
+    "answers": {
+     "calls": 240,
+     "empty": 0,
+     "failed": 0,
+     "overflowed": 0,
+     "thinking": 0,
+     "truncated": 7
+    },
+    "omitted": {
+     "cluster": 0,
+     "path": 0,
+     "path (H3)": 0
+    },
+    "summaries": {
+     "calls": 73,
+     "empty": 0,
+     "failed": 0,
+     "overflowed": 0,
+     "thinking": 0,
+     "truncated": 26
+    }
+   },
+   "dataset": "variants",
+   "determinism": [
+    {
+     "byte_identical": 16,
+     "log": "0508.determinism.jsonl",
+     "n": 20
+    }
+   ],
+   "embedder": "st:BAAI/bge-small-en-v1.5",
+   "gpu": "Quadro RTX 8000",
+   "ingest": {
+    "chunks_embedded": 71,
+    "files_indexed": 61,
+    "files_seen": 61
+   },
+   "job_server": {
+    "22155385": {
+     "build_exit": 0,
+     "context_length": 8192,
+     "cpus": 4,
+     "dataset": "variants",
+     "digest": "64ae5b1d651fb2709d5928ccb8dcfb4bb2cc9c2c8001ac34497e36a6cf905b59",
+     "gpu": "Quadro RTX 8000",
+     "job": "22155385",
+     "load_check": "passed",
+     "load_seconds": 14,
+     "memory_used_mib": 17421,
+     "model": "qwen3.5:27b",
+     "offloaded": "offloaded 65/65 layers",
+     "params_blob": {
+      "details": {
+       "families": [
+        "qwen35"
+       ],
+       "family": "qwen35",
+       "format": "gguf",
+       "parameter_size": "26.9B",
+       "parent_model": "qwen35-validation-20261004:27b-q4",
+       "quantization_level": "Q4_K_M",
+       "runner": "llamacpp"
+      },
+      "parameters": "presence_penalty               1.5\ntemperature                    1\ntop_k                          20\ntop_p                          0.95",
+      "template_sha256": "b507b9c2f6ca642bffcd06665ea7c91f235fd32daeefdf875a0f938db05fb315"
+     },
+     "seeds": "507-508",
+     "server_log_truncated": 0,
+     "sha": "ca1ec11d7ea133f34b6cc112e5a3a7f9338e84c4",
+     "size": 17089775533,
+     "size_vram": 17089775533,
+     "threads": 4
+    }
+   },
+   "jobs": [
+    "22155385"
+   ],
+   "k1_context_chars": 13219,
+   "n_files": 61,
+   "n_leaves": 71,
+   "p0_ranking_sha256": "9cf58205f4fb90f4963a86ddb4e67a58e3de20f91c98410c72b62e7682037247",
+   "probe": false,
+   "seconds_this_job": 2129.8,
+   "texts_embedded": 297
   }
  },
  "embedder": {
@@ -487,10 +855,10 @@
   "role": "the dense leg of every row and the clustering embeddings"
  },
  "files_sha256": {
-  "answers.jsonl.gz": "8552f9bea068d89123b33fc6df8355c89d6cb8301bb3682169014b1c553f218b",
-  "rankings.jsonl.gz": "a6bd1b4c13d2d02b5d00c3dbd78077f83a5706264318350ef3a33b19def246d1",
-  "summaries.jsonl.gz": "9452cab5b3433fa33245000f55d6db8959cba7faf27393250728f92146c9049c",
-  "trees.json.gz": "56a9e89cbc15d403984410907349c1baf5d42fa9fe13c998a87ddacd31771807"
+  "answers.jsonl.gz": "bfd3d725b6abda2455a7e7a87d09e57580f18b7bc2a148cf6571d8d3a1c1a4c7",
+  "rankings.jsonl.gz": "54a6a09ed4c706b0ee79d64d7e549f4befaf141054a995d27b7743caf51eda78",
+  "summaries.jsonl.gz": "f438e6380fe34caf8a7634c5ce7d338c6da159939af8876bf667f2b9a61b8307",
+  "trees.json.gz": "bb4ef1cc52af48542f17d7d567d1d181148266d0832658de03a68863e6e15e1b"
  },
  "incomplete": {},
  "model": {
