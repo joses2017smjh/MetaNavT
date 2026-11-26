@@ -1473,7 +1473,9 @@ and is stored with it, and every reader (the README block, the evidence rows,
 the test behind PLAN.md's status column) uses the stored word, so a bound that
 rounds to zero cannot read two ways. qwen3.5:27b decides where each technique
 goes; gemma4:26b replicates it, with a label for every combination of
-outcomes; qwen3.5:122b is a scale comparison that decides nothing.
+outcomes; qwen3.5:122b is a scale comparison that decides nothing: its rows sit
+in their own files and get verdict words only, never a pass, a decision, an
+evidence row or a PLAN verdict.
 
 **The arms, and why each placement.**
 
@@ -1554,6 +1556,11 @@ The cross-encoder itself covers zero against P0 on SciFact, +0.0159 [-0.0073, +0
 The memorisation audit finds no HyDE passage that shares a run of 13 or more words verbatim with a relevant BEIR document, and few fixture outputs that hold a gold answer (gemma4:26b's HyDE passages, 4 of the 80 simple factual questions) or name a gold path; pretraining exposure stays unknown.<!-- num: bench/results/llm_query_audit.json#/beir_verbatim/scifact/span; #/fixture/answers/models/gemma4-26b/hyde/hits; #/fixture/answers/models/gemma4-26b/hyde/n -->
 The declared parser's numbering-and-bullet strip also removes leading digits that belong to the text ("401k plan" becomes "k plan"): the audit counts 16 kept multi-query alternatives altered that way, in 15 (model, query) pairs, on SciFact 1 for qwen3.5:27b and 1 for gemma4:26b and on FiQA 4 and 10, and none among the sub-questions or on the fixture; the scored rows used them as altered, and a corrected parser would be a second attempt, so their effect is not measured.<!-- num: bench/results/llm_query_audit.json#/parser_digits/total/kept_lines_losing_digits; #/parser_digits/total/model_query_pairs; #/parser_digits/datasets/scifact/qwen3.5-27b/multiquery/kept_lines_losing_digits; #/parser_digits/datasets/scifact/gemma4-26b/multiquery/kept_lines_losing_digits; #/parser_digits/datasets/fiqa/qwen3.5-27b/multiquery/kept_lines_losing_digits; #/parser_digits/datasets/fiqa/gemma4-26b/multiquery/kept_lines_losing_digits -->
 One defect of the frozen decision code is left as it is: the generated HyDE sentence prints the name as "hyDE"; changing that code after the declaration would make a second attempt.
+The qwen3.5:122b stretch ran the same arms, prompts and code on its own cached outputs, scored in its own `*_122b.json` files; its cells get verdict words only and decide nothing.
+On SciFact none of its arms is above zero, and corrective grading is below zero at both placements, -0.2084 [-0.2555, -0.1578] with no reranker, as is decomposition with no reranker.<!-- num: bench/results/beir_scifact_llm_query_arms_122b.json#/scopes/test/comparisons/9/ndcg@10/delta; #/scopes/test/comparisons/9/ndcg@10/lo; #/scopes/test/comparisons/9/ndcg@10/hi -->
+On FiQA its HyDE is above zero with no reranker, +0.0120 [+0.0033, +0.0213], and after the reranker, and covers zero before it; its corrective grading with no reranker is above zero, +0.0316 [+0.0196, +0.0435]; per-sub decomposition is below zero, -0.0393 [-0.0539, -0.0248]; the other arms cover zero.<!-- num: bench/results/beir_fiqa_llm_query_arms_122b.json#/scopes/test/comparisons/1/ndcg@10/delta; #/scopes/test/comparisons/1/ndcg@10/lo; #/scopes/test/comparisons/1/ndcg@10/hi; #/scopes/test/comparisons/9/ndcg@10/delta; #/scopes/test/comparisons/9/ndcg@10/lo; #/scopes/test/comparisons/9/ndcg@10/hi; #/scopes/test/comparisons/8/ndcg@10/delta; #/scopes/test/comparisons/8/ndcg@10/lo; #/scopes/test/comparisons/8/ndcg@10/hi -->
+On the fixture's held-out half its HyDE after the reranker, multi-query before the reranker and decomposition with no reranker are below zero, -0.0754 [-0.1381, -0.0181] for the first, and the other arms cover zero.<!-- num: bench/results/llm_query_arms_122b.json#/scopes/held_out/comparisons/3/ndcg@10/delta; #/scopes/held_out/comparisons/3/ndcg@10/lo; #/scopes/held_out/comparisons/3/ndcg@10/hi -->
+Against qwen3.5:27b at the same arm every cell covers zero on SciFact; on FiQA its corrective grading is above zero at both placements, +0.0106 [+0.0002, +0.0206] with no reranker, and on the fixture's held-out half its multi-query with no reranker and its corrective grading after the reranker are above zero; every other cell covers zero.<!-- num: bench/results/beir_fiqa_llm_query_arms_122b.json#/scopes/test/comparisons/19/ndcg@10/delta; #/scopes/test/comparisons/19/ndcg@10/lo; #/scopes/test/comparisons/19/ndcg@10/hi -->
 
 **What this does not show.** Answer quality: these are rankings only, and the
 agent loops' answers are another milestone's. The variability of the LLM: one
@@ -1568,7 +1575,9 @@ bge-reranker-v2-m3 only, and stronger ones may leave less room. Multi-query
 after the reranker, corrective before it, combinations of techniques, more than
 one corrective round: not measured. What the kept lines whose leading digits the
 frozen parser stripped did to any interval: counted by the audit, not measured.
-No correction for multiplicity.
+The qwen3.5:122b stretch's outputs were not audited, and they were generated on an
+H100 80GB, another GPU type than the bar models', with more CPU threads, so its cost
+is not comparable with theirs. No correction for multiplicity.
 
 ## The API serves the benchmarked pipeline
 

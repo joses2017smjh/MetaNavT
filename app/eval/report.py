@@ -3880,6 +3880,9 @@ def llm_query_arms_table(root: Path | None) -> str:
                 vq = bar.find_block(scope, r["config"], spec.arm_name(r["technique"], r["placement"], spec.MAIN_MODEL))
                 cells.append(f"{bar.fmt_block(vp)} {(vp or {}).get('verdict', '')} | {bar.fmt_block(vq)} {(vq or {}).get('verdict', '')}")
             lines.append(f"| `{r['config']}` | " + " | ".join(cells) + " |")
+        sfall = [f"{LLM_QUERY_COST_LABELS[d]} `{r['config']}`: {'; '.join(r['llm_fallbacks'])}"
+                 for d, _ in sp for r in stretch[d]["rows"] if r.get("kind") == "stretch" and r.get("llm_fallbacks")]
+        lines += ["", "Stretch LLM fallbacks (what the arm did instead): " + ("; ".join(sfall) if sfall else "none") + "."]
         others = sorted({r["config"] for b in stretch.values() for r in b["rows"] if r.get("kind") != "stretch"})
         lines += ["", "Recomputed in the stretch runs as references: " + ", ".join(f"`{n}`" for n in others) + ".",
                   "", "Stretch results: " + " · ".join(f"[{bar.STRETCH_RESULTS[d]}]({bar.STRETCH_RESULTS[d]})" for d, _ in sp)

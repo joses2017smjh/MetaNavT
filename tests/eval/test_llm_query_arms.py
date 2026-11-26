@@ -1071,7 +1071,7 @@ def test_a_stretch_run_counts_in_the_milestone_total_and_its_outputs_are_said_to
     assert not any(p.exists() for p in made)
     try:
         s = gen.generate(tmp_root, work, "fixture", spec.STRETCH_MODEL, "1/1", worklist_dir=work / "wl", cache_dir=work / "cache", base_url="x",
-                         gpu="Fake GPU", post=fake_post(), determinism_n=0)
+                         gpu="Fake GPU", post=fake_post(empty=("multiquery",)), determinism_n=0)  # a fallback to label
         assert s["complete"]
         manifest = gen.merge(tmp_root, work, worklist_dir=work / "wl", cache_dir=work / "cache", models=[spec.STRETCH_MODEL], datasets=["fixture"],
                              manifest_name="manifest_122b.json")
@@ -1096,6 +1096,9 @@ def test_a_stretch_run_counts_in_the_milestone_total_and_its_outputs_are_said_to
         for row in blob["rows"]:
             assert f"`{row['config']}`" in text, row["config"]
         assert "were not audited" not in text  # no audit file: nothing is said about it
+        assert ("Stretch LLM fallbacks (what the arm did instead): fixture v1, all questions `hybrid+multiquery[qwen3.5-122b]@bge-small`: "
+                "parent behaviour on 136 of 136 queries (empty multi-query reply);") in text  # labelled beside the stretch's numbers
+        assert text.index("**qwen3.5:122b, the stretch**") < text.index("Stretch LLM fallbacks") < text.index("Stretch results:")
         rows = evidence._llm_query_claims(tmp_root)
         assert len(rows) == 20 and all(f"1 of {n} uncorrected paired nDCG@10 intervals" in r["not_shown"] for r in rows)
         assert not any("122b" in r["claim"] for r in rows)
