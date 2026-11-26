@@ -34,5 +34,10 @@
   "judge": [
    "22152753"
   ]
+ },
+ "retrieval_model_revisions": {
+  "BAAI/bge-small-en-v1.5": "5c38ec7c405ec4b44b94cc5a9bb96e735b38267a",
+  "BAAI/bge-reranker-v2-m3": "953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e",
+  "source": "refs/main of the offline Hugging Face cache (HF_HOME, HF_HUB_OFFLINE=1) every M47 job loaded the retrieval models from, read after the runs with app/eval/provenance.py hf_revision; the job segments did not record it"
  }
 }

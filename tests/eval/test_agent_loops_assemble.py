@@ -7,6 +7,7 @@ from __future__ import annotations
 import json
 import os
 import re
+from collections import Counter
 from pathlib import Path
 
 import pytest
@@ -153,7 +154,8 @@ def test_compute_labels_verdicts_and_reading(world):
     judge = _fake_judge(world, _sanity_label)
     out = al.compute(world, [judge], {"trials": {"P0": [1, 2, 3, 4, 5]}, "not_run": {"P1": "not in this test", "P2": "not in this test"},
                                       "not_run_models": {"gemma4:26b": "not in this test"}})
-    assert out["judge"]["gate2"]["passes"] and out["bar_population"] == al.BAR_POPULATION
+    assert out["judge"]["files"][0]["gate2"]["passes"] and out["judge"]["level"] == 1 and out["bar_population"] == al.BAR_POPULATION
+    assert out["judge"]["family_check"]["passes"] and set(out["judge"]["family_check"]["verdicts_used_by_judge_and_policy"]) == {"gpt-oss:120b on qwen3.5:27b"}
     v = {x["id"]: x for x in out["verdicts"]}
     assert len(v) == al.N_DECLARED == 42
     assert v["V0"]["status"] == "computed" and v["V0"]["n"] == 34
@@ -184,7 +186,7 @@ def test_a_missing_cell_is_never_imputed(world):
 def test_a_failed_gate_falls_back_to_exact_match_on_single_values(world):
     judge = _fake_judge(world, lambda name, r: "correct")  # labels every truncated and donor gold correct: gate 2 fails
     out = al.compute(world, [judge], {"trials": {"P0": [1, 2, 3, 4, 5]}, "not_run": {"P1": "x", "P2": "x"}, "not_run_models": {"gemma4:26b": "x"}})
-    assert not out["judge"]["gate2"]["passes"]
+    assert not out["judge"]["files"][0]["gate2"]["passes"] and out["judge"]["level"] == 3
     assert (out["bar_population"], out["bar_label_rule"]) == (al.FALLBACK_POPULATION, al.FALLBACK_LABEL_RULE)
     v = {x["id"]: x for x in out["verdicts"]}
     assert v["V0"]["population"] == al.FALLBACK_POPULATION and v["V0"]["n"] == 19
@@ -270,7 +272,7 @@ def branch_world(tmp_path_factory):
     (root / "bench" / "results").mkdir(parents=True)
     for rel in ("bench/corpus", "bench/gold", "bench/prereg"):
         os.symlink(ROOT / rel, root / rel)
-    for rel in (al.DESIGN_FILE, "bench/results/jury_v2.json", al.M42_ANSWERS, al.JURY_V3_JUDGE):
+    for rel in (al.DESIGN_FILE, "bench/results/jury_v2.json", al.M42_ANSWERS, al.JURY_V3_JUDGE, al.PILOT_FILE):
         os.symlink(ROOT / rel, root / rel)
     index = build_index(ROOT / "bench" / "corpus" / "files", embedder_name="hash")
     clusters = cluster_versions(index.chunks)
@@ -338,6 +340,8 @@ def test_the_readme_block_and_the_chart_carry_the_branch_label(branch_world, tmp
             "freeze": {"F1": "a" * 40, "F2": "b" * 40}, "does_not_show": al.does_not_show(ROOT), "git_sha": "abc1234"}
     text = agent_loops_table(blob)
     assert "**gemma4:26b-think** (reasoning on" in text and "| deep-research+llm |" in text
+    assert "the pilot's think-mode rule failed on answers empty or uncited in 26 of 240" in text  # read off the pilot file
+    assert "while thinking was empty on every think-false call" in text
     assert "| retrieval-loop (as built) |" not in text  # the branch does not run the as-built loops
     assert "(S2)" in text and "not run" in text  # gemma's S2 is computed; its no-harm cell reads not run
     (tmp_path / "bench" / "results").mkdir(parents=True)
@@ -404,3 +408,152 @@ def test_a_node_call_that_filled_the_context_is_scored_by_the_bar_and_reported_u
     # trial 2 answers the gold verbatim: the bar scores the episode correct, the 53cb7ff reading fails it
     assert s1["truncation_sensitivity"]["a"] < s1["a"]
     assert v["S2"]["truncation_sensitivity"] == {"reading": "53cb7ff", "episodes_differ": 0}
+
+
+def _judge_file(root, name, model, label_of, gate_passes=True) -> Path:
+    sets = []
+    for p in al.judge_answer_files(root):
+        rows = [json.loads(x) for x in p.read_text().splitlines()]
+        sets.append({"file": f"{al.ANSWERS_DIR}/{p.name}", "rows": [{"id": r["id"], "correctness": {"label": label_of(p.name, r)}} for r in rows]})
+    out = root / "bench" / "results" / f"agent_loops_judge_{name}.json"
+    out.write_text(json.dumps({"judge": {"model": model}, "status": "complete", "answer_sets": sets,
+                               "gate": {"kappa": 1.0, "interval": None, "n": 160, "complete": True, "passes": gate_passes}}))
+    return out
+
+
+def test_no_set_is_judged_by_its_policy_family_and_each_judge_is_gated_in_its_own_file(world, branch_world, tmp_path_factory):
+    """Leakage risk 5. gpt-oss:120b fails gate 2 in its own file, so the declared fallback (2) applies: gemma4:26b judges
+    the qwen3.5 episodes and qwen2.5:7b the gemma4:26b episodes, each passing both gates in its own file. Deduplication
+    crosses models (gemma's fake answers all land in qwen's files), and a gemma episode still never reads gemma4:26b's
+    verdict on the row that carries it."""
+    root = tmp_path_factory.mktemp("judges")
+    (root / "bench" / "results").mkdir(parents=True)
+    for rel in ("bench/corpus", "bench/gold", "bench/prereg"):
+        os.symlink(ROOT / rel, root / rel)
+    for rel in (al.DESIGN_FILE, "bench/results/jury_v2.json", al.M42_ANSWERS, al.JURY_V3_JUDGE):
+        os.symlink(ROOT / rel, root / rel)
+    qwen, _ = al.load_sidecars(world)
+    gemma, _ = al.load_sidecars(branch_world)
+    al.write_gz(root / al.TRAJECTORIES, "".join(json.dumps(r, sort_keys=True) + "\n" for r in qwen + gemma).encode())
+    os.symlink(world / al.CHUNKS, root / al.CHUNKS)
+    al.export(root, ["P0:qwen3.5:27b", "P0:gemma4:26b"])
+    sanity = lambda name, r: _sanity_label(name, r) if name.startswith("sanity_") else None  # noqa: E731
+    files = [_judge_file(root, "gpt-oss-120b", "gpt-oss:120b", lambda n, r: "correct"),  # every truncated gold correct: gate 2 fails
+             _judge_file(root, "gemma4-26b", "gemma4:26b", lambda n, r: sanity(n, r) or "correct"),
+             _judge_file(root, "qwen2.5-7b", "qwen2.5:7b", lambda n, r: sanity(n, r) or "wrong")]
+    log = {"trials": {"P0": [1, 2, 3, 4, 5]}, "not_run": {"P1": "x", "P2": "x"}, "not_run_models": {}}
+    out = al.compute(root, files, log)
+    j = out["judge"]
+    assert [f["passes"] for f in j["files"]] == [False, True, True] and not j["files"][0]["gate2"]["passes"]
+    assert j["level"] == 2 and j["judge_label_used"] and "within-model" in j["published"]
+    assert j["files_by_policy_family"] == {"gemma": ["agent_loops_judge_qwen2.5-7b.json"], "qwen": ["agent_loops_judge_gemma4-26b.json"]}
+    fc = j["family_check"]
+    assert fc["passes"] and fc["refused_same_family"] == {}
+    assert set(fc["verdicts_used_by_judge_and_policy"]) == {"gemma4:26b on qwen3.5:27b", "qwen2.5:7b on gemma4:26b"}
+    exported = [p.name for p in al.judge_answer_files(root) if not p.name.startswith("sanity_")]
+    assert exported and all(n.startswith("P0_qwen3.5-27b_") for n in exported)  # gemma's rows ride on qwen's files
+    for arm in al.BRANCH_ARMS:  # qwen2.5:7b's "wrong", not gemma4:26b's "correct" on the same rows
+        assert out["per_arm"][f"{arm}@gemma4:26b-think"]["multi_step"]["success_pass1"]["mean"] == 0.0
+    assert out["per_arm"]["single-shot@qwen3.5:27b"]["multi_step"]["success_pass1"]["mean"] == 1.0
+    # the check itself: a plan that hands a family its own judge reads no verdict and counts the refusal
+    judges = {f["file"]: f for f in al.load_judges(files, root)}
+    refused = Counter()
+    key = (exported[0], json.loads((root / al.ANSWERS_DIR / exported[0]).read_text().splitlines()[0])["id"])
+    bad = {"level": 2, "by_family": {"gemma": ["agent_loops_judge_gemma4-26b.json"]}}
+    assert al.judged_verdict("gemma4:26b", key, judges, bad, refused) == (None, None)
+    assert refused == {"gemma4:26b on gemma4:26b": 1}
+    assert al.family("gpt-oss:120b") == "gpt-oss" and al.family("qwen2.5:7b") == al.family("qwen3.5:122b") == "qwen"
+
+
+def test_the_header_and_does_not_show_record_how_gemma_ran(branch_world):
+    """The header reads each model's think, node cap and trials off the job segments, and does_not_show is generated
+    from the stored calls: gemma4:26b ran the reasoning-on branch (think true, no cap, no trial 0), with the pilot's
+    failed criterion, and the sentence does not call it reasoning off."""
+    judge = _fake_judge(branch_world, _sanity_label)
+    log = {"trials": {"P0": [1, 2, 3, 4, 5]}, "not_run": {"P1": "x", "P2": "x"}, "not_run_models": {"qwen3.5:27b": "x"},
+           "context_length": 16384, "retrieval_model_revisions": {"BAAI/bge-small-en-v1.5": "a" * 40, "source": "test"}}
+    seg = {"job": "j1", "stage": "P0", "model": al.BRANCH_MODEL, "trials": [1], "shard": "b0", "think": True,
+           "reasoning_on_branch": True, "context_length_env": "16384", "threads": "8"}
+    (branch_world / al.SEGMENTS).write_text(json.dumps([seg]))
+    try:
+        out = al.compute(branch_world, [judge], log)
+        h = al.header(branch_world, log, [judge], out)
+    finally:
+        (branch_world / al.SEGMENTS).write_text("[]\n")
+    assert out["reasoning_on"]["models"] == [al.BRANCH_MODEL]
+    assert out["reasoning_on"]["think_rule"]["failed"] == ["answers_empty_or_uncited_below"]
+    g = h["models"][al.BRANCH_MODEL]
+    assert g["label"] == "gemma4:26b-think" and g["think_sent"] == [True] and g["think_declared"] is False
+    assert g["node_num_predict"] is None and g["trials_run"] == [1] and g["trial0_options"] is None
+    assert h["server"]["node_num_predict"] == {"qwen3.5:27b": 256, "gemma4:26b": None, "qwen3.5:122b": 256}
+    assert h["segments"][0]["context_length_env"] == "16384" and h["server"]["context_length_by_segment"] == ["16384"]
+    assert h["retrieval_models"] == {"BAAI/bge-small-en-v1.5": "a" * 40, "BAAI/bge-reranker-v2-m3": None, "source": "test"}
+    q = h["models"]["qwen3.5:27b"]
+    assert q["ran"] is False and q["node_num_predict"] == 256 and q["trial0_options"] == al.TRIAL0_OPTIONS
+    item = next(x for x in al.does_not_show(ROOT, {al.BRANCH_MODEL}, ["qwen3.5:27b", al.BRANCH_MODEL]) if x.startswith("other models"))
+    assert "qwen3.5:27b with reasoning off" in item and "gemma4:26b under the declared reasoning-on branch" in item
+    assert "empty or uncited in 26 of 240" in item and "did not ignore think false" in item
+    assert "gemma4:26b with reasoning off" not in item
+    plain = next(x for x in al.does_not_show(ROOT) if x.startswith("other models"))
+    assert "reasoning-on branch" not in plain and "with reasoning off" in plain
+
+
+def test_cost_and_success_are_on_the_same_questions(world, branch_world, tmp_path_factory):
+    """The chart, the README cost columns and the reading multipliers pair multi-step success with multi-step cost,
+    for a model that ran all 136 questions and for the reasoning-on branch that ran the 34 alone."""
+    root = tmp_path_factory.mktemp("cost")
+    (root / "bench" / "results").mkdir(parents=True)
+    for rel in ("bench/corpus", "bench/gold", "bench/prereg"):
+        os.symlink(ROOT / rel, root / rel)
+    for rel in (al.DESIGN_FILE, "bench/results/jury_v2.json", al.M42_ANSWERS, al.JURY_V3_JUDGE):
+        os.symlink(ROOT / rel, root / rel)
+    qwen, _ = al.load_sidecars(world)
+    gemma, _ = al.load_sidecars(branch_world)
+    al.write_gz(root / al.TRAJECTORIES, "".join(json.dumps(r, sort_keys=True) + "\n" for r in qwen + gemma).encode())
+    os.symlink(world / al.CHUNKS, root / al.CHUNKS)
+    al.export(root, ["P0:qwen3.5:27b", "P0:gemma4:26b"])
+    judge = _fake_judge(root, _sanity_label)
+    out = al.compute(root, [judge], {"trials": {"P0": [1, 2, 3, 4, 5]}, "not_run": {"P1": "x", "P2": "x"}, "not_run_models": {}})
+    for cfg in ("single-shot@qwen3.5:27b", "single-shot@gemma4:26b-think"):
+        block = out["per_arm"][cfg]
+        assert block["cost_per_question_multi_step"]["episodes"] == 34 * 5, cfg
+    assert out["per_arm"]["single-shot@qwen3.5:27b"]["cost_per_question"]["episodes"] == 136 * 5
+    c = out["per_arm"]["deep-research+llm@qwen3.5:27b"]["cost_per_question_multi_step"]
+    assert out["costs"]["qwen3.5:27b"]["deep-research+llm"]["tokens_per_question"] == round(c["prompt_tokens"] + c["output_tokens"], 1)
+    assert out["costs"]["population"].startswith("the 34 multi-step questions")
+
+
+def test_the_configuration_check_lists_a_job_or_call_off_the_frozen_values(branch_world):
+    """Declared infrastructure defects 1 and 2, mechanically: each job's context, threads, version, digest and cache,
+    and each call's options and think, against the frozen values."""
+    rows, _ = al.load_sidecars(branch_world)
+    seg = {"job": "j1", "stage": "P0", "model": al.BRANCH_MODEL, "trials": [1], "shard": "b0", "think": True, "reasoning_on_branch": True,
+           "context_length_env": "16384", "threads": "8", "ollama": {"version": al.OLLAMA_VERSION, "digest": "001e5dafc3c7" + "0" * 52},
+           "search_cache_sha256": None}
+    (branch_world / al.SEGMENTS).write_text(json.dumps([seg, {**seg, "job": "j2", "context_length_env": "32768", "threads": "16"}]))
+    try:
+        log = {"context_length": 16384}
+        ok = al.configuration_check(rows, branch_world, log, {al.BRANCH_MODEL})
+        assert ok["calls_checked"] == sum(len(r["calls"]) for r in rows) and ok["calls_differ"] == {}
+        assert [(d["job"], d["field"]) for d in ok["segments_differ"]] == [("j2", "context_length_env"), ("j2", "threads")]
+        assert not ok["passes"] and ok["rows_without_a_segment_by_job"] == {"None": len(rows)}
+        bad = [dict(r, calls=[dict(c, options={**c["options"], "num_predict": 256}) for c in r["calls"]]) if i == 0 else r
+               for i, r in enumerate(rows)]
+        got = al.configuration_check(bad, branch_world, log, {al.BRANCH_MODEL})["calls_differ"]
+        assert sum(got.values()) == len(rows[0]["calls"]) and all(k.endswith("|options") for k in got)
+        think_off = al.configuration_check(rows, branch_world, log, set())["calls_differ"]  # read as think-off: every call differs
+        assert sum(v for k, v in think_off.items() if k.endswith("|think")) == ok["calls_checked"]
+    finally:
+        (branch_world / al.SEGMENTS).write_text("[]\n")
+
+
+def test_the_p1_block_rebuilds_the_variant_corpora_and_lists_the_population():
+    """P1's records, recomputed from the seeds: each variant corpus verified against its own manifest, the templates
+    run, the two constant-answer templates left out (rule (b)), and the questions whose text equals a fixture question."""
+    out = al.p1_block(ROOT, [{"stage": "P1"}])
+    assert [c["seed"] for c in out["corpora"]] == list(al.REPLICATION_SEEDS) and all(len(c["corpus_sha256"]) == 64 for c in out["corpora"])
+    for corpus, b in out["by_corpus"].items():
+        assert b["templates_run"] == 32 and b["questions_run"] == 32, corpus
+        assert b["excluded_constant_answer_templates"] == ["aggregation.ablations_listed", "multi_hop.fusion_module_in_headline_run"]
+        assert len(b["same_text_as_a_fixture_question"]) == 13 and b["same_text_constant_not_run"] == ["q104"], corpus
+    assert al.p1_block(ROOT, [{"stage": "P0"}]) == {"status": "no P1 episodes"}

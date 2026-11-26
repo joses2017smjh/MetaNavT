@@ -2603,6 +2603,20 @@ def _jury_v3_judges(root: Path | None) -> dict[str, dict | None]:
     return out
 
 
+def _think_rule_why(blob: dict) -> str:
+    """Which criterion of the pilot's think-mode rule sent gemma to the reasoning-on branch (from the results file)."""
+    t = (blob.get("reasoning_on") or {}).get("think_rule") or {}
+    c = t.get("criteria") or {}
+    if not c:
+        return ""
+    eu, th, gr = c["answers_empty_or_uncited_below"], c["thinking_empty_on_every_call"], c["grader_parse_at_least"]
+    say = {"answers_empty_or_uncited_below": f"answers empty or uncited in {eu['count']} of {eu['n']} (think false is kept below {eu['threshold']})",
+           "thinking_empty_on_every_call": f"thinking returned on {th['calls_with_thinking']} of {th['calls']} think-false calls",
+           "grader_parse_at_least": f"grader replies parsed at {gr['parse_rate']} (at least {gr['threshold']} of {gr['min_calls']} or more)"}
+    out = "; the pilot's think-mode rule failed on " + "; ".join(say[k] for k in t.get("failed") or [])
+    return out + (", while thinking was empty on every think-false call" if th["holds"] else "")
+
+
 def agent_loops_table(blob: dict | None) -> str:
     """M47: the agent loops against single-shot RAG, one table per model, from bench/results/agent_loops.json and nothing
     else: multi-step success with its interval, the delta against the arm's control and against single-shot with the
@@ -2635,7 +2649,8 @@ def agent_loops_table(blob: dict | None) -> str:
              f"[bench/prereg/agent_loops.md](bench/prereg/agent_loops.md) before any run (F1 `{(blob['freeze']['F1'] or '')[:7]}`, "
              f"F2 `{(blob['freeze']['F2'] or '')[:7]}`). Success is pass^1 over sampled trials 1 to 5; "
              f"label rule `{rule}` on `{pop}`" + ("" if blob["judge"]["judge_label_used"] else f" ({blob['judge']['fallback']})") + ". "
-             f"Every verdict except V0 and R0 is {blob['exploratory_label']}."]
+             + (f"Judge: {blob['judge']['published']}. " if blob["judge"].get("published") else "")
+             + f"Every verdict except V0 and R0 is {blob['exploratory_label']}."]
     # a model under gemma's reasoning-on branch carries the -think label in its configs
     for model in (m + sfx for m in ("qwen3.5:27b", "gemma4:26b", "qwen3.5:122b") for sfx in ("", "-think")):
         arms = [a for a in ("single-shot", "single-shot-wide", "retrieval-loop", "retrieval-loop+llm", "deep-research", "deep-research+llm")
@@ -2643,9 +2658,9 @@ def agent_loops_table(blob: dict | None) -> str:
         if not arms:
             continue
         lines += ["", f"**{model}**" + (" (P2, exploratory scale point)" if model == "qwen3.5:122b" else "")
-                  + (" (reasoning on: four arms on the multi-step questions; its simple-factual rows were not run)"
-                     if model.endswith("-think") else ""), "",
-                  "| arm | multi-step success | vs control | vs single-shot | pass^5 | simple-factual vs single-shot | uncited | low-confidence | cited in shown | calls / q | tokens / q | LLM s / q |",
+                  + (" (reasoning on: four arms on the multi-step questions; its simple-factual rows were not run"
+                     + _think_rule_why(blob) + ")" if model.endswith("-think") else ""), "",
+                  "| arm | multi-step success | vs control | vs single-shot | pass^5 | simple-factual vs single-shot | uncited | low-confidence | cited in shown | calls / multi-step q | tokens / multi-step q | LLM s / multi-step q |",
                   "|---|---|---|---|---|---|---|---|---|---|---|---|"]
         for a in arms:
             pa = blob["per_arm"][f"{a}@{model}"]
@@ -2655,7 +2670,7 @@ def agent_loops_table(blob: dict | None) -> str:
             vp = by_cfg.get((f"{a}@{model}", "single-shot", "pass^1", rule)) if a != "single-shot" else None
             v5 = by_cfg.get((f"{a}@{model}", "single-shot", "pass^5", rule))
             vh = by_cfg.get((f"{a}@{model}", "single-shot", "pass^1", "em_bounded"))
-            g, c = pa.get("grounding", {}), pa.get("cost_per_question", {})
+            g, c = pa.get("grounding", {}), pa.get("cost_per_question_multi_step") or {}  # cost on the success's population
             label = f"{a} (as built)" if a in ("retrieval-loop", "deep-research") else a
             lines.append(f"| {label} | {ci(ms.get('success_pass1'))} | {iv(vc)} | {iv(vp)} | {iv(v5)} | {iv(vh)} | "
                          f"{g.get('uncited_rate')} | {pa.get('low_confidence_rate')} | {g.get('cited_in_retrieved')} | "

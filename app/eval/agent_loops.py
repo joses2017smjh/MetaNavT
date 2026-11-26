@@ -1094,21 +1094,80 @@ def episode_label(q: GoldQuestion, s: dict, verdict: str | None, rule: str) -> d
 
 
 def load_verdicts(judge_files: Sequence[Path], root: Path) -> tuple[dict[tuple[str, str], str], list[dict]]:
-    """{(answers file name, id): correctness label} from judge_stored files, and each file's gate block."""
+    """{(answers file name, id): correctness label} from judge_stored files (first file wins), and each file's gate
+    block. compute() reads each file on its own (load_judges); this merged view is for a quick look."""
     verdicts: dict[tuple[str, str], str] = {}
     info = []
+    for j in load_judges(judge_files, root):
+        info.append({k: v for k, v in j.items() if k != "verdicts"})
+        for key, label in j["verdicts"].items():
+            verdicts.setdefault(key, label)
+    return verdicts, info
+
+
+# ---- the judge: each file gated on its own, the declared fallback order, no judge of the policy's family -------------
+FALLBACK_JUDGES = {"qwen": "gemma4:26b", "gemma": "qwen2.5:7b"}  # fallback (2), by the policy model's family
+
+
+def family(model: str | None) -> str:
+    """A model's family (leakage risk 5): qwen, gemma, gpt-oss, llama, else the tag's name."""
+    name = (model or "").split(":")[0].lower()
+    return next((f for f in ("gpt-oss", "qwen", "gemma", "llama") if name.startswith(f)), name)
+
+
+def load_judges(judge_files: Sequence[Path], root: Path) -> list[dict[str, Any]]:
+    """Each judge_stored file on its own: its judge and family, gate 1 (its calibration block), gate 2 computed from its
+    own sanity-set verdicts, whether it passes both, and its verdicts {(answers file name, id): label}."""
+    out = []
     for path in judge_files:
         blob = json.loads(Path(path).read_text())
-        info.append({"file": str(Path(path).name), "judge": blob["judge"].get("model"), "status": blob.get("status"),
-                     "gate": {k: (blob.get("gate") or {}).get(k) for k in ("kappa", "interval", "n", "complete", "passes")},
-                     "segments": len(blob.get("segments") or [])})
+        verdicts: dict[tuple[str, str], str] = {}
         for aset in blob.get("answer_sets", []):
             name = Path(aset["file"]).name
             for r in aset["rows"]:
                 label = (r.get("correctness") or {}).get("label")
                 if label is not None and (name, r["id"]) not in verdicts:
                     verdicts[(name, r["id"])] = label
-    return verdicts, info
+        judge = blob["judge"].get("model")
+        g1 = {k: (blob.get("gate") or {}).get(k) for k in ("kappa", "interval", "n", "complete", "passes")}
+        g2 = gate2(verdicts, root)
+        out.append({"file": str(Path(path).name), "judge": judge, "family": family(judge), "status": blob.get("status"),
+                    "gate": g1, "gate2": g2, "passes": bool(g1.get("passes")) and bool(g2["passes"]),
+                    "segments": len(blob.get("segments") or []), "verdicts": verdicts})
+    return out
+
+
+def judge_plan(judges: Sequence[dict], policy_families: Sequence[str]) -> dict[str, Any]:
+    """The declared fallback order (leakage risk 5), each judge used only if it passes both gates in its own file:
+    (1) gpt-oss:120b (several gpt-oss:120b files are the 24-hour queue contingency, each gated on its own); (2) if none
+    passes, gemma4:26b for the qwen3.5 sets and qwen2.5:7b for the gemma4:26b sets, only within-model verdicts published;
+    (3) otherwise no judge label: bounded exact match on the single-value multi-step golds. One judge level for every
+    model, so a model's rows never mix judges. by_family: the files whose verdicts a policy family's episodes read."""
+    primary = [j["file"] for j in judges if j["judge"] == JUDGE_MODEL and j["passes"]]
+    if primary:
+        return {"level": 1, "by_family": {f: primary for f in policy_families}}
+    fallback = {f: [j["file"] for j in judges if j["judge"] == FALLBACK_JUDGES.get(f) and j["passes"]] for f in policy_families}
+    if policy_families and all(fallback.values()):
+        return {"level": 2, "by_family": fallback}
+    return {"level": 3, "by_family": {f: [] for f in policy_families}}
+
+
+def judged_verdict(model: str, key: tuple[str, str] | None, judges: dict[str, dict], plan: dict, refused: Counter
+                   ) -> tuple[str | None, str | None]:
+    """(verdict, judge file) an episode of `model` reads for its exported row `key` (the row that carries it, possibly
+    another model's after deduplication): from the first file the plan gives the model's family that has it, never
+    from a judge of the model's own family (counted in `refused`; the cell is then missing, never filled otherwise)."""
+    if key is None:
+        return None, None
+    fam = family(model)
+    for name in plan["by_family"].get(fam, []):
+        j = judges[name]
+        if key in j["verdicts"]:
+            if j["family"] == fam:
+                refused[f"{j['judge']} on {model}"] += 1
+                continue
+            return j["verdicts"][key], name
+    return None, None
 
 
 def gate2(verdicts: dict[tuple[str, str], str], root: Path) -> dict[str, Any]:
@@ -1472,6 +1531,23 @@ def _tokens(calls: Sequence[dict], key: str) -> int:
     return sum(int(c.get(key) or 0) for c in calls)
 
 
+def cost_block(eps: Sequence[dict]) -> dict[str, Any]:
+    """Cost per episode (a question x trial) over `eps`: LLM calls, searches, prompt, output and cached tokens (server
+    counts), LLM wall seconds within the job, the answer call's prompt tokens and the chunks shown."""
+    calls = [c for e in eps for c in e["calls"]]
+    answered = [e for e in eps if not e["scored"]["failed"]]
+    n = max(1, len(eps))
+    return {
+        "episodes": len(eps),
+        "llm_calls": _r(len(calls) / n, 3), "searches": _r(sum(len(e["searches"]) for e in eps) / n, 3),
+        "prompt_tokens": _r(_tokens(calls, "prompt_eval_count") / n, 1), "output_tokens": _r(_tokens(calls, "eval_count") / n, 1),
+        "cached_tokens": _r(sum(sum(int(v or 0) for v in (c.get("cache_fields") or {}).values() if isinstance(v, (int, float))) for c in calls) / n, 1),
+        "llm_seconds": _r(sum(e["llm_seconds"] for e in eps) / n, 3),
+        "answer_prompt_tokens": _r(_tokens([c for c in calls if c["role"] == "answer"], "prompt_eval_count") / n, 1),
+        "shown_chunks": _r(sum(len(e["answer"]["shown"]) for e in answered) / max(1, len(answered)), 2),
+    }
+
+
 def arm_metrics(eps: Sequence[dict], gold: Sequence[GoldQuestion], trials: Sequence[int], held_out: set[str]) -> dict[str, Any]:
     """Descriptive per-(model, arm) block on fixture v1 (P0, P2): success by population (pass^1 over the sampled trials,
     and pass^2..5), the 1/0.5/0 score, trial 0, failures, grounding, over-inclusion, cost and loop behaviour."""
@@ -1521,14 +1597,11 @@ def arm_metrics(eps: Sequence[dict], gold: Sequence[GoldQuestion], trials: Seque
         "cited_paths_mean": _r(sum(len(e["scored"]["cited_paths"]) for e in answered) / max(1, len(answered)), 3),
         "gold_paths_mean": _r(sum(len(e["q"].relevant_paths) for e in answered) / max(1, len(answered)), 3),
     }
-    out["cost_per_question"] = {
-        "llm_calls": _r(len(calls) / n, 3), "searches": _r(sum(len(e["searches"]) for e in sampled) / n, 3),
-        "prompt_tokens": _r(_tokens(calls, "prompt_eval_count") / n, 1), "output_tokens": _r(_tokens(calls, "eval_count") / n, 1),
-        "cached_tokens": _r(sum(sum(int(v or 0) for v in (c.get("cache_fields") or {}).values() if isinstance(v, (int, float))) for c in calls) / n, 1),
-        "llm_seconds": _r(sum(e["llm_seconds"] for e in sampled) / n, 3),
-        "answer_prompt_tokens": _r(_tokens([c for c in calls if c["role"] == "answer"], "prompt_eval_count") / n, 1),
-        "shown_chunks": _r(sum(len(e["answer"]["shown"]) for e in answered) / max(1, len(answered)), 2),
-    }
+    out["cost_per_question"] = {"population": "every question the arm ran (all 136, or the 34 multi-step under the reasoning-on branch)",
+                                **cost_block(sampled)}
+    # the bar's population: success and cost on the same questions (the chart, the README cost columns, the multipliers)
+    out["cost_per_question_multi_step"] = {"population": "the 34 multi-step questions",
+                                           **cost_block([e for e in sampled if e["q"].category in MULTI_STEP])}
     out["loop"] = {
         "iterations": dict(sorted(Counter(e.get("iterations") for e in sampled).items(), key=lambda kv: str(kv[0]))),
         "stop": dict(Counter(e.get("stop") for e in sampled if e.get("stop"))),
@@ -1564,12 +1637,14 @@ def compute(root: Path, judge_files: Sequence[Path], run_log: dict) -> dict[str,
                              if not m["constant_answer"] and gold_by_corpus[corpus][m["id"]].category in MULTI_STEP}
     contexts = job_contexts(root, run_log)
     files, exp = export_sets(rows, chunks, gold_by_corpus, contexts)
-    verdicts, judge_info = load_verdicts(judge_files, root)
-    g2 = gate2(verdicts, root)
-    gate1 = bool(judge_info) and all(j["gate"]["passes"] for j in judge_info)
-    judge_ok = gate1 and g2["passes"]
+    judges = load_judges(judge_files, root)
+    by_name = {j["file"]: j for j in judges}
+    plan = judge_plan(judges, sorted({family(r["model"]) for r in rows}))
+    judge_ok = plan["level"] in (1, 2)
     bar_population = BAR_POPULATION if judge_ok else FALLBACK_POPULATION
     bar_label_rule = BAR_LABEL_RULE if judge_ok else FALLBACK_LABEL_RULE
+    refused: Counter = Counter()
+    used: Counter = Counter()
     labelled = []
     for r in rows:
         q = gold_by_corpus[r["corpus"]][r["id"]]
@@ -1577,7 +1652,10 @@ def compute(root: Path, judge_files: Sequence[Path], run_log: dict) -> dict[str,
         s = scored_answer(r, chunks[r["corpus"]], context)
         strict = scored_answer(r, chunks[r["corpus"]], context, reading="53cb7ff")
         m = exp["mapping"].get(f"{r['stage']}|{r['model']}|{r['arm']}|{r['trial']}|{export_id(r['corpus'], r['id'])}") or {}
-        verdict = verdicts.get((m["verdict"], export_id(r["corpus"], r["id"]))) if m.get("verdict") else None
+        verdict, by_file = judged_verdict(r["model"], (m["verdict"], export_id(r["corpus"], r["id"])) if m.get("verdict") else None,
+                                          by_name, plan, refused)
+        if by_file:
+            used[f"{by_name[by_file]['judge']} on {r['model']}"] += 1
         e = dict(r)
         e.update(q=q, scored=s, context=context, labels={rule: episode_label(q, s, verdict, rule) for rule in RULES},
                  labels_53cb7ff={rule: episode_label(q, strict, verdict, rule) for rule in RULES},
@@ -1662,18 +1740,27 @@ def compute(root: Path, judge_files: Sequence[Path], run_log: dict) -> dict[str,
             vals = [[e["labels"]["bar"]["success"] for e in eps if e["id"] == qid] for qid in qs]
             if all(len(v) == len(trials["P0"]) and None not in v for v in vals):
                 per_category[cfg][cat] = _mean_ci([sum(v) / len(v) for v in vals])
-    costs: dict[str, dict] = {}
+    costs: dict[str, dict] = {"population": "the 34 multi-step questions (the bar's), sampled trials: cost_per_question_multi_step"}
     for cfg, block in per_arm.items():
         arm, model = block["arm"], model_label(block["model"], branch)
         ref = per_arm.get(f"{CONTROL.get(arm, PARENT)}@{model}", {})
         par = per_arm.get(f"{PARENT}@{model}", {})
-        tok = lambda b: (b.get("cost_per_question") or {}).get("prompt_tokens", 0) + (b.get("cost_per_question") or {}).get("output_tokens", 0)  # noqa: E731
+        tok = lambda b: (b.get("cost_per_question_multi_step") or {}).get("prompt_tokens", 0) + (b.get("cost_per_question_multi_step") or {}).get("output_tokens", 0)  # noqa: E731
         costs.setdefault(model, {})[arm] = {"tokens_per_question": _r(tok(block), 1),
                                             "tokens_ratio_to_control": _r(tok(block) / tok(ref), 2) if tok(ref) else None,
                                             "tokens_ratio_to_parent": _r(tok(block) / tok(par), 2) if tok(par) else None}
     return {
         "bar_population": bar_population, "bar_label_rule": bar_label_rule,
-        "judge": {"files": judge_info, "gate1_passes": gate1, "gate2": g2, "judge_label_used": judge_ok,
+        "judge": {"files": [{k: v for k, v in j.items() if k != "verdicts"} for j in judges], "level": plan["level"],
+                  "files_by_policy_family": plan["by_family"], "judge_label_used": judge_ok,
+                  "family_check": {"verdicts_used_by_judge_and_policy": dict(sorted(used.items())),
+                                   "refused_same_family": dict(sorted(refused.items())),
+                                   "passes": not refused and all(family(k.split(" on ")[0]) != family(k.split(" on ")[1]) for k in used),
+                                   "rule": "no verdict is read from a judge of the episode's own policy family (qwen, gemma, gpt-oss), "
+                                           "deduplicated rows included"},
+                  **({"published": ("fallback judges (2): each model's sets were judged by another family's judge; only "
+                                    "within-model verdicts are published, no cross-model comparison or pooled number, and "
+                                    "P2's rows are not placed beside the 27B's")} if plan["level"] == 2 else {}),
                   **({} if judge_ok else {"fallback": FALLBACK_LABEL})},
         "export": {"files": {k: llm_nodes.sha256_text(v) for k, v in sorted(files.items())},
                    "dedup_group_sizes": {str(k): v for k, v in sorted(exp["group_sizes"].items())},
@@ -1690,9 +1777,12 @@ def compute(root: Path, judge_files: Sequence[Path], run_log: dict) -> dict[str,
                                 "reading and not under the bar's: an episode whose only truncation is a grader, rewriter or "
                                 "expander call whose generation filled the context. Every verdict carries "
                                 "truncation_sensitivity, recomputed under the 53cb7ff reading where that count is non-zero")},
-        "m42_comparison": m42_comparison(labelled, verdicts, root),
+        "m42_comparison": m42_comparison(labelled, root),
         "episodes": {"rows": len(rows_all), "last_attempts": len(rows),
                      "by_stage_model": dict(Counter(f"{r['stage']}|{r['model']}" for r in rows))},
+        "reasoning_on": {"models": sorted(branch), **({"think_rule": think_rule_reading(root)} if branch else {})},
+        "configuration": configuration_check(rows_all, root, run_log, branch),
+        "p1": p1_block(root, rows),
     }
 
 
@@ -1788,7 +1878,7 @@ def judge_answer_files(root: Path) -> list[Path]:
 M42_ANSWERS = "bench/results/jury_v3_answers_qwen3.5-27b_think-off.json"
 
 
-def m42_comparison(labelled: Sequence[dict], verdicts: dict, root: Path) -> dict[str, Any]:
+def m42_comparison(labelled: Sequence[dict], root: Path) -> dict[str, Any]:
     """Trial 0 of single-shot with qwen3.5:27b against M42's committed answers (same prompt, request, digest and
     server; descriptive, not a reproduction). M42's generator was shown the pre-staleness top 8, so equal answers are
     expected only where the pre- and post-staleness top 8 coincide; the two groups are reported apart."""
@@ -1826,7 +1916,109 @@ def m42_comparison(labelled: Sequence[dict], verdicts: dict, root: Path) -> dict
 
 RUN_LOG = "bench/prereg/agent_loops.freeze.json"  # F1, F2, the first fixture job, drops recorded before any verdict
 COMPUTED_KEYS = ("bar_population", "bar_label_rule", "judge", "export", "verdicts", "reading", "replication", "per_arm",
-                 "per_category", "costs", "truncation", "m42_comparison", "episodes")
+                 "per_category", "costs", "truncation", "m42_comparison", "episodes", "reasoning_on", "configuration", "p1")
+GEN_THREADS = 8  # LLAMA_ARG_THREADS of every generation job (-c 8: P0 and P1 on RTX 8000 or A40, P2 on an H200)
+RETRIEVAL_MODELS = ("BAAI/bge-small-en-v1.5", "BAAI/bge-reranker-v2-m3")
+
+
+def think_rule_reading(root: Path) -> dict[str, Any] | None:
+    """Why gemma4:26b ran the reasoning-on branch, read off the committed pilot file: each criterion of the declared
+    think-mode rule with its value, and the ones that failed."""
+    path = root / PILOT_FILE
+    if not path.exists():
+        return None
+    pilot = json.loads(path.read_text())
+    g, rule = pilot["models"][BRANCH_MODEL], pilot["gemma_think_rule"]
+    eu, gr = g["answer_empty_or_uncited"], g["grader"]
+    parse = 1 - (gr["unparsed_rate"] or 0)
+    crit = {
+        "thinking_empty_on_every_call": {"calls_with_thinking": g["thinking_nonempty_calls"], "calls": g["calls"],
+                                         "holds": g["thinking_nonempty_calls"] == 0},
+        "answers_empty_or_uncited_below": {"count": eu["count"], "n": eu["n"], "rate": eu["rate"],
+                                           "threshold": rule["answer_empty_or_uncited_below"],
+                                           "holds": (eu["rate"] or 0) < rule["answer_empty_or_uncited_below"]},
+        "grader_parse_at_least": {"calls": gr["calls"], "unparsed": gr["unparsed"], "parse_rate": _r(parse),
+                                  "threshold": rule["grader_parse_at_least"], "min_calls": rule["grader_min_calls"],
+                                  "holds": gr["calls"] >= rule["grader_min_calls"] and parse >= rule["grader_parse_at_least"]},
+    }
+    return {"source": PILOT_FILE, "think_false_kept": rule["think_false_kept"], "criteria": crit,
+            "failed": [k for k, v in crit.items() if not v["holds"]]}
+
+
+def configuration_check(rows_all: Sequence[dict], root: Path, run_log: dict, branch: set[str]) -> dict[str, Any]:
+    """Declared infrastructure defects 1 and 2, checked mechanically on every fixture and replication job and call:
+    each job's context, server threads, Ollama version, model digest and search cache against the frozen values, and
+    every call's options and `think` against request_options() for its model, trial, role and branch. Offenders are
+    listed (a declared defect allows a recorded re-run); rows whose job left no segment (a job killed before its end)
+    are counted, since their server settings are not on record."""
+    from app.eval.provenance import sha256_file
+
+    segs = json.loads((root / SEGMENTS).read_text()) if (root / SEGMENTS).exists() else []
+    segs = [s for s in segs if s.get("stage") in STAGE_ORDER]
+    cache = sha256_file(root / SEARCH_CACHE) if (root / SEARCH_CACHE).exists() else None
+    frozen_ctx = run_log.get("context_length")
+    seg_bad = []
+    for s in segs:
+        m = s.get("model")
+        want = {"context_length_env": str(frozen_ctx), "threads": str(GEN_THREADS), "ollama_version": OLLAMA_VERSION,
+                "digest_prefix": MODELS.get(m, {}).get("digest_prefix"), "search_cache_sha256": cache,
+                "reasoning_on_branch": m in branch}
+        got = {"context_length_env": str(s.get("context_length_env")), "threads": str(s.get("threads")),
+               "ollama_version": (s.get("ollama") or {}).get("version"),
+               "digest_prefix": ((s.get("ollama") or {}).get("digest") or "")[:12], "search_cache_sha256": s.get("search_cache_sha256"),
+               "reasoning_on_branch": bool(s.get("reasoning_on_branch"))}
+        for k in want:
+            if want[k] != got[k]:
+                seg_bad.append({"job": s.get("job"), "stage": s.get("stage"), "model": m, "shard": s.get("shard"),
+                                "field": k, "value": got[k], "frozen": want[k]})
+    jobs = {str(s.get("job")) for s in segs}
+    fixture_rows = [r for r in rows_all if r.get("stage") in STAGE_ORDER]
+    calls_bad: Counter = Counter()
+    n_calls = 0
+    for r in fixture_rows:
+        on = r["model"] in branch
+        think = True if on else MODELS[r["model"]]["think"]
+        for c in r["calls"]:
+            n_calls += 1
+            want = request_options(r["model"], r["trial"], node=c["role"] != "answer", reasoning_on_branch=on)
+            if c.get("options") != want:
+                calls_bad[f"{r['stage']}|{r['model']}|{c['role']}|options"] += 1
+            if c.get("think") is not think:
+                calls_bad[f"{r['stage']}|{r['model']}|{c['role']}|think"] += 1
+    no_seg = Counter(str(r.get("job")) for r in fixture_rows if str(r.get("job")) not in jobs)
+    return {"segments_checked": len(segs), "segments_differ": seg_bad, "calls_checked": n_calls,
+            "calls_differ": dict(sorted(calls_bad.items())), "rows_without_a_segment_by_job": dict(sorted(no_seg.items())),
+            "frozen": {"context_length": frozen_ctx, "threads": GEN_THREADS, "ollama": OLLAMA_VERSION,
+                       "digest_prefix": {m: v["digest_prefix"] for m, v in MODELS.items()}, "search_cache_sha256": cache},
+            "passes": not seg_bad and not calls_bad}
+
+
+def p1_block(root: Path, rows: Sequence[dict]) -> dict[str, Any]:
+    """P1's population and the variant corpora's identities, recomputed from the seeds (pure functions of the seed):
+    each corpus rebuilt and verified against its own manifest (app/rl/corpora.py write_variants), the multi-step
+    templates run, the constant-answer templates left out (rule (b)) and the questions whose text equals a fixture
+    question (leakage risk 7)."""
+    from app.eval.agent_loops_run import corpus_gold, p1_template_meta
+    from app.rl.corpora import corpus_identities
+
+    if not any(r["stage"] == "P1" for r in rows):
+        return {"status": "no P1 episodes"}
+    fixture = {q.question for q in load_gold(root / "bench" / "gold" / "questions.jsonl")}
+    by_corpus = {}
+    for seed in REPLICATION_SEEDS:
+        corpus = f"v0{seed}"
+        gold = {q.id: q for q in corpus_gold(corpus, root)}
+        ms = [m for m in p1_template_meta(seed) if gold[m["id"]].category in MULTI_STEP]
+        run = [m for m in ms if not m["constant_answer"]]
+        by_corpus[corpus] = {"questions_run": len(run), "templates_run": len({m["template"] for m in run}),
+                             "excluded_constant_answer_templates": sorted({m["template"] for m in ms if m["constant_answer"]}),
+                             "same_text_as_a_fixture_question": sorted(m["id"] for m in run if gold[m["id"]].question in fixture),
+                             "same_text_constant_not_run": sorted(m["id"] for m in ms if m["constant_answer"] and gold[m["id"]].question in fixture)}
+    return {"seeds": list(REPLICATION_SEEDS), "corpora": corpus_identities(REPLICATION_SEEDS), "by_corpus": by_corpus,
+            "excluded_reason": ("app/rl/corpora.py rule (b): the answer is a constant of the builder, the same string for every "
+                                "corpus, so it repeats a fixture gold; not run"),
+            "same_text_note": ("listed, not removed: harmless for evaluation since nothing is trained (leakage risk 7); these "
+                               "questions keep the fixture's wording over other run ids, names and values")}
 
 
 def bar_text(root: Path) -> str:
@@ -1848,7 +2040,29 @@ def not_blind(root: Path) -> dict[str, Any]:
             "nothing_in_the_bar_was_set_from_m47_outputs": True}
 
 
-def does_not_show(root: Path) -> list[str]:
+def models_sentence(root: Path, branch: set[str] | frozenset[str], models: Sequence[str] | None = None) -> str:
+    """The does_not_show item on models and settings, generated from how each model ran (the stored calls)."""
+    ran = [m for m in (models or MODEL_ORDER)]
+    off = [m for m in ran if m not in branch]
+    s = ("other models or settings: open models at Q4_K_M through Ollama, one sampling setting each; "
+         + (", ".join(off) + " with reasoning off" if off else "no model with reasoning off"))
+    if branch:
+        t = think_rule_reading(root) or {}
+        crit = t.get("criteria") or {}
+        eu, th = crit.get("answers_empty_or_uncited_below") or {}, crit.get("thinking_empty_on_every_call") or {}
+        why = (f"because on the pilot's development sample its think-false answers were empty or uncited in {eu.get('count')} of "
+               f"{eu.get('n')} (the rule keeps think false below {eu.get('threshold')}), while thinking was empty on "
+               f"{th.get('calls', 0) - th.get('calls_with_thinking', 0)} of {th.get('calls')} think-false calls, so it did not "
+               f"ignore think false") if crit else "by the pilot's think-mode rule"
+        s += (f"; {', '.join(sorted(branch))} under the declared reasoning-on branch ({', '.join(BRANCH_ARMS)}; the 34 multi-step "
+              f"questions; sampled trials only; no output cap), {why}. Reasoning-on loops for the other models, the as-built "
+              "loops and simple lookups with reasoning on, larger contexts and other quantisations are not measured")
+    else:
+        s += ". Reasoning-on loops, larger contexts and other quantisations are not measured"
+    return s
+
+
+def does_not_show(root: Path, branch: set[str] | frozenset[str] = frozenset(), models: Sequence[str] | None = None) -> list[str]:
     sim = json.loads((root / DESIGN_FILE).read_text())["bootstrap_sim"]
     rates = ", ".join(f"{100 * n['interval_false_verdict_rate']['rate']:.1f}% (s = {n['saturated']})" for n in sim["nulls"])
     four = next(d for d in sim["deterministic"] if d["k"] == 4 and d["per_question_delta"] == 1.0)
@@ -1866,7 +2080,7 @@ def does_not_show(root: Path) -> list[str]:
         f"(the rest 0) read '{four['word']}' while the exact sign-flip p is {four['sign_flip_p']}; "
         f"{N_DECLARED} comparisons are declared and the secondaries are not corrected for multiplicity",
         "another retrieval stack: one, the jury configuration with bge-small and bge-reranker-v2-m3",
-        "other models or settings: open models at Q4_K_M through Ollama, reasoning off, at one sampling setting each",
+        models_sentence(root, branch, models),
         "judge correctness beyond its gates: the judge is gated on single values (calibration) and constructed composite strings "
         "(the sanity sets), not on paraphrased real composite answers; it and bounded matching can credit an answer that lists the "
         "gold among extra values (over-inclusion is measured, not removed)",
@@ -1885,30 +2099,51 @@ def does_not_show(root: Path) -> list[str]:
     ]
 
 
-def header(root: Path, run_log: dict, judge_files: Sequence[Path]) -> dict[str, Any]:
+def header(root: Path, run_log: dict, judge_files: Sequence[Path], computed: dict | None = None) -> dict[str, Any]:
+    """The results file's header. How each model ran (think, the node calls' cap, the trials) is read off the job
+    segments, so the reasoning-on branch is recorded as it ran, not as the static table declares the model."""
     from app.eval.corpus import load_manifest
     from app.eval.harness import bench_settings
     from app.eval.provenance import sha256_file
 
     segs = json.loads((root / SEGMENTS).read_text()) if (root / SEGMENTS).exists() else []
+    branch = set((computed or {}).get("reasoning_on", {}).get("models") or [])
+
+    def as_run(m: str, v: dict) -> dict[str, Any]:
+        ss = [s for s in segs if s.get("model") == m and s.get("stage") in STAGE_ORDER]
+        on = m in branch or any(s.get("reasoning_on_branch") for s in ss)
+        trials = sorted({int(t) for s in ss for t in s.get("trials") or []})
+        thinks = sorted({json.dumps(s.get("think")) for s in ss})
+        return {"ran": bool(ss), "label": model_label(m, {m} if on else set()), "reasoning_on_branch": on,
+                "think_declared": v["think"], "think_sent": [json.loads(x) for x in thinks],
+                "node_num_predict": None if on else NODE_NUM_PREDICT, "answer_num_predict": None,
+                "trials_run": trials, "sampled_options": SAMPLED_OPTIONS[m],
+                "trial0_options": TRIAL0_OPTIONS if (0 in trials or not ss) and not on else None}
+
+    revs = run_log.get("retrieval_model_revisions") or {}
     return {
         "freeze": {"F1": run_log.get("F1"), "F2": run_log.get("F2"), "prereg_sha256": sha256_file(root / PREREG),
                    "first_fixture_job": run_log.get("first_fixture_job")},
         "models": {m: {"digest": sorted({(s.get("ollama") or {}).get("digest") for s in segs if s.get("model") == m} - {None}),
-                       "params_blob": v["params_blob"], "params": v["params"], "think": v["think"],
-                       "sampled_options": SAMPLED_OPTIONS[m], "trial0_options": TRIAL0_OPTIONS} for m, v in MODELS.items()},
+                       "params_blob": v["params_blob"], "params": v["params"], "hf_repo": v["hf_repo"], "hf_revision": v["hf_revision"],
+                       **as_run(m, v)} for m, v in MODELS.items()},
         "judge_model": JUDGE_MODEL, "judge_files": [Path(p).name for p in judge_files],
         "server": {"ollama": OLLAMA_VERSION, "num_parallel": 1, "context_length": run_log.get("context_length"),
-                   "node_num_predict": NODE_NUM_PREDICT},
+                   "context_length_by_segment": sorted({str(s.get("context_length_env")) for s in segs if s.get("stage") in STAGE_ORDER}),
+                   "threads_by_segment": sorted({str(s.get("threads")) for s in segs if s.get("stage") in STAGE_ORDER}),
+                   "node_num_predict": {m: (None if m in branch else NODE_NUM_PREDICT) for m in MODELS}},
         "segments": [{k: s.get(k) for k in ("job", "array_task", "stage", "model", "corpus", "trials", "shard", "commit",
-                                            "episodes_written", "stopped", "server_log_truncations", "threads")}
-                     | {"gpu": (s.get("device") or {}).get("device_name")} for s in segs],
+                                            "episodes_written", "stopped", "server_log_truncations", "threads",
+                                            "context_length_env", "think", "reasoning_on_branch", "search_cache_sha256")}
+                     | {"gpu": (s.get("device") or {}).get("device_name"), "ollama": (s.get("ollama") or {}).get("version")} for s in segs],
         "retrieval": bench_settings(DEFAULT_CONFIG),
+        "retrieval_models": {m: revs.get(m) for m in RETRIEVAL_MODELS} | (
+            {"source": revs.get("source")} if revs.get("source") else {}),
         "search_cache_sha256": sha256_file(root / SEARCH_CACHE) if (root / SEARCH_CACHE).exists() else None,
         "prompt_sha256": {k: llm_nodes.sha256_text(v) for k, v in llm_nodes.TEMPLATES.items()},
         "corpus_sha256": load_manifest(root / "bench" / "corpus" / "MANIFEST.json")["aggregate_sha256"],
         "gold_sha256": sha256_file(root / "bench" / "gold" / "questions.jsonl"),
-        "variant_corpora": run_log.get("variant_corpora"),
+        "variant_corpora": ((computed or {}).get("p1") or {}).get("corpora"),
         "sidecars": {p: sha256_file(root / p) for p in (TRAJECTORIES, CHUNKS) if (root / p).exists()},
         "slurm_jobs": run_log.get("slurm_jobs"),
     }
@@ -1922,9 +2157,11 @@ def assemble(root: Path, judge_files: Sequence[Path]) -> dict[str, Any]:
             "what": ("M47: agent loops against single-shot RAG with open LLMs as the policy, on fixture v1's multi-step questions "
                      "(P0), the variant corpora (P1) and a larger model (P2); the bar and the 42 comparisons were declared in "
                      f"{PREREG} before any run"),
-            **header(root, run_log, judge_files), "bar": bar_text(root), "not_blind": not_blind(root),
-            "n_declared": N_DECLARED, "exploratory_label": EXPLORATORY_LABEL.format(n=N_DECLARED),
-            **compute(root, judge_files, run_log), "does_not_show": does_not_show(root)}
+            "n_declared": N_DECLARED, "exploratory_label": EXPLORATORY_LABEL.format(n=N_DECLARED)}
+    computed = compute(root, judge_files, run_log)
+    ran = [m for m in MODEL_ORDER if any(k.split("|")[1] == m for k in computed["episodes"]["by_stage_model"])]
+    blob.update({**header(root, run_log, judge_files, computed), "bar": bar_text(root), "not_blind": not_blind(root),
+                 **computed, "does_not_show": does_not_show(root, set(computed["reasoning_on"]["models"]), ran)})
     return json.loads(json.dumps(scrub(blob, root=root)))
 
 

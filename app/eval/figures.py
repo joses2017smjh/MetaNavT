@@ -873,8 +873,9 @@ AGENT_LOOPS_ARM_SHORT = {"single-shot": "SS", "single-shot-wide": "SSW", "retrie
 
 def write_agent_loops_figure(root: Path, out_dir: Path) -> list[Path]:
     """M47's chart from bench/results/agent_loops.json (nothing is drawn while it is missing): one point per arm and
-    model, multi-step success (pass^1 over the sampled trials, with its 95% interval) against tokens per question
-    (prompt + output, log axis). Colour is the model; every point is labelled with its arm, so no reading depends on
+    model, multi-step success (pass^1 over the sampled trials, with its 95% interval) against tokens per multi-step
+    question (prompt + output, log axis): cost and success on the same questions for every model, the reasoning-on branch
+    included. Colour is the model; every point is labelled with its arm, so no reading depends on
     telling hues apart."""
     import json
     import math
@@ -888,7 +889,7 @@ def write_agent_loops_figure(root: Path, out_dir: Path) -> list[Path]:
     for cfg, block in blob["per_arm"].items():
         arm, model = cfg.split("@")
         ms = (block.get("multi_step") or {}).get("success_pass1") or {}
-        cost = block.get("cost_per_question") or {}
+        cost = block.get("cost_per_question_multi_step") or {}  # the same questions as the success it is plotted against
         tok = (cost.get("prompt_tokens") or 0) + (cost.get("output_tokens") or 0)
         if ms.get("mean") is None or tok <= 0:
             continue
@@ -907,7 +908,7 @@ def write_agent_loops_figure(root: Path, out_dir: Path) -> list[Path]:
 
     out = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" font-family="Inter, Arial, sans-serif">',
            f'<rect width="{W}" height="{H}" fill="{BG}"/><rect x="{L}" y="{T}" width="{W - L - R}" height="{H - T - B}" fill="{PANEL}"/>',
-           f'<text x="{L}" y="26" fill="{TEXT}" font-size="16">Agent loops against single-shot RAG  ·  multi-step success vs tokens per question</text>',
+           f'<text x="{L}" y="26" fill="{TEXT}" font-size="16">Agent loops vs single-shot RAG  ·  success vs tokens, multi-step questions</text>',
            f'<text x="{L}" y="46" fill="{MUTED}" font-size="11">{_esc(f"pass^1 over the sampled trials, 95% interval; population {pop}; from bench/results/agent_loops.json")}</text>']
     for v in (0, 0.25, 0.5, 0.75, 1.0):
         out.append(f'<line x1="{L}" x2="{W - R}" y1="{Y(v):.1f}" y2="{Y(v):.1f}" stroke="{GRID}"/>'
@@ -919,7 +920,7 @@ def write_agent_loops_figure(root: Path, out_dir: Path) -> list[Path]:
             if x0 <= math.log10(t) <= x1 and abs(math.log10(t) - e) < 0.51:
                 out.append(f'<text x="{X(t):.1f}" y="{H - B + 18}" fill="{MUTED}" font-size="11" text-anchor="middle">{t:g}</text>')
         e += 1
-    out.append(f'<text x="{(L + W - R) / 2:.0f}" y="{H - 14}" fill="{MUTED}" font-size="11" text-anchor="middle">tokens per question (prompt + output, log scale)</text>')
+    out.append(f'<text x="{(L + W - R) / 2:.0f}" y="{H - 14}" fill="{MUTED}" font-size="11" text-anchor="middle">tokens per multi-step question (prompt + output, log scale)</text>')
     for arm, model, tok, m, lo, hi in sorted(pts, key=lambda p: (p[1], p[0])):
         c = AGENT_LOOPS_MODEL_COLORS.get(model.removesuffix("-think"), LAVENDER)  # gemma's reasoning-on branch: its colour
         out.append(f'<line x1="{X(tok):.1f}" x2="{X(tok):.1f}" y1="{Y(lo):.1f}" y2="{Y(hi):.1f}" stroke="{c}" stroke-width="1.5"/>'
