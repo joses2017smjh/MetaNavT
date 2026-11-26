@@ -869,12 +869,15 @@ DEVIATIONS = [
     "the configuration check: per answer call, the options as sent and think; per job (one server and one model per job), the "
     "digest, Ollama's version, the context, threads, one slot and the cache-RAM and full-offload lines at the job's start and "
     "end, from the segments sidecar (a failed one is an open trigger: export and assemble refuse until it is decided)",
-    "runner fixes after F2 and before any fixture call: a client timeout whose re-run never wrote a row is re-run on resume at "
-    "3,600 s; an identical prompt is served from an earlier call across jobs (the model's cell files), not only within one job; "
-    "a failed flush is repeated before the answer call is sent; a job writes its segment at its start too. The request and the "
-    "prompts are unchanged",
+    "runner fixes committed after F2 and after the first fixture job had started: a client timeout whose re-run never wrote a "
+    "row is re-run on resume at 3,600 s; an identical prompt is served from an earlier call across jobs (the model's cell "
+    "files), not only within one job; a failed flush is repeated before the answer call is sent; a job writes its segment at "
+    "its start too. The request and the prompts are unchanged. The generation array submitted first (the D17 tasks) and its "
+    "sweeper run the runner of the F2 freeze commit, without these fixes; T1, and any task resubmitted from a later control "
+    "commit, runs the fixed one; each job's commit is in the header's jobs. On the earlier runner a timeout whose re-run never "
+    "wrote a row shows as the open trigger client_timeout_not_rerun, and a job killed by its time limit leaves no segment",
     "Newcombe's paired interval was first coded as method 8 (phi without the n/2 adjustment); it was corrected to the paper's "
-    "method 10, which the bar names, and pinned to the paper's Table III, before any result existed",
+    "method 10, which the bar names, and pinned to the paper's Table III, before any label was computed",
     "the judge's level 3 applies only when every declared judge level has a complete file that failed its gates; with no "
     "complete judge file the judged labels read \"incomplete: not computed (judge not run)\"",
 ]
@@ -1029,9 +1032,11 @@ def _git_out(root: Path, *args: str) -> str:
 
 
 def decisions_order_problems(root: Path) -> list[str]:
-    """Each committed decision against the first commit holding any export or label of its model: the commit that first
-    holds the decision (in the decisions file's history) must be an ancestor of the first commit that holds any of that
-    model's exported answer sets or the results file (labels). A decision found in no commit is a problem too."""
+    """Each committed re-run or re-size decision against the first commit holding any export or label of its model: the
+    commit that first holds the decision (in the decisions file's history) must be an ancestor of the first commit that
+    holds any of that model's exported answer sets or the results file (labels). A decision found in no commit is a
+    problem too. Decisions of kind "not_run" are exempt: the brief has them follow labels (a trigger after labels existed,
+    a date rule, the GPU deadline), and they never re-run a cell."""
     out: list[str] = []
     ds = decisions(root)
     if not ds:
@@ -1048,6 +1053,8 @@ def decisions_order_problems(root: Path) -> list[str]:
     for d in ds:
         c = first.get(json.dumps(d, sort_keys=True))
         what = d.get("trigger") or d.get("kind")
+        if d.get("kind") == "not_run":
+            continue  # a row that does not run (a date rule, the GPU deadline, a trigger after labels existed) may come after labels
         if not c:
             out.append(f"decision {what}: in no commit")
             continue

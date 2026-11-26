@@ -361,3 +361,33 @@ def test_a_decision_must_be_committed_before_its_models_first_export(tmp_path):
     git("commit", "-q", "-m", "a late decision")
     [p] = res.decisions_order_problems(tmp_path)
     assert p.startswith(f"decision {late['trigger']}: committed after the first export or label of {Q}")
+    deadline = {"kind": "not_run", "model": Q, "cells": ["pad-64k-end"], "reason": "incomplete: not computed (GPU deadline)"}
+    (tmp_path / lc.DECISIONS_FILE).write_text(json.dumps({"decisions": dec["decisions"] + [deadline]}))
+    git("add", "-A")
+    git("commit", "-q", "-m", "a not-run decision after the export")
+    assert res.decisions_order_problems(tmp_path) == []  # a row that does not run may be decided after labels
+
+
+def test_pack_reads_gemmas_draft_settings_and_acceptance_from_the_kept_log(tmp_path):
+    """The lines are the kept gemma4:26b pilot log's own (job 22155270; the model path shortened): the server command
+    line's --spec-* options (the model path scrubbed) and two per-request acceptance lines, summed per job; acceptance lines stay out of the kept
+    log lines."""
+    work, logs, root = tmp_path / "work", tmp_path / "logs", tmp_path / "root"
+    (work / "fixture" / "segments").mkdir(parents=True)
+    (work / "fixture" / "chunks.json").write_text(json.dumps({"chunks": []}))
+    (work / "fixture" / "segments" / "G-T3-9_0.json").write_text(json.dumps({"job": "9", "jobtag": "9_0", "model": lc.MODELS["G"]}))
+    logs.mkdir()
+    (logs / "ollama-9_0.log").write_text(
+        'msg="starting runner" cmd="llama-server --spec-type draft-mtp --spec-draft-n-max 3 --spec-draft-backend-sampling '
+        '--spec-draft-model /models/blobs/sha256-491f38afe0eb --flash-attn auto -b 2048 -ub 2048 --context-shift --keep 4"\n'
+        "slot print_timing: id  0 | task 0 | draft acceptance = 0.00000 (    0 accepted /     2 generated), mean len =  1.00\n"
+        "slot print_timing: id  0 | task 4 | draft acceptance = 0.90476 (   38 accepted /    42 generated), mean len =  3.71\n"
+        "load_tensors: offloaded 31/31 layers to GPU\n")
+    (root / "bench" / "results").mkdir(parents=True)
+    res.pack(root, work, logs)
+    [seg] = json.loads((root / res.SEGMENTS_FILE).read_text())
+    assert seg["draft"] == {"settings": ["--spec-draft-backend-sampling", "--spec-draft-model <path>/sha256-491f38afe0eb",
+                                         "--spec-draft-n-max 3", "--spec-type draft-mtp"],
+                            "acceptance": {"accepted": 38, "generated": 44, "requests": 2}}
+    assert not any("draft acceptance" in x for x in seg["server_log_lines"]) and any("offloaded 31/31" in x for x in seg["server_log_lines"])
+    assert res.segment_entry(seg)["draft"] == seg["draft"]
