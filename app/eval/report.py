@@ -115,7 +115,7 @@ SOURCES = {
     "bench-small-rerankers-shapes": ("bench/results/small_rerankers_shapes_frontier.json, the three small_rerankers_shapes results files, "
                                      "small_rerankers_shapes_exposure.json and small_rerankers_shapes_replicate.json"),
     "bench-late-interaction": "bench/results/late_interaction*.json, bench/results/beir_*_late_interaction*.json and bench/results/late_interaction_runs/",
-    "bench-llm-query-arms": f"{LLM_QUERY_FILE}, {BEIR_LLM_QUERY_FILE}, {BEIR_FIQA_LLM_QUERY_FILE} and bench/llm_query/",
+    "bench-llm-query-arms": f"{LLM_QUERY_FILE}, {BEIR_LLM_QUERY_FILE}, {BEIR_FIQA_LLM_QUERY_FILE}, the qwen3.5:122b stretch's *_122b.json files and bench/llm_query/",
 }
 NEURAL_REFERENCE = "bm25_only"
 ADDED_COMPONENTS = ("hybrid+rerank", "hybrid+rerank+router", FULL)  # the ablation chain after plain RRF
@@ -3720,13 +3720,26 @@ def _llm_rows(blobs: dict, dataset: str) -> dict:
     return {r["config"]: r for r in (blobs.get(dataset) or {}).get("rows") or []}
 
 
+def _llm_query_audited(root: Path) -> list[str]:
+    """The model tags whose outputs the committed audit read (its `models`, else the models of its parser-digit block);
+    empty when no audit file is committed."""
+    path = root / LLM_QUERY_AUDIT_FILE
+    if not path.exists():
+        return []
+    blob = json.loads(path.read_text())
+    if blob.get("models"):
+        return list(blob["models"])
+    return list(dict.fromkeys(t for by_model in ((blob.get("parser_digits") or {}).get("datasets") or {}).values() for t in by_model))
+
+
 def _llm_query_parser_digits(root: Path, spec) -> str:
     """The audit's (e) count, when the audit file has it: kept LLM lines whose leading digits the declared (frozen)
-    parser stripped. Not a fallback: the arm used the line, altered."""
+    parser stripped. Not a fallback: the arm used the line, altered. "None elsewhere" covers the models audited only."""
     path = root / LLM_QUERY_AUDIT_FILE
     digits = json.loads(path.read_text()).get("parser_digits") if path.exists() else None
     if not digits:
         return ""
+    audited = _and([spec.MODELS[t]["name"] for t in _llm_query_audited(root)])
     kinds = {"multiquery": "multi-query alternatives", "decompose": "decomposition sub-questions"}
     hits = [f"{LLM_QUERY_COST_LABELS[d]} {spec.MODELS[t]['name']} {kinds[k]}: {x['kept_lines_losing_digits']} of {x['kept_lines']} kept "
             f"lines, in {x['queries']} queries"
@@ -3735,7 +3748,7 @@ def _llm_query_parser_digits(root: Path, spec) -> str:
     total = digits["total"]
     return ("Kept but altered (not a fallback): the declared parser's numbering-and-bullet strip also removed leading digits that "
             "belong to the text (\"401k plan\" became \"k plan\") from " + f"{total['kept_lines_losing_digits']} kept LLM lines in "
-            f"{total['model_query_pairs']} (model, query) pairs" + (": " + "; ".join(hits) + "; none in any other dataset, model or kind" if hits else "")
+            f"{total['model_query_pairs']} (model, query) pairs" + (": " + "; ".join(hits) + f"; none in any other dataset, model or kind of the models audited ({audited})" if hits else "")
             + ". The parser is frozen at D1, so the scored rows used these lines as altered; a corrected parser would be a second "
             f"attempt and was not run, so their effect is not measured (`make llm-query-audit`, {LLM_QUERY_AUDIT_FILE} `parser_digits`).")
 
@@ -3842,7 +3855,6 @@ def llm_query_arms_table(root: Path | None) -> str:
             cells.append(f"{bar.fmt_block(blk)} {blk['verdict']}" if blk else "—")
         lines.append(f"| `{a}` minus `{b}` | {kind.split(':', 1)[1]} | " + " | ".join(cells) + " |")
     # notes
-    total = bar.n_intervals(blobs)
     said = {"reproduces": "the parents reproduce the committed rows in every per-query score and every available ranking hash",
             "failed": "the parents did NOT reproduce the committed rows, so its cells are withheld"}
     notes = [f"{label}: {said.get(blobs[d]['reproduction']['status'], 'the parents ' + blobs[d]['reproduction']['status'])}" for d, label in present]
@@ -3869,11 +3881,22 @@ def llm_query_arms_table(root: Path | None) -> str:
                 cells.append(f"{bar.fmt_block(vp)} {(vp or {}).get('verdict', '')} | {bar.fmt_block(vq)} {(vq or {}).get('verdict', '')}")
             lines.append(f"| `{r['config']}` | " + " | ".join(cells) + " |")
         others = sorted({r["config"] for b in stretch.values() for r in b["rows"] if r.get("kind") != "stretch"})
-        lines += ["", "Recomputed in the stretch runs as references: " + ", ".join(f"`{n}`" for n in others) + "."]
-    from app.eval.llm_query_gen import arm_qvalues, minimum_detectable_deltas
+        lines += ["", "Recomputed in the stretch runs as references: " + ", ".join(f"`{n}`" for n in others) + ".",
+                  "", "Stretch results: " + " · ".join(f"[{bar.STRETCH_RESULTS[d]}]({bar.STRETCH_RESULTS[d]})" for d, _ in sp)
+                  + f" (each with its per-query sidecar; scored with no LLM from `bench/llm_query/*.{spec.STRETCH_MODEL}.jsonl.gz`, manifest "
+                    "`bench/llm_query/manifest_122b.json`)."]
+        audited = _llm_query_audited(root)
+        if audited and spec.STRETCH_MODEL not in audited:
+            lines += ["", f"The {spec.MODELS[spec.STRETCH_MODEL]['name']} outputs were not audited (`make llm-query-audit` read "
+                          f"{_and([spec.MODELS[t]['name'] for t in audited])}): its memorisation shares and its kept lines that the parser "
+                          "altered are not counted."]
+    from app.eval.llm_query_gen import arm_qvalues, milestone_blobs, minimum_detectable_deltas
 
     mde = minimum_detectable_deltas(root)
-    qs = arm_qvalues(blobs)
+    every = milestone_blobs(root)  # the stretch's files count in N and in the Benjamini-Hochberg family, never in a decision
+    total = bar.n_intervals(every)
+    stretch_n = bar.n_intervals({d: b for d, b in every.items() if d.endswith("-122b")}).get("total", 0)
+    qs = arm_qvalues(every)
     arm_cells = [c for c in qs if c["kind"] == "arm" and c["scope"] in ("held_out", "test")]
     lines += ["", "Indicative minimum detectable nDCG@10 delta, 2.8 × the SD of the per-query P1 − P0 differences / √n from M43's committed "
                   "sidecars (a scale for reading \"covers zero\", not a power analysis of each arm): "
@@ -3881,8 +3904,9 @@ def llm_query_arms_table(root: Path | None) -> str:
               "", f"A paired sign-flip permutation test per cell, descriptive: {sum(1 for c in arm_cells if c['q'] <= 0.05)} of the {len(arm_cells)} "
                   f"arm cells of the two models have a Benjamini-Hochberg q-value at most 0.05 across all {len(qs)} intervals."]
     lines += ["", "Do the recomputed parents reproduce the committed rows? " + "; ".join(notes) + ".",
-              "", f"{total.get('total', 0)} paired nDCG@10 intervals in the milestone's files, none corrected for multiplicity; each "
-                  "evidence row names its arm, not a selected cell.",
+              "", f"{total.get('total', 0)} paired nDCG@10 intervals in the milestone's files"
+                  + (f" ({stretch_n} of them in the {spec.MODELS[spec.STRETCH_MODEL]['name']} stretch's files)" if stretch_n else "")
+                  + ", none corrected for multiplicity; each evidence row names its arm, not a selected cell.",
               "", "LLM fallbacks (each call that failed, came back empty, did not parse or was cut, and what the arm did instead): "
                   + ("; ".join(fallbacks) if fallbacks else "none") + "."]
     digits = _llm_query_parser_digits(root, spec)

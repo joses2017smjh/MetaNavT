@@ -1048,6 +1048,76 @@ def test_the_stretch_status_says_only_what_the_committed_files_show(fixture_pipe
         path.unlink()
 
 
+def test_a_stretch_run_counts_in_the_milestone_total_and_its_outputs_are_said_to_be_unaudited(fixture_pipeline, tmp_root, capsys):
+    """With a qwen3.5:122b results file committed, the milestone total N (README, --bar, evidence rows) and the
+    Benjamini-Hochberg family count its intervals too (the brief: "the milestone total N", q-values "across every
+    nDCG@10 interval of the milestone"); the README says how many of N are the stretch's and links its files; the
+    parser-digit sentence names the models the audit read, and the stretch's outputs are said to be unaudited. Nothing
+    that decides reads the stretch: the decision sentences and the 20 evidence rows are as before."""
+    import shutil
+
+    from app.eval import evidence, per_question, report
+    from app.eval import llm_query_audit as audit
+    from app.eval.llm_query_arms import load_parents
+
+    _, _, work = fixture_pipeline
+    before = [d["sentence"] for d in bar.decisions(bar.load_blobs(tmp_root))]
+    main_n = bar.n_intervals(bar.load_blobs(tmp_root))["total"]
+    main_p = sum(1 for b in bar.load_blobs(tmp_root).values() for sc in b["scopes"].values() for c in sc["comparisons"] if "permutation_p" in c)
+    out = tmp_root / bar.STRETCH_RESULTS["fixture"]
+    audit_path = tmp_root / "bench" / "results" / "llm_query_audit.json"
+    made = [tmp_root / arms.cache_file("fixture", spec.STRETCH_MODEL), tmp_root / "bench" / "llm_query" / "manifest_122b.json", out,
+            per_question.sidecar_path(out), audit_path]
+    assert not any(p.exists() for p in made)
+    try:
+        s = gen.generate(tmp_root, work, "fixture", spec.STRETCH_MODEL, "1/1", worklist_dir=work / "wl", cache_dir=work / "cache", base_url="x",
+                         gpu="Fake GPU", post=fake_post(), determinism_n=0)
+        assert s["complete"]
+        manifest = gen.merge(tmp_root, work, worklist_dir=work / "wl", cache_dir=work / "cache", models=[spec.STRETCH_MODEL], datasets=["fixture"],
+                             manifest_name="manifest_122b.json")
+        assert set(manifest["files"]) == {"fixture.qwen3.5-122b"} and manifest["incomplete"] == {}
+        blob, sidecar = arms.score_fixture(tmp_root, models=[spec.MAIN_MODEL, spec.STRETCH_MODEL], load_reranker=_fake_reranker, embedder="hash",
+                                           stretch=True, rerank_cache=work / "rerank.jsonl", gpu="Fake GPU")
+        out.write_text(json.dumps(blob, indent=2) + "\n")
+        per_question.write(per_question.sidecar_path(out), sidecar)
+        assert len([r for r in blob["rows"] if r["kind"] == "stretch"]) == 10
+        checked, problems = bar.rescore(tmp_root)
+        assert checked == 2 and problems == []
+        every = gen.milestone_blobs(tmp_root)
+        assert set(every) == {"fixture", "fixture-122b"}
+        stretch_n = sum(blob["n_intervals"].values())
+        n = main_n + stretch_n
+        n_p = sum(1 for b in every.values() for sc in b["scopes"].values() for c in sc["comparisons"] if "permutation_p" in c)
+        assert stretch_n > 0 and n_p > main_p
+        text = report.llm_query_arms_table(tmp_root)
+        assert f"{n} paired nDCG@10 intervals in the milestone's files ({stretch_n} of them in the qwen3.5:122b stretch's files)" in text
+        assert f"q-value at most 0.05 across all {n_p} intervals" in text
+        assert f"[{bar.STRETCH_RESULTS['fixture']}]({bar.STRETCH_RESULTS['fixture']})" in text
+        for row in blob["rows"]:
+            assert f"`{row['config']}`" in text, row["config"]
+        assert "were not audited" not in text  # no audit file: nothing is said about it
+        rows = evidence._llm_query_claims(tmp_root)
+        assert len(rows) == 20 and all(f"1 of {n} uncorrected paired nDCG@10 intervals" in r["not_shown"] for r in rows)
+        assert not any("122b" in r["claim"] for r in rows)
+        assert [d["sentence"] for d in bar.decisions(bar.load_blobs(tmp_root))] == before
+        gen.print_bar(tmp_root)
+        printed = capsys.readouterr().out
+        assert f"uncorrected paired nDCG@10 intervals in the milestone's files: {n} (" in printed and f"across all {n_p} intervals" in printed
+        digits = audit.parser_digits_audit(tmp_root, list(spec.BAR_MODELS), {"fixture": load_parents(tmp_root)["fixture"]})
+        digits["datasets"]["fixture"]["qwen3.5-27b"]["multiquery"].update(kept_lines_losing_digits=2, queries=1, qids=["q001"])
+        digits["total"] = {"kept_lines_losing_digits": 2, "model_query_pairs": 1}
+        audit_path.write_text(json.dumps({"models": list(spec.BAR_MODELS), "parser_digits": digits}))
+        text = report.llm_query_arms_table(tmp_root)
+        assert "2 of 272 kept lines, in 1 queries; none in any other dataset, model or kind of the models audited (qwen3.5:27b and gemma4:26b)." in text
+        assert ("The qwen3.5:122b outputs were not audited (`make llm-query-audit` read qwen3.5:27b and gemma4:26b): its memorisation shares "
+                "and its kept lines that the parser altered are not counted.") in text
+    finally:
+        for p in made:
+            if p.exists():
+                p.unlink()
+        shutil.rmtree(work / "cache" / spec.STRETCH_MODEL, ignore_errors=True)
+
+
 def test_the_parser_digit_count_reaches_the_readme_block_and_the_evidence_rows(fixture_pipeline, tmp_root):
     """The audit's (e) count is printed beside the fallbacks (not as one) and in the multi-query and decomposition
     evidence rows; with no audit file, neither says anything."""
@@ -1065,7 +1135,7 @@ def test_the_parser_digit_count_reaches_the_readme_block_and_the_evidence_rows(f
     try:
         text = report.llm_query_arms_table(tmp_root)
         assert ("from 2 kept LLM lines in 1 (model, query) pairs: fixture v1, all questions qwen3.5:27b multi-query alternatives: "
-                "2 of 272 kept lines, in 1 queries; none in any other dataset, model or kind.") in text
+                "2 of 272 kept lines, in 1 queries; none in any other dataset, model or kind of the models audited (qwen3.5:27b and gemma4:26b).") in text
         assert text.index("LLM fallbacks (") < text.index("Kept but altered") < text.index("The qwen3.5:122b stretch:")
         rows = evidence._llm_query_claims(tmp_root)
         mq = [r for r in rows if "multiquery[qwen3.5-27b]" in r["claim"]]
