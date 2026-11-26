@@ -619,6 +619,140 @@ def test_determinism_and_cost_records(pipeline):
     assert dups and pipeline["manifest"]["files"]["fiqa.pointwise.qwen3.5-27b"]["n_calls"] == len(rows) - len(dups)
 
 
+def _copy_root(pipeline, tmp_path) -> Path:
+    """A copy of the fake root, so a test that writes caches or files never changes what the other tests read."""
+    root = tmp_path / "root"
+    shutil.copytree(pipeline["root"], root, symlinks=True)
+    return root
+
+
+def test_the_worklist_generation_and_merge_never_open_qrels(pipeline, tmp_path, monkeypatch):
+    """Leakage risk 2: the worklist, the generation and the merge run on a BEIR directory holding only corpus.jsonl and
+    queries.jsonl (what copy_data copies without --qrels), and give the same prompts as with the qrels present."""
+    from app.eval import beir
+
+    root = _copy_root(pipeline, tmp_path)
+    data = tmp_path / "data-without-qrels"
+    for name in ("scifact", "fiqa"):
+        (data / name).mkdir(parents=True)
+        for f in ("corpus.jsonl", "queries.jsonl"):
+            shutil.copy(pipeline["data"] / name / f, data / name / f)
+    assert not list(data.rglob("*qrels*")) and list(pipeline["data"].rglob("qrels"))
+    no_qrels = lambda *a, **k: (_ for _ in ()).throw(AssertionError("a qrels reader was called"))  # noqa: E731
+    monkeypatch.setattr(beir, "load_beir", no_qrels)
+    monkeypatch.setattr(beir, "load_scifact", no_qrels)
+    work = tmp_path / "work"
+    out = gen.worklist_command(root, data, work, list(spec.DATASETS), "test")
+    assert out == json.loads((pipeline["work"] / "worklist" / "meta.test.json").read_text())["worklists"]  # the same prompts
+    for d, method in (("scifact", "listwise"), ("fiqa", "pointwise")):
+        s = gen.generate(root, data, work, d, method, "bar", spec.MAIN, "1/1", base_url="http://fake", job="nq", gpu="Fake GPU", post=FakeServer(),
+                         determinism_n=0)
+        assert s["complete"] and s["final_failures"] == 0
+        merged = gen.merge_one(root, data, work, d, method, "bar", spec.MAIN)
+        assert merged["n_rows"] == out[gen.worklist_name(d, method, "bar", "test")]["n_prompts"]
+
+
+def test_a_cut_names_its_dataset_or_every_dataset():
+    c = gen.parse_cuts(f"fiqa:{spec.G120}=not run: cut on 2026-12-07; {spec.S122}=not run: not started by 2026-12-04")
+    assert c["fiqa"] == {spec.G120: "not run: cut on 2026-12-07", spec.S122: "not run: not started by 2026-12-04"}
+    assert c["scifact"] == c["fixture"] == {spec.S122: "not run: not started by 2026-12-04"}
+    assert gen.parse_cuts("") == gen.parse_cuts(None) == {d: {} for d in spec.DATASETS}
+    with pytest.raises(ValueError):
+        gen.parse_cuts("hybrid+listwise[nobody]@bge-small/top20=x")  # not an LLM row
+    with pytest.raises(ValueError):
+        gen.parse_cuts(spec.G120)  # no reason
+
+
+def test_scoring_waits_for_every_dataset_of_its_family_and_never_rewrites_a_file(pipeline, tmp_path):
+    from app.eval import per_question
+
+    root = _copy_root(pipeline, tmp_path)
+    out = root / spec.RESULTS["main"]["scifact"]
+    before = out.read_bytes(), per_question.sidecar_path(out).read_bytes()
+    assert any("scored once" in p for p in gen.score_preflight(root, "main", "scifact", gen.parse_cuts(""), out))
+    assert gen.score(root, "main", "scifact", pipeline["data"], out, "") == 1
+    assert (out.read_bytes(), per_question.sidecar_path(out).read_bytes()) == before
+    elsewhere = tmp_path / "rederived" / "beir_scifact_llm_rerank.json"
+    assert gen.score_preflight(root, "main", "scifact", gen.parse_cuts(""), elsewhere) == []
+    # the wrapper hands score_command its own dataset's cuts only: g120 on FiQA, where G120 was never generated
+    g = root / spec.RESULTS["g120"]["fiqa"]
+    assert gen.score(root, "g120", "fiqa", pipeline["data"], g, "") == 1
+    again = tmp_path / "rederived" / "beir_fiqa_llm_rerank_g120.json"
+    assert gen.score(root, "g120", "fiqa", pipeline["data"], again, f"fiqa:{spec.G120}=not run: cut on 2026-12-07;"
+                     f"fiqa:{spec.G120_REPAIRED}=not run: cut on 2026-12-07") == 0
+    mine, theirs = json.loads(again.read_text()), json.loads(g.read_text())
+    assert mine["not_run"] == theirs["not_run"] and mine["scopes"] == theirs["scopes"]
+    # a merged row is scored, never cut
+    assert any("is merged" in p for p in gen.score_preflight(root, "main", "scifact", gen.parse_cuts(f"{spec.P27}=cut"), elsewhere))
+    # one dataset of the family not merged: no dataset of the family is scored until it is merged or cut on that dataset
+    (root / core.cache_file("fiqa", "listwise", spec.MAIN)).unlink()
+    problems = gen.score_preflight(root, "main", "scifact", gen.parse_cuts(""), elsewhere)
+    assert {p.split(":")[0] for p in problems} == {"fiqa"} and len(problems) == 2  # L27 and its repaired reading
+    assert gen.score_preflight(root, "main", "scifact", gen.parse_cuts(f"fiqa:{spec.L27}=cut;fiqa:{spec.L27_REPAIRED}=cut"), elsewhere) == []
+
+
+def _fake_declared_root(pipeline, tmp_path) -> tuple[Path, Path]:
+    """A root with the declaration, the parents, the reproduction readings, the code (a link) and one scoring run whose
+    git_head is a fake D1 descendant; `_show` and `_is_ancestor` are patched by the caller."""
+    import hashlib
+
+    root = tmp_path / "declared"
+    (root / "bench" / "llm_rerank").mkdir(parents=True)
+    (root / "bench" / "results").mkdir(parents=True)
+    (root / "app").symlink_to(ROOT / "app")
+    for rel in (core.PARENTS, core.REPRODUCTION):
+        shutil.copy(pipeline["root"] / rel, root / rel)
+    sha = lambda p: hashlib.sha256(p.read_bytes()).hexdigest()  # noqa: E731
+    decl = {"D0": "a" * 40, "D1": "b" * 40, "parents_sha256": sha(root / core.PARENTS), "reproduction_sha256": sha(root / core.REPRODUCTION),
+            "pinned_modules_sha256": {rel: {"D0": sha(ROOT / rel), "D1": sha(ROOT / rel)} for rel in gen.PINNED_ELSEWHERE},
+            "reproduction_run": {"code_sha": "a" * 40, "job": "1", "problems": []}}
+    (root / core.DECLARATION).write_text(json.dumps(decl))
+    blob = json.loads((pipeline["root"] / spec.RESULTS["main"]["scifact"]).read_text())
+    blob["git_head"] = "c" * 40
+    result = root / spec.RESULTS["main"]["scifact"]
+    result.write_text(json.dumps(blob))
+    return root, result
+
+
+def test_the_check_reads_the_code_each_scoring_run_imported(pipeline, tmp_path, monkeypatch):
+    """llm-rerank-check: a scoring run's source_sha256 (what it imported) must equal parts (a)-(d) at D1 and the pinned
+    modules at D0, so a score made with uncommitted edits fails even though its git_head descends from D1."""
+    root, result = _fake_declared_root(pipeline, tmp_path)
+    monkeypatch.setattr(gen, "_show", lambda r, sha, rel: (ROOT / rel).read_text() if (ROOT / rel).exists() else None)
+    monkeypatch.setattr(gen, "_is_ancestor", lambda r, older, newer: True)
+    assert gen.check(root) == []
+    blob = json.loads(result.read_text())
+    assert {gen.PARTS["a"], gen.PARTS["b"], gen.PARTS["d"]} <= set(blob["source_sha256"])
+    for rel in (gen.PARTS["d"], "app/eval/llm_query_bar.py"):
+        tampered = json.loads(json.dumps(blob))
+        tampered["source_sha256"][rel] = "0" * 64
+        result.write_text(json.dumps(tampered))
+        assert [p for p in gen.check(root) if rel in p], rel
+    del blob["source_sha256"]
+    result.write_text(json.dumps(blob))
+    assert any("source_sha256" in p for p in gen.check(root))
+    decl = json.loads((root / core.DECLARATION).read_text())
+    del decl["reproduction_run"]
+    (root / core.DECLARATION).write_text(json.dumps(decl))
+    assert any("reproduce run" in p for p in gen.check(root))
+
+
+def test_the_declaration_records_the_reproduce_run(monkeypatch):
+    """reproduction.json holds no commit; the declaration records the commit and job that wrote it, which must descend to
+    D1 with the same part (d) and, but for the named assignments, the same part (a)."""
+    monkeypatch.setattr(gen, "_is_ancestor", lambda r, older, newer: True)
+    real = lambda r, sha, rel: (ROOT / rel).read_text()  # noqa: E731
+    monkeypatch.setattr(gen, "_show", real)
+    assert gen.reproduction_run_problems(ROOT, "r" * 40, "d" * 40) == []
+    monkeypatch.setattr(gen, "_show", lambda r, sha, rel: real(r, sha, rel) + ("\nX = 1\n" if sha == "r" * 40 and rel == gen.PARTS["d"] else ""))
+    assert [p for p in gen.reproduction_run_problems(ROOT, "r" * 40, "d" * 40) if "part (d)" in p]
+    monkeypatch.setattr(gen, "_show", real)
+    monkeypatch.setattr(gen, "_is_ancestor", lambda r, older, newer: False)
+    assert [p for p in gen.reproduction_run_problems(ROOT, "r" * 40, "d" * 40) if "descend" in p]
+    with pytest.raises(SystemExit):  # the commit and the job of the reproduce run are required
+        gen.main(["declare", "--d0", "a", "--d1", "b", "--probe-b", "finished"])
+
+
 @pytest.mark.skipif(not (ROOT / core.PARENTS).exists(), reason="bench/llm_rerank/parents.json.gz is written by the parents job after D0")
 def test_the_m16_anchor_rederives_from_m52s_p0():
     test = core.load_parents(ROOT)["datasets"]["fixture"]["test"]
@@ -681,3 +815,59 @@ def test_g120_and_the_stretch_are_labelled_when_d1_was_cut_past_probe_bs_deadlin
     g120_rows = [line for line in text.splitlines() if line.startswith("| `hybrid+listwise[gpt-oss-120b")]
     assert g120_rows and all("probe rules not applied" in line for line in g120_rows)
     assert not any("probe rules not applied" in line for line in text.splitlines() if line.startswith("| `hybrid+listwise[qwen3.5-27b]"))
+
+
+def _p27_better_vs_x1(monkeypatch):
+    """Every bar cell covers zero except L27 and P27 vs X1 (above zero), so both have an evidence row."""
+    monkeypatch.setattr(bar, "bar_cell", lambda blobs, repro, arm, ref, d: {"word": "above zero" if ref == "X1" and arm in ("L27", "P27") else "covers zero",
+                                                                             "block": None})
+    monkeypatch.setattr(bar, "load_reproduction", lambda root: None)
+
+
+def test_p27_carries_its_label_wherever_it_appears(pipeline, monkeypatch):
+    """'Every P27 row and the L27-minus-P27 secondary carry the label': the outcome table, the per-dataset rows, every
+    secondary that names P27 or its path variant, and P27's evidence rows."""
+    from app.eval import llm_rerank_report as rep
+
+    p27_rows = (spec.P27, spec.P27_PATH)
+    text = rep.table(pipeline["root"])
+    rows = [line for line in text.splitlines() if any(line.startswith(f"| `{r}`") for r in p27_rows)]
+    assert rows and all(spec.P27_LABEL in line for line in rows)
+    assert any(line.startswith(f"| `{spec.P27}` ({spec.P27_LABEL}) | ") for line in rows)  # the outcome table
+    items = [i for line in text.splitlines() if line.startswith("Secondary, verdict words only: ") for i in line.split(": ", 1)[1].split("; `")]
+    named = [i for i in items if any(f"{r}`" in i for r in p27_rows)]
+    assert any(f"{spec.L27}` minus `{spec.P27}`" in i for i in named) and all(spec.P27_LABEL in i for i in named)
+    _p27_better_vs_x1(monkeypatch)
+    claims = rep.claims(pipeline["root"])
+    p27 = [c for c in claims if f"`{spec.P27}`" in c["claim"]]
+    assert p27 and all(spec.P27_LABEL in c["not_shown"] for c in p27)
+    assert not any(spec.P27_LABEL in c["not_shown"] for c in claims if c not in p27)
+
+
+def test_the_cost_is_in_the_readme_block_and_in_every_evidence_row(pipeline, monkeypatch):
+    """A cost table over every LLM row (calls, prompt and generated tokens, s and GPU-s per query, by GPU, and the ratios
+    to X1 and X2 within that GPU type) with X1 and X2 from ce_timing.json; the cost per dataset in each evidence row."""
+    from app.eval import llm_rerank_report as rep
+
+    root = pipeline["root"]
+    text = rep.table(root)
+    head = "| row | dataset | GPU | calls | prompt tokens | generated tokens | s per query (p50, p95) | GPU-s per query (p50) | LLM over X1 | LLM over X2 |"
+    assert head in text
+    table = text.split(head, 1)[1].split("\n\n", 1)[0].splitlines()
+    for family, by_d in bar.load_blobs(root).items():
+        for d, blob in by_d.items():
+            for row in blob["rows"]:
+                if row.get("cost"):
+                    line = next(x for x in table if x.startswith(f"| `{row['config']}`") and f" | {rep.EVERY[d]} | Fake GPU | " in x)
+                    r = row["cost"]["vs_rerankers"]["Fake GPU"]
+                    show = lambda v: "—" if v is None else f"{v}x"  # noqa: E731
+                    assert line.endswith(f" | {show(r['llm_over_x1'])} | {show(r['llm_over_x2'])} |")  # within the same GPU type
+    timing = json.loads((root / core.CE_TIMING).read_text())
+    for e in timing:
+        for ref in ("X1", "X2"):
+            assert any(x.startswith(f"| {ref} | {rep.EVERY[e['dataset']]} ({e['step']}, {e['n_lists']} lists) | {e['gpu']} | ") for x in table)
+    assert bar.banned(text) == []
+    _p27_better_vs_x1(monkeypatch)
+    claims = rep.claims(root)
+    assert claims and all("cost: " in c["not_shown"] and "on Fake GPU" in c["not_shown"] for c in claims)
+    assert all(all(f"{rep.EVERY[d]} on Fake GPU: " in c["not_shown"].split("cost: ", 1)[1] for d in spec.DATASETS) for c in claims)

@@ -1,13 +1,15 @@
 """M52, part (e): the plumbing. The X2 loader, the parents job, the reproduce step, the worklists, the Ollama request,
-the resumable generation, the merge into bench/llm_rerank, the probe report and its mechanical rules, the declaration,
-the check, the scoring command and the CPU recomputation of the LLM blocks.
+the resumable generation, the merge into bench/llm_rerank, the scoring pre-flight, the probe report and its mechanical
+rules, the declaration and the check.
 
     python -m app.eval.llm_rerank_gen parents --data-dir <beir> --out-dir <work>        (make llm-rerank-parents; GPU; no qrels)
     python -m app.eval.llm_rerank_gen reproduce --data-dir <beir>                         (make llm-rerank-reproduce; CPU; a named qrels reader)
-    python -m app.eval.llm_rerank_gen declare --d0 SHA --d1 SHA                           (make llm-rerank-declare)
+    python -m app.eval.llm_rerank_gen declare --d0 SHA --d1 SHA --probe-b ... --reproduce-sha SHA --reproduce-job ID   (make llm-rerank-declare)
     python -m app.eval.llm_rerank_gen worklist --data-dir <beir> --work <work>            (make llm-rerank-worklist; CPU; no qrels)
     python -m app.eval.llm_rerank_gen generate --dataset D --method M --model T ...       (make llm-rerank-generate; Ollama only)
     python -m app.eval.llm_rerank_gen merge --data-dir <beir> --work <work>               (make llm-rerank-merge; CPU)
+    python -m app.eval.llm_rerank_gen score --family F --dataset D --data-dir <beir> --out <results> [--cut ...]
+                                                                                          (make bench-llm-rerank: the pre-flight, then part (d)'s scoring)
     python -m app.eval.llm_rerank_gen probe-report --work <work>                          (the probe: dev queries, no qrels, no metric)
     python -m app.eval.llm_rerank_gen check                                               (make llm-rerank-check)
     python -m app.eval.llm_rerank_gen time-rerankers --dataset D ...                      (X1 and X2 on the dev lists, before ollama serve)
@@ -661,6 +663,66 @@ def determinism_problems(root: Path) -> list[str]:
     return out
 
 
+# ---------------------------------------------------------------- scoring (make bench-llm-rerank): part (d) behind a pre-flight
+
+
+def parse_cuts(text: str | None) -> dict[str, dict[str, str]]:
+    """CUT, ';'-separated '[<dataset>:]<row>=<reason>': a formal cut of an LLM row, on one dataset when it is prefixed,
+    on every dataset otherwise. Returns {dataset: {row: reason}}. A name that is not an LLM row, or an entry with no
+    reason, raises."""
+    rows = {r["row"] for r in spec.LLM_ROWS}
+    out: dict[str, dict[str, str]] = {d: {} for d in spec.DATASETS}
+    for item in (text or "").split(";"):
+        if not item.strip():
+            continue
+        name, sep, reason = item.partition("=")
+        if not sep or not reason.strip():
+            raise ValueError(f"CUT entry {item.strip()!r} has no '=<reason>'")
+        name = name.strip()
+        head, colon, rest = name.partition(":")
+        datasets = [head] if colon and head in spec.DATASETS else list(spec.DATASETS)
+        name = rest.strip() if colon and head in spec.DATASETS else name
+        if name not in rows:
+            raise ValueError(f"CUT names {name!r}, which is not an LLM row of llm_rerank_spec.LLM_ROWS")
+        for d in datasets:
+            out[d][name] = reason.strip()
+    return out
+
+
+def score_preflight(root: Path, family: str, dataset: str, cuts: dict[str, dict[str, str]], out: Path) -> list[str]:
+    """What must hold before part (d)'s score_command writes one results file (the brief, Pipeline step 6): a family is
+    scored only when every one of its datasets has each LLM row's cache merged or the row formally cut on that dataset
+    (so an early result cannot steer the rest); a merged row is scored, never cut; each file is scored once and never
+    rewritten (a re-derivation goes to another path)."""
+    from app.eval import per_question
+
+    out = out if out.is_absolute() else root / out
+    problems = [f"{p.name} exists: each results file is scored once and never rewritten (LLM_RERANK_OUT=<another path> re-derives it elsewhere)"
+                for p in (out, per_question.sidecar_path(out)) if p.exists()]
+    for d in spec.DATASETS:
+        for row in core.llm_rows_for(family, d):
+            merged = (root / core.cache_file(d, row["method"], row["model"], row["variant"])).exists()
+            cut = row["row"] in cuts.get(d, {})
+            if not merged and not cut:
+                problems.append(f"{d}: {row['row']} is neither merged nor formally cut, and family {family} is scored only when all its "
+                                "datasets are (CUT='<dataset>:<row>=<reason>')")
+            if merged and cut:
+                problems.append(f"{d}: {row['row']} is merged, so it is scored, not cut")
+    return problems
+
+
+def score(root: Path, family: str, dataset: str, data_dir: Path, out: Path, cut_text: str | None) -> int:
+    """make bench-llm-rerank: the pre-flight, then part (d)'s score_command with this dataset's cuts only."""
+    cuts = parse_cuts(cut_text)
+    problems = score_preflight(root, family, dataset, cuts, out)
+    if problems:
+        for line in problems:
+            print(f"  - {line}")
+        print(f"bench-llm-rerank {family} {dataset}: not scored ({len(problems)} problems)")
+        return 1
+    return core.score_command(root, family, dataset, data_dir, out, cuts[dataset])
+
+
 # ---------------------------------------------------------------- the probe report and its mechanical rules
 
 
@@ -821,8 +883,23 @@ def minimum_detectable(root: Path) -> dict[str, Any]:
     return out
 
 
-def declare(root: Path, d0: str, d1: str, probe_b: str) -> dict[str, Any]:
+def reproduction_run_problems(root: Path, code_sha: str, d1: str) -> list[str]:
+    """reproduction.json records no commit, so the declaration records the reproduce run's: it must descend to D1 with
+    part (d) (the readings) byte-identical and part (a) equal but for its named assignments (the constants it reads)."""
+    out = []
+    if not _is_ancestor(root, code_sha, d1):
+        out.append(f"the reproduce run's commit {code_sha[:12]} does not descend to D1 {d1[:12]}")
+    if _show(root, code_sha, PARTS["d"]) != _show(root, d1, PARTS["d"]):
+        out.append(f"part (d) {PARTS['d']} at the reproduce run's commit {code_sha[:12]} differs from D1's")
+    a_r, a_1 = _show(root, code_sha, PARTS["a"]), _show(root, d1, PARTS["a"])
+    if a_r is None or a_1 is None or blank_assignments(a_r, spec.MUTABLE) != blank_assignments(a_1, spec.MUTABLE):
+        out.append(f"part (a) {PARTS['a']} at the reproduce run's commit {code_sha[:12]} differs from D1's beyond " + ", ".join(spec.MUTABLE))
+    return out
+
+
+def declare(root: Path, d0: str, d1: str, probe_b: str, reproduce_sha: str, reproduce_job: str) -> dict[str, Any]:
     d0, d1 = _git(root, "rev-parse", d0).strip(), _git(root, "rev-parse", d1).strip()
+    reproduce_sha = _git(root, "rev-parse", reproduce_sha).strip()
     files = [x for x in _git(root, "diff", "--name-only", d0, d1).splitlines() if x]
     parts = {k: (_show(root, d0, rel), _show(root, d1, rel)) for k, rel in PARTS.items()}
     pinned = {rel: {"D0": sha256_text(_show(root, d0, rel)), "D1": sha256_text(_show(root, d1, rel))} for rel in PINNED_ELSEWHERE}
@@ -833,16 +910,37 @@ def declare(root: Path, d0: str, d1: str, probe_b: str) -> dict[str, Any]:
                          | {n: {"D0": assigned(parts["b"][0], n), "D1": assigned(parts["b"][1], n)} for n in MUTABLE_B}},
             "parents_sha256": hashlib.sha256((root / core.PARENTS).read_bytes()).hexdigest(),
             "reproduction_sha256": hashlib.sha256((root / core.REPRODUCTION).read_bytes()).hexdigest(),
+            "reproduction_run": {"code_sha": reproduce_sha, "job": reproduce_job, "command": "make llm-rerank-reproduce",
+                                 "problems": reproduction_run_problems(root, reproduce_sha, d1)},
             "pinned_modules_sha256": pinned, "pinned_modules_equal": all(v["D0"] == v["D1"] for v in pinned.values()),
             "minimum_detectable": minimum_detectable(root), "families": spec.family_counts(), "probe_b": probe_b,
             "rule": "between D0 and D1: (a) only the MUTABLE assignments by probe rules ii, iii, iv and vi; (b) only NORMALISE_STEPS by rule v; "
                     "(c) byte-identical; (d) only a wiring bug with a failing test first; (e) plumbing. After D1 parts (a)-(d) are frozen"}
 
 
+SCORING_IMPORTS = (PARTS["a"], PARTS["b"], PARTS["d"])  # every scoring run imports these, so its source_sha256 must hold them
+
+
+def source_problems(what: str, sources: dict[str, str] | None, expected: dict[str, str | None]) -> list[str]:
+    """A scoring run's `source_sha256` (provenance.run_provenance: the sha256 of every app module the run imported, read
+    from disk) against `expected`: parts (a)-(d) as committed at D1 and the pinned modules at D0. A file the run did not
+    import is not compared; one of SCORING_IMPORTS missing means the record cannot show what ran. Unlike git_head, this
+    catches a score made from uncommitted edits."""
+    if not sources:
+        return [f"{what}: no source_sha256, so the code it ran is unknown"]
+    out = [f"{what}: {rel} is missing from its source_sha256" for rel in SCORING_IMPORTS if rel not in sources]
+    for rel, want in expected.items():
+        got = sources.get(rel)
+        if got is not None and got != want:
+            out.append(f"{what}: {rel} ran with sha256 {got[:12]}, not the declared {str(want)[:12]} (uncommitted or later edits)")
+    return out
+
+
 def check(root: Path) -> list[str]:
     """llm-rerank-check: every test generation shard and scoring run is at D1 or a descendant with parts (a)-(d)
-    byte-identical to D1; D1 descends from D0; the D0-to-D1 diff is within the rules; parents.json.gz and
-    reproduction.json match the sha256 recorded at D1; rankgpt.py and the imported M46 modules match their D0 sha256."""
+    byte-identical to D1 (a scoring run by the sha256 of the files it imported, not only its git_head); D1 descends from
+    D0; the D0-to-D1 diff is within the rules; parents.json.gz and reproduction.json match the sha256 recorded at D1, and
+    the reproduce run's commit is recorded; rankgpt.py and the imported M46 modules match their D0 sha256."""
     path = root / core.DECLARATION
     if not path.exists():
         return [f"{core.DECLARATION} is missing"]
@@ -853,6 +951,13 @@ def check(root: Path) -> list[str]:
         problems.append(f"D1 {d1[:12]} does not descend from D0 {d0[:12]}")
     problems += d0_d1_problems(_show(root, d0, PARTS["a"]), _show(root, d1, PARTS["a"]), _show(root, d0, PARTS["b"]), _show(root, d1, PARTS["b"]),
                                _show(root, d0, PARTS["c"]), _show(root, d1, PARTS["c"]))
+    run = decl.get("reproduction_run") or {}
+    if not run.get("code_sha"):
+        problems.append(f"{core.DECLARATION} records no reproduce run (the commit and job that wrote {core.REPRODUCTION})")
+    else:
+        problems += reproduction_run_problems(root, run["code_sha"], d1)
+    expected = {rel: sha256_text(_show(root, d1, rel)) for rel in PARTS.values()}
+    expected |= {rel: v.get("D0") for rel, v in (decl.get("pinned_modules_sha256") or {}).items()}
     for rel, key in ((core.PARENTS, "parents_sha256"), (core.REPRODUCTION, "reproduction_sha256")):
         f = root / rel
         if not f.exists() or hashlib.sha256(f.read_bytes()).hexdigest() != decl.get(key):
@@ -872,11 +977,13 @@ def check(root: Path) -> list[str]:
         for rel in files.values():
             f = root / rel
             if f.exists():
-                head = json.loads(f.read_text()).get("git_head")
+                blob = json.loads(f.read_text())
+                head = blob.get("git_head")
                 if head:
                     shas[head] = f"scoring run {rel}"
                 else:
                     problems.append(f"{rel}: no git_head")
+                problems += source_problems(f"scoring run {rel}", blob.get("source_sha256"), expected)
     for sha, what in sorted(shas.items()):
         if not _is_ancestor(root, d1, sha):
             problems.append(f"{what}: code {sha[:12]} does not descend from D1 {d1[:12]}")
@@ -943,7 +1050,15 @@ def main(argv: list[str] | None = None) -> int:
     s.add_argument("--d0", required=True)
     s.add_argument("--d1", required=True)
     s.add_argument("--probe-b", required=True, choices=("finished", "past its deadline"))
+    s.add_argument("--reproduce-sha", required=True, help="the commit the reproduce run that wrote reproduction.json ran at")
+    s.add_argument("--reproduce-job", required=True, help="its Slurm job id")
     sub.add_parser("check")
+    s = sub.add_parser("score")
+    s.add_argument("--family", choices=spec.FAMILIES, required=True)
+    s.add_argument("--dataset", choices=spec.DATASETS, required=True)
+    s.add_argument("--data-dir", type=Path, required=True)
+    s.add_argument("--out", type=Path, required=True)
+    s.add_argument("--cut", default="", help="';'-separated '[<dataset>:]<row>=<reason>' (no dataset: every dataset)")
     s = sub.add_parser("worklist")
     s.add_argument("--data-dir", type=Path, required=True)
     s.add_argument("--work", type=Path, required=True)
@@ -985,10 +1100,12 @@ def main(argv: list[str] | None = None) -> int:
             print(f"{d}: P0/X1 {e['p0_x1']['reading']}; X2 {e['x2']['reading']} {e['x2'].get('label', '')}")
         return 0
     if args.cmd == "declare":
-        out = declare(ROOT, args.d0, args.d1, args.probe_b)
+        out = declare(ROOT, args.d0, args.d1, args.probe_b, args.reproduce_sha, args.reproduce_job)
         (ROOT / core.DECLARATION).write_text(json.dumps(out, indent=1) + "\n")
         print(json.dumps(out, indent=1))
-        return 1 if out["d0_to_d1"]["problems"] or not out["pinned_modules_equal"] else 0
+        return 1 if out["d0_to_d1"]["problems"] or out["reproduction_run"]["problems"] or not out["pinned_modules_equal"] else 0
+    if args.cmd == "score":
+        return score(ROOT, args.family, args.dataset, args.data_dir, args.out, args.cut)
     if args.cmd == "check":
         problems = check(ROOT)
         for line in problems:

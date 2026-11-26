@@ -17,6 +17,7 @@ from app.eval.llm_rerank import CE_TIMING, DECLARATION
 ROOT = Path(__file__).resolve().parents[2]
 NAMES = {"fixture": "fixture v1, held-out half", "scifact": "BEIR SciFact test", "fiqa": "BEIR FiQA test"}
 SHORT = {"fixture": "fixture held-out", "scifact": "SciFact", "fiqa": "FiQA"}
+EVERY = {"fixture": "fixture v1, all questions", "scifact": "SciFact", "fiqa": "FiQA"}  # cost and fallbacks: every query generated
 COMMANDS = {(f, d): f"make bench-llm-rerank FAMILY={f} DATASET={d}" for f in spec.FAMILIES for d in spec.DATASETS}
 REF_SHORT = {spec.X2: "X2", spec.X1: "X1", spec.P0: "P0"}
 
@@ -51,6 +52,36 @@ def probe_label(decl: dict | None, model_name: str | None) -> str | None:
     deadline at D1 (those rows then ran with D0's values)."""
     late = (decl or {}).get("probe_b") == "past its deadline"
     return PROBE_RULES_NOT_APPLIED if late and model_name in (spec.MODELS[spec.SECOND]["name"], spec.MODELS[spec.STRETCH]["name"]) else None
+
+
+def is_p27(name: str) -> bool:
+    """P27 or its path variant: qwen3.5:27b pointwise, whose prompt and model M46 already scored on these test queries."""
+    meta = spec.LLM_ROW.get(name) or {}
+    return meta.get("model") == spec.MAIN and meta.get("method") == "pointwise"
+
+
+def row_labels(name: str, decl: dict | None) -> str:
+    """The labels a row's name carries on every line that names it: 'probe rules not applied' (G120 and the stretch, D1
+    cut past probe B's deadline) and P27's."""
+    meta = spec.LLM_ROW.get(name) or {}
+    model = spec.MODELS[meta["model"]]["name"] if meta.get("model") in spec.MODELS else None
+    return "; ".join(x for x in (probe_label(decl, model), is_p27(name) and spec.P27_LABEL) if x)
+
+
+def _times(v: float | None) -> str:
+    return "—" if v is None else f"{v}x"
+
+
+def cost_text(c: dict | None) -> str | None:
+    """One row's cost block in words: calls and tokens per query (mean), seconds and GPU-seconds per query (p50) on the
+    named GPU, and the LLM's p50 over X1's and X2's p50 on the same GPU type (ce_timing.json); None when there is none."""
+    if not c or not c.get("llm_s_per_query"):
+        return None
+    ratios = "; ".join(f"the LLM's p50 is {_times(r.get('llm_over_x1'))} X1's and {_times(r.get('llm_over_x2'))} X2's on {g}"
+                       for g, r in (c.get("vs_rerankers") or {}).items())
+    return (f"on {', '.join(c.get('gpu') or ['?'])}: {c['calls_per_query']['mean']:.2f} calls, {c['prompt_tokens_per_query']['mean']:.0f} prompt and "
+            f"{c['generated_tokens_per_query']['mean']:.0f} generated tokens per query (mean); {c['llm_s_per_query']['p50']:.2f} s and "
+            f"{c['gpu_s_per_query']['p50']:.2f} GPU-s per query (p50)" + (f", {ratios}" if ratios else ", no fine-tuned reranker timed on that GPU"))
 
 
 def _row_note(row: dict, family: str, decl: dict | None = None) -> str:
@@ -115,11 +146,8 @@ def table(root: Path | None = None) -> str:
         for d in spec.DATASETS:
             fb = side["fallback"].get(d)
             rep = side["repaired_vs_x2"].get(d)
-            c = side["cost"].get(d) or {}
-            cost = ""
-            if c.get("llm_s_per_query"):
-                cost = (f"; cost on {', '.join(c.get('gpu') or [])}: {c['llm_s_per_query']['p50']:.2f} s and "
-                        f"{c['gpu_s_per_query']['p50']:.2f} GPU-s per query (p50), {c['generated_tokens_per_query']['mean']:.0f} generated tokens per query (mean)")
+            c = cost_text(side["cost"].get(d))
+            cost = f"; cost ({EVERY[d]}) {c}" if c else ""
             lines.append(f"- {SHORT[d]}: {fb or 'not run'}; {spec.REPAIRED_LABEL} vs X2: {rep or '—'}{cost}"
                          + (f"; {side['x2_label'][d]}" if d in side["x2_label"] else ""))
         for d, means in m41.items():
@@ -133,7 +161,7 @@ def table(root: Path | None = None) -> str:
     lines += ["| arm | outcome vs X2 | outcome vs X1 | outcome vs P0 |", "|---|---|---|---|"]
     for arm in ("L27", "G120", "P27"):
         oc = bar.arm_outcomes(blobs, repro, arm)
-        label = probe_label(decl, spec.MODELS[spec.ARM_SPECS[arm][1]]["name"])
+        label = row_labels(spec.ARMS[arm], decl)
         lines.append(f"| `{spec.ARMS[arm]}`{f' ({label})' if label else ''} | " + " | ".join(oc[r]["outcome"] for r in spec.REFERENCE_KEYS) + " |")
     lines.append("")
     for d in spec.DATASETS:
@@ -155,9 +183,7 @@ def table(root: Path | None = None) -> str:
             for name, why in (blob.get("not_run") or {}).items():
                 if name not in seen:
                     seen.add(name)
-                    meta = spec.LLM_ROW.get(name)
-                    label = probe_label(decl, spec.MODELS[meta["model"]]["name"]) if meta else None
-                    lines.append(f"| `{name}` | {why} | — | — | — | {label or ''} |")
+                    lines.append(f"| `{name}` | {why} | — | — | — | {row_labels(name, decl)} |")
         others = []
         for family in spec.FAMILIES:
             blob = (blobs.get(family) or {}).get(d)
@@ -167,21 +193,58 @@ def table(root: Path | None = None) -> str:
                 if c["other"] not in spec.REFS or c["row"] == spec.X2:
                     q = qidx.get((d, spec.BAR_SCOPE[d], c["row"], c["other"]))
                     word = "withheld" if bar.interval_withheld(repro, d, c["row"], c["other"]) else c["verdict"]
-                    others.append(f"`{c['row']}` minus `{c['other']}` {qb.fmt_block(c)} {word}" + (f" (q {q:.3f})" if q is not None else ""))
+                    others.append(f"`{c['row']}` minus `{c['other']}` {qb.fmt_block(c)} {word}" + (f" (q {q:.3f})" if q is not None else "")
+                                  + (f" ({spec.P27_LABEL})" if is_p27(c["row"]) or is_p27(c["other"]) else ""))
         if others:
             lines += ["", "Secondary, verdict words only: " + "; ".join(others) + "."]
         lines.append("")
-    timing = _load(root, CE_TIMING) or []
-    if timing:
-        lines += ["Fine-tuned rerankers' time per query (one warm-up, then per list; `bench/llm_rerank/ce_timing.json`): "
-                  + "; ".join(f"{e['gpu']} {e['dataset']} ({e['step']}, {e['n_lists']} lists): X1 {e['x1']['p50']:.1f} ms, X2 {e['x2']['p50']:.1f} ms (p50)"
-                              for e in timing) + ". Every LLM-to-reranker ratio is within one GPU type.", ""]
+    lines += cost_table(blobs, _load(root, CE_TIMING) or [], decl)
     files = [rel for f in spec.FAMILIES for d, rel in spec.RESULTS[f].items() if (root / rel).exists()]
     lines.append("Results: " + " · ".join(f"[{rel}]({rel})" for rel in files) + " (each with its per-query sidecar). "
                  "`make llm-rerank-rescore` recomputes every interval, word, changed count, permutation p, LLM and cost block on a CPU with "
                  "no model and no dataset; `make llm-rerank-bar` prints the outcomes, answers and q-values; `make llm-rerank-check` checks "
                  "the declaration. What the rows do not show: " + " ".join(spec.DOES_NOT_SHOW))
     return "\n".join(lines)
+
+
+COST_HEAD = ("| row | dataset | GPU | calls | prompt tokens | generated tokens | s per query (p50, p95) | GPU-s per query (p50) | LLM over X1 | "
+             "LLM over X2 |")
+
+
+def _ratios(c: dict, key: str) -> str:
+    """The stored ratio per GPU of a cost block (the GPU named when the row ran on more than one type)."""
+    gpus = c.get("gpu") or []
+    vs = c.get("vs_rerankers") or {}
+    return ", ".join(_times((vs.get(g) or {}).get(key)) + (f" ({g})" if len(gpus) > 1 else "") for g in gpus) or "—"
+
+
+def cost_table(blobs: dict, timing: list[dict], decl: dict | None = None) -> list[str]:
+    """Every LLM row with a cost block, per dataset and GPU (calls and tokens per query as means; s and GPU-s per query as
+    the sum of the query's sequential calls), and X1 and X2 from ce_timing.json. A ratio is the LLM's p50 over the
+    reranker's p50 on the same GPU type, as stored in the row's cost block; cost is never part of the bar."""
+    out = ["**Cost per query** (each LLM row's cost block; X1 and X2 from `bench/llm_rerank/ce_timing.json`, one warm-up, then "
+           "per list). Seconds are the sum of a query's sequential calls, and GPU-seconds count every GPU a call held. Every "
+           "LLM-to-reranker ratio is within one GPU type. Cost is never part of the bar.", "", COST_HEAD, "|" + "---|" * 10]
+    seen = set()
+    for d in spec.DATASETS:
+        for family in spec.FAMILIES:
+            for row in ((blobs.get(family) or {}).get(d) or {}).get("rows") or []:
+                c = row.get("cost")
+                if not c or not c.get("llm_s_per_query") or (row["config"], d) in seen:
+                    continue
+                seen.add((row["config"], d))
+                gpus = c.get("gpu") or []
+                s, gs = c["llm_s_per_query"], c["gpu_s_per_query"]
+                label = row_labels(row["config"], decl)
+                out.append(f"| `{row['config']}`{f' ({label})' if label else ''} | {EVERY[d]} | {', '.join(gpus) or '?'} | {c['calls_per_query']['mean']:.2f} | "
+                           f"{c['prompt_tokens_per_query']['mean']:.0f} | {c['generated_tokens_per_query']['mean']:.0f} | {s['p50']:.2f}, {s['p95']:.2f} | "
+                           f"{gs['p50']:.2f} | {_ratios(c, 'llm_over_x1')} | {_ratios(c, 'llm_over_x2')} |")
+    for e in timing:
+        for key, ref in (("x1", "X1"), ("x2", "X2")):
+            t = e[key]
+            out.append(f"| {ref} | {EVERY.get(e['dataset'], e['dataset'])} ({e['step']}, {e['n_lists']} lists) | {e['gpu']} | — | — | — | "
+                       f"{t['p50'] / 1000:.3f}, {t['p95'] / 1000:.3f} | {t['p50'] / 1000:.3f} | — | — |")
+    return out + [""]
 
 
 def claims(root: Path | None = None) -> list[dict]:
@@ -202,6 +265,9 @@ def claims(root: Path | None = None) -> list[dict]:
         label = probe_label(decl, spec.MODELS[spec.ARM_SPECS[arm][1]]["name"])
         if label:
             side["x2_label"] = {**side["x2_label"], "probe": label}
+        if is_p27(spec.ARMS[arm]):
+            side["x2_label"] = {**side["x2_label"], "p27": spec.P27_LABEL}
+        cost = "; cost: " + "; ".join(f"{EVERY[d]} {cost_text(side['cost'].get(d)) or 'none recorded'}" for d in spec.DATASETS)
         for ref in spec.REFERENCE_KEYS:
             if oc[ref]["outcome"] not in spec.EVIDENCE_OUTCOMES:
                 continue
@@ -214,8 +280,8 @@ def claims(root: Path | None = None) -> list[dict]:
                 "command": ", ".join(COMMANDS[(family, d)] for d in spec.DATASETS),
                 "source": "; ".join(f"{spec.RESULTS[family][d]} @ {blobs[family][d].get('git_sha')}" for d in spec.DATASETS),
                 "not_shown": ("one of 27 bar intervals per cell, uncorrected (BH q within the 27 beside each); fallbacks: "
-                              + "; ".join(f"{SHORT[d]} {side['fallback'].get(d)}" for d in spec.DATASETS)
-                              + "".join(f"; {v}" for v in side["x2_label"].values()) + "; " + " ".join(spec.DOES_NOT_SHOW[:4])),
+                              + "; ".join(f"{EVERY[d]} {side['fallback'].get(d)}" for d in spec.DATASETS)
+                              + "".join(f"; {v}" for v in side["x2_label"].values()) + cost + "; " + " ".join(spec.DOES_NOT_SHOW[:4])),
             })
         if arm in spec.HEADLINE_ARMS:
             h = bar.headline(blobs, repro, arm)
@@ -225,8 +291,8 @@ def claims(root: Path | None = None) -> list[dict]:
                             "n": " / ".join(str(blobs[family][d]["scopes"][spec.BAR_SCOPE[d]]["n"]) for d in spec.DATASETS),
                             "command": "make llm-rerank-bar", "source": ", ".join(spec.RESULTS[family].values()),
                             "not_shown": ("one of 27 bar intervals per cell, uncorrected; fallbacks: "
-                                          + "; ".join(f"{SHORT[d]} {side['fallback'].get(d)}" for d in spec.DATASETS)
-                                          + "".join(f"; {v}" for v in side["x2_label"].values()) + "; " + " ".join(spec.DOES_NOT_SHOW[:4]))})
+                                          + "; ".join(f"{EVERY[d]} {side['fallback'].get(d)}" for d in spec.DATASETS)
+                                          + "".join(f"; {v}" for v in side["x2_label"].values()) + cost + "; " + " ".join(spec.DOES_NOT_SHOW[:4]))})
     return out
 
 

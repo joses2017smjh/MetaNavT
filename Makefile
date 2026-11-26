@@ -483,8 +483,8 @@ llm-rerank-parents: ## P0 (dev and test), X1 and X2 (test) per query with their 
 llm-rerank-reproduce: ## the Reproduction gates of P0, X1 and X2 from bench/llm_rerank/parents.json.gz (CPU; a named qrels reader; no LLM output) -> bench/llm_rerank/reproduction.json
 	$(PYTHON) -m app.eval.llm_rerank_gen reproduce --data-dir $(BEIR_DATA_DIR)
 
-llm-rerank-declare: ## D0, D1 (D0=, D1=, PROBE_B=finished|past its deadline), the D0..D1 diff, the pinned sha256, the minimum detectable deltas and the family counts -> bench/llm_rerank/declaration.json
-	$(PYTHON) -m app.eval.llm_rerank_gen declare --d0 $(D0) --d1 $(D1) --probe-b "$(PROBE_B)"
+llm-rerank-declare: ## D0, D1 (D0=, D1=, PROBE_B=finished|past its deadline), the reproduce run (REPRODUCE_SHA=, REPRODUCE_JOB=), the D0..D1 diff, the pinned sha256, the minimum detectable deltas and the family counts -> bench/llm_rerank/declaration.json
+	$(PYTHON) -m app.eval.llm_rerank_gen declare --d0 $(D0) --d1 $(D1) --probe-b "$(PROBE_B)" --reproduce-sha "$(REPRODUCE_SHA)" --reproduce-job "$(REPRODUCE_JOB)"
 
 llm-rerank-worklist: ## every prompt of every dataset (QUERIES=dev for the probe), rebuilt from parents.json.gz; no qrels (CPU) -> $(LLM_RERANK_WORK)/worklist
 	$(PYTHON) -m app.eval.llm_rerank_gen worklist --data-dir $(BEIR_DATA_DIR) --work $(LLM_RERANK_WORK) --queries $(QUERIES)
@@ -495,8 +495,8 @@ llm-rerank-generate: ## the calls of DATASET, METHOD, VARIANT, MODEL, SHARD=i/n 
 llm-rerank-merge: ## each complete ITEMS="dataset:method:variant:model ..." into bench/llm_rerank, the manifest, ce_timing.json and determinism.json (CPU)
 	$(PYTHON) -m app.eval.llm_rerank_gen merge --data-dir $(BEIR_DATA_DIR) --work $(LLM_RERANK_WORK) --items "$(ITEMS)"
 
-bench-llm-rerank: ## one results file of FAMILY=main|g120|extra on DATASET (CUT="<row>=<reason>;..." for a formally cut row); CPU, no LLM, no reranker -> $(LLM_RERANK_OUT)
-	$(PYTHON) -m app.eval.llm_rerank --family $(FAMILY) --dataset $(DATASET) --data-dir $(BEIR_DATA_DIR) --out $(LLM_RERANK_OUT) $(if $(CUT),--cut "$(CUT)")
+bench-llm-rerank: ## one results file of FAMILY=main|g120|extra on DATASET (CUT="[<dataset>:]<row>=<reason>;..." for a formally cut row); refused unless every dataset of the family is merged or cut, and never over an existing file (LLM_RERANK_OUT=<other path> re-derives it); CPU, no LLM, no reranker -> $(LLM_RERANK_OUT)
+	$(PYTHON) -m app.eval.llm_rerank_gen score --family $(FAMILY) --dataset $(DATASET) --data-dir $(BEIR_DATA_DIR) --out $(LLM_RERANK_OUT) $(if $(CUT),--cut "$(CUT)")
 
 llm-rerank-rescore: ## every interval, word, changed count, permutation p and n_intervals of the M52 files from their sidecars, every LLM and cost block from bench/llm_rerank, the determinism counts (CPU, no model, no dataset); exit 1 unless all equal
 	$(PYTHON) -m app.eval.llm_rerank_bar --rescore
