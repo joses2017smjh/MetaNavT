@@ -395,3 +395,99 @@ def test_the_lane_order_of_the_brief():
     assert lc.choose_lane("Q", {"rtx8000": _lane("rtx8000", "incomplete", 5)})["status"].startswith("incomplete")
     x = {"h200": {**_lane("h200", True, 6, "X"), "_hours": {c: 6 / len(lc.X_CELLS) for c in lc.X_CELLS}}}
     assert lc.choose_lane("X", x)["rule_step"] == "X: h200"
+
+
+def test_a_timeout_whose_rerun_never_wrote_a_row_is_rerun_on_resume_at_the_longer_timeout(tmp_path, monkeypatch):
+    """A job killed during the 3,600 s re-run leaves the first attempt's model_timeout as the last row: it is not done
+    (task_state counts it missing, so the sweeper resubmits it), and the resumed job re-runs it as attempt 2 at
+    RETRY_TIMEOUT_S; a timeout there is the second one, a configuration defect."""
+    timeouts = []
+    orig = lr.make_client
+    monkeypatch.setattr(lr, "make_client", lambda model, **kw: timeouts.append(kw.get("timeout", lc.TIMEOUT_S)) or orig(model, **kw))
+    plan = _plan(BLOCK, ("q001",))
+    path = lr.cell_file(tmp_path / "fixture", "qwen3.5:27b", "fixture", "full")
+    r = lr.CellRunner("qwen3.5:27b", "fixture", tmp_path / "fixture", INDEX, post=Fake([TimeoutError("timed out")]), segment={"job": "1"}, digest="d")
+    r.do_flush(path, "full")
+    r.client.post = Fake([TimeoutError("timed out")])
+    try:
+        r.client.call(lc.prompt_for(plan[0][1], BLOCK), role="answer", template=run.ANSWER_TEMPLATE, ref={})
+    except run.CallError as e:
+        lr.append(path, {"kind": "answer", "model": "qwen3.5:27b", "cell": "full", "id": "q001", "slot": 0, "reissue": False, "attempt": 1,
+                         "failure": {"class": "model_timeout", "kind": e.kind}, "calls": [r.client.records[-1]], "answer": {"raw": "", "shown": []}})
+    rows = lr.read_rows(path)
+    assert lr.done_ids(rows) == set() and lr.timeouts_before(rows) == {("q001", 0): 1}
+    gold = lc.fixture_gold(ROOT)
+    assert lr.task_state("qwen3.5:27b", "T1", tmp_path, gold)["missing"] == 136 * len(lr.TASKS[("Q", "T1")])
+    timeouts.clear()
+    lr.CellRunner("qwen3.5:27b", "fixture", tmp_path / "fixture", INDEX, post=Fake(), segment={"job": "2"}, digest="d").run_cell("full", plan)
+    ans = [x for x in lr.read_rows(path) if x["kind"] == "answer"]
+    assert [(x["attempt"], (x["failure"] or {}).get("class")) for x in ans] == [(1, "model_timeout"), (2, None)]
+    assert lc.RETRY_TIMEOUT_S in timeouts
+    # the same resume, but the re-run times out too: the second timeout stops the job with its trigger
+    path.write_text("".join(line + "\n" for line in path.read_text().splitlines()[:3]))
+    with pytest.raises(lr.CellStop) as e:
+        lr.CellRunner("qwen3.5:27b", "fixture", tmp_path / "fixture", INDEX, post=Fake([TimeoutError("again")]), segment={"job": "3"},
+                      digest="d").run_cell("full", plan)
+    assert e.value.code == lr.EXIT_TIMEOUT
+    rows = lr.read_rows(path)
+    assert rows[-1]["kind"] == "trigger" and rows[-1]["trigger"] == {"kind": "second_client_timeout", "attempts": 2}
+
+
+def test_rag_l_is_served_from_rag_when_it_resumes_in_a_later_job(tmp_path):
+    plan = _plan(BLOCK, ("q001", "q002"))
+    _runner(tmp_path, Fake()).run_cell("rag", plan)
+    fake = Fake()
+    _runner(tmp_path, fake).run_cell("rag-8k", plan)  # a new runner: a later job
+    rows = [x for x in lr.read_rows(lr.cell_file(tmp_path, "qwen3.5:27b", "fixture", "rag-8k")) if x["kind"] == "answer"]
+    assert [x["served_from_call"] for x in rows] == [{"cell": "rag", "id": i, "slot": s, "attempt": 1} for s, i in enumerate(("q001", "q002"))]
+    assert not [b for b in fake.bodies if b.get("prompt") != lc.FLUSH_PROMPT]
+    _runner(tmp_path, Fake()).run_cell("full-cold", plan, flush_each=True)  # full-cold is never served and never serves
+    r = _runner(tmp_path, Fake())
+    r.seed_completed()
+    assert all(v["ref"]["cell"] != "full-cold" for v in r.completed.values())
+
+
+def test_a_failed_flush_is_retried_before_the_answer_is_sent(tmp_path):
+    class FlakyFlush(Fake):
+        def __init__(self):
+            super().__init__()
+            self.failures = 2
+
+        def __call__(self, route, body):
+            if body.get("prompt") == lc.FLUSH_PROMPT and self.failures:
+                self.failures -= 1
+                raise ConnectionError("refused")
+            return super().__call__(route, body)
+
+    fake = FlakyFlush()
+    _runner(tmp_path, fake).run_cell("full-cold", _plan(BLOCK, ("q001",)), flush_each=True)
+    rows = lr.read_rows(lr.cell_file(tmp_path, "qwen3.5:27b", "fixture", "full-cold"))
+    assert [(x["kind"], bool(x.get("failure"))) for x in rows] == [("flush", True), ("flush", True), ("flush", False), ("answer", False)]
+    assert rows[-1]["after_flush"] is True and rows[-1]["cold"] is True
+    always = FlakyFlush()
+    always.failures = 99
+    with pytest.raises(run.JobStop):
+        _runner(tmp_path / "b", always).run_cell("full-cold", _plan(BLOCK, ("q001",)), flush_each=True)
+    assert not [b for b in always.bodies if b.get("prompt") != lc.FLUSH_PROMPT]
+
+
+def test_a_fixture_job_writes_its_segment_at_start_so_a_killed_job_keeps_it(tmp_path, monkeypatch):
+    import json
+
+    monkeypatch.setattr(lr, "project_root", lambda: ROOT)
+    monkeypatch.setattr(lr, "fixture_units", lambda r, d, lay: {"block": BLOCK, "cells": {}, "gold": lc.fixture_gold(ROOT),
+                                                               "table": lr.chunk_table(BLOCK, [], keep_text=False)})
+    class Killed(Fake):  # the job is killed (a signal) during its first answer call
+        def __call__(self, route, body):
+            if body.get("prompt") != lc.FLUSH_PROMPT:
+                raise KeyboardInterrupt
+            return super().__call__(route, body)
+
+    fake = Killed()
+    orig = lr.make_client
+    monkeypatch.setattr(lr, "make_client", lambda model, **kw: orig(model, **{**kw, "post": fake}))
+    with pytest.raises(KeyboardInterrupt):
+        lr.main(["run", "--model", "qwen3.5:27b", "--cells", "full", "--work", str(tmp_path), "--beir-data-dir", str(tmp_path),
+                 "--no-freeze-check", "--no-ollama-check"])
+    [seg] = [json.loads(p.read_text()) for p in (tmp_path / "fixture" / "segments").glob("*.json")]
+    assert seg["ended"] is None and seg["server_gates_at_end"] is None and seg["cells"] == ["full"] and "server_gates_at_start" in seg

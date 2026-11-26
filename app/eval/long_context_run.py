@@ -143,12 +143,23 @@ def answer_rows(rows: Sequence[dict]) -> list[dict]:
 
 
 def done_ids(rows: Sequence[dict], reissue: bool = False) -> set[tuple[str, int]]:
-    """(id, slot) of answers whose last attempt is not an infrastructure failure."""
+    """(id, slot) of answers whose last attempt is neither an infrastructure failure nor a client timeout: a timeout
+    whose re-run never wrote a row (the job was killed during the 3,600 s re-run) is re-run on resume."""
     last: dict[tuple[str, int], dict] = {}
     for r in answer_rows(rows):
         if bool(r.get("reissue")) == reissue:
             last[(r["id"], r.get("slot", 0))] = r
-    return {k for k, r in last.items() if (r.get("failure") or {}).get("class") != "infrastructure"}
+    return {k for k, r in last.items() if (r.get("failure") or {}).get("class") not in ("infrastructure", "model_timeout")}
+
+
+def timeouts_before(rows: Sequence[dict], reissue: bool = False) -> dict[tuple[str, int], int]:
+    """(id, slot) -> the number of its attempts that failed with a client timeout: one or more means its next attempt
+    is the timeout's re-run (at RETRY_TIMEOUT_S), and a timeout there is the second one."""
+    out: dict[tuple[str, int], int] = {}
+    for r in answer_rows(rows):
+        if bool(r.get("reissue")) == reissue and (r.get("failure") or {}).get("class") == "model_timeout":
+            out[(r["id"], r.get("slot", 0))] = out.get((r["id"], r.get("slot", 0)), 0) + 1
+    return out
 
 
 def server_gates(log_text: str) -> dict[str, Any]:
@@ -187,19 +198,34 @@ class CellRunner:
                 "time": time.strftime("%Y-%m-%dT%H:%M:%S%z"), **kw}
 
     def do_flush(self, path: Path, cell: str) -> dict:
-        pre = unload(self.client) if self.unload_before_cold else None
-        rec = flush(self.client)
-        row = self._row(cell, "flush", calls=[rec], unload=pre, failure=rec.get("error"))
-        append(path, row)
-        self.flushed = not rec.get("error")
-        if rec.get("error"):
+        """A flush, repeated until one succeeds: the next answer call is sent only after a successful flush (so a call
+        meant to be cold never follows a failed one); five failures in a row stop the job."""
+        while True:
+            pre = unload(self.client) if self.unload_before_cold else None
+            rec = flush(self.client)
+            row = self._row(cell, "flush", calls=[rec], unload=pre, failure=rec.get("error"))
+            append(path, row)
+            self.flushed = not rec.get("error")
+            if not rec.get("error"):
+                return row
             self.errors_in_a_row += 1
             if self.errors_in_a_row >= lc.MAX_ERRORS_IN_A_ROW:
                 raise run.JobStop(f"{self.errors_in_a_row} calls failed in a row (flush, {cell})")
-        return row
 
     def answer(self, path: Path, cell: str, qid: str, question: str, units: Sequence[Chunk], *, slot: int = 0, reissue: bool = False,
-               attempt: int = 1) -> dict:
+               attempt: int = 1, timeouts: int = 0) -> dict:
+        """One answer call. timeouts: how many earlier attempts of this (id, slot) failed with a client timeout; with one,
+        this attempt is the re-run, sent at RETRY_TIMEOUT_S (also when it resumes in a later job), and a timeout here is
+        the second, a configuration defect."""
+        if timeouts and self.client.timeout < lc.RETRY_TIMEOUT_S:
+            slow = make_client(self.model, timeout=lc.RETRY_TIMEOUT_S, post=self.post, server_log=self.server_log)
+            slow._log_offset = self.client._log_offset
+            keep, self.client = self.client, slow
+            try:
+                return self.answer(path, cell, qid, question, units, slot=slot, reissue=reissue, attempt=attempt, timeouts=timeouts)
+            finally:
+                keep._log_offset = self.client._log_offset
+                self.client = keep
         after_flush, self.flushed = self.flushed, False
         prompt = lc.prompt_for(question, units)
         psha = run.sha256_text(prompt)
@@ -240,20 +266,14 @@ class CellRunner:
         if trigger:
             raise CellStop(trigger["kind"], EXIT_INPUT_CUT if trigger["kind"] == "input_cut" else EXIT_CONFIG)
         if failure and failure["class"] == "model_timeout":
-            if attempt >= 2:
-                stop = self._row(cell, "trigger", id=qid, slot=slot, trigger={"kind": "second_client_timeout", "attempts": attempt})
+            if timeouts >= 1:
+                stop = self._row(cell, "trigger", id=qid, slot=slot, reissue=reissue,
+                                 trigger={"kind": "second_client_timeout", "attempts": attempt})
                 append(path, stop)
                 raise CellStop("second_client_timeout", EXIT_TIMEOUT)
-            slow = make_client(self.model, timeout=lc.RETRY_TIMEOUT_S, post=self.post, server_log=self.server_log)
-            slow._log_offset = self.client._log_offset
-            keep, self.client = self.client, slow
-            try:
-                return self.answer(path, cell, qid, question, units, slot=slot, reissue=reissue, attempt=attempt + 1)
-            finally:
-                keep._log_offset = self.client._log_offset
-                self.client = keep
-        if not failure and not reissue:
-            self.completed[key] = {"raw": raw, "ref": {"cell": cell, "id": qid, "slot": slot, "attempt": attempt}}
+            return self.answer(path, cell, qid, question, units, slot=slot, reissue=reissue, attempt=attempt + 1, timeouts=timeouts + 1)
+        if not failure and not reissue and cell != "full-cold":
+            self.completed.setdefault(key, {"raw": raw, "ref": {"cell": cell, "id": qid, "slot": slot, "attempt": attempt}})
         if self.errors_in_a_row >= lc.MAX_ERRORS_IN_A_ROW:
             raise run.JobStop(f"{self.errors_in_a_row} calls failed in a row (last {cell} {qid})")
         return row
@@ -263,12 +283,10 @@ class CellRunner:
         """flush_each: every question after its own flush (full-cold, and the pilot's cold re-issues)."""
         path = cell_file(self.work, self.model, self.corpus, cell)
         rows = read_rows(path)
-        for r in answer_rows(rows):
-            if not (r.get("failure") or {}).get("class") == "infrastructure" and not r.get("reissue") and r.get("calls"):
-                self.completed.setdefault(r["cache_key"], {"raw": r["answer"]["raw"], "ref": {"cell": r["cell"], "id": r["id"], "slot": r.get("slot", 0),
-                                                                                         "attempt": r.get("attempt", 1)}})
+        self.seed_completed()
         done = done_ids(rows)
         attempts = {(r["id"], r.get("slot", 0)): r.get("attempt", 1) for r in answer_rows(rows) if not r.get("reissue")}
+        tos = timeouts_before(rows)
         need_flush = True
         n_new = 0
         for slot, (qid, question, units) in enumerate(plan):
@@ -278,17 +296,32 @@ class CellRunner:
             if need_flush or flush_each:
                 self.do_flush(path, cell)
                 need_flush = False
-            self.answer(path, cell, qid, question, units, slot=slot, attempt=attempts.get((qid, slot), 0) + 1)
+            self.answer(path, cell, qid, question, units, slot=slot, attempt=attempts.get((qid, slot), 0) + 1, timeouts=tos.get((qid, slot), 0))
             n_new += 1
         rdone = done_ids(rows, reissue=True)
         rattempts = {(r["id"], r.get("slot", 0)): r.get("attempt", 1) for r in answer_rows(rows) if r.get("reissue")}
+        rtos = timeouts_before(rows, reissue=True)
         for slot, (qid, question, units) in enumerate(reissues):
             if (qid, slot) in rdone:
                 continue
             self.do_flush(path, cell)
-            self.answer(path, cell, qid, question, units, slot=slot, reissue=True, attempt=rattempts.get((qid, slot), 0) + 1)
+            self.answer(path, cell, qid, question, units, slot=slot, reissue=True, attempt=rattempts.get((qid, slot), 0) + 1,
+                        timeouts=rtos.get((qid, slot), 0))
             n_new += 1
         return {"new_calls": n_new}
+
+    def seed_completed(self) -> None:
+        """M53's cache key across jobs: every completed, non-re-issue answer call in any of this model's cell files (in
+        the cells' declared order, file order within a cell; the first wins, as in one job) is a call an identical
+        later prompt is served from. So a rag-L cell resumed in a later job than rag's is still served from rag."""
+        d = cell_file(self.work, self.model, self.corpus, "x").parent
+        files = sorted(d.glob("*.jsonl"), key=lambda p: (lc.CELLS.index(p.stem) if p.stem in lc.CELLS else len(lc.CELLS), p.stem))
+        for p in files:
+            for r in answer_rows(read_rows(p)):
+                if (r.get("calls") and not r.get("failure") and not r.get("reissue") and not r.get("trigger") and r.get("cell") != "full-cold"
+                        and r.get("cache_key")):
+                    self.completed.setdefault(r["cache_key"], {"raw": r["answer"]["raw"], "ref": {"cell": r["cell"], "id": r["id"],
+                                                                                             "slot": r.get("slot", 0), "attempt": r.get("attempt", 1)}})
 
 
 class CellStop(RuntimeError):
@@ -298,7 +331,10 @@ class CellStop(RuntimeError):
 
 
 def config_problems(rec: dict) -> list[str]:
-    """M47's configuration check on one answer call: the options as sent and think."""
+    """M47's configuration check on one answer call: the options as sent and think. The server's settings (digest,
+    version, context, threads, cache-RAM and offload lines) are one server and one model per job, so they are checked
+    per job segment: at its start (segment_problems, ollama_checks, the start gates) and, from the segments sidecar, by
+    the results' --check (the end gates included)."""
     out = []
     if rec.get("options") != expected_answer_options():
         out.append(f"options {rec.get('options')}")
@@ -684,6 +720,7 @@ def run_fixture(args) -> int:
         probs.append(f"server gates {gates}")
     runner = CellRunner(model, "fixture", work / "fixture", index_of, server_log=server_log, segment=seg,
                         digest=(seg.get("ollama") or {}).get("digest", ""), unload_before_cold=args.unload_before_cold)
+    write_segment(work / "fixture", f"{key}-{args.task}", {**seg, "ended": None, "server_gates_at_end": None})  # a job killed later keeps its start
     rag = lc.rag_units(root, gold, block=block) if "rag" in cells or "full" in cells else {}
     stopped, code = ("configuration: " + "; ".join(probs), EXIT_CONFIG) if probs else (None, 0)
     try:
