@@ -1,0 +1,1155 @@
+{
+ "about": "the probe at D0 (make hier-probe, job 22155255, dev seeds 1001 and 1002; app.eval.hier_tools.probe_report): no gold read, no metric; every figure at the D0 pins (NUM_PREDICT 256, presence option omitted)",
+ "corpora": {
+  "1001": {
+   "answers": {
+    "failed": 0,
+    "n": 374,
+    "overflowed": 0,
+    "truncated": 4
+   },
+   "fired": {
+    "G1": {
+     "n": 136,
+     "prompts_differing_from_p0": 17,
+     "summary_in_top10": 33,
+     "summary_in_top8": 33
+    },
+    "G2": {
+     "n": 136,
+     "prompts_differing_from_p0": 16,
+     "summary_in_top10": 15,
+     "summary_in_top8": 13
+    },
+    "H0": {
+     "n": 136,
+     "prompts_differing_from_p0": 0,
+     "summary_in_top10": 0,
+     "summary_in_top8": 0
+    },
+    "H1": {
+     "n": 136,
+     "prompts_differing_from_p0": 34,
+     "summary_in_top10": 135,
+     "summary_in_top8": 135
+    },
+    "H2": {
+     "n": 136,
+     "prompts_differing_from_p0": 27,
+     "summary_in_top10": 47,
+     "summary_in_top8": 34
+    },
+    "H3": {
+     "n": 136,
+     "prompts_differing_from_p0": 34,
+     "summary_in_top10": 136,
+     "summary_in_top8": 135
+    },
+    "H4": {
+     "n": 136,
+     "prompts_differing_from_p0": 24,
+     "summary_in_top10": 48,
+     "summary_in_top8": 39
+    },
+    "K1": {
+     "n": 136,
+     "prompts_differing_from_p0": 0,
+     "summary_in_top10": 12,
+     "summary_in_top8": 12
+    },
+    "K2": {
+     "n": 136,
+     "prompts_differing_from_p0": 0,
+     "summary_in_top10": 10,
+     "summary_in_top8": 10
+    },
+    "P0": {
+     "n": 136,
+     "prompts_differing_from_p0": 0,
+     "summary_in_top10": 0,
+     "summary_in_top8": 0
+    }
+   },
+   "gpu": "Quadro RTX 8000",
+   "jobs": [
+    "22155255"
+   ],
+   "k1_context_chars_vs_cap": {
+    "cap": 14000,
+    "chars": 13124
+   },
+   "p0b": {
+    "budget_below_one_source": 0,
+    "budget_not_reached": 0,
+    "m": {
+     "10": 12,
+     "11": 4,
+     "12": 2,
+     "13": 3,
+     "14": 1,
+     "15": 3,
+     "20": 1,
+     "21": 1,
+     "5": 1,
+     "6": 2,
+     "7": 6,
+     "8": 26,
+     "9": 6
+    }
+   },
+   "summaries_by_level": {
+    "file": {
+     "empty_or_omitted": 0,
+     "failed": 0,
+     "n": 61,
+     "over_1200_chars": 0,
+     "overflowed": 0,
+     "truncated": 12
+    },
+    "folder_cluster_root": {
+     "empty_or_omitted": 0,
+     "failed": 0,
+     "n": 14,
+     "over_1200_chars": 0,
+     "overflowed": 0,
+     "truncated": 12
+    }
+   },
+   "summary_chars": {
+    "max": 1188,
+    "p50": 679.0
+   },
+   "system_check": {
+    "difference": 11,
+    "dropped": false,
+    "node": "path/n070",
+    "with_system": 1841,
+    "without_system": 1830
+   },
+   "think": {
+    "calls": 312,
+    "calls_with_thinking": 0
+   },
+   "trees": {
+    "cluster": {
+     "chosen_k": [
+      3
+     ],
+     "layers": [
+      {
+       "bic": {
+        "1": -869.2972173475985,
+        "2": -1573.701912138002,
+        "3": -1895.9421793791967,
+        "4": -2120.419182474698,
+        "5": -2141.296085644758,
+        "6": -2028.656802022619
+       },
+       "cap_events": [],
+       "chosen_k": 3,
+       "d": 10,
+       "eligible": [
+        1,
+        2,
+        3
+       ],
+       "k_max": 6,
+       "layer": 1,
+       "members_per_cluster": [
+        16,
+        16,
+        39
+       ],
+       "min_size": 11,
+       "n": 71,
+       "sizes": {
+        "1": [
+         71
+        ],
+        "2": [
+         55,
+         16
+        ],
+        "3": [
+         16,
+         16,
+         39
+        ],
+        "4": [
+         16,
+         16,
+         29,
+         10
+        ],
+        "5": [
+         16,
+         16,
+         27,
+         10,
+         2
+        ],
+        "6": [
+         16,
+         16,
+         26,
+         10,
+         2,
+         1
+        ]
+       },
+       "skipped": {},
+       "unconstrained_k": 5
+      }
+     ],
+     "node_context_chars": [
+      2816,
+      2573,
+      7735,
+      2790
+     ],
+     "omitted": [],
+     "single_cluster": false,
+     "soft_memberships": [
+      16,
+      16,
+      39,
+      3
+     ],
+     "stop": "layer 1 has 3 nodes (<= 11)"
+    }
+   },
+   "w_prompt_eval_count": {
+    "limit": 8192,
+    "max": 6763,
+    "min": 6739
+   }
+  },
+  "1002": {
+   "answers": {
+    "failed": 0,
+    "n": 374,
+    "overflowed": 0,
+    "truncated": 4
+   },
+   "fired": {
+    "G1": {
+     "n": 136,
+     "prompts_differing_from_p0": 17,
+     "summary_in_top10": 31,
+     "summary_in_top8": 31
+    },
+    "G2": {
+     "n": 136,
+     "prompts_differing_from_p0": 16,
+     "summary_in_top10": 29,
+     "summary_in_top8": 29
+    },
+    "H0": {
+     "n": 136,
+     "prompts_differing_from_p0": 0,
+     "summary_in_top10": 0,
+     "summary_in_top8": 0
+    },
+    "H1": {
+     "n": 136,
+     "prompts_differing_from_p0": 34,
+     "summary_in_top10": 126,
+     "summary_in_top8": 126
+    },
+    "H2": {
+     "n": 136,
+     "prompts_differing_from_p0": 32,
+     "summary_in_top10": 82,
+     "summary_in_top8": 78
+    },
+    "H3": {
+     "n": 136,
+     "prompts_differing_from_p0": 34,
+     "summary_in_top10": 135,
+     "summary_in_top8": 135
+    },
+    "H4": {
+     "n": 136,
+     "prompts_differing_from_p0": 26,
+     "summary_in_top10": 76,
+     "summary_in_top8": 66
+    },
+    "K1": {
+     "n": 136,
+     "prompts_differing_from_p0": 0,
+     "summary_in_top10": 13,
+     "summary_in_top8": 12
+    },
+    "K2": {
+     "n": 136,
+     "prompts_differing_from_p0": 0,
+     "summary_in_top10": 10,
+     "summary_in_top8": 10
+    },
+    "P0": {
+     "n": 136,
+     "prompts_differing_from_p0": 0,
+     "summary_in_top10": 0,
+     "summary_in_top8": 0
+    }
+   },
+   "gpu": "Quadro RTX 8000",
+   "jobs": [
+    "22155255"
+   ],
+   "k1_context_chars_vs_cap": {
+    "cap": 14000,
+    "chars": 13246
+   },
+   "p0b": {
+    "budget_below_one_source": 0,
+    "budget_not_reached": 0,
+    "m": {
+     "10": 11,
+     "11": 8,
+     "12": 4,
+     "13": 7,
+     "14": 2,
+     "15": 4,
+     "16": 1,
+     "23": 1,
+     "5": 1,
+     "6": 2,
+     "7": 9,
+     "8": 11,
+     "9": 7
+    }
+   },
+   "summaries_by_level": {
+    "file": {
+     "empty_or_omitted": 0,
+     "failed": 0,
+     "n": 61,
+     "over_1200_chars": 0,
+     "overflowed": 0,
+     "truncated": 14
+    },
+    "folder_cluster_root": {
+     "empty_or_omitted": 0,
+     "failed": 0,
+     "n": 15,
+     "over_1200_chars": 0,
+     "overflowed": 0,
+     "truncated": 14
+    }
+   },
+   "summary_chars": {
+    "max": 1021,
+    "p50": 721.0
+   },
+   "system_check": {
+    "difference": 11,
+    "dropped": false,
+    "node": "path/n070",
+    "with_system": 1809,
+    "without_system": 1798
+   },
+   "think": {
+    "calls": 334,
+    "calls_with_thinking": 0
+   },
+   "trees": {
+    "cluster": {
+     "chosen_k": [
+      4
+     ],
+     "layers": [
+      {
+       "bic": {
+        "1": -849.6405890367732,
+        "2": -1762.3133846718367,
+        "3": -2183.578567012398,
+        "4": -2485.6677212399986,
+        "5": -2688.5901432295113,
+        "6": -2550.2938381461245
+       },
+       "cap_events": [],
+       "chosen_k": 4,
+       "d": 10,
+       "eligible": [
+        1,
+        2,
+        3,
+        4
+       ],
+       "k_max": 6,
+       "layer": 1,
+       "members_per_cluster": [
+        16,
+        16,
+        26,
+        13
+       ],
+       "min_size": 11,
+       "n": 71,
+       "sizes": {
+        "1": [
+         71
+        ],
+        "2": [
+         55,
+         16
+        ],
+        "3": [
+         16,
+         16,
+         39
+        ],
+        "4": [
+         16,
+         16,
+         26,
+         13
+        ],
+        "5": [
+         17,
+         16,
+         25,
+         9,
+         4
+        ],
+        "6": [
+         17,
+         16,
+         24,
+         9,
+         4,
+         1
+        ]
+       },
+       "skipped": {},
+       "unconstrained_k": 5
+      }
+     ],
+     "node_context_chars": [
+      2845,
+      2616,
+      6359,
+      1426,
+      3647
+     ],
+     "omitted": [],
+     "single_cluster": false,
+     "soft_memberships": [
+      16,
+      16,
+      26,
+      13,
+      4
+     ],
+     "stop": "layer 1 has 4 nodes (<= 11)"
+    }
+   },
+   "w_prompt_eval_count": {
+    "limit": 8192,
+    "max": 6694,
+    "min": 6670
+   }
+  }
+ },
+ "load_checks": [
+  {
+   "build_exit": 0,
+   "context_length": 8192,
+   "cpus": 4,
+   "dataset": "dev",
+   "digest": "64ae5b1d651fb2709d5928ccb8dcfb4bb2cc9c2c8001ac34497e36a6cf905b59",
+   "gpu": "Quadro RTX 8000",
+   "job": "22155255",
+   "load_check": "passed",
+   "load_seconds": 13,
+   "memory_used_mib": 17409,
+   "model": "qwen3.5:27b",
+   "offloaded": "offloaded 65/65 layers",
+   "seeds": "",
+   "server_log_truncated": 0,
+   "sha": "eb9a92953ec48d249fc73d73dd9439195dce1431",
+   "size": 17089775533,
+   "size_vram": 17089775533,
+   "threads": 4
+  }
+ ],
+ "presence_pair": {
+  "decision": "the params blob's value (option not sent)",
+  "identical_replies": 0,
+  "mean_digit_token_coverage": {
+   "omitted": 0.29774790341807716,
+   "zero": 0.2661466647927771
+  },
+  "n_nodes": 29,
+  "rows": [
+   {
+    "corpus": "1001",
+    "coverage": null,
+    "identical_to_other": false,
+    "level": "folder",
+    "node": "n061",
+    "setting": "omitted",
+    "tree": "path",
+    "truncated": 0,
+    "unsupported": 0
+   },
+   {
+    "corpus": "1001",
+    "coverage": null,
+    "identical_to_other": false,
+    "level": "folder",
+    "node": "n061",
+    "setting": "zero",
+    "tree": "path",
+    "truncated": 0,
+    "unsupported": 0
+   },
+   {
+    "corpus": "1001",
+    "coverage": 0.7692307692307693,
+    "identical_to_other": false,
+    "level": "folder",
+    "node": "n062",
+    "setting": "omitted",
+    "tree": "path",
+    "truncated": 0,
+    "unsupported": 0
+   },
+   {
+    "corpus": "1001",
+    "coverage": 0.6153846153846154,
+    "identical_to_other": false,
+    "level": "folder",
+    "node": "n062",
+    "setting": "zero",
+    "tree": "path",
+    "truncated": 1,
+    "unsupported": 4
+   },
+   {
+    "corpus": "1001",
+    "coverage": 0.5,
+    "identical_to_other": false,
+    "level": "folder",
+    "node": "n063",
+    "setting": "omitted",
+    "tree": "path",
+    "truncated": 1,
+    "unsupported": 3
+   },
+   {
+    "corpus": "1001",
+    "coverage": 0.6,
+    "identical_to_other": false,
+    "level": "folder",
+    "node": "n063",
+    "setting": "zero",
+    "tree": "path",
+    "truncated": 1,
+    "unsupported": 0
+   },
+   {
+    "corpus": "1001",
+    "coverage": 0.10144927536231885,
+    "identical_to_other": false,
+    "level": "folder",
+    "node": "n064",
+    "setting": "omitted",
+    "tree": "path",
+    "truncated": 1,
+    "unsupported": 2
+   },
+   {
+    "corpus": "1001",
+    "coverage": 0.08695652173913043,
+    "identical_to_other": false,
+    "level": "folder",
+    "node": "n064",
+    "setting": "zero",
+    "tree": "path",
+    "truncated": 1,
+    "unsupported": 1
+   },
+   {
+    "corpus": "1001",
+    "coverage": 0.12903225806451613,
+    "identical_to_other": false,
+    "level": "folder",
+    "node": "n065",
+    "setting": "omitted",
+    "tree": "path",
+    "truncated": 1,
+    "unsupported": 2
+   },
+   {
+    "corpus": "1001",
+    "coverage": 0.12903225806451613,
+    "identical_to_other": false,
+    "level": "folder",
+    "node": "n065",
+    "setting": "zero",
+    "tree": "path",
+    "truncated": 1,
+    "unsupported": 4
+   },
+   {
+    "corpus": "1001",
+    "coverage": 0.7272727272727273,
+    "identical_to_other": false,
+    "level": "folder",
+    "node": "n066",
+    "setting": "omitted",
+    "tree": "path",
+    "truncated": 1,
+    "unsupported": 1
+   },
+   {
+    "corpus": "1001",
+    "coverage": 0.8181818181818182,
+    "identical_to_other": false,
+    "level": "folder",
+    "node": "n066",
+    "setting": "zero",
+    "tree": "path",
+    "truncated": 1,
+    "unsupported": 1
+   },
+   {
+    "corpus": "1001",
+    "coverage": 0.42857142857142855,
+    "identical_to_other": false,
+    "level": "folder",
+    "node": "n067",
+    "setting": "omitted",
+    "tree": "path",
+    "truncated": 1,
+    "unsupported": 0
+   },
+   {
+    "corpus": "1001",
+    "coverage": 0.2857142857142857,
+    "identical_to_other": false,
+    "level": "folder",
+    "node": "n067",
+    "setting": "zero",
+    "tree": "path",
+    "truncated": 1,
+    "unsupported": 2
+   },
+   {
+    "corpus": "1001",
+    "coverage": 0.1282051282051282,
+    "identical_to_other": false,
+    "level": "folder",
+    "node": "n068",
+    "setting": "omitted",
+    "tree": "path",
+    "truncated": 1,
+    "unsupported": 4
+   },
+   {
+    "corpus": "1001",
+    "coverage": 0.15384615384615385,
+    "identical_to_other": false,
+    "level": "folder",
+    "node": "n068",
+    "setting": "zero",
+    "tree": "path",
+    "truncated": 1,
+    "unsupported": 3
+   },
+   {
+    "corpus": "1001",
+    "coverage": 0.5454545454545454,
+    "identical_to_other": false,
+    "level": "folder",
+    "node": "n069",
+    "setting": "omitted",
+    "tree": "path",
+    "truncated": 1,
+    "unsupported": 8
+   },
+   {
+    "corpus": "1001",
+    "coverage": 0.45454545454545453,
+    "identical_to_other": false,
+    "level": "folder",
+    "node": "n069",
+    "setting": "zero",
+    "tree": "path",
+    "truncated": 1,
+    "unsupported": 7
+   },
+   {
+    "corpus": "1001",
+    "coverage": 0.05263157894736842,
+    "identical_to_other": false,
+    "level": "corpus",
+    "node": "n070",
+    "setting": "omitted",
+    "tree": "path",
+    "truncated": 1,
+    "unsupported": 0
+   },
+   {
+    "corpus": "1001",
+    "coverage": 0.05263157894736842,
+    "identical_to_other": false,
+    "level": "corpus",
+    "node": "n070",
+    "setting": "zero",
+    "tree": "path",
+    "truncated": 1,
+    "unsupported": 0
+   },
+   {
+    "corpus": "1001",
+    "coverage": 0.12903225806451613,
+    "identical_to_other": false,
+    "level": "cluster",
+    "node": "n000",
+    "setting": "omitted",
+    "tree": "cluster",
+    "truncated": 1,
+    "unsupported": 2
+   },
+   {
+    "corpus": "1001",
+    "coverage": 0.12903225806451613,
+    "identical_to_other": false,
+    "level": "cluster",
+    "node": "n000",
+    "setting": "zero",
+    "tree": "cluster",
+    "truncated": 1,
+    "unsupported": 4
+   },
+   {
+    "corpus": "1001",
+    "coverage": 0.1282051282051282,
+    "identical_to_other": false,
+    "level": "cluster",
+    "node": "n001",
+    "setting": "omitted",
+    "tree": "cluster",
+    "truncated": 1,
+    "unsupported": 4
+   },
+   {
+    "corpus": "1001",
+    "coverage": 0.15384615384615385,
+    "identical_to_other": false,
+    "level": "cluster",
+    "node": "n001",
+    "setting": "zero",
+    "tree": "cluster",
+    "truncated": 1,
+    "unsupported": 3
+   },
+   {
+    "corpus": "1001",
+    "coverage": 0.030612244897959183,
+    "identical_to_other": false,
+    "level": "cluster",
+    "node": "n002",
+    "setting": "omitted",
+    "tree": "cluster",
+    "truncated": 1,
+    "unsupported": 1
+   },
+   {
+    "corpus": "1001",
+    "coverage": 0.04081632653061224,
+    "identical_to_other": false,
+    "level": "cluster",
+    "node": "n002",
+    "setting": "zero",
+    "tree": "cluster",
+    "truncated": 1,
+    "unsupported": 1
+   },
+   {
+    "corpus": "1001",
+    "coverage": 0.022556390977443608,
+    "identical_to_other": false,
+    "level": "corpus",
+    "node": "n003",
+    "setting": "omitted",
+    "tree": "cluster",
+    "truncated": 1,
+    "unsupported": 3
+   },
+   {
+    "corpus": "1001",
+    "coverage": 0.022556390977443608,
+    "identical_to_other": false,
+    "level": "corpus",
+    "node": "n003",
+    "setting": "zero",
+    "tree": "cluster",
+    "truncated": 1,
+    "unsupported": 3
+   },
+   {
+    "corpus": "1002",
+    "coverage": null,
+    "identical_to_other": false,
+    "level": "folder",
+    "node": "n061",
+    "setting": "omitted",
+    "tree": "path",
+    "truncated": 0,
+    "unsupported": 0
+   },
+   {
+    "corpus": "1002",
+    "coverage": null,
+    "identical_to_other": false,
+    "level": "folder",
+    "node": "n061",
+    "setting": "zero",
+    "tree": "path",
+    "truncated": 0,
+    "unsupported": 0
+   },
+   {
+    "corpus": "1002",
+    "coverage": 0.8461538461538461,
+    "identical_to_other": false,
+    "level": "folder",
+    "node": "n062",
+    "setting": "omitted",
+    "tree": "path",
+    "truncated": 1,
+    "unsupported": 0
+   },
+   {
+    "corpus": "1002",
+    "coverage": 0.7692307692307693,
+    "identical_to_other": false,
+    "level": "folder",
+    "node": "n062",
+    "setting": "zero",
+    "tree": "path",
+    "truncated": 1,
+    "unsupported": 2
+   },
+   {
+    "corpus": "1002",
+    "coverage": 0.3,
+    "identical_to_other": false,
+    "level": "folder",
+    "node": "n063",
+    "setting": "omitted",
+    "tree": "path",
+    "truncated": 1,
+    "unsupported": 4
+   },
+   {
+    "corpus": "1002",
+    "coverage": 0.45,
+    "identical_to_other": false,
+    "level": "folder",
+    "node": "n063",
+    "setting": "zero",
+    "tree": "path",
+    "truncated": 1,
+    "unsupported": 1
+   },
+   {
+    "corpus": "1002",
+    "coverage": 0.09090909090909091,
+    "identical_to_other": false,
+    "level": "folder",
+    "node": "n064",
+    "setting": "omitted",
+    "tree": "path",
+    "truncated": 1,
+    "unsupported": 7
+   },
+   {
+    "corpus": "1002",
+    "coverage": 0.13636363636363635,
+    "identical_to_other": false,
+    "level": "folder",
+    "node": "n064",
+    "setting": "zero",
+    "tree": "path",
+    "truncated": 1,
+    "unsupported": 2
+   },
+   {
+    "corpus": "1002",
+    "coverage": 0.15254237288135594,
+    "identical_to_other": false,
+    "level": "folder",
+    "node": "n065",
+    "setting": "omitted",
+    "tree": "path",
+    "truncated": 1,
+    "unsupported": 3
+   },
+   {
+    "corpus": "1002",
+    "coverage": 0.13559322033898305,
+    "identical_to_other": false,
+    "level": "folder",
+    "node": "n065",
+    "setting": "zero",
+    "tree": "path",
+    "truncated": 1,
+    "unsupported": 2
+   },
+   {
+    "corpus": "1002",
+    "coverage": 0.9090909090909091,
+    "identical_to_other": false,
+    "level": "folder",
+    "node": "n066",
+    "setting": "omitted",
+    "tree": "path",
+    "truncated": 1,
+    "unsupported": 0
+   },
+   {
+    "corpus": "1002",
+    "coverage": 0.5454545454545454,
+    "identical_to_other": false,
+    "level": "folder",
+    "node": "n066",
+    "setting": "zero",
+    "tree": "path",
+    "truncated": 1,
+    "unsupported": 5
+   },
+   {
+    "corpus": "1002",
+    "coverage": 0.4,
+    "identical_to_other": false,
+    "level": "folder",
+    "node": "n067",
+    "setting": "omitted",
+    "tree": "path",
+    "truncated": 1,
+    "unsupported": 2
+   },
+   {
+    "corpus": "1002",
+    "coverage": 0.25,
+    "identical_to_other": false,
+    "level": "folder",
+    "node": "n067",
+    "setting": "zero",
+    "tree": "path",
+    "truncated": 1,
+    "unsupported": 3
+   },
+   {
+    "corpus": "1002",
+    "coverage": 0.18421052631578946,
+    "identical_to_other": false,
+    "level": "folder",
+    "node": "n068",
+    "setting": "omitted",
+    "tree": "path",
+    "truncated": 1,
+    "unsupported": 7
+   },
+   {
+    "corpus": "1002",
+    "coverage": 0.15789473684210525,
+    "identical_to_other": false,
+    "level": "folder",
+    "node": "n068",
+    "setting": "zero",
+    "tree": "path",
+    "truncated": 1,
+    "unsupported": 3
+   },
+   {
+    "corpus": "1002",
+    "coverage": 0.7272727272727273,
+    "identical_to_other": false,
+    "level": "folder",
+    "node": "n069",
+    "setting": "omitted",
+    "tree": "path",
+    "truncated": 1,
+    "unsupported": 3
+   },
+   {
+    "corpus": "1002",
+    "coverage": 0.5454545454545454,
+    "identical_to_other": false,
+    "level": "folder",
+    "node": "n069",
+    "setting": "zero",
+    "tree": "path",
+    "truncated": 1,
+    "unsupported": 4
+   },
+   {
+    "corpus": "1002",
+    "coverage": 0.046875,
+    "identical_to_other": false,
+    "level": "corpus",
+    "node": "n070",
+    "setting": "omitted",
+    "tree": "path",
+    "truncated": 1,
+    "unsupported": 0
+   },
+   {
+    "corpus": "1002",
+    "coverage": 0.046875,
+    "identical_to_other": false,
+    "level": "corpus",
+    "node": "n070",
+    "setting": "zero",
+    "tree": "path",
+    "truncated": 1,
+    "unsupported": 0
+   },
+   {
+    "corpus": "1002",
+    "coverage": 0.15254237288135594,
+    "identical_to_other": false,
+    "level": "cluster",
+    "node": "n000",
+    "setting": "omitted",
+    "tree": "cluster",
+    "truncated": 1,
+    "unsupported": 3
+   },
+   {
+    "corpus": "1002",
+    "coverage": 0.13559322033898305,
+    "identical_to_other": false,
+    "level": "cluster",
+    "node": "n000",
+    "setting": "zero",
+    "tree": "cluster",
+    "truncated": 1,
+    "unsupported": 2
+   },
+   {
+    "corpus": "1002",
+    "coverage": 0.18421052631578946,
+    "identical_to_other": false,
+    "level": "cluster",
+    "node": "n001",
+    "setting": "omitted",
+    "tree": "cluster",
+    "truncated": 1,
+    "unsupported": 7
+   },
+   {
+    "corpus": "1002",
+    "coverage": 0.15789473684210525,
+    "identical_to_other": false,
+    "level": "cluster",
+    "node": "n001",
+    "setting": "zero",
+    "tree": "cluster",
+    "truncated": 1,
+    "unsupported": 3
+   },
+   {
+    "corpus": "1002",
+    "coverage": 0.04819277108433735,
+    "identical_to_other": false,
+    "level": "cluster",
+    "node": "n002",
+    "setting": "omitted",
+    "tree": "cluster",
+    "truncated": 1,
+    "unsupported": 1
+   },
+   {
+    "corpus": "1002",
+    "coverage": 0.04819277108433735,
+    "identical_to_other": false,
+    "level": "cluster",
+    "node": "n002",
+    "setting": "zero",
+    "tree": "cluster",
+    "truncated": 1,
+    "unsupported": 1
+   },
+   {
+    "corpus": "1002",
+    "coverage": 0.25806451612903225,
+    "identical_to_other": false,
+    "level": "cluster",
+    "node": "n003",
+    "setting": "omitted",
+    "tree": "cluster",
+    "truncated": 1,
+    "unsupported": 1
+   },
+   {
+    "corpus": "1002",
+    "coverage": 0.22580645161290322,
+    "identical_to_other": false,
+    "level": "cluster",
+    "node": "n003",
+    "setting": "zero",
+    "tree": "cluster",
+    "truncated": 1,
+    "unsupported": 1
+   },
+   {
+    "corpus": "1002",
+    "coverage": 0.046875,
+    "identical_to_other": false,
+    "level": "corpus",
+    "node": "n004",
+    "setting": "omitted",
+    "tree": "cluster",
+    "truncated": 1,
+    "unsupported": 5
+   },
+   {
+    "corpus": "1002",
+    "coverage": 0.0390625,
+    "identical_to_other": false,
+    "level": "corpus",
+    "node": "n004",
+    "setting": "zero",
+    "tree": "cluster",
+    "truncated": 1,
+    "unsupported": 5
+   }
+  ],
+  "truncated": {
+   "omitted": 26,
+   "zero": 27
+  }
+ },
+ "rates": {
+  "answer": {
+   "calls": 476,
+   "decode_tok_s_p50": 23.1,
+   "prefill_tok_s_p50": 711.7,
+   "prompt_eval_count_max": 6763,
+   "wall_s_mean": 6.05,
+   "wall_s_total": 2882.2
+  },
+  "summary": {
+   "calls": 170,
+   "decode_tok_s_p50": 23.0,
+   "prefill_tok_s_p50": 396.2,
+   "prompt_eval_count_max": 2842,
+   "wall_s_mean": 10.14,
+   "wall_s_total": 1723.8
+  }
+ },
+ "rule": {
+  "applies_to": "every summary and reader call of the milestone; written in NOTES before D1",
+  "gold_free": true,
+  "probe": "the cluster-tree nodes and the path tree's folder and corpus nodes of both dev corpora (seeds 1001, 1002), summarised twice: with the option omitted (the params blob's value) and with presence_penalty 0",
+  "rule": "0 is chosen if, over those summaries, its truncated count is not higher AND its mean digit-token coverage is higher; otherwise the blob's value stays (the option is not sent)"
+ },
+ "stops": []
+}
