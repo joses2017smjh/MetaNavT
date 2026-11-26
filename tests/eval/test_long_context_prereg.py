@@ -28,3 +28,12 @@ def test_the_design_file_stores_the_draws_and_the_verdict_list():
     assert [v["id"] for v in blob["verdicts"]] == [v["id"] for v in lc.VERDICTS]
     assert blob["bar_sha256"] == lc.BAR_SHA256 and blob["flush"]["sha256"] == lc.FLUSH_SHA256
     assert blob["power_example"] == lc.power_example()
+
+
+def test_finding_3_recomputes_from_m47s_fixture_episodes_only():
+    """The design file's finding 3 is M47's P0 episodes at e163d3c; a later M47 stage appended to the trajectories
+    sidecar must not move it."""
+    blob = json.loads((ROOT / lc.DESIGN_FILE).read_text())
+    f3 = blob["findings"]["3_prefill_decode_reuse"]
+    now = lc._m47_rates(ROOT)
+    assert now["episodes"] == f3["episodes"] and now["calls"] == f3["calls"] and now["models"] == f3["models"]

@@ -677,6 +677,7 @@ def write_gguf(root: Path, store: Path, out: Path) -> dict[str, Any]:
 def _m47_rates(root: Path) -> dict[str, Any]:
     """Finding 3 from M47's committed trajectories: timing and cache fields only (no reply, no label)."""
     rows = [json.loads(line) for line in al.read_gz(root / M47_TRAJECTORIES).decode("utf-8").splitlines() if line.strip()]
+    rows = [r for r in rows if r.get("stage") == "P0"]  # the fixture episodes at e163d3c; M47's later stages do not move this finding
     calls = [(r["model"], c) for r in rows for c in r["calls"] if "prompt_eval_count" in c]
     out: dict[str, Any] = {"source": M47_TRAJECTORIES, "episodes": len(rows), "calls": len(calls), "models": {}}
     cached_pos = 0
@@ -1204,7 +1205,7 @@ def pilot_summary(root: Path, works: Sequence[Path] | Path, server_logs: Path | 
                 texts.append(lp.read_text(errors="replace") if lp.exists() else "")
             log = "\n".join(texts)
             summ = pilot_model_summary(pw, model, chunks, log, gold_by_id)
-            lines = log.splitlines()
+            lines = [scrub(x, root=root) for x in log.splitlines()]  # scrubbed before any tail is cut, so the sidecar's lines give the same tails
             summ["log_lines"] = {"cache_ram": [x[-160:] for x in lines if CACHE_RAM_LINE in x][:4],
                                  "checkpoints": sum(1 for x in lines if "created context checkpoint" in x),
                                  "checkpoint_examples": [x[-160:] for x in lines if "created context checkpoint" in x][:4],
