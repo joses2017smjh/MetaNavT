@@ -1474,6 +1474,46 @@ def effective_budgets(root: Path) -> dict[str, int]:
     return b
 
 
+def layouts_problems(layouts: dict, sorted_ids: dict[str, list[str]], block: Sequence[Chunk], question: str) -> list[str]:
+    """The layouts' structure recomputed without BEIR text: each cell's distractors are the seeded order's prefix of
+    length k (seedB over the pool minus D[0:k_128k]); the lengths nest; the block is contiguous, in index order, at the
+    declared position, and mid's j is the first index whose preceding characters reach half; the prompt's length,
+    recomputed from tags and stored text lengths, equals the stored one and is within the budget. (k_L's maximality
+    needs the next document's text: --verify-prompts with the pinned zips.)"""
+    out: list[str] = []
+    ids = [c.chunk_id for c in block]
+    lengths = {c.chunk_id: (f"[{c.path}:{c.start_byte}-{c.end_byte}]", len(c.text.strip())) for c in block}
+    orders = {"scifact": seeded_order(sorted_ids["scifact"], SEEDS["scifact"]), "fiqa": seeded_order(sorted_ids["fiqa"], SEEDS["fiqa"])}
+    k128 = layouts["cells"]["pad-128k-start"]["k"]
+    orders["seedB"] = seedb_order(sorted_ids["scifact"], orders["scifact"], k128)
+    prev_k = 0
+    for cell, v in layouts["cells"].items():
+        units = v["units"]
+        dist = [m for m in units if "fixture" not in m]
+        if [m["docid"] for m in dist] != orders[v["source"]][: v["k"]] and v["position"] != "mid":
+            out.append(f"{cell}: distractors are not the seeded order's prefix")
+        if v["position"] == "mid":
+            seq = [m["docid"] for m in dist]
+            if seq != orders[v["source"]][: v["k"]]:
+                out.append(f"{cell}: distractors are not the seeded order's prefix")
+            chars = [m["chars"] for m in dist]
+            if v["j"] != mid_index(chars, v["k"]):
+                out.append(f"{cell}: j is not the half-characters index")
+        first = next((i for i, m in enumerate(units) if "fixture" in m), None)
+        if first is None or [m.get("fixture") for m in units[first:first + len(ids)]] != ids:
+            out.append(f"{cell}: the block is not contiguous and in index order")
+        elif first != {"start": 0, "end": len(dist), "mid": v["j"]}[v["position"]]:
+            out.append(f"{cell}: the block is not at its declared position")
+        n = prompt_length(question, units, lengths)
+        if n != v["prompt_chars_longest_question"] or n > layouts["budgets"][v["L"]]:
+            out.append(f"{cell}: the prompt length {n} is not the stored one or exceeds the budget")
+        if v["source"] == "scifact" and v["position"] == "start":
+            if v["k"] < prev_k:
+                out.append(f"{cell}: the lengths do not nest")
+            prev_k = v["k"]
+    return out
+
+
 def write_layouts(root: Path, data_dir: Path, budgets: dict[str, int], out: Path) -> dict[str, Any]:
     started = git_state(root)
     blob = {"git_sha": git_sha(root), **run_provenance(root=root, started=started), "timestamp": datetime.now(timezone.utc).isoformat(),

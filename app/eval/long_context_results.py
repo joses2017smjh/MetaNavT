@@ -649,6 +649,12 @@ def readme_block(body: dict) -> list[str]:
 def check(root: Path) -> list[str]:
     """Recompute the results file's body from the committed sidecars and judge files; every difference is listed."""
     probs = lc.freeze_problems(root, "F2", clean=False)
+    design = json.loads((root / lc.DESIGN_FILE).read_text())["findings"]["7_distractor_pool"]
+    layouts = json.loads((root / lc.LAYOUTS_FILE).read_text())
+    if layouts.get("cells"):
+        gold = lc.fixture_gold(root)
+        probs += lc.layouts_problems(layouts, {s: design[s]["sorted_docids"] for s in ("scifact", "fiqa")}, lc.m47_fixture_chunks(root),
+                                     lc.longest_question(gold).question)
     blob = json.loads((root / lc.RESULTS_FILE).read_text())
     body = assemble(root)
     for k in ("labels_sha256", "cells", "verdicts", "n_declared", "warm_cold_flips", "over_inclusion", "twin_identity", "bar_population", "bar_label_rule", "guards"):

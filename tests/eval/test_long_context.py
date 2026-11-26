@@ -213,3 +213,19 @@ def test_sentinel_golds_reach_no_prompt_and_layouts_never_read_gold():
         for units in (rag[g.id], block, lay["pad-32k-mid"]["units"]):
             prompt = lc.prompt_for(g.question, units)
             assert "SENTINEL" not in prompt
+
+
+def test_the_committed_layouts_recompute_without_beir_text():
+    """The F2 layouts file's structure (seeded prefixes, nesting, the block's place, j, prompt lengths) from the design
+    file's sorted docids alone."""
+    import json
+
+    layouts = json.loads((ROOT / lc.LAYOUTS_FILE).read_text())
+    design = json.loads((ROOT / lc.DESIGN_FILE).read_text())["findings"]["7_distractor_pool"]
+    ids = {s: design[s]["sorted_docids"] for s in ("scifact", "fiqa")}
+    block = lc.m47_fixture_chunks(ROOT)
+    q = lc.longest_question(GOLD).question
+    assert lc.layouts_problems(layouts, ids, block, q) == []
+    broken = json.loads(json.dumps(layouts))
+    broken["cells"]["pad-32k-mid"]["j"] += 1
+    assert "pad-32k-mid: j is not the half-characters index" in lc.layouts_problems(broken, ids, block, q)
