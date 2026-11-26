@@ -231,7 +231,7 @@ def test_pilot_summary_reads_the_rules_off_the_trajectories(env, tmp_path):
     (logs / "ollama-j-qwen.log").write_text(f"{LOG_RELEASE}\n{LOG_RELEASE}\n")
     (logs / "ollama-j-gemm.log").write_text(f"{LOG_RELEASE}\n{LOG_CUT_INPUT}\n")
     (tmp_path / "segments").mkdir()
-    (tmp_path / "segments" / "pilot-q.json").write_text(json.dumps({"job": "j-qwen", "context_length_env": "32768"}))
+    (tmp_path / "segments" / "pilot-q.json").write_text(json.dumps({"job": "j-qwen", "context_length_env": "32768", "commit": "ef7a587" + "0" * 33}))
     cache = tmp_path / "cache.json.gz"
     cache.write_bytes(gzip.compress(json.dumps({"corpora": {"fixture": {"wide_prompt_chars": {"q1": {"single-shot-wide": 30000}}},
                                                             "v0201": {"wide_prompt_chars": {"q1": {"deep-research": 1000}}}}}).encode()))
@@ -243,6 +243,7 @@ def test_pilot_summary_reads_the_rules_off_the_trajectories(env, tmp_path):
     assert not s["gemma_think_rule"]["think_false_kept"]  # 3 grader calls < 40 and every reply unparsed
     t = s["truncation"]["by_job"]
     assert t["j-qwen"]["flagged_in_rows"] == t["j-qwen"]["calls"] > 0  # the stored flags are not the count
+    assert t["j-qwen"]["runner_commit"] == "ef7a587" and t["j-gemm"]["runner_commit"] is None  # read off the segment
     assert t["j-qwen"]["server_log_truncations"] == 0 and t["j-qwen"]["context_filled_calls"] == 0
     assert t["j-gemm"]["server_log_truncations"] == 1 and t["j-gemm"]["context_filled_calls"] is None  # no segment
     assert s["truncation"]["jobs_with_a_truncation"] is None  # a context is unknown: not computed

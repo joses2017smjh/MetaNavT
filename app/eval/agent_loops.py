@@ -733,9 +733,11 @@ def pilot_model_summary(rows: Sequence[dict], model: str) -> dict[str, Any]:
 def pilot_truncation(work: Path, rows: Sequence[dict], server_logs: Path) -> dict[str, Any]:
     """The pilot's truncated calls, recounted per job: the job's kept server log read with TRUNCATION_RE, and every
     call's prompt and output tokens against the job's context. The rows' own `truncated_prompt` flags were written by
-    the detector of ef7a587 (a bare "truncat" match), which every request's `truncated = 0` line set."""
-    ctx = {str(s.get("job")): int(s["context_length_env"]) for p in sorted((Path(work) / "segments").glob("pilot-*.json"))
-           for s in [json.loads(p.read_text())] if s.get("context_length_env")}
+    the runner's own detector: before 53cb7ff it was a bare "truncat" match, which every request's `truncated = 0` line
+    set, so each job's runner commit is recorded beside its stored flags."""
+    segs = [json.loads(p.read_text()) for p in sorted((Path(work) / "segments").glob("pilot-*.json"))]
+    ctx = {str(s.get("job")): int(s["context_length_env"]) for s in segs if s.get("context_length_env")}
+    commits = {str(s.get("job")): (s.get("commit") or "")[:7] or None for s in segs}
     by_job: dict[str, Any] = {}
     for job in sorted({str(r.get("job")) for r in rows}):
         calls = [c for r in rows if str(r.get("job")) == job for c in r["calls"]]
@@ -744,7 +746,7 @@ def pilot_truncation(work: Path, rows: Sequence[dict], server_logs: Path) -> dic
         n_log = sum(1 for line in open(log, errors="replace") if TRUNCATION_RE.search(line)) if log.exists() else None
         c = ctx.get(job)
         by_job[job] = {"models": sorted({r["model"] for r in rows if str(r.get("job")) == job}), "calls": len(calls),
-                       "flagged_in_rows": sum(1 for x in calls if x.get("truncated_prompt")),
+                       "runner_commit": commits.get(job), "flagged_in_rows": sum(1 for x in calls if x.get("truncated_prompt")),
                        "server_log": log.name if log.exists() else "missing", "server_log_truncations": n_log,
                        "context_length": c, "max_prompt_plus_output_tokens": max(tokens, default=None),
                        "context_filled_calls": sum(1 for t in tokens if t >= c - 1) if c else None}
@@ -753,10 +755,11 @@ def pilot_truncation(work: Path, rows: Sequence[dict], server_logs: Path) -> dic
             "jobs_with_a_truncation": (sorted(j for j, v in by_job.items() if v["server_log_truncations"] or v["context_filled_calls"])
                                        if all(v["server_log_truncations"] is not None and v["context_filled_calls"] is not None
                                               for v in by_job.values()) else None),
-            "note": ("the rows' truncated_prompt flags (flagged_in_rows) come from the pilot's detector at ef7a587, which "
-                     "matched llama-server's `truncated = 0` release line and so flagged every call; they are not "
-                     "truncations. The counts here re-read each job's kept server log with the corrected rule and compare "
-                     "every call's prompt and output tokens with the job's context. The fixture runs record both per call")}
+            "note": ("flagged_in_rows counts the rows' own truncated_prompt flags. A runner before the detector fix (53cb7ff) "
+                     "matched llama-server's `truncated = 0` release line and so flagged every call, so where runner_commit "
+                     "predates the fix (the pilot jobs, ef7a587) they are not truncations. server_log_truncations re-reads each "
+                     "job's kept server log with the corrected rule, and context_filled_calls compares every call's prompt and "
+                     "output tokens with the job's context; the fixture runs record both per call")}
 
 
 M42_GEMMA_REASONING = "bench/results/jury_v3_answers_gemma4-26b.json"  # the brief's cost basis for the branch
