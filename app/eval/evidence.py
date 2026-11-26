@@ -851,12 +851,19 @@ def _long_context_claims(root: Path = ROOT) -> list[dict]:
     if not blob:
         return []
     src = f"{FILES['long_context']} @ {blob['git_sha']}"
+    what = {"V0": "the whole corpus in the prompt (`full`) minus RAG (`rag`, the jury configuration's top 8)",
+            "V1": ("128k of off-topic padding around the whole corpus (each question's mean over the three block positions) minus "
+                   "the whole corpus alone (`full`)")}
     out = []
     for v in blob["verdicts"]:
         if v["id"] not in ("V0", "V1") or v.get("status") != "computed":
             continue
-        out.append({"claim": v["evidence_claim"], "value": f"{v['delta']:+.4f}", "ci": f"[{v['lo']:+.4f}, {v['hi']:+.4f}]", "n": v["n"],
-                    "command": "make bench-long-context", "source": src, "not_shown": "; ".join(v["evidence_not_shown"])})
+        words = ["reading: " + "; ".join(v["reading_sentences"]),
+                 "V0 and V1 are two separate claims, each at 95%, not corrected for each other", blob["does_not_show"][0]]
+        out.append({"claim": (f"Fixture v1 ({blob['bar_population']} questions), qwen3.5:27b reasoning off: {what[v['id']]}, paired delta "
+                              f"in answer success ({blob['bar_label_rule']}; {v['id']}, the bar declared before any run)"),
+                    "value": f"{v['delta']:+.4f}", "ci": f"[{v['lo']:+.4f}, {v['hi']:+.4f}]", "n": v["n"],
+                    "command": "make bench-long-context", "source": src, "not_shown": "; ".join(words)})
     return out
 
 

@@ -19,7 +19,7 @@ POSITION_JUDGEMENT = re.compile(r"\b(start|middle|mid|end)\b[^.;]*\b(better|wors
 def m53_texts(root: Path = ROOT) -> list[str]:
     readme = (root / "README.md").read_text()
     block = readme[readme.index("<!-- bench-long-context:start"):readme.index("<!-- bench-long-context:end")]
-    rows = [json.dumps(r) for r in evidence._long_context_claims(root)]
+    rows = [json.dumps(r, ensure_ascii=False) for r in evidence._long_context_claims(root)]
     plan = [line for line in (root / "PLAN.md").read_text().splitlines() if "long context" in line.lower() or "long_context" in line]
     return [block, *rows, *plan]
 
@@ -69,3 +69,19 @@ def test_the_chart_is_drawn_only_from_the_results_file(tmp_path):
     svg = out.read_text()
     assert "block at the start" in svg and "block at the end" in svg and "qwen3.5:27b, reasoning off" in svg
     assert "lost in the middle" not in svg.lower()
+
+
+def test_make_figures_runs_as_a_script(tmp_path):
+    """`make figures` runs app/eval/figures.py as __main__, so every function main() reaches must be defined above the
+    main guard (M53's section once sat below it: NameError). Run in a subprocess against an empty root, so no tracked
+    figure is rewritten."""
+    import subprocess
+    import sys
+
+    fake = tmp_path / "app" / "eval" / "figures.py"
+    fake.parent.mkdir(parents=True)
+    fake.write_text((ROOT / "app" / "eval" / "figures.py").read_text())
+    code = f"import runpy, sys; sys.path.insert(0, {str(ROOT)!r}); runpy.run_path({str(fake)!r}, run_name='__main__')"
+    out = subprocess.run([sys.executable, "-c", code], cwd=tmp_path, capture_output=True, text=True, timeout=600)
+    assert out.returncode == 0, out.stderr[-3000:]
+    assert "wrote" in out.stdout

@@ -27,7 +27,69 @@ def test_freeze_problems_reads_m53s_own_files(tmp_path):
     assert lc.freeze_problems(tmp_path, "F2", clean=False) == [f"F1 is not recorded in {lc.FREEZE_FILE}", f"F2 is not recorded in {lc.FREEZE_FILE}"]
 
 
+def _git(cwd, *args):
+    import subprocess
+
+    out = subprocess.run(["git", "-c", "pack.threads=1", "-c", "user.name=t", "-c", "user.email=t@t", *args], cwd=cwd, capture_output=True, text=True)
+    assert out.returncode == 0, out.stderr
+    return out.stdout.strip()
+
+
+def _commit(repo, files, message):
+    for rel, text in files.items():
+        (repo / rel).parent.mkdir(parents=True, exist_ok=True)
+        (repo / rel).write_text(text)
+    _git(repo, "add", "-A")
+    _git(repo, "commit", "-q", "-m", message)
+    return _git(repo, "rev-parse", "HEAD")
+
+
+def test_the_committed_freeze_holds_at_head():
+    """F1 and F2 recorded, both ancestors of HEAD, HEAD's prereg byte-identical to F2's, F1's a byte prefix of F2's."""
+    if not (ROOT / ".git").exists():
+        pytest.skip("not a git checkout")
+    assert lc.freeze_problems(ROOT, "F2", clean=False) == []
+    assert lc.freeze_problems(ROOT, "F1", clean=False) == []
+
+
+def test_the_freeze_refuses_an_edited_prereg_and_an_f1_that_is_not_a_prefix(tmp_path):
+    repo = tmp_path / "r"
+    repo.mkdir()
+    _git(repo, "init", "-q")
+    f1 = _commit(repo, {lc.PREREG: "# p\nbar\n"}, "F1")
+    f2 = _commit(repo, {lc.PREREG: "# p\nbar\n\n## Pilot-decided values\nB\n"}, "F2")
+    _commit(repo, {lc.FREEZE_FILE: json.dumps({"F1": f1, "F2": f2})}, "freeze")
+    assert lc.freeze_problems(repo, "F2") == [] and lc.freeze_problems(repo, "F1") == []
+    (repo / lc.PREREG).write_text("# p\nbar\n\n## Pilot-decided values\nB, edited\n")  # an edit after F2, uncommitted
+    assert lc.freeze_problems(repo, "F2") == ["the working tree is not clean", f"HEAD's {lc.PREREG} is not F2's"]
+    _commit(repo, {}, "the edit, committed")
+    assert lc.freeze_problems(repo, "F2") == [f"HEAD's {lc.PREREG} is not F2's"]
+    assert lc.freeze_problems(repo, "F1") == []  # the pilot's check: F1's prereg is still a byte prefix
+    # an F2 whose prereg does not start with F1's: F1's bytes were changed, not appended to
+    repo2 = tmp_path / "r2"
+    repo2.mkdir()
+    _git(repo2, "init", "-q")
+    g1 = _commit(repo2, {lc.PREREG: "# p\nbar\n"}, "F1")
+    g2 = _commit(repo2, {lc.PREREG: "# p\nBAR\n\n## Pilot-decided values\n"}, "F2")
+    _commit(repo2, {lc.FREEZE_FILE: json.dumps({"F1": g1, "F2": g2})}, "freeze")
+    probs = lc.freeze_problems(repo2, "F2")
+    assert f"F1's {lc.PREREG} is not a byte prefix of HEAD's" in probs and f"F1's {lc.PREREG} is not a byte prefix of F2's" in probs
+    # a recorded commit that is not an ancestor of HEAD
+    _git(repo2, "checkout", "-q", "-b", "other", g1)
+    _commit(repo2, {lc.FREEZE_FILE: json.dumps({"F1": g1, "F2": g2})}, "freeze on a branch without F2")
+    assert f"F2 {g2[:12]} is not an ancestor of HEAD" in lc.freeze_problems(repo2, "F2")
+
+
 # ---- the declared bar ---------------------------------------------------------------------------------------------
+def test_the_prereg_holds_the_declared_bar_byte_for_byte():
+    """The test the frozen pre-registration names (it says this file): the prereg's section between "## The declared
+    bar" and "## Protocol" hashes to BAR_SHA256, the value recorded in the milestone's notes before any M53 output."""
+    text = (ROOT / lc.PREREG).read_text(encoding="utf-8")
+    assert lc.bar_sha256(text) == lc.BAR_SHA256 == "31bd0dff4e7d85f42e6783af8718a71ee26ad350016aaa3a9f41f377b54d5ae8"
+    section = lc.bar_section(text)
+    assert section.startswith(lc.BAR_HEADING) and text[text.index(section) + len(section):].startswith(lc.BAR_END + "\n")
+
+
 def test_bar_section_boundaries():
     text = "# t\n\nintro\n## The declared bar (x)\nline\n\n## Protocol\nrest\n"
     assert lc.bar_section(text) == "## The declared bar (x)\nline\n\n"
@@ -184,13 +246,33 @@ def test_established_needs_the_word_and_the_sign_flip_test():
     assert ex["word"] == "below zero" and ex["sign_flip_p"] == 0.125 and ex["established"] is False
 
 
-def test_newcombe_paired_interval():
-    tie = lc.newcombe_paired(60, 0, 0, 76)
-    assert tie["delta"] == 0 and tie["lo"] < 0 < tie["hi"]
-    a = lc.newcombe_paired(50, 10, 2, 74)
-    assert a["delta"] == pytest.approx(8 / 136) and a["lo"] < a["delta"] < a["hi"]
-    b = lc.newcombe_paired(50, 2, 10, 74)
+# Newcombe (1998), Stat Med 17:2635-2650, Table III: 95% limits of method 10 for (e, f, g, h), printed to 4 decimals.
+# The rows where e*h > f*g are the ones where method 10's adjusted phi differs from method 8's (e.g. (30, 0, 0, 24):
+# method 8 gives -0.0074 to 0.0074, method 10 -0.0358 to 0.0358).
+NEWCOMBE_TABLE_III_METHOD_10 = [
+    ((36, 12, 2, 0), (0.0569, 0.3404)), ((20, 12, 2, 16), (0.0562, 0.3292)), ((18, 12, 2, 18), (0.0562, 0.3290)),
+    ((36, 14, 0, 0), (0.1528, 0.4167)), ((35, 14, 0, 1), (0.1461, 0.4175)), ((18, 14, 0, 18), (0.1441, 0.3963)),
+    ((2, 97, 1, 0), (0.8721, 0.9854)), ((1, 97, 1, 1), (0.8736, 0.9850)), ((0, 29, 1, 0), (0.6666, 0.9882)),
+    ((2, 98, 0, 0), (0.9178, 0.9945)), ((1, 98, 0, 1), (0.9171, 0.9916)), ((0, 30, 0, 0), (0.8395, 1.0)),
+    ((54, 0, 0, 0), (-0.0664, 0.0664)), ((53, 0, 0, 1), (-0.0729, 0.0729)), ((30, 0, 0, 24), (-0.0358, 0.0358)),
+    ((29, 0, 0, 25), (-0.0354, 0.0354)), ((28, 0, 0, 26), (-0.0352, 0.0352)), ((27, 0, 0, 27), (-0.0351, 0.0351)),
+]
+
+
+@pytest.mark.parametrize("table,limits", NEWCOMBE_TABLE_III_METHOD_10)
+def test_newcombe_paired_interval_is_the_papers_method_10(table, limits):
+    """(1, 97, 1, 1) prints 0.8736 in the paper's method-10 row and 0.8737 in its method-8 row although e*h < f*g makes
+    the two methods the same there, so the paper's own rounding differs by 0.0001: hence abs=1e-4."""
+    got = lc.newcombe_paired(*table)
+    assert (got["lo"], got["hi"]) == pytest.approx(limits, abs=1e-4)
+    assert got["delta"] == pytest.approx((table[1] - table[2]) / sum(table))
+
+
+def test_newcombe_paired_interval_is_symmetric_under_swapping_the_arms():
+    a = lc.newcombe_paired(53, 8, 4, 15)
+    b = lc.newcombe_paired(53, 4, 8, 15)
     assert b["lo"] == pytest.approx(-a["hi"]) and b["hi"] == pytest.approx(-a["lo"])
+    assert (round(a["lo"], 4), round(a["hi"], 4)) == (-0.0383, 0.1384)  # method 10; method 8 gave [-0.0349, 0.1352]
 
 
 def test_sentinel_golds_reach_no_prompt_and_layouts_never_read_gold():
@@ -229,3 +311,30 @@ def test_the_committed_layouts_recompute_without_beir_text():
     broken = json.loads(json.dumps(layouts))
     broken["cells"]["pad-32k-mid"]["j"] += 1
     assert "pad-32k-mid: j is not the half-characters index" in lc.layouts_problems(broken, ids, block, q)
+
+
+# ---- F2's values: planned cells for later lane decisions, the exact pilot ratios -------------------------------------
+def test_planned_cells_and_a_lane_decision_after_f2_use_them():
+    assert lc.planned_cells("Q") == lc.CELLS
+    g = lc.planned_cells("G")
+    assert "pad-128k-mid-seedB" not in g and "pad-128k-mid-fiqa" not in g and len(g) == len(lc.CELLS) - 2
+    assert lc.planned_cells("X") == lc.X_CELLS
+    pilot = json.loads((ROOT / lc.PILOT_FILE).read_text())
+    entry = next(e for e in pilot["models"].values() if e["model"] == lc.MODELS["G"])
+    fit = pilot["f2"]["budgets"]
+    f2 = lc.lane_entry(entry, fit)  # F2 as committed: every cell of CELLS
+    later = lc.lane_entry(entry, fit, planned=True)
+    assert f2["projected_total_hours"] == pilot["f2"]["lanes"]["gemma4:26b|rtx8000"]["projected_total_hours"]
+    assert set(f2["projection_hours"]) - set(later["projection_hours"]) == {"pad-128k-mid-seedB", "pad-128k-mid-fiqa"}
+    assert later["projected_total_hours"] == pytest.approx(sum(f2["_hours"][c] for c in g), abs=0.006)
+
+
+def test_the_exact_pilot_ratios_round_to_f2s_values():
+    """F2's r_Q,L is the median of per-call ratios already rounded to 4 decimals; the exact median from the sidecar
+    differs from it by less than the rounding step, and its largest tokens per character is F2's t before rounding."""
+    pilot = json.loads((ROOT / lc.PILOT_FILE).read_text())
+    exact = lc.pilot_ratios_exact(ROOT)
+    for L in lc.LENGTHS:
+        assert abs(exact[L]["chars_per_token_median"] - pilot["f2"]["r_Q_L"][L]) < 2e-4
+        assert round(exact[L]["tokens_per_char_max"], 6) == pilot["f2"]["budgets"][L]["fit"][lc.MODELS["Q"]]["t"]
+        assert exact[L]["calls"] == next(e for e in pilot["models"].values() if e["model"] == lc.MODELS["Q"])["by_length"][L]["calls"]

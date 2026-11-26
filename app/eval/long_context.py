@@ -556,8 +556,11 @@ def _wilson_bounds(k: int, n: int, z: float = 1.959963984540054) -> tuple[float,
 
 
 def newcombe_paired(a: int, b: int, c: int, d: int) -> dict[str, float]:
-    """Newcombe's (1998) paired score interval for p1 - p2, method 10 (no continuity correction), from the 2x2 table of
-    two binary scores per question: a both 1, b first only, c second only, d neither."""
+    """Newcombe's (1998, Stat Med 17:2635-2650) paired score interval for p1 - p2, method 10, from the 2x2 table of two
+    binary scores per question: a both 1 (his e), b first only (f), c second only (g), d neither (h). Method 10 is
+    method 8 (Wilson score intervals for the two marginal proportions, combined with the phi coefficient; no continuity
+    correction in the score intervals) with phi's numerator replaced by max(ad - bc - n/2, 0) when ad > bc; phi is 0
+    when any marginal is zero. Pinned to the paper's Table III by a test."""
     n = a + b + c + d
     if n == 0:
         return {"delta": None, "lo": None, "hi": None}
@@ -565,7 +568,8 @@ def newcombe_paired(a: int, b: int, c: int, d: int) -> dict[str, float]:
     l1, u1 = _wilson_bounds(a + b, n)
     l2, u2 = _wilson_bounds(a + c, n)
     den = (a + b) * (c + d) * (a + c) * (b + d)
-    phi = (a * d - b * c) / math.sqrt(den) if den > 0 else 0.0
+    num = max(a * d - b * c - n / 2, 0.0) if a * d > b * c else float(a * d - b * c)
+    phi = num / math.sqrt(den) if den > 0 else 0.0
     delta = p1 - p2
     lo = delta - math.sqrt(max((p1 - l1) ** 2 - 2 * phi * (p1 - l1) * (u2 - p2) + (u2 - p2) ** 2, 0.0))
     hi = delta + math.sqrt(max((p2 - l2) ** 2 - 2 * phi * (p2 - l2) * (u1 - p1) + (u1 - p1) ** 2, 0.0))
@@ -1235,10 +1239,23 @@ def offload_at_c(entry: dict) -> bool | str:
     return "incomplete" if not pairs else all(a == b for a, b in pairs)
 
 
-def lane_entry(entry: dict, fit: dict) -> dict[str, Any]:
+def planned_cells(key: str) -> tuple[str, ...]:
+    """The cells a model's generation tasks run (long_context_run.TASKS), in the declared cell order: Q all 20, G the 18
+    without the Q-only T rows (seedB, FiQA), X its 14."""
+    from app.eval.long_context_run import TASKS
+
+    mine = {c for (k, _), cells in TASKS.items() if k == key for c in cells}
+    return tuple(c for c in (X_CELLS if key == "X" else CELLS) if c in mine)
+
+
+def lane_entry(entry: dict, fit: dict, *, planned: bool = False) -> dict[str, Any]:
     """One (model, lane): eligibility (a full offload at C, the pilot's cold 128k prefill at most 900 s, the fit check),
     "incomplete" when an input is missing (no usable call at some length, a stopped segment or a cell stop, no offload
-    line), the projection of every planned cell and whether it fits the model's budget."""
+    line), the projection of every planned cell and whether it fits the model's budget.
+
+    planned=False is F2 as committed: the projection covers every cell of CELLS (X: X_CELLS), so gemma's counts the two
+    Q-only T cells it never runs (disclosed in the results header; F2's lane step (a) holds either way). Any lane
+    decision made after F2 (a re-pilot after a second timeout) uses planned=True: the model's own planned_cells."""
     m, key = entry["model"], MODEL_KEY[entry["model"]]
     seg = entry["segments"][-1] if entry["segments"] else {}
     missing = [L for L in LENGTHS if not entry["by_length"][L]["calls"]]
@@ -1250,7 +1267,7 @@ def lane_entry(entry: dict, fit: dict) -> dict[str, Any]:
         eligible: bool | str = "incomplete"
     else:
         eligible = bool(full and cold128 <= COLD_PREFILL_LIMIT_S and fits)
-    hours = projection_hours(entry, X_CELLS if key == "X" else CELLS)
+    hours = projection_hours(entry, planned_cells(key) if planned else (X_CELLS if key == "X" else CELLS))
     total = sum(hours.values())
     return {"model": m, "lane": entry["lane"], "gpu": seg.get("gpu"),
             "eligibility": {"full_offload_at_C": full, "cold_128k_prefill_s_max": cold128, "fit_check": fits, "lengths_missing": missing,
@@ -1326,6 +1343,33 @@ def f2_values(entries: dict[str, Any]) -> dict[str, Any]:
                             "lane_choice": choose_lane(MODEL_KEY[m], lanes)}
     qf = [e["format"]["empty_or_uncited_rate_all"] for e in q if e["format"]["empty_or_uncited_rate_all"] is not None]
     out["qwen_format_stop"] = bool(qf) and max(qf) > 0.20
+    return out
+
+
+def pilot_ratios_exact(root: Path, model: str = MODELS["Q"]) -> dict[str, dict[str, float | None]]:
+    """Per L, from the committed pilot calls sidecar (every lane), with no rounding before the median: the median
+    characters per token and the largest tokens per character over the same calls pilot_model_summary reads (the usable
+    last attempts of the padded cells' answers and re-issues). F2 (f2_values) took the median of per-call ratios already
+    rounded to 4 decimals, then rounded it; this is the exact value any later F2-type computation uses (X's fit check
+    against the fixed B_L), and what the results header's disclosure of that rounding quotes."""
+    by_cell: dict[tuple[str, str], list[dict]] = {}
+    for x in al.read_gz(root / PILOT_CALLS).decode("utf-8").splitlines():
+        if x.strip():
+            r = json.loads(x)
+            if r.get("model") == model:
+                by_cell.setdefault((r["_lane"], r.get("cell", "")), []).append(r)
+    out: dict[str, dict[str, float | None]] = {}
+    for L in LENGTHS:
+        ratios, tpc = [], []
+        for (lane, cell), rows in by_cell.items():
+            if cell not in {f"pad-{L}-{p}" for p in POSITIONS}:
+                continue
+            for r in [r for r in _answers(rows, reissue=False) if usable(r)] + [r for r in _answers(rows, reissue=True) if usable(r)]:
+                c = _call(r)
+                if c.get("prompt_eval_count"):
+                    ratios.append(c["prompt_chars"] / c["prompt_eval_count"])
+                    tpc.append(c["prompt_eval_count"] / c["prompt_chars"])
+        out[L] = {"chars_per_token_median": _median(ratios), "tokens_per_char_max": max(tpc) if tpc else None, "calls": len(ratios)}
     return out
 
 

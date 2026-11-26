@@ -1064,16 +1064,6 @@ def write_agent_loops_figure(root: Path, out_dir: Path) -> list[Path]:
     return [target]
 
 
-def main() -> None:
-    root = Path(__file__).resolve().parents[2]
-    write_from_results(root)
-    print("wrote", root / "doc" / "figures")
-
-
-if __name__ == "__main__":
-    main()
-
-
 # ---- M53: long context against RAG, success against prompt tokens (make figures; app/eval/long_context.py) -----------
 LONG_CONTEXT_FIGURE = "long-context.svg"
 LONG_CONTEXT_POSITION_COLORS = {"start": "#3987E5", "mid": "#D95926", "end": "#199E70"}
@@ -1155,3 +1145,13 @@ def write_long_context_figure(root: Path, out_dir: Path) -> list[Path]:
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(svg)
     return [out]
+
+
+def main() -> None:
+    root = Path(__file__).resolve().parents[2]
+    write_from_results(root)
+    print("wrote", root / "doc" / "figures")
+
+
+if __name__ == "__main__":
+    main()

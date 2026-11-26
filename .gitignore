@@ -249,6 +249,7 @@ bench/results/agent_injection_adaptive_tune/
 !bench/results/long_context_layouts.json
 !bench/results/long_context_judge_*.json
 !bench/results/long_context.segments.json
+!bench/results/long_context_verify.json
 
 # Task-local service and Slurm logs stay out of the measured evidence commit.
 bench/results/revamp_20261007/**/*.log

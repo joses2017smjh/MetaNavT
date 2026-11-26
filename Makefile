@@ -366,7 +366,7 @@ bench-agent-loops-check: ## M47 (CPU, no model, no torch): the freeze, every pro
 # The pre-registration is bench/prereg/long_context.md (F1, appended once at F2); GPU work runs through the Slurm scripts
 # mnt_work/slurm/m53_*.sbatch. BEIR_DATA_DIR holds the pinned SciFact and FiQA zips' extraction (git-ignored
 # bench/external by default); LONG_CONTEXT_WORK is a directory OUTSIDE the repository (rows in flight, dev corpora).
-.PHONY: bench-long-context-design bench-long-context-gguf bench-long-context-pilot bench-long-context-pilot-summary bench-long-context-pilot-pack bench-long-context-pilot-check bench-long-context-layouts bench-long-context-preflight bench-long-context-run bench-long-context-pack bench-long-context-export bench-long-context-judge bench-long-context bench-long-context-check
+.PHONY: bench-long-context-design bench-long-context-gguf bench-long-context-pilot bench-long-context-pilot-summary bench-long-context-pilot-pack bench-long-context-pilot-check bench-long-context-layouts bench-long-context-preflight bench-long-context-run bench-long-context-pack bench-long-context-export bench-long-context-judge bench-long-context bench-long-context-check bench-long-context-verify bench-long-context-prereg-check
 BEIR_DATA_DIR ?= bench/external
 LONG_CONTEXT_WORK ?=
 LONG_CONTEXT_MODEL ?= qwen3.5:27b
@@ -416,8 +416,14 @@ bench-long-context-judge: ## M53 (GPU, Ollama; refuses unless HEAD descends from
 bench-long-context: ## M53 (CPU; refuses while a recorded trigger has no committed decision): the results file from the sidecars and the judge files -> bench/results/long_context.json
 	$(PYTHON) -m app.eval.long_context_results --assemble
 
-bench-long-context-check: ## M53 (CPU, no model, no torch, no BEIR text): the freeze, every label, interval, word, count, sign-flip p, Newcombe interval, established flag, reading sentence and cost of bench/results/long_context.json recomputed from the sidecars and judge files; exit 1 on any difference
-	$(PYTHON) -m app.eval.long_context_results --check
+bench-long-context-check: ## M53 (CPU, no model, no torch, no BEIR text): the freeze, the prereg's computed parts, every label, interval, word, count, sign-flip p, Newcombe interval, established flag, reading sentence, cost and the header of bench/results/long_context.json recomputed from the sidecars and judge files, judge_stored --check on each judge file, the decisions' commit order; exit 1 on any difference (LONG_CONTEXT_VERIFY=1 adds --verify-prompts with BEIR_DATA_DIR)
+	$(PYTHON) -m app.eval.long_context_results --check $(if $(LONG_CONTEXT_VERIFY),--verify-prompts --beir-data-dir $(BEIR_DATA_DIR),)
+
+bench-long-context-verify: ## M53 (CPU, BEIR_DATA_DIR: the pinned zips): every layout's distractors re-read, their sha256 compared and the declared lexical filter applied (fixture and dev layouts), k_L's maximality, the layouts recomputed, every stored prompt rebuilt -> bench/results/long_context_verify.json
+	$(PYTHON) -m app.eval.long_context_results --verify-prompts --beir-data-dir $(BEIR_DATA_DIR)
+
+bench-long-context-prereg-check: ## M53 (CPU): the pre-registration's computed parts (findings, verdict ids, the F2 section) rebuilt byte for byte from the committed design, pilot and layouts files
+	$(PYTHON) -m app.eval.long_context_prereg --check
 
 TRUSTED_ACTIONS_OUT ?= bench/results/trusted_actions_v2.json
 bench-trusted-actions: ## approval-gate regression on temporary fixtures (no LLM); each row names the refusing check -> $(TRUSTED_ACTIONS_OUT)
