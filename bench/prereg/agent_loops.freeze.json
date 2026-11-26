@@ -1,0 +1,43 @@
+{
+ "F1": "42588d4eb185742de84a28d74ffd5a390d218ac7",
+ "F1_note": "the first freeze commit: bench/prereg/agent_loops.md and bench/results/agent_loops_design.json, before any M47 run",
+ "F2": "b1ad0941e70bc7dc7e64fd70745be2144b43e241",
+ "F2_note": "the second freeze commit: the pilot-decided values appended to bench/prereg/agent_loops.md and the pilot summary, before any fixture LLM call",
+ "context_length": 16384,
+ "first_fixture_job": {
+  "job": "22153703",
+  "submit": "2026-11-25T19:35:51",
+  "note": "the generation array (P0 then P1), submitted at 90ab5e1 (G); sacct Submit, the cluster's clock (PST)"
+ },
+ "slurm_jobs": {
+  "preflight": [
+   "22150783"
+  ],
+  "pilot": [
+   "22150784",
+   "22150785"
+  ],
+  "branch_probe": [
+   "22152549"
+  ],
+  "generation_array": [
+   "22153703"
+  ],
+  "sweeper": [
+   "22153704"
+  ],
+  "p2": [
+   "22153705",
+   "22153706",
+   "22153707"
+  ],
+  "judge": [
+   "22152753"
+  ]
+ },
+ "retrieval_model_revisions": {
+  "BAAI/bge-small-en-v1.5": "5c38ec7c405ec4b44b94cc5a9bb96e735b38267a",
+  "BAAI/bge-reranker-v2-m3": "953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e",
+  "source": "refs/main of the offline Hugging Face cache (HF_HOME, HF_HUB_OFFLINE=1) every M47 job loaded the retrieval models from, read after the runs with app/eval/provenance.py hf_revision; the job segments did not record it"
+ }
+}

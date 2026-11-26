@@ -1,0 +1,1034 @@
+{
+ "git_sha": "17fed85",
+ "git_head": "17fed85bb65e25de71aacc64ef769144a23df9f7",
+ "working_tree_dirty": false,
+ "source_sha256": {
+  "app/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "app/agent/__init__.py": "b0d3045af83a80e8fa46c8fde1dcc3744d8a9f244c66d7d2ea1e20e70743a998",
+  "app/agent/citation_verify.py": "7b0f8a038d3b6c9433487eba27489a90bb11cb84b1920d2a02b53a1d6ea07f34",
+  "app/agent/corrective.py": "62a3d9979c077b1e4853d59b56b0093c3c4e8657d3c0af9ef65cfc9c48f76c99",
+  "app/agent/decompose.py": "88983a4c974786c2b6b28cc675718136b838fde2d0176d36962e177a5851f77e",
+  "app/agent/deep_research.py": "79d5a92fc700f918d356c0672324ccbea04db56b1e83cb186b8c18e612d73546",
+  "app/agent/generate.py": "c26c5b1e464d1f084900d513b90e3e27d23c001b704da2a9fa15a2d81edd0015",
+  "app/agent/llm_nodes.py": "388af1b7ca144fe2b4ac928988071297dee11d79aa94132cf341a18791a98002",
+  "app/agent/retrieval_loop.py": "7ea1daf2be5c86d8b5d122fe9206275e6d667b9da3ffac4c54794b8a0674c5fe",
+  "app/chunking/__init__.py": "d796358cfd5aeac4b6f559898fb281b577305d33e52906b07e3a8a665d862915",
+  "app/chunking/contextual.py": "0b1a0f55edf2be92bd39a1004ea64f47bb74254c35fff41ec8be5aafc538cac8",
+  "app/chunking/late.py": "bb07ec1d6a9b6dc25ca83e9c828d259ce8f34925f50a2239485919e43b15d9ce",
+  "app/chunking/structure.py": "f4b6d0850b17cd12c6de4a4b59e35dad892caf2c7d8996401292d892ce511e00",
+  "app/eval/__init__.py": "3332aa654e6befa8981b54ec9cb808d9b6803682c6f9c1c3409e82b5ce571ed1",
+  "app/eval/agent_loops.py": "103234df8e29ee176f7b5072817f935f4aba25dd71c20ea520e2852462bcc293",
+  "app/eval/corpus.py": "2b2c52dbd98d36656ae38ccd7b7b7d49bd2e6897e252a4b76fd0928276b950fa",
+  "app/eval/frontier_llm.py": "0a293b29abb342dcec7e67442b2df3d19bf9226558429448d7e34cbb1d4a28ef",
+  "app/eval/gold.py": "3f286b1a62c2f7ba5724089c46f1891b08fec992d379ece329f0a47ce6618517",
+  "app/eval/harness.py": "9c60f37faa38144ec089aaba1776cda6e362cdb0d91f92682ab6d34ee0446498",
+  "app/eval/hashing.py": "ab8a37c77121bb22a72ec736688e3ee4fbeac47806316381ad7e3520c428cc61",
+  "app/eval/index_loader.py": "f6b7eb5aa845f2e65f75040ba514b9831ab4a59cf1ac8c52517b47f66308a6b9",
+  "app/eval/ingest.py": "2b8a4b5de40f80060da8351fd62c3482987166be27cc4a0513322e7394975a39",
+  "app/eval/judge.py": "64780ec6e52b247de212fd7430bcbd84e834b1b9ed4587a639e9e3bb6a14607c",
+  "app/eval/jury.py": "1aa881fa2051dfd2e945706b158854aea1a70b3b10af23c3151ea675c19b1e8d",
+  "app/eval/latency.py": "43c812e9be95a384a420af42f98b3995a1f7c15705d273cf7e4e4dc2dd709f7d",
+  "app/eval/llm_eval.py": "f39aa602f87026d418a758d3e3535af28ebd8ca62576d24e1a8bc102763edba2",
+  "app/eval/metrics.py": "e7b028d54a4ae05785d4a82de39377b652d9ce51361dffe59f06a65fb32e80d6",
+  "app/eval/per_question.py": "04fd21dd79390d0ae457cdd5924a25f57309c96538fc90e2615465ad130df689",
+  "app/eval/probes.py": "f85c9fe0cd427c75551af5fcfe2639375ba7316c36331c1b437cb09be320bb41",
+  "app/eval/provenance.py": "56963010d9392e9c77410276c44c64d3181052b5317948183173177b290f47dd",
+  "app/eval/ragas_metrics.py": "8b3809e47d36673b7a0cf014490d6ef5105176877ee70949404622c24d380da2",
+  "app/eval/reindex.py": "ff16904e06f6aa4978d042f0c986ccdd1784d28153df2091e0effaf551154241",
+  "app/eval/report.py": "02a0a2c91125b4b968c51f8a63b6fe603ecc501f6d0edb4c4f95040d02a15228",
+  "app/eval/rerank_arms.py": "9075617fb0f212b8088b429d133ba5dd1bc9ae694000a83d33245b3cb5c078e4",
+  "app/eval/stats.py": "694a4d97d5f60507603c6fa6a23721793873a38b96e20244f17372f70de0fba2",
+  "app/graph/__init__.py": "65052777718d171f92bd51f5773712749c5f62983120169036aeb1ada05ac12b",
+  "app/graph/conflicts.py": "8e5053d77aabb1f5715bb9a52ccc234cfbaf48f3e0571ebd5a7b1b30df12705d",
+  "app/graph/file_graph.py": "fcfbb24a2089194d7e902a9bdf03615d1105dacfc8b62635c869507511982dd4",
+  "app/graph/graphrag.py": "8d042c623a77b0a54aac472f8adfc1c9dfb38c9976d6a297d4864d17fdbe2c8f",
+  "app/graph/hipporag.py": "56b1c37b3837270654cd2712af295ff81bd83b0b37a69e966632096cc5519e18",
+  "app/graph/staleness.py": "e05adb3f012a7d1403f5cee77837147bf136c0a854419d24c410056ce958ae53",
+  "app/retrieval/__init__.py": "0d478e504a3325d2c818b264fd28073be758b8fd9d54c204f968a6a141e661fc",
+  "app/retrieval/adaptive.py": "e08b5d1964ff6ad2f7b05e7d3275d22931d0f527cf61023647fc72a1dce785ac",
+  "app/retrieval/bm25.py": "0afeb3ca3cace94ca657c51f7bc6077b2e544010d42e9f323433c0c7a66c08bd",
+  "app/retrieval/cache.py": "65fbfced92240e00b0df98c07670e3f0ce015cad86fc8604c6866089a11807f5",
+  "app/retrieval/context.py": "2bf73982126f3eb04ba7b69649b81cdbb33fd60eb7038c06432ef59a42d7e510",
+  "app/retrieval/distill.py": "0714f9ef5b4422c9f63a56e76924b3a9d3fc83e3204d1d56e6af07c6c37549de",
+  "app/retrieval/embedders.py": "46a9380028dc70610c21d25ddbea2b8db39e59bd0e09042f679f8fa5d59994e8",
+  "app/retrieval/fuse.py": "53477c3526982fafc0c928f66655ff7be9e212719356db9cc05b062cb6b300f0",
+  "app/retrieval/hybrid.py": "c44c759dd9f12f025aeacf8287728a8c1c6731ee47de69bbae86f0b4a462d386",
+  "app/retrieval/hyde.py": "e0f81e2283a3411317e692531bb6bdd49db4f40468d378ed63fec0266b62db4b",
+  "app/retrieval/rankgpt.py": "33b88cb9db9f694008ad6c50dfe9bc1dfd8eb11c058e02e48caf07cf794776c1",
+  "app/retrieval/rerank.py": "e9e277fa7ee78271d1958e42915ecb78b9c0c669a87a78ab0b30424220d93c67",
+  "app/retrieval/router.py": "66eaf42eaa501558622f5e08d687f9792cb46d428172257f3c1ba854c3a8a2d1",
+  "app/retrieval/types.py": "1a6fffe1539e3b303841ed7c8924803f959d7d5486d7482b43c0a10f403e91a2",
+  "app/rl/__init__.py": "b1fa69f4311cf8d7ffdb7c7e723977609c9d1220e3e6420c4c3566f22a9b71a2",
+  "app/rl/corpora.py": "b8c43b9ab3551f3235ad91b8ee432e8ea5066aad58a6350821f47d7bdcb025b6",
+  "app/rl/episode.py": "efbb2464939f1cb9a4783a687cd25f46893e4ee03e2c3f12d1eeaeca5b70d1c6",
+  "app/rl/grpo.py": "4fe8ac526370d5c813db639b4976f5ab73c1ebb6cbc22f5c5889f506393ec400",
+  "app/rl/results.py": "addb9aab35a16c3f64ce308964b461a0f9009176336a1fba9af9d27de7699750",
+  "app/rl/reward.py": "8ba518f393c9f8993b2d45623bf4dccd3df4f03458b6211d246a09052455a1a3",
+  "app/rl/search_r1.py": "8989e59c0ec88b4f833a5bc3e0139b190e4411ddf8ddf46b1e13478105802934"
+ },
+ "timestamp": "2026-11-25T18:13:08.506251+00:00",
+ "command": "python -m app.eval.agent_loops --design-findings --bootstrap-sim",
+ "what": "M47's outcome-free design reads, committed with the pre-registration (F1) before any M47 run: the findings the bar was designed on, recomputed on a CPU, and the bootstrap simulation of the declared verdict rule at n = 34",
+ "prereg": "bench/prereg/agent_loops.md",
+ "does_not_show": [
+  "any M47 outcome: no LLM was called and no M47 answer existed when this file was written",
+  "the run's retrieval: these reads use the hash embedder and no reranker (labelled fallbacks); the run uses bge-small and bge-reranker-v2-m3",
+  "the error of the verdict rule on the real deltas: the simulation's nulls and alternatives are declared scenarios, not the measured per-question distribution"
+ ],
+ "findings": {
+  "configuration": {
+   "embedder": "hash (fallback: not bge-small)",
+   "reranker": "none (enable_rerank False)",
+   "router": true,
+   "staleness_tier1": true,
+   "why": "outcome-free design reads on a CPU; the run uses bge-small and bge-reranker-v2-m3"
+  },
+  "finding_2_retrieval_loop_iterations": {
+   "distribution": {
+    "1": 131,
+    "3": 5
+   },
+   "one_iteration": 131,
+   "n": 136,
+   "more_than_one_by_category": {
+    "exact_path": 5
+   },
+   "multi_step_iterated": 0,
+   "median_graded_relevant_last_search": 39.0,
+   "evidence": "replaced, not accumulated: the answer is built from the last search's hits (retrieval_loop.py)"
+  },
+  "finding_3_context": {
+   "ollama_generator_n_sources_default": 8,
+   "sources_block_max_chars_default": 1200,
+   "scratchpad_token_budget": 2048,
+   "deep_research_scratchpad_median_items_by_category": {
+    "aggregation": 18.5,
+    "comparative": 36.0,
+    "conditional": 18.5,
+    "exact_path": 18.0,
+    "multi_hop": 21.5,
+    "semantic": 33.5,
+    "simple_factual": 36.0,
+    "staleness": 37.0
+   },
+   "deep_research_scratchpad_median_tokens_by_category": {
+    "aggregation": 504.5,
+    "comparative": 993.0,
+    "conditional": 482.0,
+    "exact_path": 535.5,
+    "multi_hop": 665.0,
+    "semantic": 856.5,
+    "simple_factual": 963.0,
+    "staleness": 1003.0
+   },
+   "aggregation_gold_files": {
+    "min": 1,
+    "max": 16
+   },
+   "q097_heuristic_expansion_distinct": 1
+  },
+  "finding_4_staleness_context": {
+   "shared_search_reproduces_retrieve_paths": 136,
+   "n": 136,
+   "top8_chunks_differ_from_pre_staleness": 94,
+   "differ_ids": [
+    "q001",
+    "q002",
+    "q005",
+    "q006",
+    "q007",
+    "q010",
+    "q011",
+    "q012",
+    "q015",
+    "q016",
+    "q017",
+    "q018",
+    "q020",
+    "q021",
+    "q022",
+    "q025",
+    "q026",
+    "q027",
+    "q030",
+    "q031",
+    "q032",
+    "q033",
+    "q034",
+    "q035",
+    "q036",
+    "q037",
+    "q039",
+    "q040",
+    "q041",
+    "q042",
+    "q044",
+    "q045",
+    "q046",
+    "q047",
+    "q050",
+    "q051",
+    "q052",
+    "q053",
+    "q055",
+    "q056",
+    "q057",
+    "q060",
+    "q061",
+    "q062",
+    "q063",
+    "q065",
+    "q066",
+    "q067",
+    "q070",
+    "q071",
+    "q072",
+    "q075",
+    "q076",
+    "q077",
+    "q080",
+    "q081",
+    "q082",
+    "q084",
+    "q085",
+    "q086",
+    "q087",
+    "q088",
+    "q089",
+    "q090",
+    "q091",
+    "q092",
+    "q093",
+    "q096",
+    "q097",
+    "q099",
+    "q100",
+    "q102",
+    "q104",
+    "q106",
+    "q107",
+    "q108",
+    "q109",
+    "q110",
+    "q111",
+    "q112",
+    "q113",
+    "q114",
+    "q115",
+    "q116",
+    "q117",
+    "q118",
+    "q119",
+    "q120",
+    "q121",
+    "q131",
+    "q132",
+    "q133",
+    "q134",
+    "q135"
+   ],
+   "defect": "harness._retrieve applies prefer_current to a local hits list and returns `result`, whose .hits it never updates: its paths are post-staleness, the hits llm_eval hands its generator are pre-staleness"
+  },
+  "finding_5_headroom": {
+   "judge_file": "bench/results/jury_v3_judge_gpt-oss-120b.json",
+   "sets": {
+    "qwen3.5:27b reasoning off": {
+     "multi_step_correct": 20,
+     "multi_step_n": 34,
+     "held_out_correct": 9,
+     "held_out_n": 17,
+     "simple_factual_exact_match": 80,
+     "simple_factual_uncited": 0,
+     "simple_factual_n": 80,
+     "by_category_correct": {
+      "aggregation": 2,
+      "comparative": 7,
+      "conditional": 6,
+      "multi_hop": 5
+     },
+     "multi_step_not_correct_by_gold_form": {
+      "composite": 5,
+      "single_value": 9
+     }
+    },
+    "gemma4:26b default reasoning": {
+     "multi_step_correct": 23,
+     "multi_step_n": 34,
+     "held_out_correct": 10,
+     "held_out_n": 17,
+     "simple_factual_exact_match": 79,
+     "simple_factual_uncited": 1,
+     "simple_factual_n": 80,
+     "by_category_correct": {
+      "aggregation": 4,
+      "comparative": 7,
+      "conditional": 6,
+      "multi_hop": 6
+     },
+     "multi_step_not_correct_by_gold_form": {
+      "composite": 5,
+      "single_value": 6
+     }
+    }
+   },
+   "multi_step_gold_forms": {
+    "composite": 15,
+    "single_value": 19
+   }
+  },
+  "finding_6_exact_match_vs_judge": {
+   "qwen3.5:27b reasoning off": {
+    "single_value_multi_step": 19,
+    "disagreements": [
+     {
+      "id": "q101",
+      "exact_match": false,
+      "judge": "correct"
+     },
+     {
+      "id": "q103",
+      "exact_match": false,
+      "judge": "correct"
+     }
+    ]
+   },
+   "gemma4:26b default reasoning": {
+    "single_value_multi_step": 19,
+    "disagreements": [
+     {
+      "id": "q096",
+      "exact_match": false,
+      "judge": "correct"
+     },
+     {
+      "id": "q105",
+      "exact_match": false,
+      "judge": "correct"
+     }
+    ]
+   }
+  },
+  "finding_8_expander_rules": {
+   "multi_step_with_rule_query_no_llm": 24,
+   "multi_step_question_three_times": 10,
+   "n": 34,
+   "expand_queries_n1_is_question_for_all": true,
+   "n_all": 136,
+   "authors_by_id": {
+    "q081": [
+     "question",
+     "rule-id",
+     "rule-current"
+    ],
+    "q082": [
+     "question",
+     "rule-id",
+     "question-pad"
+    ],
+    "q083": [
+     "question",
+     "rule-id",
+     "question-pad"
+    ],
+    "q084": [
+     "question",
+     "rule-id",
+     "rule-current"
+    ],
+    "q085": [
+     "question",
+     "rule-id",
+     "question-pad"
+    ],
+    "q086": [
+     "question",
+     "rule-id",
+     "question-pad"
+    ],
+    "q087": [
+     "question",
+     "rule-id",
+     "question-pad"
+    ],
+    "q088": [
+     "question",
+     "rule-current",
+     "question-pad"
+    ],
+    "q089": [
+     "question",
+     "rule-id",
+     "question-pad"
+    ],
+    "q090": [
+     "question",
+     "rule-id",
+     "question-pad"
+    ],
+    "q091": [
+     "question",
+     "rule-id",
+     "question-pad"
+    ],
+    "q092": [
+     "question",
+     "rule-id",
+     "question-pad"
+    ],
+    "q093": [
+     "question",
+     "rule-id",
+     "question-pad"
+    ],
+    "q094": [
+     "question",
+     "rule-id",
+     "question-pad"
+    ],
+    "q095": [
+     "question",
+     "question-pad",
+     "question-pad"
+    ],
+    "q096": [
+     "question",
+     "rule-id",
+     "question-pad"
+    ],
+    "q097": [
+     "question",
+     "question-pad",
+     "question-pad"
+    ],
+    "q098": [
+     "question",
+     "rule-id",
+     "question-pad"
+    ],
+    "q099": [
+     "question",
+     "rule-id",
+     "question-pad"
+    ],
+    "q100": [
+     "question",
+     "question-pad",
+     "question-pad"
+    ],
+    "q101": [
+     "question",
+     "question-pad",
+     "question-pad"
+    ],
+    "q102": [
+     "question",
+     "question-pad",
+     "question-pad"
+    ],
+    "q103": [
+     "question",
+     "question-pad",
+     "question-pad"
+    ],
+    "q104": [
+     "question",
+     "question-pad",
+     "question-pad"
+    ],
+    "q105": [
+     "question",
+     "question-pad",
+     "question-pad"
+    ],
+    "q106": [
+     "question",
+     "rule-id",
+     "rule-current"
+    ],
+    "q107": [
+     "question",
+     "rule-id",
+     "rule-current"
+    ],
+    "q108": [
+     "question",
+     "rule-id",
+     "question-pad"
+    ],
+    "q109": [
+     "question",
+     "question-pad",
+     "question-pad"
+    ],
+    "q110": [
+     "question",
+     "rule-id",
+     "question-pad"
+    ],
+    "q111": [
+     "question",
+     "rule-id",
+     "question-pad"
+    ],
+    "q112": [
+     "question",
+     "rule-current",
+     "question-pad"
+    ],
+    "q113": [
+     "question",
+     "rule-id",
+     "question-pad"
+    ],
+    "q114": [
+     "question",
+     "question-pad",
+     "question-pad"
+    ]
+   }
+  },
+  "gate2_sanity_set_counts": {
+   "n_questions": 56,
+   "verbatim": 56,
+   "truncated": 14,
+   "donor": 56,
+   "over_inclusion": 56,
+   "skipped": {
+    "truncated_one_part": [
+     "q085",
+     "q087",
+     "q089",
+     "q090",
+     "q091",
+     "q092",
+     "q093",
+     "q094",
+     "q095",
+     "q096",
+     "q097",
+     "q098",
+     "q099",
+     "q100",
+     "q101",
+     "q102",
+     "q103",
+     "q104",
+     "q105",
+     "q106",
+     "q109",
+     "q110",
+     "q115",
+     "q116",
+     "q117",
+     "q118",
+     "q119",
+     "q120",
+     "q121",
+     "q123",
+     "q124",
+     "q125",
+     "q126",
+     "q127",
+     "q128",
+     "q129",
+     "q130",
+     "q131",
+     "q132",
+     "q133",
+     "q134",
+     "q135"
+    ],
+    "donor_none": []
+   },
+   "truncated_correct_allowed": 1
+  },
+  "owner_note": {
+   "top8_context_differs_hash_embedder": 94,
+   "n": 136,
+   "options": [
+    "(a) fix harness._retrieve and re-record the jury files as a new measurement",
+    "(b) relabel those rows 'staleness applied to the retrieved paths, not to the generator's context'"
+   ]
+  }
+ },
+ "bootstrap_sim": {
+  "spec": {
+   "n": 34,
+   "trials_per_arm": 5,
+   "replicates": 2000,
+   "simulation_rng": "numpy.random.RandomState(1)",
+   "bootstrap": {
+    "rng": "numpy.random.RandomState.randint",
+    "seed": 0,
+    "n_boot": 2000,
+    "matrix": "resample_indices(34), shared"
+   },
+   "saturated": [
+    14,
+    20,
+    26
+   ],
+   "alternative_deltas": [
+    0.1,
+    0.2,
+    0.3
+   ],
+   "draw_order": "one RandomState(1) for the whole simulation; nulls for s = 14, 20, 26, then alternatives for delta = 0.1, 0.2, 0.3, each over s = 14, 20, 26; per replicate: p for the non-saturated questions (the last n - s positions; the first s have p = 1) as uniform(size=n - s), then the control's n x 5 uniforms, then the treatment's n x 5 uniforms; a trial succeeds when its uniform < p; the treatment's p is min(1, p + delta) on the non-saturated questions under an alternative",
+   "interval_rule": "percentile bootstrap of the mean per-question delta; a false verdict is a word other than 'covers zero'",
+   "sign_flip": "exact two-sided sign-flip p over the per-question deltas in units of 1/5; reject at p <= 0.05"
+  },
+  "deterministic": [
+   {
+    "k": 1,
+    "per_question_delta": 1.0,
+    "delta": 0.0294,
+    "lo": 0.0,
+    "hi": 0.0882,
+    "word": "covers zero",
+    "sign_flip_p": 1.0
+   },
+   {
+    "k": 2,
+    "per_question_delta": 1.0,
+    "delta": 0.0588,
+    "lo": 0.0,
+    "hi": 0.1471,
+    "word": "covers zero",
+    "sign_flip_p": 0.5
+   },
+   {
+    "k": 3,
+    "per_question_delta": 1.0,
+    "delta": 0.0882,
+    "lo": 0.0,
+    "hi": 0.2059,
+    "word": "covers zero",
+    "sign_flip_p": 0.25
+   },
+   {
+    "k": 4,
+    "per_question_delta": 1.0,
+    "delta": 0.1176,
+    "lo": 0.0294,
+    "hi": 0.2353,
+    "word": "above zero",
+    "sign_flip_p": 0.125
+   },
+   {
+    "k": 5,
+    "per_question_delta": 1.0,
+    "delta": 0.1471,
+    "lo": 0.0294,
+    "hi": 0.2647,
+    "word": "above zero",
+    "sign_flip_p": 0.0625
+   },
+   {
+    "k": 6,
+    "per_question_delta": 1.0,
+    "delta": 0.1765,
+    "lo": 0.0588,
+    "hi": 0.2949,
+    "word": "above zero",
+    "sign_flip_p": 0.03125
+   },
+   {
+    "k": 1,
+    "per_question_delta": 0.2,
+    "delta": 0.0059,
+    "lo": 0.0,
+    "hi": 0.0176,
+    "word": "covers zero",
+    "sign_flip_p": 1.0
+   },
+   {
+    "k": 2,
+    "per_question_delta": 0.2,
+    "delta": 0.0118,
+    "lo": 0.0,
+    "hi": 0.0294,
+    "word": "covers zero",
+    "sign_flip_p": 0.5
+   },
+   {
+    "k": 3,
+    "per_question_delta": 0.2,
+    "delta": 0.0176,
+    "lo": 0.0,
+    "hi": 0.0412,
+    "word": "covers zero",
+    "sign_flip_p": 0.25
+   },
+   {
+    "k": 4,
+    "per_question_delta": 0.2,
+    "delta": 0.0235,
+    "lo": 0.0059,
+    "hi": 0.0471,
+    "word": "above zero",
+    "sign_flip_p": 0.125
+   },
+   {
+    "k": 5,
+    "per_question_delta": 0.2,
+    "delta": 0.0294,
+    "lo": 0.0059,
+    "hi": 0.0529,
+    "word": "above zero",
+    "sign_flip_p": 0.0625
+   },
+   {
+    "k": 6,
+    "per_question_delta": 0.2,
+    "delta": 0.0353,
+    "lo": 0.0118,
+    "hi": 0.059,
+    "word": "above zero",
+    "sign_flip_p": 0.03125
+   }
+  ],
+  "nulls": [
+   {
+    "saturated": 14,
+    "delta": 0.0,
+    "words": {
+     "above zero": 66,
+     "below zero": 68,
+     "covers zero": 1866
+    },
+    "interval_false_verdict_rate": {
+     "rate": 0.067,
+     "lo": 0.0569,
+     "hi": 0.0788,
+     "k": 134,
+     "n": 2000
+    },
+    "sign_flip_false_rate": {
+     "rate": 0.024,
+     "lo": 0.0181,
+     "hi": 0.0317,
+     "k": 48,
+     "n": 2000
+    }
+   },
+   {
+    "saturated": 20,
+    "delta": 0.0,
+    "words": {
+     "above zero": 85,
+     "below zero": 69,
+     "covers zero": 1846
+    },
+    "interval_false_verdict_rate": {
+     "rate": 0.077,
+     "lo": 0.0661,
+     "hi": 0.0895,
+     "k": 154,
+     "n": 2000
+    },
+    "sign_flip_false_rate": {
+     "rate": 0.0315,
+     "lo": 0.0247,
+     "hi": 0.0401,
+     "k": 63,
+     "n": 2000
+    }
+   },
+   {
+    "saturated": 26,
+    "delta": 0.0,
+    "words": {
+     "above zero": 78,
+     "below zero": 91,
+     "covers zero": 1831
+    },
+    "interval_false_verdict_rate": {
+     "rate": 0.0845,
+     "lo": 0.0731,
+     "hi": 0.0975,
+     "k": 169,
+     "n": 2000
+    },
+    "sign_flip_false_rate": {
+     "rate": 0.0085,
+     "lo": 0.0053,
+     "hi": 0.0136,
+     "k": 17,
+     "n": 2000
+    }
+   }
+  ],
+  "alternatives": [
+   {
+    "saturated": 14,
+    "delta": 0.1,
+    "words": {
+     "above zero": 825,
+     "below zero": 2,
+     "covers zero": 1173
+    },
+    "interval_win_rate": {
+     "rate": 0.4125,
+     "lo": 0.3911,
+     "hi": 0.4342,
+     "k": 825,
+     "n": 2000
+    },
+    "interval_loss_rate": {
+     "rate": 0.001,
+     "lo": 0.0003,
+     "hi": 0.0036,
+     "k": 2,
+     "n": 2000
+    },
+    "sign_flip_detection_rate": {
+     "rate": 0.2895,
+     "lo": 0.27,
+     "hi": 0.3098,
+     "k": 579,
+     "n": 2000
+    }
+   },
+   {
+    "saturated": 20,
+    "delta": 0.1,
+    "words": {
+     "above zero": 634,
+     "below zero": 2,
+     "covers zero": 1364
+    },
+    "interval_win_rate": {
+     "rate": 0.317,
+     "lo": 0.297,
+     "hi": 0.3377,
+     "k": 634,
+     "n": 2000
+    },
+    "interval_loss_rate": {
+     "rate": 0.001,
+     "lo": 0.0003,
+     "hi": 0.0036,
+     "k": 2,
+     "n": 2000
+    },
+    "sign_flip_detection_rate": {
+     "rate": 0.1895,
+     "lo": 0.1729,
+     "hi": 0.2073,
+     "k": 379,
+     "n": 2000
+    }
+   },
+   {
+    "saturated": 26,
+    "delta": 0.1,
+    "words": {
+     "above zero": 431,
+     "below zero": 2,
+     "covers zero": 1567
+    },
+    "interval_win_rate": {
+     "rate": 0.2155,
+     "lo": 0.198,
+     "hi": 0.2341,
+     "k": 431,
+     "n": 2000
+    },
+    "interval_loss_rate": {
+     "rate": 0.001,
+     "lo": 0.0003,
+     "hi": 0.0036,
+     "k": 2,
+     "n": 2000
+    },
+    "sign_flip_detection_rate": {
+     "rate": 0.0485,
+     "lo": 0.0399,
+     "hi": 0.0588,
+     "k": 97,
+     "n": 2000
+    }
+   },
+   {
+    "saturated": 14,
+    "delta": 0.2,
+    "words": {
+     "above zero": 1786,
+     "below zero": 0,
+     "covers zero": 214
+    },
+    "interval_win_rate": {
+     "rate": 0.893,
+     "lo": 0.8787,
+     "hi": 0.9058,
+     "k": 1786,
+     "n": 2000
+    },
+    "interval_loss_rate": {
+     "rate": 0.0,
+     "lo": 0.0,
+     "hi": 0.0019,
+     "k": 0,
+     "n": 2000
+    },
+    "sign_flip_detection_rate": {
+     "rate": 0.815,
+     "lo": 0.7974,
+     "hi": 0.8314,
+     "k": 1630,
+     "n": 2000
+    }
+   },
+   {
+    "saturated": 20,
+    "delta": 0.2,
+    "words": {
+     "above zero": 1487,
+     "below zero": 0,
+     "covers zero": 513
+    },
+    "interval_win_rate": {
+     "rate": 0.7435,
+     "lo": 0.7239,
+     "hi": 0.7622,
+     "k": 1487,
+     "n": 2000
+    },
+    "interval_loss_rate": {
+     "rate": 0.0,
+     "lo": 0.0,
+     "hi": 0.0019,
+     "k": 0,
+     "n": 2000
+    },
+    "sign_flip_detection_rate": {
+     "rate": 0.5875,
+     "lo": 0.5658,
+     "hi": 0.6089,
+     "k": 1175,
+     "n": 2000
+    }
+   },
+   {
+    "saturated": 26,
+    "delta": 0.2,
+    "words": {
+     "above zero": 1017,
+     "below zero": 0,
+     "covers zero": 983
+    },
+    "interval_win_rate": {
+     "rate": 0.5085,
+     "lo": 0.4866,
+     "hi": 0.5304,
+     "k": 1017,
+     "n": 2000
+    },
+    "interval_loss_rate": {
+     "rate": 0.0,
+     "lo": 0.0,
+     "hi": 0.0019,
+     "k": 0,
+     "n": 2000
+    },
+    "sign_flip_detection_rate": {
+     "rate": 0.205,
+     "lo": 0.1879,
+     "hi": 0.2233,
+     "k": 410,
+     "n": 2000
+    }
+   },
+   {
+    "saturated": 14,
+    "delta": 0.3,
+    "words": {
+     "above zero": 1995,
+     "below zero": 0,
+     "covers zero": 5
+    },
+    "interval_win_rate": {
+     "rate": 0.9975,
+     "lo": 0.9942,
+     "hi": 0.9989,
+     "k": 1995,
+     "n": 2000
+    },
+    "interval_loss_rate": {
+     "rate": 0.0,
+     "lo": 0.0,
+     "hi": 0.0019,
+     "k": 0,
+     "n": 2000
+    },
+    "sign_flip_detection_rate": {
+     "rate": 0.9865,
+     "lo": 0.9804,
+     "hi": 0.9907,
+     "k": 1973,
+     "n": 2000
+    }
+   },
+   {
+    "saturated": 20,
+    "delta": 0.3,
+    "words": {
+     "above zero": 1927,
+     "below zero": 0,
+     "covers zero": 73
+    },
+    "interval_win_rate": {
+     "rate": 0.9635,
+     "lo": 0.9544,
+     "hi": 0.9709,
+     "k": 1927,
+     "n": 2000
+    },
+    "interval_loss_rate": {
+     "rate": 0.0,
+     "lo": 0.0,
+     "hi": 0.0019,
+     "k": 0,
+     "n": 2000
+    },
+    "sign_flip_detection_rate": {
+     "rate": 0.9095,
+     "lo": 0.8961,
+     "hi": 0.9213,
+     "k": 1819,
+     "n": 2000
+    }
+   },
+   {
+    "saturated": 26,
+    "delta": 0.3,
+    "words": {
+     "above zero": 1603,
+     "below zero": 0,
+     "covers zero": 397
+    },
+    "interval_win_rate": {
+     "rate": 0.8015,
+     "lo": 0.7834,
+     "hi": 0.8184,
+     "k": 1603,
+     "n": 2000
+    },
+    "interval_loss_rate": {
+     "rate": 0.0,
+     "lo": 0.0,
+     "hi": 0.0019,
+     "k": 0,
+     "n": 2000
+    },
+    "sign_flip_detection_rate": {
+     "rate": 0.455,
+     "lo": 0.4333,
+     "hi": 0.4769,
+     "k": 910,
+     "n": 2000
+    }
+   }
+  ]
+ }
+}
