@@ -666,3 +666,18 @@ def test_evidence_rows_for_outcomes_an_interval_supports(pipeline, monkeypatch):
     rows = rep.claims(pipeline["root"])
     assert [r["value"] for r in rows] == ["better", "ONLY AGAINST THE SERVED CROSS-ENCODER"]
     assert all("one of 27 bar intervals" in r["not_shown"] for r in rows) and not any(bar.banned(json.dumps(r)) for r in rows)
+
+
+def test_g120_and_the_stretch_are_labelled_when_d1_was_cut_past_probe_bs_deadline(pipeline, monkeypatch):
+    from app.eval import llm_rerank_report as rep
+
+    assert rep.probe_label({"probe_b": "finished"}, "gpt-oss:120b") is None
+    assert rep.probe_label({"probe_b": "past its deadline"}, "qwen3.5:27b") is None
+    real = rep._load
+    monkeypatch.setattr(rep, "_load", lambda root, rel: {"probe_b": "past its deadline", "D0": "a" * 40, "D1": "b" * 40}
+                        if rel == rep.DECLARATION else real(root, rel))
+    text = rep.table(pipeline["root"])
+    assert "- probe rules not applied: probe B had not finished" in text
+    g120_rows = [line for line in text.splitlines() if line.startswith("| `hybrid+listwise[gpt-oss-120b")]
+    assert g120_rows and all("probe rules not applied" in line for line in g120_rows)
+    assert not any("probe rules not applied" in line for line in text.splitlines() if line.startswith("| `hybrid+listwise[qwen3.5-27b]"))

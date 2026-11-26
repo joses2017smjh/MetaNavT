@@ -43,9 +43,19 @@ def _cell(blobs, repro, qidx, family: str, dataset: str, row: str, other: str) -
     return f"{qb.fmt_block(c['block'])} {c['word']}" + (f" (q {q:.3f})" if q is not None else "")
 
 
-def _row_note(row: dict, family: str) -> str:
+PROBE_RULES_NOT_APPLIED = "probe rules not applied"  # the brief's label for G120 and the stretch when D1 was cut past probe B's deadline
+
+
+def probe_label(decl: dict | None, model_name: str | None) -> str | None:
+    """'probe rules not applied' on the gpt-oss:120b and qwen3.5:122b rows when declaration.json says probe B was past its
+    deadline at D1 (those rows then ran with D0's values)."""
+    late = (decl or {}).get("probe_b") == "past its deadline"
+    return PROBE_RULES_NOT_APPLIED if late and model_name in (spec.MODELS[spec.SECOND]["name"], spec.MODELS[spec.STRETCH]["name"]) else None
+
+
+def _row_note(row: dict, family: str, decl: dict | None = None) -> str:
     llm = row.get("llm") or {}
-    bits = [x for x in (llm.get("label"), row.get("label"), row.get("pairing_only") and "for pairing only") if x]
+    bits = [x for x in (llm.get("label"), row.get("label"), row.get("pairing_only") and "for pairing only", probe_label(decl, llm.get("model"))) if x]
     if llm.get("fallback_label"):
         bits.append(llm["fallback_label"])
     if llm.get("reading") == "strict" and llm.get("identity_permutations") is not None:
@@ -99,6 +109,9 @@ def table(root: Path | None = None) -> str:
         side = bar.beside(blobs, repro, arm, decl, m41)
         lines.append(f"**{h['sentence']}**")
         lines.append("")
+        label = probe_label(decl, spec.MODELS[spec.ARM_SPECS[arm][1]]["name"])
+        if label:
+            lines.append(f"- {label}: probe B had not finished 48 hours after its submission, so this model ran with D0's values.")
         for d in spec.DATASETS:
             fb = side["fallback"].get(d)
             rep = side["repaired_vs_x2"].get(d)
@@ -120,7 +133,8 @@ def table(root: Path | None = None) -> str:
     lines += ["| arm | outcome vs X2 | outcome vs X1 | outcome vs P0 |", "|---|---|---|---|"]
     for arm in ("L27", "G120", "P27"):
         oc = bar.arm_outcomes(blobs, repro, arm)
-        lines.append(f"| `{spec.ARMS[arm]}` | " + " | ".join(oc[r]["outcome"] for r in spec.REFERENCE_KEYS) + " |")
+        label = probe_label(decl, spec.MODELS[spec.ARM_SPECS[arm][1]]["name"])
+        lines.append(f"| `{spec.ARMS[arm]}`{f' ({label})' if label else ''} | " + " | ".join(oc[r]["outcome"] for r in spec.REFERENCE_KEYS) + " |")
     lines.append("")
     for d in spec.DATASETS:
         lines += [f"**{NAMES[d]}** (n {next((b['scopes'][spec.BAR_SCOPE[d]]['n'] for f in spec.FAMILIES if (b := (blobs.get(f) or {}).get(d))), '—')})",
@@ -137,11 +151,13 @@ def table(root: Path | None = None) -> str:
                     continue
                 seen.add(name)
                 cells = [_cell(blobs, repro, qidx, family, d, name, ref) if name not in spec.REFS else "—" for ref in (spec.X2, spec.X1, spec.P0)]
-                lines.append(f"| `{name}` | {_mean(cis.get(name))} | " + " | ".join(cells) + f" | {_row_note(row, family)} |")
+                lines.append(f"| `{name}` | {_mean(cis.get(name))} | " + " | ".join(cells) + f" | {_row_note(row, family, decl)} |")
             for name, why in (blob.get("not_run") or {}).items():
                 if name not in seen:
                     seen.add(name)
-                    lines.append(f"| `{name}` | {why} | — | — | — | |")
+                    meta = spec.LLM_ROW.get(name)
+                    label = probe_label(decl, spec.MODELS[meta["model"]]["name"]) if meta else None
+                    lines.append(f"| `{name}` | {why} | — | — | — | {label or ''} |")
         others = []
         for family in spec.FAMILIES:
             blob = (blobs.get(family) or {}).get(d)
@@ -177,11 +193,15 @@ def claims(root: Path | None = None) -> list[dict]:
         return []
     repro = bar.load_reproduction(root)
     qidx = bar.qvalue_index(blobs, repro)
+    decl = _load(root, DECLARATION)
     out = []
     for arm in ("L27", "G120", "P27"):
         family = bar.arm_family(arm)
         oc = bar.arm_outcomes(blobs, repro, arm)
         side = bar.beside(blobs, repro, arm)
+        label = probe_label(decl, spec.MODELS[spec.ARM_SPECS[arm][1]]["name"])
+        if label:
+            side["x2_label"] = {**side["x2_label"], "probe": label}
         for ref in spec.REFERENCE_KEYS:
             if oc[ref]["outcome"] not in spec.EVIDENCE_OUTCOMES:
                 continue
