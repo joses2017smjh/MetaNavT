@@ -1,4 +1,7 @@
 {
  "F1": "42588d4eb185742de84a28d74ffd5a390d218ac7",
- "F1_note": "the first freeze commit: bench/prereg/agent_loops.md and bench/results/agent_loops_design.json, before any M47 run"
+ "F1_note": "the first freeze commit: bench/prereg/agent_loops.md and bench/results/agent_loops_design.json, before any M47 run",
+ "F2": "b1ad0941e70bc7dc7e64fd70745be2144b43e241",
+ "F2_note": "the second freeze commit: the pilot-decided values appended to bench/prereg/agent_loops.md and the pilot summary, before any fixture LLM call",
+ "context_length": 16384
 }
