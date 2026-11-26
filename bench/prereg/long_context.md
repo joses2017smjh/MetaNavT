@@ -528,3 +528,44 @@ Dropped rows read "not run: budget (pilot projection, F2)".
 - **The strength of the intervals.** Percentile bootstrap intervals are anti-conservative when few questions are discordant. Directional findings therefore also need the exact sign-flip test. V0's margin reading also needs a paired score interval; V1's rests on the bootstrap alone and says so.
 - **Multiplicity.** 49 comparisons are declared. Only V0 and V1 are the bar, and they are two separate claims, not one joint conclusion.
 
+
+## Pilot-decided values (F2; appended once, nothing above changed)
+
+Read by code from `bench/results/long_context_pilot.json` (dev corpus v0201 only; pilot commit(s) b3e36f145646; lanes rtx8000) and `bench/results/long_context_layouts.json` (computed on a CPU from the seeds and these budgets before any fixture call).
+
+**Characters per token and the budgets.** r_Q,L is the median characters per token of qwen3.5:27b's padded dev prompts at L (server `prompt_eval_count`, pooled over its lanes); B_L = floor(0.98 x L x r_Q,L), then the fit check for every piloted model (t_M,L the largest tokens per character of M's padded dev prompts at L).
+
+| L | r_Q,L | initial B_L | re-sizes | B_L | tokens gemma4:26b | tokens qwen3.5:27b |
+|---|---|---|---|---|---|---|
+| 8k | 3.0078 | 24,147 | 0 | 24,147 | 9,468 (t 0.349652) | 9,053 (t 0.332493) |
+| 32k | 3.9852 | 127,975 | 0 | 127,975 | 32,662 (t 0.247219) | 33,137 (t 0.250927) |
+| 64k | 4.1691 | 267,761 | 0 | 267,761 | 63,307 (t 0.232605) | 65,250 (t 0.23986) |
+| 128k | 4.2867 | 550,629 | 0 | 550,629 | 124,580 (t 0.224389) | 129,474 (t 0.233278) |
+
+**Layouts.** sha256 of the layouts file's `cells` (canonical JSON): `29db9ad74758e3aad89db3ff7dee95db894ef6b25001fb51a08e5899df099b0e`. k_L and j_L per cell:
+
+- `pad-8k-start`: k 7, j None, 24,047 characters with the longest question
+- `pad-8k-mid`: k 7, j 4, 24,047 characters with the longest question
+- `pad-8k-end`: k 7, j None, 24,047 characters with the longest question
+- `pad-32k-start`: k 108, j None, 127,561 characters with the longest question
+- `pad-32k-mid`: k 108, j 55, 127,561 characters with the longest question
+- `pad-32k-end`: k 108, j None, 127,561 characters with the longest question
+- `pad-64k-start`: k 246, j None, 267,091 characters with the longest question
+- `pad-64k-mid`: k 246, j 122, 267,091 characters with the longest question
+- `pad-64k-end`: k 246, j None, 267,091 characters with the longest question
+- `pad-128k-start`: k 522, j None, 549,774 characters with the longest question
+- `pad-128k-mid`: k 522, j 263, 549,774 characters with the longest question
+- `pad-128k-end`: k 522, j None, 549,774 characters with the longest question
+- `pad-128k-mid-seedB`: k 529, j 267, 549,831 characters with the longest question
+- `pad-128k-mid-fiqa`: k 941, j 466, 550,331 characters with the longest question
+
+**Per (model, lane): eligibility and projection.**
+
+- gemma4:26b|rtx8000 (Quadro RTX 8000): full offload at C True; cold 128k prefill max 74.85 s; fit check True; eligible True; projected 1.53 GPU-hours (within budget True).
+- qwen3.5:27b|rtx8000 (Quadro RTX 8000): full offload at C True; cold 128k prefill max 269.83 s; fit check True; eligible True; projected 6.78 GPU-hours (within budget True).
+
+**Per model: cold gate, prefix reuse, host-RAM cache line, the lane chosen by the brief's order, drops, terminal rule, job sizing.**
+
+- **gemma4:26b**: cold gate passes; host-RAM cache line absent; reuse works at 8k, 32k, 64k, 128k; lane choice rtx8000 (rule step a); projected 1.53 of 10.0 GPU-hours; drops none; terminal rule not needed; empty or uncited on pilot A 0.175; tasks (2:30 each) T1: rag, full, full-cold, rag-8k, rag-32k, rag-64k, rag-128k, T2: pad-8k-start, pad-8k-mid, pad-8k-end, pad-32k-start, pad-32k-mid, pad-32k-end, pad-64k-start, pad-64k-mid, pad-64k-end, T3: pad-128k-start, pad-128k-mid, pad-128k-end.
+- **qwen3.5:27b**: cold gate passes; host-RAM cache line absent; reuse works at 8k, 32k, 64k, 128k; lane choice rtx8000 (rule step a); projected 6.78 of 20.0 GPU-hours; drops none; terminal rule not needed; empty or uncited on pilot A 0.0; tasks (3:00 each) T1: rag, full, full-cold, rag-8k, rag-32k, rag-64k, rag-128k, T2: pad-8k-start, pad-8k-mid, pad-8k-end, pad-32k-start, pad-32k-mid, pad-32k-end, T3: pad-64k-start, pad-64k-mid, pad-64k-end, T4: pad-128k-start, pad-128k-mid, T5: pad-128k-end, pad-128k-mid-seedB, pad-128k-mid-fiqa.
+- qwen3.5:27b's empty-or-uncited rate above 0.20 (the stop rule): False.
