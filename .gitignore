@@ -180,6 +180,26 @@ bench/results/agent_injection_adaptive_tune/
 !bench/results/beir_fiqa_llm_query_arms_122b.json
 !bench/results/beir_fiqa_llm_query_arms_122b.per_query.json
 !bench/results/llm_query_audit.json
+# M52: prompted open LLMs as rerankers against the fine-tuned rerankers at the same depth, each results file with its
+# per-query sidecar (make bench-llm-rerank FAMILY=main|g120|extra DATASET=fixture|scifact|fiqa); caches in bench/llm_rerank/
+!bench/results/llm_rerank.json
+!bench/results/llm_rerank.per_query.json
+!bench/results/beir_scifact_llm_rerank.json
+!bench/results/beir_scifact_llm_rerank.per_query.json
+!bench/results/beir_fiqa_llm_rerank.json
+!bench/results/beir_fiqa_llm_rerank.per_query.json
+!bench/results/llm_rerank_g120.json
+!bench/results/llm_rerank_g120.per_query.json
+!bench/results/beir_scifact_llm_rerank_g120.json
+!bench/results/beir_scifact_llm_rerank_g120.per_query.json
+!bench/results/beir_fiqa_llm_rerank_g120.json
+!bench/results/beir_fiqa_llm_rerank_g120.per_query.json
+!bench/results/llm_rerank_extra.json
+!bench/results/llm_rerank_extra.per_query.json
+!bench/results/beir_scifact_llm_rerank_extra.json
+!bench/results/beir_scifact_llm_rerank_extra.per_query.json
+!bench/results/beir_fiqa_llm_rerank_extra.json
+!bench/results/beir_fiqa_llm_rerank_extra.per_query.json
 # M51: the same small rerankers at cheaper shapes (depth 5/10/20 x max_length 256/512; app/eval/small_rerankers_shapes.py):
 # which BEIR test queries the students' synthetic training documents touch (make small-rerankers-shapes-exposure).
 !bench/results/small_rerankers_shapes_exposure.json
