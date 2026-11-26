@@ -1570,6 +1570,76 @@ one corrective round: not measured. What the kept lines whose leading digits the
 frozen parser stripped did to any interval: counted by the audit, not measured.
 No correction for multiplicity.
 
+## Prompted open LLMs as rerankers
+
+Row seven of PLAN.md measured listwise reranking by an LLM once (M16): qwen2.5:7b
+over the fused top twenty, each passage cut to its path and a short excerpt,
+against a cross-encoder that read all fifty fused chunks whole. M52 asks the
+question again with current open models and at the same depth: is a prompted,
+zero-shot open LLM a better reranker than a fine-tuned one, and at what cost?
+The rows are in [the generated block](../README.md#bench-llm-rerank). Nothing
+here changes a served default.
+
+**The same twenty units and the same text.** Every reranker in this section
+reorders exactly the twenty units `head_rerank` gives (the first twenty of the
+fused first-stage list of `hybrid@bge-small`, P0, before BEIR's identical-id
+filter); the tail keeps fused order and the list is cut at the parent's length.
+The fine-tuned references are X1, `hybrid+bge-rerank@bge-small/fp32-512/top20`
+(bge-reranker-v2-m3, an encoder cross-encoder and the served reranker), and X2,
+`hybrid+mxbai-rerank-large-v2@bge-small/fp32-512/top20` (mxbai-rerank-large-v2,
+a Qwen2 decoder of about one and a half billion parameters fine-tuned to score
+one query and passage at a time). On the fixture every bar row reads the chunk
+text alone, the string X1 and X2 score; a file path shown to the LLM only is a
+labelled secondary row, because four held-out questions name a gold file whose
+text does not contain its own path. On BEIR the LLMs read title and text cut at
+two thousand characters, about the budget the fine-tuned rerankers' token cap
+gives them. So a difference between an LLM row and X2 is the reranker, not its
+input.
+
+**The arms and the prompts.** qwen3.5:27b listwise (L27) and gpt-oss:120b
+listwise (G120) receive M16's RankGPT instruction verbatim
+(`app/retrieval/rankgpt.py`); qwen3.5:27b pointwise (P27) answers M46's yes/no
+relevance prompt once per unit, scored by the probability of yes over yes and
+no at the first generated position (a per-unit binary fallback, and a neutral
+score for an unusable call, are counted). The strict reader is primary: only a
+reply that is a full chain of the twenty ids reorders, anything else keeps the
+fused order and is counted by reason; a repaired reading that completes a
+partial chain is a labelled secondary, so how much the parser decides is
+visible. qwen3.5 runs with reasoning off, gpt-oss with reasoning at its lowest
+level. Every request is temperature zero, seed zero, one at a time through
+Ollama with a context long enough for twenty BEIR passages, and every reply is
+cached in `bench/llm_rerank/` with its token counts and timing, so every row
+re-scores on a CPU with no model.
+
+**The bar, declared before any LLM call.** `app/eval/llm_rerank_spec.py` and
+`app/eval/llm_rerank_bar.py` hold it. Each cell is an arm minus a reference (P0,
+X1 or X2) on one dataset (fixture v1's held-out half, SciFact test, FiQA test),
+a paired bootstrap interval of nDCG@10 whose word (above zero, covers zero,
+below zero) is stored with it. An arm is better than a reference when it is
+above zero on both BEIR sets and not below zero on the fixture; worse is the
+mirror; opposite clear results are named (split on BEIR, fixture opposite,
+mixed) and are never read as a tie, and only "not separated" is a tie. The
+answer to the question reads the outcome against X2 first and against X1 second.
+P0, X1 and X2 were re-measured on the generation GPU type before any LLM call
+and compared with M43's committed per-query scores and ranking hashes
+(`bench/llm_rerank/reproduction.json`); a reference that did not reproduce
+would have withheld its cells.
+
+**What X1 and X2 are, and what is not in the bar.** X2 is itself a small LLM
+fine-tuned for reranking, so "better than X2" is better than a small fine-tuned
+LLM reranker. A larger fine-tuned LLM reranker, Qwen3-Reranker-8B, was measured
+by M41 in bf16 on an A40 with no per-query sidecar, so it cannot be paired and
+is printed beside the answer only.
+
+**What this does not show.** The list is the results files' `does_not_show`:
+ranking quality only; one temperature-zero output per prompt on one GPU type;
+one untuned prompt per method; prompted, zero-shot models only (a lower bound
+for prompt-engineered or fine-tuned LLM rerankers); depth twenty in one window
+and P0's input order only; quantised models served one request at a time, with
+cost in tokens and GPU-seconds rather than money; pretraining exposure to BEIR
+not excluded; a small, synthetic fixture near its ceiling; bge-small hybrid as
+the only first stage; no multiplicity correction in the decision.
+
 ## The API serves the benchmarked pipeline
 
 `POST /api/retrieve/` is the same hybrid pipeline over Postgres + pgvector:
