@@ -2085,7 +2085,7 @@ Secondary comparisons, reported and never a decision (Δ nDCG@10 [95% CI], word)
 | `hybrid+decompose[gemma4-26b]@bge-small` minus `dense@bge-small` | no-rerank-minus-dense | — | +0.0041 [-0.0210, +0.0295] covers zero | -0.0258 [-0.0468, -0.0051] below zero |
 | `hybrid+corrective[gemma4-26b]@bge-small` minus `dense@bge-small` | no-rerank-minus-dense | — | -0.2541 [-0.3089, -0.1969] below zero | +0.0046 [-0.0160, +0.0260] covers zero |
 
-**qwen3.5:122b, the stretch** (a scale comparison only: verdict words, no decision, no evidence row; its own files and caches). Against the parent, and against qwen3.5:27b at the same arm, recomputed in the same run:
+**qwen3.5:122b, the stretch** (a scale comparison only: verdict words, no decision, no evidence row; its own files and caches). Against the parent, and against qwen3.5:27b at the same arm, recomputed in the same run (where each model's outputs were generated is under the table):
 
 | row | fixture v1, held-out: vs parent | vs qwen3.5:27b | BEIR SciFact: vs parent | vs qwen3.5:27b | BEIR FiQA: vs parent | vs qwen3.5:27b |
 |---|---:|---:|---:|---:|---:|---:|
@@ -2100,11 +2100,34 @@ Secondary comparisons, reported and never a decision (Δ nDCG@10 [95% CI], word)
 | `hybrid+corrective[qwen3.5-122b]@bge-small` | +0.0395 [-0.0012, +0.0797] covers zero | +0.0340 [-0.0013, +0.0799] covers zero | -0.2084 [-0.2555, -0.1578] below zero | +0.0022 [-0.0323, +0.0345] covers zero | +0.0316 [+0.0196, +0.0435] above zero | +0.0106 [+0.0002, +0.0206] above zero |
 | `hybrid+bge-rerank+corrective[qwen3.5-122b]@bge-small/fp32-512/top20` | +0.0161 [-0.0055, +0.0454] covers zero | +0.0565 [+0.0154, +0.1094] above zero | -0.2177 [-0.2663, -0.1697] below zero | +0.0005 [-0.0326, +0.0321] covers zero | +0.0043 [-0.0072, +0.0144] covers zero | +0.0143 [+0.0046, +0.0246] above zero |
 
+Generation hardware, from the cache manifests (`bench/llm_query/manifest_122b.json`, `bench/llm_query/manifest.json`): qwen3.5:122b on NVIDIA H100 80GB HBM3 at 16 CPUs and 16 threads; qwen3.5:27b on Quadro RTX 8000 at 4 CPUs and 4 threads. So the column against qwen3.5:27b compares outputs generated on a different GPU type and CPU thread count as well as by a different model size: temperature-0 outputs are not claimed to repeat across hardware, so a difference there is not the model size alone, and the stretch's LLM latency is not comparable with the bar models'.
+
+Stretch cells that exclude zero, with the queries whose nDCG@10 changed and the paired sign-flip permutation p (both stored; the percentile bootstrap can exclude zero from a handful of changed queries):
+
+| dataset | row | against | word | queries changed | permutation p |
+|---|---|---|:---:|---:|---:|
+| fixture v1, held-out | `hybrid+bge-rerank+hyde[qwen3.5-122b]@bge-small/fp32-512/top20` | the parent | below zero | 32 of 68 | 0.0152 |
+| fixture v1, held-out | `hybrid+multiquery[qwen3.5-122b]+bge-rerank@bge-small/fp32-512/top20` | the parent | below zero | 4 of 68 | 0.1231 |
+| fixture v1, held-out | `hybrid+decompose[qwen3.5-122b]@bge-small` | the parent | below zero | 15 of 68 | 0.0046 |
+| fixture v1, held-out | `hybrid+multiquery[qwen3.5-122b]@bge-small` | qwen3.5:27b at the same arm | above zero | 23 of 68 | 0.0421 |
+| fixture v1, held-out | `hybrid+bge-rerank+corrective[qwen3.5-122b]@bge-small/fp32-512/top20` | qwen3.5:27b at the same arm | above zero | 10 of 68 | 0.0117 |
+| BEIR SciFact | `hybrid+decompose[qwen3.5-122b]@bge-small` | the parent | below zero | 87 of 300 | 0.0150 |
+| BEIR SciFact | `hybrid+corrective[qwen3.5-122b]@bge-small` | the parent | below zero | 136 of 300 | 0.0001 |
+| BEIR SciFact | `hybrid+bge-rerank+corrective[qwen3.5-122b]@bge-small/fp32-512/top20` | the parent | below zero | 129 of 300 | 0.0001 |
+| BEIR FiQA | `hybrid+hyde[qwen3.5-122b]@bge-small` | the parent | above zero | 256 of 648 | 0.0092 |
+| BEIR FiQA | `hybrid+bge-rerank+hyde[qwen3.5-122b]@bge-small/fp32-512/top20` | the parent | above zero | 298 of 648 | 0.0094 |
+| BEIR FiQA | `hybrid+decompose[qwen3.5-122b]+bge-rerank-per-sub@bge-small/fp32-512/top20` | the parent | below zero | 333 of 648 | 0.0001 |
+| BEIR FiQA | `hybrid+corrective[qwen3.5-122b]@bge-small` | the parent | above zero | 232 of 648 | 0.0001 |
+| BEIR FiQA | `hybrid+corrective[qwen3.5-122b]@bge-small` | qwen3.5:27b at the same arm | above zero | 103 of 648 | 0.0505 |
+| BEIR FiQA | `hybrid+bge-rerank+corrective[qwen3.5-122b]@bge-small/fp32-512/top20` | qwen3.5:27b at the same arm | above zero | 89 of 648 | 0.0063 |
+
+Against dense retrieval alone: the stretch has no paired interval against `dense@bge-small` (the scoring computes that secondary for the bar models only), so a no-reranker stretch arm above zero against P0 is not shown to beat dense retrieval alone. The stored mean nDCG@10 of each such arm beside it, means only and no interval: BEIR FiQA: `hybrid+hyde[qwen3.5-122b]@bge-small` 0.3764, below `dense@bge-small` 0.3848; `hybrid+corrective[qwen3.5-122b]@bge-small` 0.3961, above `dense@bge-small` 0.3848 (`hybrid@bge-small` 0.3645).
+
 Stretch LLM fallbacks (what the arm did instead): fixture v1, all questions `hybrid+decompose[qwen3.5-122b]@bge-small`: parent behaviour on 48 of 136 queries (the decomposition reply repeated the query); fixture v1, all questions `hybrid+decompose[qwen3.5-122b]+bge-rerank@bge-small/fp32-512/top20`: parent behaviour on 48 of 136 queries (the decomposition reply repeated the query); fixture v1, all questions `hybrid+decompose[qwen3.5-122b]+bge-rerank-per-sub@bge-small/fp32-512/top20`: parent behaviour on 48 of 136 queries (the decomposition reply repeated the query); fixture v1, all questions `hybrid+corrective[qwen3.5-122b]@bge-small`: no rewrite on 1 of 8 queries with no yes (the rewrite equals the query); BEIR FiQA `hybrid+decompose[qwen3.5-122b]@bge-small`: parent behaviour on 3 of 648 queries (the decomposition reply repeated the query); BEIR FiQA `hybrid+decompose[qwen3.5-122b]+bge-rerank@bge-small/fp32-512/top20`: parent behaviour on 3 of 648 queries (the decomposition reply repeated the query); BEIR FiQA `hybrid+decompose[qwen3.5-122b]+bge-rerank-per-sub@bge-small/fp32-512/top20`: parent behaviour on 3 of 648 queries (the decomposition reply repeated the query).
 
 Recomputed in the stretch runs as references: `dense@bge-small`, `hybrid+bge-rerank+corrective[qwen3.5-27b]@bge-small/fp32-512/top20`, `hybrid+bge-rerank+hyde[qwen3.5-27b]@bge-small/fp32-512/top20`, `hybrid+bge-rerank@bge-small/fp32-512/top20`, `hybrid+corrective[qwen3.5-27b]@bge-small`, `hybrid+decompose[qwen3.5-27b]+bge-rerank-per-sub@bge-small/fp32-512/top20`, `hybrid+decompose[qwen3.5-27b]+bge-rerank@bge-small/fp32-512/top20`, `hybrid+decompose[qwen3.5-27b]@bge-small`, `hybrid+hyde[qwen3.5-27b]+bge-rerank@bge-small/fp32-512/top20`, `hybrid+hyde[qwen3.5-27b]@bge-small`, `hybrid+multiquery[qwen3.5-27b]+bge-rerank@bge-small/fp32-512/top20`, `hybrid+multiquery[qwen3.5-27b]@bge-small`, `hybrid@bge-small`.
 
-Stretch results: [bench/results/llm_query_arms_122b.json](bench/results/llm_query_arms_122b.json) · [bench/results/beir_scifact_llm_query_arms_122b.json](bench/results/beir_scifact_llm_query_arms_122b.json) · [bench/results/beir_fiqa_llm_query_arms_122b.json](bench/results/beir_fiqa_llm_query_arms_122b.json) (each with its per-query sidecar; scored with no LLM from `bench/llm_query/*.qwen3.5-122b.jsonl.gz`, manifest `bench/llm_query/manifest_122b.json`).
+Stretch results: [bench/results/llm_query_arms_122b.json](bench/results/llm_query_arms_122b.json) · [bench/results/beir_scifact_llm_query_arms_122b.json](bench/results/beir_scifact_llm_query_arms_122b.json) · [bench/results/beir_fiqa_llm_query_arms_122b.json](bench/results/beir_fiqa_llm_query_arms_122b.json) (each with its per-query sidecar; scored with no LLM from `bench/llm_query/*.qwen3.5-122b.jsonl.gz`, manifest `bench/llm_query/manifest_122b.json`; fixture v1, held-out: `make bench-llm-query-arms MODEL=qwen3.5-122b`, cuda (Quadro RTX 8000), torch 2.5.1+cu121, sentence-transformers 6.1.0, results sha cd787cb; BEIR SciFact: `make bench-beir-llm-query-arms MODEL=qwen3.5-122b`, cuda (Quadro RTX 8000), torch 2.5.1+cu121, sentence-transformers 6.1.0, results sha cd787cb; BEIR FiQA: `make bench-beir-fiqa-llm-query-arms MODEL=qwen3.5-122b`, cuda (Quadro RTX 8000), torch 2.5.1+cu121, sentence-transformers 6.1.0, results sha cd787cb).
 
 The qwen3.5:122b outputs were not audited (`make llm-query-audit` read qwen3.5:27b and gemma4:26b): its memorisation shares and its kept lines that the parser altered are not counted.
 

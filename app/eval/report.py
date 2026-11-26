@@ -84,6 +84,7 @@ LLM_QUERY_FILE = "bench/results/llm_query_arms.json"
 BEIR_LLM_QUERY_FILE = "bench/results/beir_scifact_llm_query_arms.json"
 BEIR_FIQA_LLM_QUERY_FILE = "bench/results/beir_fiqa_llm_query_arms.json"
 LLM_QUERY_AUDIT_FILE = "bench/results/llm_query_audit.json"
+LLM_QUERY_AUDIT_122B_FILE = "bench/results/llm_query_audit_122b.json"  # the qwen3.5:122b stretch audited alone (make llm-query-audit MODEL=qwen3.5-122b)
 LLM_QUERY_DATASETS = (("fixture", "fixture v1, held-out"), ("scifact", "BEIR SciFact"), ("fiqa", "BEIR FiQA"))
 # the cost and LLM-fallback blocks are computed over every query of a dataset (parents.json.gz), the fixture's 136 too
 LLM_QUERY_COST_LABELS = {"fixture": "fixture v1, all questions", "scifact": "BEIR SciFact", "fiqa": "BEIR FiQA"}
@@ -3971,10 +3972,10 @@ def _llm_rows(blobs: dict, dataset: str) -> dict:
     return {r["config"]: r for r in (blobs.get(dataset) or {}).get("rows") or []}
 
 
-def _llm_query_audited(root: Path) -> list[str]:
-    """The model tags whose outputs the committed audit read (its `models`, else the models of its parser-digit block);
-    empty when no audit file is committed."""
-    path = root / LLM_QUERY_AUDIT_FILE
+def _llm_query_audited(root: Path, rel: str = LLM_QUERY_AUDIT_FILE) -> list[str]:
+    """The model tags whose outputs a committed audit file read (its `models`, else the models of its parser-digit block);
+    empty when the file is not committed."""
+    path = root / rel
     if not path.exists():
         return []
     blob = json.loads(path.read_text())
@@ -3983,14 +3984,14 @@ def _llm_query_audited(root: Path) -> list[str]:
     return list(dict.fromkeys(t for by_model in ((blob.get("parser_digits") or {}).get("datasets") or {}).values() for t in by_model))
 
 
-def _llm_query_parser_digits(root: Path, spec) -> str:
+def _llm_query_parser_digits(root: Path, spec, rel: str = LLM_QUERY_AUDIT_FILE, command: str = "make llm-query-audit") -> str:
     """The audit's (e) count, when the audit file has it: kept LLM lines whose leading digits the declared (frozen)
     parser stripped. Not a fallback: the arm used the line, altered. "None elsewhere" covers the models audited only."""
-    path = root / LLM_QUERY_AUDIT_FILE
+    path = root / rel
     digits = json.loads(path.read_text()).get("parser_digits") if path.exists() else None
     if not digits:
         return ""
-    audited = _and([spec.MODELS[t]["name"] for t in _llm_query_audited(root)])
+    audited = _and([spec.MODELS[t]["name"] for t in _llm_query_audited(root, rel)])
     kinds = {"multiquery": "multi-query alternatives", "decompose": "decomposition sub-questions"}
     hits = [f"{LLM_QUERY_COST_LABELS[d]} {spec.MODELS[t]['name']} {kinds[k]}: {x['kept_lines_losing_digits']} of {x['kept_lines']} kept "
             f"lines, in {x['queries']} queries"
@@ -4001,7 +4002,160 @@ def _llm_query_parser_digits(root: Path, spec) -> str:
             "belong to the text (\"401k plan\" became \"k plan\") from " + f"{total['kept_lines_losing_digits']} kept LLM lines in "
             f"{total['model_query_pairs']} (model, query) pairs" + (": " + "; ".join(hits) + f"; none in any other dataset, model or kind of the models audited ({audited})" if hits else "")
             + ". The parser is frozen at D1, so the scored rows used these lines as altered; a corrected parser would be a second "
-            f"attempt and was not run, so their effect is not measured (`make llm-query-audit`, {LLM_QUERY_AUDIT_FILE} `parser_digits`).")
+            f"attempt and was not run, so their effect is not measured (`{command}`, {rel} `parser_digits`).")
+
+
+_AUDIT_KINDS = {"hyde": "HyDE", "multiquery": "multi-query", "decompose": "decomposition", "rewrite": "rewrite"}
+
+
+def _p4(x) -> str:
+    return "—" if x is None else f"{x:.4f}"
+
+
+def _llm_query_stretch_audit(root: Path, spec) -> str:
+    """The qwen3.5:122b stretch's own audit file (`make llm-query-audit MODEL=qwen3.5-122b`), when it is committed: the
+    bar audit's descriptive counts for the stretch's outputs (verbatim runs with relevant BEIR documents and (c)'s biased
+    subgroup delta, gold answers and paths in the fixture outputs, the grader against qrels, the parser's digit strip),
+    then its (e) sentence when the strip altered a kept line. '' with no file."""
+    path = root / LLM_QUERY_AUDIT_122B_FILE
+    if not path.exists():
+        return ""
+    blob = json.loads(path.read_text())
+    tag, labels = spec.STRETCH_MODEL, dict(LLM_QUERY_DATASETS)
+    command = f"make llm-query-audit MODEL={tag}"
+    parts = []
+    verbatim = [(d, (b.get("models") or {}).get(tag), b.get("span")) for d, b in (blob.get("beir_verbatim") or {}).items()]
+    verbatim = [(d, m, span) for d, m, span in verbatim if m]
+    if verbatim:
+        parts.append(f"HyDE passages that share a run of {verbatim[0][2]} or more words verbatim with a relevant document: " + "; ".join(
+            f"{labels[d]} {m['relevant']['hits']} of {m['relevant']['n']} (longest run {m['relevant']['max_run']} words; with P0's top "
+            f"non-relevant document {m['p0_top_nonrelevant']['hits']}, longest {m['p0_top_nonrelevant']['max_run']})" for d, m, _ in verbatim))
+        sub = [(d, m["hyde_delta_vs_P0"]) for d, m, _ in verbatim if m.get("hyde_delta_vs_P0")]
+        if sub:
+            parts.append("the HyDE no-reranker delta against P0 (mean nDCG@10) on the queries with no such run, a subgroup chosen by reading "
+                         "the qrels, so biased and descriptive only: " + "; ".join(
+                             f"{labels[d]} {x['without_a_run']['mean']:+.4f} on {x['without_a_run']['n']} of {x['all']['n']} queries "
+                             f"(all: {x['all']['mean']:+.4f})" for d, x in sub))
+    fixture = blob.get("fixture") or {}
+    answers = ((fixture.get("answers") or {}).get("models") or {}).get(tag)
+    if answers:
+        q = fixture["answers"]["question_text"]
+        parts.append("fixture outputs that hold the gold answer of a simple factual question: " + ", ".join(
+            f"{_AUDIT_KINDS.get(k, k)} {v['hits']} of {v['n']}" for k, v in answers.items()) + f" (the question text itself: {q['hits']} of {q['n']})")
+    paths = ((fixture.get("paths") or {}).get("models") or {}).get(tag)
+    if paths:
+        parts.append("fixture outputs that name a gold file the question does not: " + ", ".join(
+            f"{_AUDIT_KINDS.get(k, k)} {v['gold']['hits']} of {v['gold']['n']} (control {v['control']['hits']} of {v['control']['n']})"
+            for k, v in paths.items()))
+    grader = [(d, ((blob.get("grader_vs_qrels") or {}).get(d) or {}).get(tag)) for d, _ in LLM_QUERY_DATASETS]
+    grader = [(d, g) for d, g in grader if g]
+    if grader:
+        parts.append('the grader\'s "yes" against the relevant units, precision / recall (unjudged is not irrelevant on SciFact): ' + "; ".join(
+            f"{LLM_QUERY_COST_LABELS[d]} {_p4(g['precision_of_yes'])} / {_p4(g['recall_of_yes'])}" for d, g in grader))
+    digits = (blob.get("parser_digits") or {}).get("total") or {}
+    if blob.get("parser_digits") and not digits.get("kept_lines_losing_digits"):
+        parts.append("kept lines that the parser altered: none of its kept multi-query or decomposition lines lost a digit to the "
+                     "numbering-and-bullet strip")
+    text = (f"The {spec.MODELS[tag]['name']} outputs, audited on their own (`{command}`, {LLM_QUERY_AUDIT_122B_FILE}; descriptive, as for "
+            "the bar models): " + "; ".join(parts) + ".")
+    if digits.get("kept_lines_losing_digits"):
+        text += "\n\n" + _llm_query_parser_digits(root, spec, LLM_QUERY_AUDIT_122B_FILE, command)
+    return text
+
+
+def _llm_query_generation_setups(manifest: dict) -> dict[str, list[tuple]]:
+    """Per model tag, the distinct (GPU, CPUs, threads) its cache shards were generated with, from a merge manifest
+    (each shard's server records; CPUs and threads None where a shard has none)."""
+    out: dict[str, list[tuple]] = {}
+    for key, f in (manifest.get("files") or {}).items():
+        tag = key.split(".", 1)[1]  # "<dataset>.<model tag>"
+        for shard in f.get("shards") or []:
+            for server in shard.get("server") or [{"gpu": g} for g in shard.get("gpu") or []]:
+                setup = (server.get("gpu"), server.get("cpus"), server.get("threads"))
+                if setup not in out.setdefault(tag, []):
+                    out[tag].append(setup)
+    return out
+
+
+def _setup_text(setup: tuple) -> str:
+    gpu, cpus, threads = setup
+    return (gpu or "an unrecorded GPU") + (f" at {cpus} CPUs and {threads} threads" if cpus is not None else " (CPUs and threads not recorded)")
+
+
+def _llm_query_stretch_hardware(root: Path, spec) -> str:
+    """Where the stretch's outputs and qwen3.5:27b's were generated, from the two cache manifests, and what a difference
+    means for the column against qwen3.5:27b: temperature-0 outputs are not claimed to repeat across hardware (the cache is
+    the record), so a difference there is not the model size alone, and latency compares only within one GPU type. The
+    results files' does_not_show list is the bar's (frozen part (a)), so this is said here. '' without both manifests."""
+    def setups(name: str) -> dict:
+        path = root / "bench" / "llm_query" / name
+        return _llm_query_generation_setups(json.loads(path.read_text())) if path.exists() else {}
+
+    mine, main = setups("manifest_122b.json").get(spec.STRETCH_MODEL), setups("manifest.json").get(spec.MAIN_MODEL)
+    if not mine or not main:
+        return ""
+    name = {t: spec.MODELS[t]["name"] for t in (spec.STRETCH_MODEL, spec.MAIN_MODEL)}
+    text = (f"Generation hardware, from the cache manifests (`bench/llm_query/manifest_122b.json`, `bench/llm_query/manifest.json`): "
+            f"{name[spec.STRETCH_MODEL]} on {_and([_setup_text(x) for x in mine])}; {name[spec.MAIN_MODEL]} on {_and([_setup_text(x) for x in main])}")
+    differs = [w for w, on in (("GPU type", {x[0] for x in mine} != {x[0] for x in main}),
+                               ("CPU thread count", {x[1:] for x in mine} != {x[1:] for x in main})) if on]
+    if not differs:
+        return text + ": the same GPU type and CPU threads."
+    return (text + f". So the column against {name[spec.MAIN_MODEL]} compares outputs generated on a different {' and '.join(differs)} as well as by a "
+            "different model size: temperature-0 outputs are not claimed to repeat across hardware, so a difference there is not the model "
+            f"size alone, and the stretch's LLM latency is not comparable with the bar models'.")
+
+
+def _llm_query_stretch_dense(stretch: dict, spec) -> str:
+    """BEIR: each no-reranker stretch arm whose stored word against P0 is "above zero", with its stored mean nDCG@10 beside
+    dense@bge-small's and P0's. The frozen scoring computes no stretch interval against dense@bge-small (that secondary is
+    the bar models'), so these are means only; on FiQA P0 is below dense@bge-small. '' when no such arm."""
+    from app.eval import llm_query_bar as bar
+
+    parts = []
+    for d, label in LLM_QUERY_DATASETS:
+        if d == "fixture" or d not in stretch:
+            continue
+        scope = stretch[d]["scopes"][bar.BAR_SCOPE[d]]
+        means = {r["config"]: r["ci"]["ndcg@10"]["mean"] for r in scope["rows"]}
+        if spec.DENSE not in means:
+            continue
+        wins = [r["config"] for r in stretch[d]["rows"] if r.get("kind") == "stretch" and r.get("placement") == "none"
+                and bar.stored_word(bar.find_block(scope, r["config"], r["parent"])) == "above zero"]
+        dense = means[spec.DENSE]
+        if wins:
+            parts.append(f"{label}: " + "; ".join(
+                f"`{c}` {means[c]:.4f}, {'above' if means[c] > dense else 'below' if means[c] < dense else 'equal to'} `{spec.DENSE}` {dense:.4f}"
+                for c in wins) + (f" (`{spec.P0}` {means[spec.P0]:.4f})" if spec.P0 in means else ""))
+    if not parts:
+        return ""
+    return ("Against dense retrieval alone: the stretch has no paired interval against `dense@bge-small` (the scoring computes that "
+            "secondary for the bar models only), so a no-reranker stretch arm above zero against P0 is not shown to beat dense retrieval "
+            "alone. The stored mean nDCG@10 of each such arm beside it, means only and no interval: " + "; ".join(parts) + ".")
+
+
+def _llm_query_stretch_changed(stretch: dict, spec) -> str:
+    """Every stretch cell whose stored word is not "covers zero", with the queries whose nDCG@10 differs between its two
+    rows and its paired sign-flip permutation p, both stored: the percentile bootstrap can exclude zero from a handful of
+    changed queries. '' when every cell covers zero."""
+    from app.eval import llm_query_bar as bar
+
+    lines = []
+    for d, label in LLM_QUERY_DATASETS:
+        if d not in stretch:
+            continue
+        scope = stretch[d]["scopes"][bar.BAR_SCOPE[d]]
+        for c in scope["comparisons"]:
+            if c.get("kind") != "stretch" or c.get("verdict") == "covers zero":
+                continue
+            against = f"{spec.MODELS[spec.MAIN_MODEL]['name']} at the same arm" if f"[{spec.MAIN_MODEL}]" in c["other"] else "the parent"
+            lines.append(f"| {label} | `{c['row']}` | {against} | {c['verdict']} | {c.get('n_changed', '—')} of {scope.get('n', '?')} | "
+                         f"{_p4(c.get('permutation_p'))} |")
+    if not lines:
+        return ""
+    return "\n".join(["Stretch cells that exclude zero, with the queries whose nDCG@10 changed and the paired sign-flip permutation p (both "
+                      "stored; the percentile bootstrap can exclude zero from a handful of changed queries):", "",
+                      "| dataset | row | against | word | queries changed | permutation p |", "|---|---|---|:---:|---:|---:|", *lines])
 
 
 def _llm_query_stretch_status(spec, stretch: dict) -> str:
@@ -4119,7 +4273,7 @@ def llm_query_arms_table(root: Path | None) -> str:
         sp = [(d, label) for d, label in LLM_QUERY_DATASETS if d in stretch]
         lines += ["", f"**{spec.MODELS[spec.STRETCH_MODEL]['name']}, the stretch** (a scale comparison only: verdict words, no decision, "
                       "no evidence row; its own files and caches). Against the parent, and against qwen3.5:27b at the same arm, recomputed "
-                      "in the same run:", "",
+                      "in the same run (where each model's outputs were generated is under the table):", "",
                   "| row | " + " | ".join(f"{label}: vs parent | vs qwen3.5:27b" for _, label in sp) + " |", "|---|" + "---:|---:|" * len(sp)]
         for r in next(iter(stretch.values()))["rows"]:
             if r.get("kind") != "stretch":
@@ -4131,6 +4285,8 @@ def llm_query_arms_table(root: Path | None) -> str:
                 vq = bar.find_block(scope, r["config"], spec.arm_name(r["technique"], r["placement"], spec.MAIN_MODEL))
                 cells.append(f"{bar.fmt_block(vp)} {(vp or {}).get('verdict', '')} | {bar.fmt_block(vq)} {(vq or {}).get('verdict', '')}")
             lines.append(f"| `{r['config']}` | " + " | ".join(cells) + " |")
+        for extra in (_llm_query_stretch_hardware(root, spec), _llm_query_stretch_changed(stretch, spec), _llm_query_stretch_dense(stretch, spec)):
+            lines += ["", extra] if extra else []
         sfall = [f"{LLM_QUERY_COST_LABELS[d]} `{r['config']}`: {'; '.join(r['llm_fallbacks'])}"
                  for d, _ in sp for r in stretch[d]["rows"] if r.get("kind") == "stretch" and r.get("llm_fallbacks")]
         lines += ["", "Stretch LLM fallbacks (what the arm did instead): " + ("; ".join(sfall) if sfall else "none") + "."]
@@ -4138,9 +4294,14 @@ def llm_query_arms_table(root: Path | None) -> str:
         lines += ["", "Recomputed in the stretch runs as references: " + ", ".join(f"`{n}`" for n in others) + ".",
                   "", "Stretch results: " + " · ".join(f"[{bar.STRETCH_RESULTS[d]}]({bar.STRETCH_RESULTS[d]})" for d, _ in sp)
                   + f" (each with its per-query sidecar; scored with no LLM from `bench/llm_query/*.{spec.STRETCH_MODEL}.jsonl.gz`, manifest "
-                    "`bench/llm_query/manifest_122b.json`)."]
+                    "`bench/llm_query/manifest_122b.json`; "
+                  + "; ".join(f"{label}: `{LLM_QUERY_COMMANDS[d]} MODEL={spec.STRETCH_MODEL}`, {_device(stretch[d])}, results sha {_sha(stretch[d])}"
+                              for d, label in sp) + ")."]
         audited = _llm_query_audited(root)
-        if audited and spec.STRETCH_MODEL not in audited:
+        mine = _llm_query_stretch_audit(root, spec)
+        if mine:
+            lines += ["", mine]
+        elif audited and spec.STRETCH_MODEL not in audited:
             lines += ["", f"The {spec.MODELS[spec.STRETCH_MODEL]['name']} outputs were not audited (`make llm-query-audit` read "
                           f"{_and([spec.MODELS[t]['name'] for t in audited])}): its memorisation shares and its kept lines that the parser "
                           "altered are not counted."]

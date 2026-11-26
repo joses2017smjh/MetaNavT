@@ -1048,12 +1048,14 @@ def test_the_stretch_status_says_only_what_the_committed_files_show(fixture_pipe
         path.unlink()
 
 
-def test_a_stretch_run_counts_in_the_milestone_total_and_its_outputs_are_said_to_be_unaudited(fixture_pipeline, tmp_root, capsys):
+def test_a_stretch_run_counts_in_the_milestone_total_and_its_own_audit_file_is_read(fixture_pipeline, tmp_root, capsys):
     """With a qwen3.5:122b results file committed, the milestone total N (README, --bar, evidence rows) and the
     Benjamini-Hochberg family count its intervals too (the brief: "the milestone total N", q-values "across every
     nDCG@10 interval of the milestone"); the README says how many of N are the stretch's and links its files; the
-    parser-digit sentence names the models the audit read, and the stretch's outputs are said to be unaudited. Nothing
-    that decides reads the stretch: the decision sentences and the 20 evidence rows are as before."""
+    parser-digit sentence names the models the audit read. While only the bar models are audited, the stretch's outputs
+    are said to be unaudited; once `make llm-query-audit MODEL=qwen3.5-122b` has written its own file
+    (llm_query_audit_122b.json; the bar's audit file is not rewritten), the stretch section prints that file's counts.
+    Nothing that decides reads the stretch: the decision sentences and the 20 evidence rows are as before."""
     import shutil
 
     from app.eval import evidence, per_question, report
@@ -1066,8 +1068,9 @@ def test_a_stretch_run_counts_in_the_milestone_total_and_its_outputs_are_said_to
     main_p = sum(1 for b in bar.load_blobs(tmp_root).values() for sc in b["scopes"].values() for c in sc["comparisons"] if "permutation_p" in c)
     out = tmp_root / bar.STRETCH_RESULTS["fixture"]
     audit_path = tmp_root / "bench" / "results" / "llm_query_audit.json"
+    stretch_audit = tmp_root / "bench" / "results" / "llm_query_audit_122b.json"
     made = [tmp_root / arms.cache_file("fixture", spec.STRETCH_MODEL), tmp_root / "bench" / "llm_query" / "manifest_122b.json", out,
-            per_question.sidecar_path(out), audit_path]
+            per_question.sidecar_path(out), audit_path, stretch_audit]
     assert not any(p.exists() for p in made)
     try:
         s = gen.generate(tmp_root, work, "fixture", spec.STRETCH_MODEL, "1/1", worklist_dir=work / "wl", cache_dir=work / "cache", base_url="x",
@@ -1114,11 +1117,98 @@ def test_a_stretch_run_counts_in_the_milestone_total_and_its_outputs_are_said_to
         assert "2 of 272 kept lines, in 1 queries; none in any other dataset, model or kind of the models audited (qwen3.5:27b and gemma4:26b)." in text
         assert ("The qwen3.5:122b outputs were not audited (`make llm-query-audit` read qwen3.5:27b and gemma4:26b): its memorisation shares "
                 "and its kept lines that the parser altered are not counted.") in text
+        # the stretch's own audit file, as `make llm-query-audit MODEL=qwen3.5-122b` writes it (fixture only here)
+        parents = {"fixture": load_parents(tmp_root)["fixture"]}
+        mine = {"models": [spec.STRETCH_MODEL], "fixture": audit.fixture_audit(tmp_root, [spec.STRETCH_MODEL]), "beir_verbatim": {},
+                "grader_vs_qrels": audit.grader_audit(tmp_root, tmp_root, [spec.STRETCH_MODEL], parents),
+                "parser_digits": audit.parser_digits_audit(tmp_root, [spec.STRETCH_MODEL], parents)}
+        hyde = mine["fixture"]["answers"]["models"][spec.STRETCH_MODEL]["hyde"]
+        stretch_audit.write_text(json.dumps(mine))
+        text = report.llm_query_arms_table(tmp_root)
+        assert "were not audited" not in text
+        assert ("The qwen3.5:122b outputs, audited on their own (`make llm-query-audit MODEL=qwen3.5-122b`, "
+                "bench/results/llm_query_audit_122b.json; descriptive, as for the bar models):") in text
+        assert f"fixture outputs that hold the gold answer of a simple factual question: HyDE {hyde['hits']} of {hyde['n']}" in text
+        assert "kept lines that the parser altered: none of its kept multi-query or decomposition lines lost a digit" in text  # its fake multi-query replies are empty
+        assert "2 of 272 kept lines, in 1 queries; none in any other dataset, model or kind of the models audited (qwen3.5:27b and gemma4:26b)." in text
+        assert text.index("Stretch results:") < text.index("audited on their own") < text.index("Indicative minimum detectable")
+        assert json.loads(audit_path.read_text())["models"] == list(spec.BAR_MODELS)  # the bar's audit file is untouched
     finally:
         for p in made:
             if p.exists():
                 p.unlink()
         shutil.rmtree(work / "cache" / spec.STRETCH_MODEL, ignore_errors=True)
+
+
+def test_the_stretch_audit_reads_the_sidecar_that_holds_the_model_s_hyde_arm(tmp_path):
+    """(c)'s subgroup delta reads the bar sidecar for a bar model and the _122b sidecar for the stretch, so a stretch
+    audit does not silently drop it; `make llm-query-audit MODEL=qwen3.5-122b` writes its own allowlisted file."""
+    from app.eval import llm_query_audit as audit
+
+    (tmp_path / "bench" / "results").mkdir(parents=True)
+    assert audit.hyde_sidecar(tmp_path, "fiqa", spec.arm_name("hyde", "none", spec.STRETCH_MODEL)) is None
+    for suffix, tag in (("", spec.MAIN_MODEL), ("_122b", spec.STRETCH_MODEL)):
+        side = {"ids": ["1"], "scores": {spec.P0: {"ndcg@10": [0.5]}, spec.arm_name("hyde", "none", tag): {"ndcg@10": [0.75]}}}
+        (tmp_path / "bench" / "results" / f"beir_fiqa_llm_query_arms{suffix}.per_query.json").write_text(json.dumps(side))
+    for tag in (spec.MAIN_MODEL, spec.STRETCH_MODEL):
+        arm = spec.arm_name("hyde", "none", tag)
+        assert arm in audit.hyde_sidecar(tmp_path, "fiqa", arm)["scores"]
+    assert audit.hyde_sidecar(tmp_path, "fiqa", spec.arm_name("hyde", "none", spec.REPLICATION_MODEL)) is None
+    assert audit.stretch_out(spec.STRETCH_MODEL) == "bench/results/llm_query_audit_122b.json" and audit.stretch_out(spec.MAIN_MODEL) is None
+    make = (ROOT / "Makefile").read_text()
+    assert "--out bench/results/llm_query_audit$(LLM_QUERY_STRETCH).json" in make
+    assert "!bench/results/llm_query_audit_122b.json" in (ROOT / ".gitignore").read_text().splitlines()
+
+
+def _toy_stretch(dataset: str, rows: dict, cells: list) -> dict:
+    """A toy stretch results blob: rows {config: (kind, placement, parent, mean)}, comparisons [(row, other, word, changed, p)]."""
+    scope = {"n": 10, "rows": [{"config": c, "ci": {"ndcg@10": {"mean": m}}} for c, (_, _, _, m) in rows.items()],
+             "comparisons": [{"row": a, "other": b, "kind": "stretch", "verdict": w, "n_changed": k, "permutation_p": p,
+                              "ndcg@10": {"delta": 0.01, "lo": 0.001, "hi": 0.02, "delta_raw": 0.01, "lo_raw": 0.001, "hi_raw": 0.02}}
+                             for a, b, w, k, p in cells]}
+    return {"dataset": dataset, "scopes": {bar.BAR_SCOPE[dataset]: scope},
+            "rows": [{"config": c, "kind": k, "technique": "hyde", "placement": pl, "parent": par} for c, (k, pl, par, _) in rows.items() if k]}
+
+
+def test_the_stretch_section_names_its_hardware_the_dense_reference_and_its_changed_queries(tmp_path):
+    """The stretch's outputs come from another GPU type and thread count than the bar models' (the manifests say so):
+    the README says it beside the column against qwen3.5:27b. A no-reranker stretch arm above zero against P0 on BEIR
+    has no paired interval against dense@bge-small: its stored mean is printed beside dense@bge-small's. Every stretch
+    cell that excludes zero is listed with its changed queries and permutation p (both stored)."""
+    from app.eval import report
+
+    def manifest(tag, gpu, cpus, threads):
+        shard = {"gpu": [gpu], "server": [{"gpu": gpu, "cpus": cpus, "threads": threads}]}
+        return {"files": {f"fixture.{tag}": {"shards": [shard, shard]}, f"fiqa.{tag}": {"shards": [shard]}}}
+
+    llm = tmp_path / "bench" / "llm_query"
+    llm.mkdir(parents=True)
+    assert report._llm_query_stretch_hardware(tmp_path, spec) == ""
+    (llm / "manifest.json").write_text(json.dumps(manifest(spec.MAIN_MODEL, "Quadro RTX 8000", 4, 4)))
+    (llm / "manifest_122b.json").write_text(json.dumps(manifest(spec.STRETCH_MODEL, "NVIDIA H100 80GB HBM3", 16, 16)))
+    text = report._llm_query_stretch_hardware(tmp_path, spec)
+    assert ("qwen3.5:122b on NVIDIA H100 80GB HBM3 at 16 CPUs and 16 threads; qwen3.5:27b on Quadro RTX 8000 at 4 CPUs and 4 threads") in text
+    assert "a different GPU type and CPU thread count as well as by a different model size" in text and "not comparable" in text
+    (llm / "manifest_122b.json").write_text(json.dumps(manifest(spec.STRETCH_MODEL, "Quadro RTX 8000", 4, 4)))
+    assert report._llm_query_stretch_hardware(tmp_path, spec).endswith("the same GPU type and CPU threads.")
+
+    win, loss, tie = (spec.arm_name("hyde", "none", spec.STRETCH_MODEL), spec.arm_name("corrective", "none", spec.STRETCH_MODEL),
+                      spec.arm_name("multiquery", "none", spec.STRETCH_MODEL))
+    fiqa = _toy_stretch("fiqa", {spec.P0: (None, None, None, 0.3645), spec.DENSE: (None, None, None, 0.3848),
+                                 win: ("stretch", "none", spec.P0, 0.3764), tie: ("stretch", "none", spec.P0, 0.37)},
+                        [(win, spec.P0, "above zero", 7, 0.0092), (tie, spec.P0, "covers zero", 3, 0.5)])
+    scifact = _toy_stretch("scifact", {spec.P0: (None, None, None, 0.66), spec.DENSE: (None, None, None, 0.64),
+                                       loss: ("stretch", "none", spec.P0, 0.45)}, [(loss, spec.P0, "below zero", 9, 0.0001)])
+    dense = report._llm_query_stretch_dense({"fiqa": fiqa, "scifact": scifact}, spec)
+    assert "no paired interval against `dense@bge-small`" in dense
+    assert f"BEIR FiQA: `{win}` 0.3764, below `dense@bge-small` 0.3848 (`hybrid@bge-small` 0.3645)" in dense
+    assert "SciFact" not in dense and tie not in dense  # only no-reranker arms above zero against P0
+    assert report._llm_query_stretch_dense({"scifact": scifact}, spec) == ""
+    changed = report._llm_query_stretch_changed({"fiqa": fiqa, "scifact": scifact}, spec)
+    assert "| BEIR SciFact | `" + loss + "` | the parent | below zero | 9 of 10 | 0.0001 |" in changed
+    assert "| BEIR FiQA | `" + win + "` | the parent | above zero | 7 of 10 | 0.0092 |" in changed
+    assert tie not in changed  # a cell that covers zero is not listed
+    assert changed.index("BEIR SciFact") < changed.index("BEIR FiQA")  # dataset order
 
 
 def test_the_parser_digit_count_reaches_the_readme_block_and_the_evidence_rows(fixture_pipeline, tmp_root):
