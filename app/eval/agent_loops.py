@@ -1697,6 +1697,8 @@ def arm_metrics(eps: Sequence[dict], gold: Sequence[GoldQuestion], trials: Seque
         "node_context_filled": sum(node_capped_calls(e, e.get("context"))[1] for e in sampled),
         "truncated_calls": sum(1 for e in sampled if e["scored"]["failed"] == "truncated_call"),
         "truncation_readings_differ": sum(1 for e in sampled if e.get("truncation_readings_differ")),
+        "truncation_kinds": dict(sorted(Counter(f"{'answer' if c['role'] == 'answer' else 'node'}:{k}" for e in sampled for c in e["calls"]
+                                                for k in [call_truncation(c, e.get("context"))] if k).items())),
         "infrastructure_reruns": sum(1 for e in sampled if e["attempt"] > 1),
     }
     return out
@@ -1857,7 +1859,10 @@ def compute(root: Path, judge_files: Sequence[Path], run_log: dict) -> dict[str,
                        "note": ("episodes_differ_by_arm counts, over the sampled trials, the episodes that fail under the 53cb7ff "
                                 "reading and not under the bar's: an episode whose only truncation is a grader, rewriter or "
                                 "expander call whose generation filled the context. Every verdict carries "
-                                "truncation_sensitivity, recomputed under the 53cb7ff reading where that count is non-zero")},
+                                "truncation_sensitivity, recomputed under the 53cb7ff reading where that count is non-zero. "
+                                "A call the server log flagged whose own counts show neither a cut nor a filled context "
+                                "(log_only) fails under both readings; per_arm.<config>.loop.truncation_kinds counts every kind, "
+                                "by role")},
         "m42_comparison": m42_comparison(labelled, root),
         "episodes": {"rows": len(rows_all), "last_attempts": len(rows),
                      "by_stage_model": dict(Counter(f"{r['stage']}|{r['model']}" for r in rows))},
@@ -2125,8 +2130,8 @@ def models_sentence(root: Path, branch: set[str] | frozenset[str], models: Seque
     """The does_not_show item on models and settings, generated from how each model ran (the stored calls)."""
     ran = [m for m in (models or MODEL_ORDER)]
     off = [m for m in ran if m not in branch]
-    s = ("other models or settings: open models at Q4_K_M through Ollama, one sampling setting each; "
-         + (", ".join(off) + " with reasoning off" if off else "no model with reasoning off"))
+    s = ("other models or settings: open models at Q4_K_M through Ollama, one sampling setting each"
+         + ("; " + ", ".join(off) + " with reasoning off" if off else ""))
     if branch:
         t = think_rule_reading(root) or {}
         crit = t.get("criteria") or {}

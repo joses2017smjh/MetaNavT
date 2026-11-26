@@ -401,6 +401,7 @@ def test_a_node_call_that_filled_the_context_is_scored_by_the_bar_and_reported_u
     assert sum(out["truncation"]["episodes_differ_by_arm"].values()) == 1
     block = out["per_arm"]["retrieval-loop+llm@gemma4:26b-think"]["loop"]
     assert block["truncated_calls"] == 0 and block["node_context_filled"] == 1 and block["truncation_readings_differ"] == 1
+    assert block["truncation_kinds"] == {"node:generation_filled": 1}
     v = {x["id"]: x for x in out["verdicts"]}
     s1 = v["S1.3"]  # retrieval-loop+llm vs single-shot, gemma
     assert s1["config"] == "retrieval-loop+llm@gemma4:26b-think" and s1["truncation_sensitivity"]["episodes_differ"] == 1
@@ -557,3 +558,25 @@ def test_the_p1_block_rebuilds_the_variant_corpora_and_lists_the_population():
         assert b["excluded_constant_answer_templates"] == ["aggregation.ablations_listed", "multi_hop.fusion_module_in_headline_run"]
         assert len(b["same_text_as_a_fixture_question"]) == 13 and b["same_text_constant_not_run"] == ["q104"], corpus
     assert al.p1_block(ROOT, [{"stage": "P0"}]) == {"status": "no P1 episodes"}
+
+
+def test_assemble_writes_what_compute_recomputes(branch_world, monkeypatch):
+    """assemble() end to end on the branch world (provenance calls stubbed: the temporary root is not a repository):
+    the header records gemma as it ran, does_not_show carries the generated models item, and every computed key equals
+    a fresh compute() after the same scrub and JSON round trip, which is what --check compares."""
+    from app.eval.provenance import scrub
+
+    monkeypatch.setattr(al, "git_state", lambda root: {})
+    monkeypatch.setattr(al, "git_sha", lambda root: "abc1234")
+    monkeypatch.setattr(al, "run_provenance", lambda root=None, started=None: {})
+    monkeypatch.setattr(al, "command_line", lambda: "python -m app.eval.agent_loops --assemble")
+    judge = _fake_judge(branch_world, _sanity_label)
+    blob = al.assemble(branch_world, [judge])
+    run_log = json.loads((branch_world / al.RUN_LOG).read_text())
+    fresh = json.loads(json.dumps(scrub(al.compute(branch_world, [judge], run_log), root=branch_world)))
+    assert all(blob[k] == fresh[k] for k in al.COMPUTED_KEYS)
+    assert blob["models"][al.BRANCH_MODEL]["reasoning_on_branch"] is True and blob["models"][al.BRANCH_MODEL]["node_num_predict"] is None
+    assert blob["reasoning_on"]["models"] == [al.BRANCH_MODEL] and blob["judge_files"] == [judge.name]
+    item = next(x for x in blob["does_not_show"] if x.startswith("other models"))
+    assert "gemma4:26b under the declared reasoning-on branch" in item and "with reasoning off" not in item
+    assert blob["retrieval_models"]["BAAI/bge-small-en-v1.5"] == run_log["retrieval_model_revisions"]["BAAI/bge-small-en-v1.5"]
