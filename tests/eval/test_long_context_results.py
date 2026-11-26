@@ -167,6 +167,9 @@ def test_pack_export_assemble_and_check_end_to_end(tmp_path, monkeypatch):
     assert blob["readme_block"][0].startswith("**qwen3.5:27b, reasoning off.** whole corpus in the prompt against RAG (V0, primary): no difference")
     assert any(x.startswith("**V0**") for x in blob["readme_block"])
     assert blob["warm_cold_flips"][Q] == {"status": "incomplete: not computed"}
+    g = blob["guards"][f"rag@{Q}"]
+    assert g["sf_judged_n"] == 80 and g["sf_judge_agrees_with_em"] == 0 and g["content_only_n"] == 136
+    assert g["single_value_n"] == sum(1 for q in GOLD if q.category != lc.SIMPLE and len(res.gold_values(q.answer)) == 1)
     d = blob["cells"][f"rag@{Q}"]["descriptive"]
     assert d["n"] == 136 and d["cites_a_distractor"] == 0 and d["cites_the_example_tag"] == 0 and d["determinism_n"] == 0
     monkeypatch.setattr(lc, "freeze_problems", lambda r, need, clean=True: [])

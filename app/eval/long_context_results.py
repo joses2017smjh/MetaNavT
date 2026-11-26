@@ -424,6 +424,44 @@ def descriptive(model: str, cell: str, rows: Sequence[dict], sc: dict, keys: Seq
             "answer_chars_median": _med(lengths), "determinism_identical": sum(det), "determinism_n": len(det)}
 
 
+def guards(root: Path, rows: Sequence[dict], table: Sequence[dict], gold: Sequence[GoldQuestion], judge: dict) -> dict[str, Any]:
+    """The bar's guard columns, per cell (not in the bar): bounded exact match on the non-simple single-value golds
+    and its agreement with the judge; the judge's agreement with bounded exact match on Q's judged simple_factual
+    sets; content-only success over all 136 (exact match on simple_factual, the judge's verdict on the uncited sets
+    and the cited ones for the rest) and the lenient-citation count. Descriptive; no word."""
+    meta = json.loads((root / MAPPING_FILE).read_text()) if (root / MAPPING_FILE).exists() else {"mapping": {}}
+    judges = al.load_judges(sorted(root.glob("bench/results/long_context_judge_*.json")), root)
+    by_name = {j["file"]: j for j in judges}
+    refused: Counter = Counter()
+    single = {q.id for q in gold if q.category != lc.SIMPLE and len(gold_values(q.answer)) == 1}
+    out: dict[str, Any] = {}
+    for (model, cell, i), r in scored_rows(rows).items():
+        q = next(g for g in gold if g.id == i)
+        s = check_row(r, table)
+        raw = r["answer"]["raw"]
+        e = out.setdefault(f"{cell}@{model}", Counter())
+        if s["status"] != "scored" or s.get("failed") not in (None, "uncited_answer"):
+            continue
+        em = exact_match_label(strip_citations(raw), q.answer, bounded=True) == "correct"
+        part = "sf" if q.category == lc.SIMPLE else "ns"
+        m = meta["mapping"].get(f"{model}|{cell}|{i}|{part}") or {}
+        verdict = al.judged_verdict(model, (m["verdict"], i), by_name, judge["plan"], refused)[0] if m.get("verdict") else None
+        shown = {(table[k]["path"], table[k]["start"], table[k]["end"]) for k in r["answer"]["shown"]}
+        e["lenient_cited"] += int(lenient_citations(raw, shown))
+        if i in single and verdict is not None:
+            e["single_value_n"] += 1
+            e["single_value_em_correct"] += int(em)
+            e["single_value_em_agrees_with_judge"] += int(em == (verdict == "correct"))
+        if q.category == lc.SIMPLE and verdict is not None:
+            e["sf_judged_n"] += 1
+            e["sf_judge_agrees_with_em"] += int(em == (verdict == "correct"))
+        content = em if q.category == lc.SIMPLE else (verdict == "correct" if verdict is not None else None)
+        if content is not None:
+            e["content_only_n"] += 1
+            e["content_only_correct"] += int(content)
+    return {k: dict(v) for k, v in sorted(out.items())}
+
+
 def warm_cold_flips(rows: Sequence[dict], labels: dict, gold: Sequence[GoldQuestion], model: str) -> dict[str, Any]:
     """full against full-cold: replies that differ in bytes (all 136) and in label (Wilson 95%), per model."""
     sc = scored_rows(rows)
@@ -509,7 +547,8 @@ def assemble(root: Path) -> dict[str, Any]:
             "bar_label_rule": (f"bounded exact match ({LEVEL3_LABEL})" if level3
                                else "simple_factual by bounded exact match; the other 56 by the gated judge's correctness verdict"),
             "warm_cold_flips": {m: warm_cold_flips(rows, labels, gold, m) for m in MODEL_ORDER[:2]},
-            "over_inclusion": {f"{c}@{m}": n for (m, c), n in sorted(over.items())}, "twin_identity": twin_identity(root, rows)}
+            "over_inclusion": {f"{c}@{m}": n for (m, c), n in sorted(over.items())}, "twin_identity": twin_identity(root, rows),
+            "guards": guards(root, rows, table, gold, judge)}
 
 
 def write_results(root: Path, out: Path) -> dict[str, Any]:
@@ -612,7 +651,7 @@ def check(root: Path) -> list[str]:
     probs = lc.freeze_problems(root, "F2", clean=False)
     blob = json.loads((root / lc.RESULTS_FILE).read_text())
     body = assemble(root)
-    for k in ("labels_sha256", "cells", "verdicts", "n_declared", "warm_cold_flips", "over_inclusion", "twin_identity", "bar_population", "bar_label_rule"):
+    for k in ("labels_sha256", "cells", "verdicts", "n_declared", "warm_cold_flips", "over_inclusion", "twin_identity", "bar_population", "bar_label_rule", "guards"):
         if json.loads(json.dumps(body[k], default=str)) != blob[k]:
             probs.append(f"{k} differs from a recomputation")
     if readme_block(body) != blob["readme_block"]:
