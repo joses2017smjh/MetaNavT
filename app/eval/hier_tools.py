@@ -223,10 +223,15 @@ def regenerate_corpora(root: Path, tmp: Path) -> Path:
 def audit(root: Path, corpora_dir: Path | None = None) -> int:
     from app.eval.provenance import git_sha, scrub
 
+    from app.eval.hier_bar import RESULTS
+
+    # the memorisation audit reads exact match, so it covers the variants only once their one scoring run exists (no
+    # variant metric before the one look); the prompt binding reads no gold and covers every merged corpus
+    scored = tuple(d for d in ("fixture", "variants") if (root / RESULTS[d]).exists())
     with tempfile.TemporaryDirectory(prefix="m54-audit-") as tmp:
         cdir = corpora_dir or regenerate_corpora(root, Path(tmp))
         problems = audit_prompts(root, cdir)
-        memo = memorisation(root, cdir)
+        memo = memorisation(root, cdir, datasets=scored)
     blob = {"schema": "hier-summaries-audit-v1", "git_sha": git_sha(root), "timestamp": datetime.now(timezone.utc).isoformat(),
             "prompt_binding": {"rule": "every answer's and summary's prompt rebuilt from bench/hier and the leaves; sha256 and cache key equal",
                                "problems": problems[:50], "n_problems": len(problems), "status": "OK" if not problems else "FAILED"},
