@@ -264,7 +264,8 @@ def test_prereg_holds_the_prompt_texts_and_digests():
 
 def test_prereg_blocks_equal_the_code_constants():
     blocks = _blocks(PREREG.read_text(encoding="utf-8"))
-    assert set(blocks) == {"sampling", "constants", "verdicts", "bootstrap_sim"}
+    f1 = {"sampling", "constants", "verdicts", "bootstrap_sim"}
+    assert set(blocks) in (f1, f1 | {"pilot_decided"})  # F2 appends one block, the pilot-decided values
     for m, row in blocks["sampling"].items():
         assert row["options_trials_1_to_5"] == al.SAMPLED_OPTIONS[m] and row["sources"] == al.SAMPLED_SOURCES[m]
         assert row["params"] == al.MODELS[m]["params"] and row["params_blob"] == al.MODELS[m]["params_blob"]
@@ -291,3 +292,22 @@ def test_the_committed_design_file_recomputes(tmp_path):
     assert committed["findings"] == json.loads(json.dumps(fresh["findings"]))
     assert committed["bootstrap_sim"] == json.loads(json.dumps(fresh["bootstrap_sim"]))
     assert committed["prereg"] == al.PREREG and committed["does_not_show"]
+
+
+def test_the_pilot_decided_values_match_the_pilot_file_the_cache_and_the_code():
+    """F2's appended block names the committed pilot summary and search cache by sha256, and its decisions are the
+    pilot file's (context, think rule, format rule) and the code's (v1 prompts)."""
+    blocks = _blocks(PREREG.read_text(encoding="utf-8"))
+    if "pilot_decided" not in blocks:
+        pytest.skip("F2 is not committed yet")
+    d = blocks["pilot_decided"]
+    pilot_path, cache_path = ROOT / al.PILOT_FILE, ROOT / al.SEARCH_CACHE
+    assert d["pilot_file_sha256"] == hashlib.sha256(pilot_path.read_bytes()).hexdigest()
+    assert d["search_cache_sha256"] == hashlib.sha256(cache_path.read_bytes()).hexdigest()
+    pilot = json.loads(pilot_path.read_text())
+    assert d["context_length"] == pilot["context"]["context_length"] and d["context_length"] in al.CONTEXTS
+    assert d["gemma4_26b_think_rule"]["think_false_kept"] == pilot["gemma_think_rule"]["think_false_kept"]
+    assert d["format_rule"]["triggered_nodes"] == pilot["format_rule"]["triggered_nodes"] == []
+    assert d["prompt_versions_on_the_fixture"] == {"grader": "grader.v1", "rewriter": "rewrite.v1"}
+    if not pilot["gemma_think_rule"]["think_false_kept"]:
+        assert d["reasoning_on_budget"]["drops"] == pilot["gemma_think_rule"]["branch_projection"]["drops"]

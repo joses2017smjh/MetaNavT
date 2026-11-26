@@ -1241,3 +1241,127 @@ This brief and NOTES.md are outside git (the study-guide directory is not a repo
 - **A fully neutral answer prompt.** The committed answer prompt's example citation names a fixture file that several multi-step golds come from. It is the same in every arm, and the replication corpora do not contain that file.
 - **The committed jury rows.** The single-shot rows here show post-staleness chunks. M42's committed answers were generated from pre-staleness chunks (finding 4), so the two are not the same measurement.
 - **A comparison with M44.** M44 used a 1.5B model under strict exact match. Its numbers are not placed beside these.
+
+
+# Pilot-decided values (F2)
+
+Appended at the second freeze commit from the committed pilot summary (dev corpora 201 and 202 only; no LLM call touched fixture v1 before this commit) and the preflight's retrieval-only search cache. Nothing above this section changed. Each value below was decided by the rule the section above declares for it; where the section above left a choice open, the choice is listed under `choices`.
+
+```json agent_loops:pilot_decided
+{
+ "pilot_file": "bench/results/agent_loops_pilot.json",
+ "pilot_file_sha256": "915dd40ca820acb262c49e86547eba153a851c21812c7d572bd7bb57b5b673dc",
+ "search_cache": "bench/results/agent_loops.search_cache.json.gz",
+ "search_cache_sha256": "3b39f69fed7f4c4c6d3d17a7179d0c9e6de7d59ea8a743f696948cc743381017",
+ "gemma4_26b_think_rule": {
+  "thinking_nonempty_calls": 0,
+  "answers_empty_or_uncited": {
+   "count": 26,
+   "n": 240,
+   "rate": 0.1083
+  },
+  "grader": {
+   "calls": 42,
+   "unparsed": 1
+  },
+  "think_false_kept": false,
+  "outcome": "the reasoning-on branch (reduced, labelled budget)"
+ },
+ "gemma4_26b_fixture_configuration": "the reasoning-on branch: configs <arm>@gemma4:26b-think, every row labelled 'reasoning on'; the arms single-shot, single-shot-wide, retrieval-loop+llm and deep-research+llm on the 34 multi-step questions, sampled trials 1 to 5 (no trial 0), no num_predict on any call, `think: true` sent on every call, the sampling options above (the card's one set, for all uses); S1, S2, S3 and S6 for gemma computed, S4 and S5 for gemma 'not run'",
+ "reasoning_on_budget": {
+  "rule": "gemma drops out of P0 if the projected budget exceeds 20 GPU-hours",
+  "projected_gpu_hours": 4.96,
+  "basis": "the dev-only branch probe (its own WORK; the pilot sample's 20 questions, the four branch arms, trial 1, context 16384): mean wall seconds per episode summed over the four arms, x 34 questions x 5 trials",
+  "seconds_per_question_trial": 104.98,
+  "m42_basis_projected_gpu_hours": 12.48,
+  "drops": false
+ },
+ "context_length": 16384,
+ "context_rule_inputs": {
+  "L": 12035,
+  "r_chars_per_token_min": 2.2421,
+  "bound_tokens": 8757.7,
+  "rule": "16384 if L / r x 1.25 + 2048 <= 16384, else 32768"
+ },
+ "chars_per_token_bound_r": 2.2421,
+ "token_method": "server counts: prompt_eval_count did not fall when the same prompt was sent twice",
+ "cache_probe_falls": {
+  "gemma4:26b": false,
+  "qwen3.5:27b": false
+ },
+ "node_num_predict": {
+  "qwen3.5:27b": 256,
+  "qwen3.5:122b": 256,
+  "gemma4:26b": "none (reasoning-on branch)"
+ },
+ "format_rule": {
+  "qwen3.5:27b": {
+   "grader": {
+    "calls": 42,
+    "unparsed": 0,
+    "unparsed_rate": 0.0,
+    "out_of_range": 0
+   },
+   "rewriter": {
+    "calls": 2,
+    "empty": 0,
+    "empty_rate": 0.0
+   }
+  },
+  "triggered_nodes": [],
+  "outcome": "not triggered: v1 runs on the fixture"
+ },
+ "prompt_versions_on_the_fixture": {
+  "grader": "grader.v1",
+  "rewriter": "rewrite.v1"
+ },
+ "job_sizing": {
+  "pilot": {
+   "limit_hours_per_half_job": 2.5,
+   "by_model": {
+    "gemma4:26b": {
+     "projected_hours_per_block_job": 0.5,
+     "shard": "block",
+     "basis": "the branch probe's mean wall seconds per episode, summed over the four branch arms, x 17 questions"
+    },
+    "qwen3.5:27b": {
+     "projected_hours_per_half_job": 0.78,
+     "shard": "half"
+    }
+   },
+   "basis": "the pilot's mean wall seconds per episode on multi-step dev questions, summed over the six arms, x 68 questions"
+  },
+  "P0 qwen3.5:27b": "question halves h0, h1 (68 questions each), one task per (trial, half), trials 1 to 5 then 0",
+  "P0 gemma4:26b": "one task per (sampled trial, block of 17 multi-step questions): shards b0, b1",
+  "P1": "one task per variant corpus (seeds 101 to 104), trials 1 to 5",
+  "array": "one generation array, P0 at the lower task indices (qwen3.5:27b, then gemma4:26b), then P1; %2",
+  "P2": "qwen3.5:122b on dgxh h200, one job per trial group 0,1/2,3/4,5, context as above"
+ },
+ "truncation": {
+  "rule": "truncating input prompt|truncated = [1-9]",
+  "pilot_recount": {
+   "22150784": {
+    "server_log_truncations": 0,
+    "context_filled_calls": 0,
+    "flagged_in_rows": 324,
+    "calls": 324
+   },
+   "22150785": {
+    "server_log_truncations": 0,
+    "context_filled_calls": 0,
+    "flagged_in_rows": 323,
+    "calls": 323
+   }
+  },
+  "detector_fix": "53cb7ff",
+  "note": "the pilot ran at ef7a587, whose detector matched llama-server's `truncated = 0` release line and so flagged every call; it was corrected before this commit (the rule above, plus each call's prompt and output tokens against the context); the recount from the kept server logs finds no truncated pilot call"
+ },
+ "choices": {
+  "reasoning-on request": "F1 does not say whether the branch sends `think: true` or omits the key; it sends `think: true`",
+  "E and N rows for gemma": "F1 names S4 and S5 as not run under the branch and is silent on E.4, E.5 and N.3; they are S1 (and deep-research+llm vs single-shot) recomputed with another label rule from the arms that ran, so they are computed",
+  "branch timings": "the drop rule names 'the pilot's per-call timings', and the pilot ran gemma with think false only; a dev-only branch probe supplied reasoning-on timings (the pilot file's gemma_think_rule.branch_projection); its success and citation rates decide nothing",
+  "export names": "a reasoning-on model's judge files carry its label: P0_gemma4-26b-think_<arm>_t<trial>_ms.jsonl",
+  "branch commit": "ce1cf8e"
+ }
+}
+```
