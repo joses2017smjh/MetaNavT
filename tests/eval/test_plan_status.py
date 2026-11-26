@@ -44,6 +44,13 @@ M46_FILES = {"fixture-held-out": ("bench/results/llm_query_arms.json", "held_out
              "fiqa": ("bench/results/beir_fiqa_llm_query_arms.json", "test")}
 
 
+# M54: the hierarchy rows' bar and no-harm cells, scope-prefixed (row and reference both): `variants-target:` and
+# `fixture-target:` (not `fixture:`, which M49's row 4.2 uses for the held-out half), `variants-other:`, `fixture-other:`,
+# `fixture-sf:`; role A inserts `em:`. The word is the one each file stores (read from the raw bounds).
+HIER_FILES = ("bench/results/hier_summaries.json", "bench/results/hier_summaries_variants.json")
+HIER_PHASE = "3.3"
+
+
 def late_interaction_files(root: Path = ROOT) -> tuple[str, ...]:
     """M49: the deciding attempt's late-interaction files (the three `primary` files hold the plan-flagged claims; the
     `extra` files their sensitivity and stretch entries), with dataset-qualified names (`fixture:`, `scifact:`, `fiqa:`)
@@ -106,6 +113,8 @@ def recorded_verdicts(root: Path = ROOT) -> dict[tuple[str, str], set[str]]:
         out.setdefault((v["config"], v["reference"]), set()).add(v["interval"])
     for v in injection_verdicts(root):
         out.setdefault((v["config"], v["reference"]), set()).add(v["interval"])
+    for v in hier_verdicts(root):
+        out.setdefault((v["config"], v["reference"]), set()).add(v["word"])
     return out
 
 
@@ -140,6 +149,31 @@ def m46_verdicts(root: Path = ROOT) -> list[dict]:
         for c in json.loads(path.read_text())["scopes"][scope]["comparisons"]:
             if c["kind"] == "arm":
                 out.append({"config": f"{prefix}:{c['row']}", "reference": c["other"], "word": c["verdict"]})
+    return out
+
+
+def hier_verdicts(root: Path = ROOT) -> list[dict]:
+    """M54: every comparison of the two hierarchy results files whose kind is bar or no-harm, with scope-prefixed names
+    and its stored word. A secondary, control, gate, seed, reference, sensitivity or E comparison gives no PLAN verdict;
+    a variant cell below the minimum number of corpora, or a withheld fixture cell, is open and gives none either."""
+    from app.eval import hier_bar, hier_spec
+
+    out = []
+    for rel in HIER_FILES:
+        path = root / rel
+        if not path.exists():
+            continue
+        blob = json.loads(path.read_text())
+        for scope, block in (blob.get("scopes") or {}).items():
+            if scope.startswith("variants") and int(blob.get("n_corpora") or 0) < hier_spec.VARIANT_SCORING["min_corpora"]:
+                continue
+            if scope.startswith("fixture") and (blob.get("reproduction") or {}).get("withheld"):
+                continue
+            for c in block.get("comparisons") or []:
+                if c["kind"] in ("bar", "no-harm") and c.get("word") and c["population"] in ("R", "A"):
+                    role = c["population"]
+                    out.append({"config": hier_bar.plan_name(scope, role, c["row"]), "reference": hier_bar.plan_name(scope, role, c["other"]),
+                                "word": c["word"]})
     return out
 
 
@@ -179,6 +213,7 @@ def evaluated_arms(root: Path = ROOT) -> set[tuple[str, str]]:
     pairs |= {(v["config"], v["reference"]) for v in injection_verdicts(root)}
     pairs |= {(v["config"], v["reference"]) for v in m46_verdicts(root)}  # both models' arms, so a loser of either stays
     pairs |= {(v["config"], v["reference"]) for v in late_interaction_verdicts(root) if v["plan"]}  # M49: PLAN_FLAGS, all eighteen
+    pairs |= {(v["config"], v["reference"]) for v in hier_verdicts(root)}  # M54: the bar and no-harm cells, losers and ties included
     return pairs
 
 
@@ -386,3 +421,47 @@ def test_row_4_2_states_the_outcome_the_bar_computes_from_the_committed_files():
         assert clause in status, clause
     for tag in out["not_measured"]:
         assert f"`{tag}` not measured" in status
+
+
+def test_the_hier_reader_returns_bar_and_no_harm_words_only(tmp_path):
+    """M54: a bar and a no-harm comparison give PLAN verdicts with scope-prefixed names; a secondary does not; variant
+    cells below the minimum number of corpora are open and give none."""
+    def comparison(row, other, kind, pop, word):
+        return {"row": row, "other": other, "kind": kind, "population": pop, "metric": "ndcg@10" if pop == "R" else "em", "word": word}
+
+    fixture = {"n_corpora": 1, "scopes": {"fixture": {"comparisons": [comparison("H1", "P0", "bar", "R", "covers zero"),
+                                                                       comparison("H2", "H4", "secondary", "R", "above zero")]},
+                                          "fixture-other": {"comparisons": [comparison("H2", "P0", "no-harm", "R", "below zero")]},
+                                          "fixture-sf": {"comparisons": [comparison("H1", "P0", "bar", "A", "covers zero")]}}}
+    variants = {"n_corpora": 11, "scopes": {"variants": {"comparisons": [comparison("H1", "P0", "bar", "R", "above zero")]}}}
+    for rel, blob in zip(HIER_FILES, (fixture, variants)):
+        (tmp_path / rel).parent.mkdir(parents=True, exist_ok=True)
+        (tmp_path / rel).write_text(json.dumps(blob))
+    got = {(v["config"], v["reference"]): v["word"] for v in hier_verdicts(tmp_path)}
+    assert got == {("fixture-target:hybrid+hier[extractive]@bge-small", "fixture-target:hybrid@bge-small"): "covers zero",
+                   ("fixture-other:hybrid+raptor[qwen3.5-27b]@bge-small", "fixture-other:hybrid@bge-small"): "below zero",
+                   ("fixture-sf:em:hybrid+hier[extractive]@bge-small", "fixture-sf:em:hybrid@bge-small"): "covers zero"}
+    variants["n_corpora"] = 24
+    (tmp_path / HIER_FILES[1]).write_text(json.dumps(variants))
+    assert ("variants-target:hybrid+hier[extractive]@bge-small", "variants-target:hybrid@bge-small") in {
+        (v["config"], v["reference"]) for v in hier_verdicts(tmp_path)}
+
+
+def test_row_3_3_states_the_outcome_the_bar_computes():
+    """M54: once a hierarchy results file exists, PLAN.md row 3.3's cell starts with plan_outcome's word and contains each
+    generated clause of its PLAN form (sensitivity, attempt and structural-tie clauses included); before, the row still
+    says what the code is."""
+    from app.eval import hier_bar
+
+    status = status_rows((ROOT / "PLAN.md").read_text())[HIER_PHASE][1]
+    blobs = hier_bar.load_blobs(ROOT)
+    if not blobs:
+        assert status.startswith("built (extractive), not evaluated"), status[:80]
+        return
+    out = hier_bar.plan_outcome(blobs)
+    assert status.startswith(out["word"]), (status[:80], out["word"])
+    for clause in out["clauses"]:
+        assert clause in status, clause
+    for claim in out["claims"] + out["no_harm_claims"]:
+        assert claim in status, claim
+

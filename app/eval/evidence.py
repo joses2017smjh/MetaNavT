@@ -194,6 +194,7 @@ def claims(root: Path = ROOT) -> list[dict]:
     out += _late_interaction_claims(root)
     out += _adapted_embedder_claims(root)
     out += _llm_query_claims(root)
+    out += _hier_claims(root)
     beir = _load(FILES["beir"], root)
     if beir:
         by = _rows(beir)
@@ -1230,6 +1231,61 @@ def _adapted_embedder_rows(root: Path, table: dict, small: dict) -> list[dict]:
                             "value": value, "ci": ci, "n": meta["n"], "command": commands[d], "source": f"{meta['file']} @ {meta['git_sha']}",
                             "not_shown": "; ".join(parts)})
     return out
+
+
+def _hier_claims(root: Path = ROOT) -> list[dict]:
+    """M54: one row per (bar arm, role) of the declared bar whose chance is decided (passes or fails), at most four, whatever
+    the outcome: what was measured, the four cells with their stored words (ties as "covers zero: not shown at this n"),
+    the Bonferroni-width word of a variant cell when it differs, the E-label / builder-constant words that differ (role A),
+    the attempt clause, "k of 4", "1 of N uncorrected intervals", the n of each scope, cost and GPU, the fallback counts.
+    An open chance gives no row; no secondary, control, gate, seed, reference or E row gives one."""
+    from app.eval import hier_bar as bar
+    from app.eval import hier_spec as spec
+
+    blobs = bar.load_blobs(root)
+    if not blobs:
+        return []
+    out_bar = bar.plan_outcome(blobs)
+    total = sum((b.get("n_intervals") or {}).get("total", 0) for b in blobs.values())
+    rows = []
+    for key, ch in out_bar["bar"]["chances"].items():
+        if ch["state"] == "open":
+            continue
+        arm, role = ch["arm"], ch["role"]
+        cells, ns = [], []
+        for c in ch["cells"]:
+            blob = bar.blob_for(c["scope"], blobs) or {}
+            if c["block"] is None:
+                cells.append(f"{c['scope']} vs `{spec.row_name(c['other'])}`: missing ({c['reason']})")
+                continue
+            b = c["block"]
+            text = f"{c['scope']} vs `{spec.row_name(c['other'])}`: {bar.fmt_block(b)} {bar.display_word(b['word'])}"
+            if c["scope"].startswith("variants") and b.get("word_bonferroni4") and b["word_bonferroni4"] != b["word"]:
+                text += f" (at the Bonferroni width over the four chances: {b['word_bonferroni4']})"
+            if role == "A":
+                for metric, pop in (("e0", "A"), ("e1", "A"), ("e2", "A")) + ((("em", "A+q104"),) if c["scope"] == "variants" else ()):
+                    s = bar.find(blob, c["scope"], c["row"], c["other"], metric, pop)
+                    if s and s.get("word") and s["word"] != b["word"]:
+                        label = spec.SENSITIVITY_LABELS["em_q104" if pop == "A+q104" else metric]
+                        text += f" (under {label}: {s['word']})"
+            cells.append(text)
+            units = (blob.get("resampling_units") or {}).get(c["scope"], {}).get(role) or {}
+            ns.append(f"{c['scope']}: {units.get('template_units')} template units x {units.get('corpora')} corpora, {units.get('cells')} cells")
+        desc_rows = {d: (b.get("descriptive") or {}).get("rows", {}).get(arm) or {} for d, b in blobs.items()}
+        cost = "; ".join(f"{d}: mean prompt {r.get('mean_prompt_tokens')} tokens, LLM p50 {((r.get('llm_ms') or {}).get('p50') or 0) / 1000:.2f} s per answer "
+                         f"on {', '.join(r.get('gpu') or ['?'])}" for d, r in desc_rows.items() if r.get("llm_ms"))
+        fallbacks = "; ".join(f"{d}: answers failed {r.get('failed', 0)}, overflowed {r.get('overflowed', 0)}" for d, r in desc_rows.items() if r)
+        rows.append({
+            "claim": (f"{spec.WHAT_MEASURED_SHORT[arm]} (`{spec.row_name(arm)}`) against plain hybrid@bge-small (no reranker, no router, no staleness), "
+                      f"role {role} ({spec.ROLE_NAMES[role]}{', ' + spec.PROVENANCE_QUALIFIER if role == 'R' else ''}): M54's declared bar"),
+            "value": "passes the bar" if ch["state"] == "passes" else "does not pass",
+            "ci": "; ".join(cells), "n": "; ".join(ns),
+            "command": ", ".join(c for d, c in (("fixture", "make bench-hier"), ("variants", "make bench-hier-variants")) if d in blobs),
+            "source": "; ".join(f"{bar.RESULTS[d]} @ {b.get('git_sha')}" for d, b in blobs.items()),
+            "not_shown": (f"{out_bar['k']} of {spec.BAR_CHANCES} declared (arm, role) chances pass; 1 of {total} uncorrected intervals in the M54 files; "
+                          f"cost: {cost or '—'}; fallbacks: {fallbacks or '—'}; a tie is not evidence of no effect; the corpora are synthetic and "
+                          "share the fixture's templates; RAPTOR's long-document setting is not tested (the whole corpus fits one reader prompt)")})
+    return rows
 
 
 def _llm_query_claims(root: Path = ROOT) -> list[dict]:

@@ -306,7 +306,7 @@ def probe_report(work: Path) -> dict[str, Any]:
             "summary_chars": {"p50": float(np.percentile([len(s.get("body") or "") for s in sums], 50)) if sums else None,
                               "max": max((len(s.get("body") or "") for s in sums), default=None)},
             "k1_context_chars_vs_cap": {"chars": meta.get("k1_context_chars"), "cap": spec.RAPTOR["cap_chars"]},
-            "gpu": meta.get("gpu"), "load": meta.get("load_check")}
+            "gpu": meta.get("gpu"), "jobs": meta.get("jobs")}
         # the presence pair: digit-token coverage and truncation, omitted option vs 0
         pairs = meta.get("presence_pair") or []
         trees = blob["trees"]
@@ -354,6 +354,14 @@ def probe_report(work: Path) -> dict[str, Any]:
         sc = rec.get("system_check") or {}
         if sc.get("dropped"):
             stops.append(f"{corpus}: the system string was dropped (equal prompt_eval_count)")
+    loads = []
+    for f in sorted((Path(work) / "jobs").glob("*.load.json")):
+        m = json.loads(f.read_text())
+        if m.get("dataset") == "dev":
+            loads.append(m)
+            if m.get("load_check") != "passed":
+                stops.append(f"job {m.get('job')}: the load check failed")
+    out["load_checks"] = loads
     out["stops"] = stops
     return out
 

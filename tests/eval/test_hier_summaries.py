@@ -731,3 +731,20 @@ def test_reproduction_on_a_fake_llm_is_deterministic(tmp_path):
     b2 = json.loads((w2 / "out" / "variants" / "9001.json").read_text())
     assert b1["rankings"] == b2["rankings"] and b1["ranking_sha256"] == b2["ranking_sha256"]
     assert [a["key"] for a in b1["answers"]] == [a["key"] for a in b2["answers"]]
+
+
+def test_every_row_of_the_results_file_appears_in_the_readme_block(toy, monkeypatch):
+    from app.eval import hier_score as sc
+    from app.eval.evidence import _hier_claims
+    from app.eval.report import hier_summaries_table
+
+    root, _ = toy
+    monkeypatch.setattr(spec, "TEST_SEEDS", TOY_SEEDS)
+    blob, side = sc.score(root, "variants", today=date(2026, 12, 1), log=False)
+    sc.write(root, "variants", blob, side)
+    text = hier_summaries_table(root)
+    for row in blob["rows"]:
+        assert f"`{spec.row_name(row)}`" in text, row
+    assert blob["outcome"]["readme"] in text
+    rows = _hier_claims(root)  # an open chance (fewer than twelve toy corpora) gives no evidence row
+    assert rows == [] or all(r["value"] in ("passes the bar", "does not pass") for r in rows)

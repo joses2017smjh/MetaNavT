@@ -19,8 +19,8 @@ from pathlib import Path
 FULL = "hybrid+rerank+router+staleness"
 ROUTER_OFF, ROUTER_ON = "hybrid+rerank", "hybrid+rerank+router"
 REFERENCE = "bm25_only"
-BLOCKS = ("bench-headline", "bench-table", "demo-stats", "bench-rrf-sweep-hash", "bench-neural", "bench-file-depth", "bench-models-2026", "bench-models-2026-cpu", "bench-beir", "bench-beir-bm25", "bench-beir-fiqa", "bench-beir-models-2026", "bench-beir-fiqa-models-2026", "bench-served-scale", "bench-pgvector-hnsw", "bench-parity", "api-latency", "bench-jury", "bench-jury-v3", "agent-injection", "agent-injection-v3", "agent-injection-v3-models-2026", "agent-injection-adaptive", "bench-frontier", "bench-frontier-neural", "bench-rerank-arms", "search-policy", "bench-small-rerankers", "bench-small-rerankers-shapes", "bench-late-interaction", "bench-adapted-embedders", "bench-llm-query-arms")
-FILES = {"README.md": ("bench-headline", "bench-table", "bench-rrf-sweep-hash", "bench-neural", "bench-file-depth", "bench-models-2026", "bench-models-2026-cpu", "bench-beir", "bench-beir-bm25", "bench-beir-fiqa", "bench-beir-models-2026", "bench-beir-fiqa-models-2026", "bench-served-scale", "bench-pgvector-hnsw", "bench-parity", "api-latency", "bench-jury", "bench-jury-v3", "agent-injection", "agent-injection-v3", "agent-injection-v3-models-2026", "agent-injection-adaptive", "bench-frontier", "bench-frontier-neural", "bench-rerank-arms", "search-policy", "bench-small-rerankers", "bench-small-rerankers-shapes", "bench-late-interaction", "bench-adapted-embedders", "bench-llm-query-arms"), "doc/demo.html": ("demo-stats",)}
+BLOCKS = ("bench-headline", "bench-table", "demo-stats", "bench-rrf-sweep-hash", "bench-neural", "bench-file-depth", "bench-models-2026", "bench-models-2026-cpu", "bench-beir", "bench-beir-bm25", "bench-beir-fiqa", "bench-beir-models-2026", "bench-beir-fiqa-models-2026", "bench-served-scale", "bench-pgvector-hnsw", "bench-parity", "api-latency", "bench-jury", "bench-jury-v3", "agent-injection", "agent-injection-v3", "agent-injection-v3-models-2026", "agent-injection-adaptive", "bench-frontier", "bench-frontier-neural", "bench-rerank-arms", "search-policy", "bench-small-rerankers", "bench-small-rerankers-shapes", "bench-late-interaction", "bench-adapted-embedders", "bench-llm-query-arms", "bench-hier-summaries")
+FILES = {"README.md": ("bench-headline", "bench-table", "bench-rrf-sweep-hash", "bench-neural", "bench-file-depth", "bench-models-2026", "bench-models-2026-cpu", "bench-beir", "bench-beir-bm25", "bench-beir-fiqa", "bench-beir-models-2026", "bench-beir-fiqa-models-2026", "bench-served-scale", "bench-pgvector-hnsw", "bench-parity", "api-latency", "bench-jury", "bench-jury-v3", "agent-injection", "agent-injection-v3", "agent-injection-v3-models-2026", "agent-injection-adaptive", "bench-frontier", "bench-frontier-neural", "bench-rerank-arms", "search-policy", "bench-small-rerankers", "bench-small-rerankers-shapes", "bench-late-interaction", "bench-adapted-embedders", "bench-llm-query-arms", "bench-hier-summaries"), "doc/demo.html": ("demo-stats",)}
 RERANK_ARMS_FILE = "bench/results/rerank_arms.json"
 SEARCH_POLICY_FILE = "bench/results/search_policy.json"  # M44: the RL search policy, trained once
 FRONTIER_FILE = "bench/results/frontier.json"
@@ -127,6 +127,7 @@ SOURCES = {
                                 "bench/results/beir_fiqa_adapted_embedders.json, bench/results/adapted_embedders_cpu.json, the *_adapted_embedders_base.json "
                                 "files and bench/distill/"),
     "bench-llm-query-arms": f"{LLM_QUERY_FILE}, {BEIR_LLM_QUERY_FILE}, {BEIR_FIQA_LLM_QUERY_FILE} and bench/llm_query/",
+    "bench-hier-summaries": "bench/results/hier_summaries.json, bench/results/hier_summaries_variants.json and bench/hier/",
 }
 NEURAL_REFERENCE = "bm25_only"
 ADDED_COMPONENTS = ("hybrid+rerank", "hybrid+rerank+router", FULL)  # the ablation chain after plain RRF
@@ -4310,6 +4311,116 @@ def _llm_query_stretch_status(spec, stretch: dict) -> str:
             + (f"; not scored on {_and(missing)} (no stretch results file is committed for them)." if missing else "."))
 
 
+HIER_FILE = "bench/results/hier_summaries.json"
+HIER_VARIANTS_FILE = "bench/results/hier_summaries_variants.json"
+
+
+def hier_summaries_table(root: Path | None) -> str:
+    """M54: hierarchical summaries (as built, extractive; RAPTOR-style, qwen3.5:27b) in M54's collapsed-tree wiring, measured
+    in two roles against plain hybrid@bge-small on the variant corpora (primary) and fixture v1, with every row, the
+    declared bar's cells and words (stored, from the raw bounds), the controls, the secondaries, the generated outcome
+    sentence and the notes (tree shapes, fallbacks, the presence decision, the reproduction, the resampling units)."""
+    from app.eval import hier_bar as bar
+    from app.eval import hier_spec as spec
+
+    root = Path(root) if root is not None else Path(__file__).resolve().parents[2]
+    blobs = bar.load_blobs(root)
+    if not blobs:
+        return (f"_{HIER_FILE} is missing; the build runs first (`make hier-build`, `make hier-merge`), then `make bench-hier` and, once, "
+                f"`make bench-hier-variants` score bench/hier with no LLM._")
+    labels = {"variants": "variants (24 test corpora, 34 target templates)", "fixture": "fixture v1 (34 target questions)",
+              "variants-other": "variants, the other 102 templates", "fixture-other": "fixture v1, the other 102 questions",
+              "fixture-sf": "fixture v1, 80 simple_factual"}
+    decl = next((b.get("declaration") for b in blobs.values() if b.get("declaration")), {}) or {}
+    runs = "; ".join(f"{d}: `{'make bench-hier' if d == 'fixture' else 'make bench-hier-variants'}`, results sha {_sha(b)}, "
+                     f"{b.get('n_corpora')} corpora" for d, b in blobs.items())
+    out = bar.plan_outcome(blobs)
+    lines = [
+        "Hierarchical summaries, measured (M54): the module `app/graph/hierarchy.py` as built (extractive path-tree summaries) and "
+        "RAPTOR-style abstractive summaries (qwen3.5:27b over a Gaussian-mixture cluster tree, `app/graph/raptor.py`), each wired as "
+        "extra retrievable units of the plain hybrid index (the collapsed tree), against plain `hybrid@bge-small` (no reranker, no "
+        f"router, no staleness), in two roles: routing (nDCG@10 over gold files; a ranked summary node credits its descendant files) and "
+        f"answer (bounded exact match of a qwen3.5:27b reader on single-value golds) ({runs}). Every summary and answer was generated "
+        f"once and cached in `bench/hier/`; scoring calls no LLM. **The bar was declared before any LLM call** (`app/eval/hier_spec.py` "
+        f"and `app/eval/hier_bar.py`, D0 `{(decl.get('D0') or '?')[:10]}`, D1 `{(decl.get('D1') or '?')[:10]}`). Each word is stored "
+        "in the results file from the raw interval bounds; a tie reads \"covers zero: not shown at this n\". Nothing serves it.",
+        "", f"**Outcome** (generated): {out['readme']}"]
+
+    def cell(scope: str, row: str, other: str, metric: str, pop: str, *, tie_k1: bool = False) -> str:
+        blob = bar.blob_for(scope, blobs)
+        b = bar.find(blob, scope, row, other, metric, pop)
+        if not b or b.get("word") is None:
+            return "—"
+        return f"{bar.fmt_block(b)} {bar.display_word(b['word'], structural_tie=tie_k1)}"
+
+    k1_all = bool((blobs.get("variants") or {}).get("single_cluster_all"))
+    r_scopes = [s for s in ("variants", "fixture", "variants-other", "fixture-other") if bar.blob_for(s, blobs)]
+    lines += ["", "**Role R (routing)**: Δ nDCG@10 vs `hybrid@bge-small` [95% CI] and the stored word, per scope; the pass column is the "
+                  "declared chance's state.", "",
+              "| row | " + " | ".join(labels[s] for s in r_scopes) + " | chance (R) |", "|---|" + "---:|" * len(r_scopes) + ":---:|"]
+    listed = {r for b in blobs.values() for r in (b.get("rows") or {})}
+    for r in ("P0", "H0", "H1", "H2", "H3", "H4", "K1", "K2", "G1", "G2", "S1", "S2"):
+        if r not in listed:
+            continue
+        k1 = k1_all and spec.TREE_OF.get(r, "").startswith("cluster")
+        cells = ["(parent)" if r == "P0" else cell(s, r, "P0", "ndcg@10", "R", tie_k1=k1 and s.startswith("variants")) for s in r_scopes]
+        if r == "H0":
+            fired = {s: ((bar.blob_for(s, blobs) or {}).get("h0_fired") or {}).get(s) for s in r_scopes}
+            cells = [c if c != "—" else (f"fired on {f['fired']} of {f['n']}" + (": equals P0" if not f["fired"] else "") if f else "—")
+                     for c, f in zip(cells, fired.values())]
+        state = out["states"].get(f"{r}/R", "") if r in spec.BAR_ARMS else ""
+        lines.append(f"| `{spec.row_name(r)}` | " + " | ".join(cells) + f" | {state} |")
+    lines += ["", "Content beyond names (bar, variants; on the fixture a secondary): " + "; ".join(
+        f"`{spec.row_name(a)}` minus `{spec.row_name(c)}`: variants {cell('variants', a, c, 'ndcg@10', 'R')}, fixture {cell('fixture', a, c, 'ndcg@10', 'R')}"
+        for a, c in (("H1", "K1"), ("H2", "K2"))) + "."]
+    a_scopes = [s for s in ("variants", "fixture", "fixture-sf") if bar.blob_for(s, blobs)]
+    lines += ["", "**Role A (answer)**: Δ bounded exact match vs `hybrid@bge-small` [95% CI] and the stored word.", "",
+              "| row | " + " | ".join(labels[s] for s in a_scopes) + " | chance (A) |", "|---|" + "---:|" * len(a_scopes) + ":---:|"]
+    for r in ("P0", "P0b(H1)", "P0b(H2)", "H0", "H1", "H2", "H3", "H4", "G1", "G2", "S1", "S2", "W"):
+        if r not in listed:
+            continue
+        cells = ["(parent)" if r == "P0" else cell(s, r, "P0", "em", "A") for s in a_scopes]
+        if r.startswith("P0b("):
+            cells = ["(control; see below)" if c == "—" else c for c in cells]
+        if r == "H0":
+            cells = ["equals P0 where `route_level` did not fire" if c == "—" else c for c in cells]
+        state = out["states"].get(f"{r}/A", "") if r in spec.BAR_ARMS else ""
+        lines.append(f"| `{spec.row_name(r)}` | " + " | ".join(cells) + f" | {state} |")
+    lines += ["", "More than more text (bar, variants; on the fixture a control): " + "; ".join(
+        f"`{spec.row_name(a)}` minus `{spec.row_name(c)}`: variants {cell('variants', a, c, 'em', 'A')}, fixture {cell('fixture', a, c, 'em', 'A')}"
+        for a, c in (("H1", "P0b(H1)"), ("H2", "P0b(H2)"))) + "."]
+    # secondaries
+    lines += ["", "Secondary comparisons, reported and never a decision (Δ [95% CI] word):", "",
+              "| comparison | metric | scope | Δ [95% CI] word |", "|---|---|---|---:|"]
+    for d, b in blobs.items():
+        for scope, sc in b["scopes"].items():
+            for c in sc["comparisons"]:
+                if c["kind"] in ("secondary", "reference") and c.get("word"):
+                    lines.append(f"| `{spec.row_name(c['row'])}` minus `{spec.row_name(c['other'])}` | {c['metric']} | {scope} | "
+                                 f"{bar.fmt_block(c)} {bar.display_word(c['word'])} |")
+    # notes
+    total = sum((b.get("n_intervals") or {}).get("total", 0) for b in blobs.values())
+    notes = [f"{out['k']} of {spec.BAR_CHANCES} declared (arm, role) chances pass ({', '.join(f'{k} {v}' for k, v in out['states'].items())}); "
+             f"{total} uncorrected intervals in the M54 files"]
+    for d, b in blobs.items():
+        desc = b.get("descriptive") or {}
+        h0 = b.get("h0_fired") or {}
+        notes.append(f"{d}: the as-built router (`route_level`) fired on " + ", ".join(f"{v['fired']} of {v['n']} ({s})" for s, v in h0.items())
+                     + f"; single-cluster (k = 1) corpora {desc.get('single_cluster_corpora')} of {b.get('n_corpora')}; summaries: "
+                     + ", ".join(f"{k} {v}" for k, v in (desc.get("summary_counts") or {}).items())
+                     + f"; LLM path-tree summary nodes missing (H3) {desc.get('path_tree_llm_omitted')}")
+        units = b.get("resampling_units") or {}
+        notes.append(f"{d}: resampling units " + "; ".join(f"{s} {p}: {u['template_units']} templates x {u['corpora']} corpora, {u['cells']} cells"
+                                                             for s, pops in units.items() for p, u in pops.items() if p in ("R", "A")))
+    fx = blobs.get("fixture") or {}
+    if fx.get("reproduction"):
+        notes.append(f"fixture P0 against the committed `hybrid@bge-small` (small_rerankers.per_query.json, neural.json): {fx['reproduction']['status']}")
+    notes.append(f"presence_penalty: {(next(iter(blobs.values())).get('presence_penalty') or {}).get('value')} (None: the params blob's value; chosen on the dev seeds by its declared rule)")
+    lines += [""] + [f"- {n}" for n in notes]
+    lines += ["", "What these rows do not show: " + " ".join(next(iter(blobs.values())).get("does_not_show") or [])]
+    return "\n".join(lines)
+
+
 def llm_query_arms_table(root: Path | None) -> str:
     """M46: every LLM arm against its exact parent on the three datasets, the declared bar, the gemma4:26b replication,
     one decision sentence per technique (all from the stored verdict words), cost, the reference and stand-in rows, the
@@ -4493,6 +4604,7 @@ def render(blob: dict, root: Path | None = None) -> dict[str, str]:
         "bench-late-interaction": late_interaction_table(root),
         "bench-adapted-embedders": adapted_embedders_table(root),
         "bench-llm-query-arms": llm_query_arms_table(root),
+        "bench-hier-summaries": hier_summaries_table(root),
     }
 
 
