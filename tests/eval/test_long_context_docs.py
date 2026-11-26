@@ -51,3 +51,21 @@ def test_the_banned_list_is_the_bars():
     assert set(lc.BANNED_PHRASES) == {"can replace", "context rot detected", "no decay beyond", "answers fewer", "answers more",
                                       "padding raised", "a win", "a loss"}
     assert lc.BANNED_EVERYWHERE == ("lost in the middle",)
+
+
+def test_the_chart_is_drawn_only_from_the_results_file(tmp_path):
+    from app.eval import figures
+
+    (tmp_path / "bench" / "results").mkdir(parents=True)
+    assert figures.write_long_context_figure(tmp_path, tmp_path / "out") == []
+    cell = lambda m, t: {"success": {"mean": m, "lo": m - 0.05, "hi": min(m + 0.05, 1.0)}, "cost": {"prompt_tokens_median": t}}  # noqa: E731
+    cells = {"rag@qwen3.5:27b": cell(0.8, 900), "full@qwen3.5:27b": cell(0.85, 6500)}
+    for i, L in enumerate(("8k", "32k", "64k", "128k")):
+        for p in ("start", "mid", "end"):
+            cells[f"pad-{L}-{p}@qwen3.5:27b"] = cell(0.8, 8000 * 4 ** i)
+        cells[f"rag-{L}@qwen3.5:27b"] = cell(0.8, 950)
+    (tmp_path / "bench" / "results" / "long_context.json").write_text(json.dumps({"cells": cells}))
+    [out] = figures.write_long_context_figure(tmp_path, tmp_path / "out")
+    svg = out.read_text()
+    assert "block at the start" in svg and "block at the end" in svg and "qwen3.5:27b, reasoning off" in svg
+    assert "lost in the middle" not in svg.lower()

@@ -378,11 +378,72 @@ def cell_table(labels: dict, rows: Sequence[dict], gold: Sequence[GoldQuestion])
             unc = [c["prompt_eval_count"] - ((c.get("cache_fields") or {}).get("prompt_eval_cached_count") or 0) for c in calls if c.get("prompt_eval_count") is not None]
             cold = [c["durations_ns"]["prompt_eval_duration"] / 1e9 for c, k in zip(calls, keys) if (sc[k].get("cold") is True) and c.get("durations_ns", {}).get("prompt_eval_duration")]
             warm = [c["durations_ns"]["prompt_eval_duration"] / 1e9 for c, k in zip(calls, keys) if (sc[k].get("cold") is False) and c.get("durations_ns", {}).get("prompt_eval_duration")]
+            entry["descriptive"] = descriptive(model, cell, rows, sc, keys, table_paths=None)
             entry["cost"] = {"prompt_tokens_median": _med(pe), "uncached_tokens_median": _med(unc), "n": len(pe),
                              "cold_ttft_s": _stat(cold), "warm_ttft_s": _stat(warm),
                              "total_seconds": lc._r(sum((c.get("durations_ns") or {}).get("total_duration") or 0 for c in calls) / 1e9, 1)}
             out[f"{cell}@{model}"] = entry
     return out
+
+
+def descriptive(model: str, cell: str, rows: Sequence[dict], sc: dict, keys: Sequence[tuple], table_paths=None) -> dict[str, Any]:
+    """Descriptive columns (no verdict word): the distractor-citation rate, replies citing the prompt's example tag,
+    the lenient-citation count, answer length, and the determinism count (cold re-issue byte-identical to the scored
+    reply) for the cells with re-issues."""
+    import re
+
+    raws = [sc[k]["answer"]["raw"] for k in keys if k in sc and sc[k].get("calls")]
+    cites = [re.findall(r"\[([^\[\]\s]+?):\d+-\d+\]", r) for r in raws]
+    lib = sum(1 for c in cites if any(p.startswith("library/") for p in c))
+    example = sum(1 for r in raws if lc.EXAMPLE_TAG in r)
+    multi = sum(1 for r in raws if re.search(r"\[[^\[\]]*,[^\[\]]*:\d+-\d+\]", r))
+    lengths = [len(strip_citations(r)) for r in raws]
+    re_rows = scored_rows(rows, reissue=True)
+    det = [(re_rows[k]["answer"]["raw"] == sc[(k[0], k[1], k[2])]["answer"]["raw"]) for k in re_rows
+           if k[0] == model and k[1] == cell and (k[0], k[1], k[2]) in sc]
+    return {"n": len(raws), "cites_a_distractor": lib, "cites_the_example_tag": example, "combined_bracket_replies": multi,
+            "answer_chars_median": _med(lengths), "determinism_identical": sum(det), "determinism_n": len(det)}
+
+
+def warm_cold_flips(rows: Sequence[dict], labels: dict, gold: Sequence[GoldQuestion], model: str) -> dict[str, Any]:
+    """full against full-cold: replies that differ in bytes (all 136) and in label (Wilson 95%), per model."""
+    sc = scored_rows(rows)
+    pairs = [(sc.get((model, "full", q.id)), sc.get((model, "full-cold", q.id)), q) for q in gold]
+    pairs = [(a, b, q) for a, b, q in pairs if a and b]
+    if len(pairs) < len(gold):
+        return {"status": "incomplete: not computed"}
+    bytes_diff = sum(1 for a, b, _ in pairs if a["answer"]["raw"] != b["answer"]["raw"])
+    lab = [(labels.get((model, "full", q.id)) or {}).get("success") != (labels.get((model, "full-cold", q.id)) or {}).get("success")
+           for _, _, q in pairs]
+    return {"status": "computed", "bytes_differ": al.wilson(bytes_diff, len(pairs)), "label_flips": al.wilson(sum(lab), len(pairs))}
+
+
+def paragraph(model: str, v: dict, cells: dict) -> str:
+    """The generated answer to "do we still need RAG?" for one model, from its V0-type and V1-type rows, its R row at
+    128k and the cost ratios, by the decision table's sentences and nothing else; two separate sentences, never one
+    joint conclusion."""
+    key = lc.MODEL_KEY[model]
+    v0, v1 = {"Q": ("V0", "V1"), "G": ("G0", "G1"), "X": ("X0", "X1")}[key]
+    r128 = v.get({"Q": "R-Q-128k", "G": "R-G-128k", "X": "XR"}[key])
+    out = []
+    for vid, what in ((v0, "whole corpus in the prompt against RAG"), (v1, "128k of padding against the whole corpus alone")):
+        x = v.get(vid) or {}
+        role = "primary" if vid in lc.PRIMARY_IDS else "exploratory"
+        out.append(f"{what} ({vid}, {role}): " + ("; ".join(x["reading_sentences"]) if x.get("status") == "computed" else x.get("status", "not run")) + ".")
+    if r128 and r128.get("status") == "computed":
+        out.append(f"RAG over the same 128k haystack ({r128['id']}, exploratory): Δ {_fmt(r128['delta'])} [{_fmt(r128['lo'])}, {_fmt(r128['hi'])}], "
+                   f"{r128['word']}, sign-flip p {r128['sign_flip_p']:.4g}, established {'yes' if r128['established'] else 'no'}.")
+    rag = cells.get(f"rag@{model}", {}).get("cost") or {}
+    pads = [cells.get(f"pad-128k-{p}@{model}", {}).get("cost") or {} for p in lc.POSITIONS]
+    if rag.get("prompt_tokens_median") and all(p.get("prompt_tokens_median") for p in pads):
+        tok = statistics.median(p["prompt_tokens_median"] for p in pads) / rag["prompt_tokens_median"]
+        parts = [f"input tokens per question {tok:.0f}x RAG's"]
+        for kind in ("cold_ttft_s", "warm_ttft_s"):
+            r, pv = rag.get(kind, {}).get("median"), [p.get(kind, {}).get("median") for p in pads]
+            if r and all(pv):
+                parts.append(f"{kind.split('_')[0]} time to first token {statistics.median(pv) / r:.0f}x RAG's")
+        out.append("Cost at 128k (descriptive): " + ", ".join(parts) + ".")
+    return " ".join(out)
 
 
 def _med(xs: Sequence[float]) -> float | None:
@@ -405,7 +466,9 @@ def assemble(root: Path) -> dict[str, Any]:
     design = json.loads((root / lc.DESIGN_FILE).read_text())
     verdicts = compute_verdicts(labels, gold, over, design["findings"]["1_corpus"]["full_prompt_tokens_estimate"])
     return {"labels_sha256": lc.sha256_text(json.dumps(sorted((list(k), v) for k, v in labels.items()), default=str)),
-            "judge": judge, "cells": cell_table(labels, rows, gold), "verdicts": verdicts, "n_declared": lc.N_DECLARED}
+            "judge": judge, "cells": cell_table(labels, rows, gold), "verdicts": verdicts, "n_declared": lc.N_DECLARED,
+            "warm_cold_flips": {m: warm_cold_flips(rows, labels, gold, m) for m in MODEL_ORDER[:2]},
+            "over_inclusion": {f"{c}@{m}": n for (m, c), n in sorted(over.items())}}
 
 
 def write_results(root: Path, out: Path) -> dict[str, Any]:
@@ -454,10 +517,36 @@ DOES_NOT_SHOW = [
 
 
 def readme_block(body: dict) -> list[str]:
-    """The README block's lines: the primaries with their reading sentences, every other computed comparison with its
-    label, and what the result does not show. No word or sentence is made here that the verdicts do not store."""
+    """The README block's lines: per model the paragraph ("do we still need RAG?"), the cells with success, tokens and
+    time to first token, the position rows with no headline; the primaries with their reading sentences, every other
+    computed comparison with its label; what the result does not show. No word or sentence is made here that the
+    verdicts do not store."""
     lines = []
     v = {x["id"]: x for x in body["verdicts"]}
+    for model in MODEL_ORDER:
+        cells = {k: e for k, e in body["cells"].items() if k.endswith("@" + model)}
+        if not cells:
+            continue
+        lines += [f"**{model}, reasoning off.** " + paragraph(model, v, body["cells"]), "",
+                  "| cell | nominal | prompt tokens (median) | success [95% interval] | cold / warm time to first token, s (n) |", "|---|---|---|---|---|"]
+        for cell in lc.CELLS:
+            e = cells.get(f"{cell}@{model}")
+            if not e:
+                continue
+            sv = e["success"]
+            succ = f"{sv['mean']:.3f} [{sv['lo']:.3f}, {sv['hi']:.3f}]" if isinstance(sv, dict) else sv
+            c = e["cost"]
+            nominal = cell.split("-")[1] if cell.startswith(("pad-", "rag-")) else "-"
+            lines.append(f"| `{cell}` | {nominal} | {c['prompt_tokens_median']} | {succ} | {c['cold_ttft_s']['median']} ({c['cold_ttft_s']['n']}) / "
+                         f"{c['warm_ttft_s']['median']} ({c['warm_ttft_s']['n']}) |")
+        lines.append("")
+        pos = [x for x in body["verdicts"] if x["kind"] == "P" and x["model"] == model and x.get("status") == "computed"]
+        if pos:
+            lines += ["Position rows (exploratory, uncorrected; no headline is drawn from them):", "",
+                      "| id | comparison | Δ [95% interval] | word | sign-flip p |", "|---|---|---|---|---|"]
+            lines += [f"| {x['id']} | `{x['config']}` − `{x['reference']}` | {_fmt(x['delta'])} [{_fmt(x['lo'])}, {_fmt(x['hi'])}] | {x['word']} | "
+                      f"{x['sign_flip_p']:.4g} |" for x in pos]
+            lines.append("")
     for pid in lc.PRIMARY_IDS:
         x = v[pid]
         lines.append(f"**{pid}** (`{x['config']}` − `{x['reference']}`, the bar declared before any run): "
@@ -482,7 +571,7 @@ def check(root: Path) -> list[str]:
     probs = lc.freeze_problems(root, "F2", clean=False)
     blob = json.loads((root / lc.RESULTS_FILE).read_text())
     body = assemble(root)
-    for k in ("labels_sha256", "cells", "verdicts", "n_declared"):
+    for k in ("labels_sha256", "cells", "verdicts", "n_declared", "warm_cold_flips", "over_inclusion"):
         if json.loads(json.dumps(body[k], default=str)) != blob[k]:
             probs.append(f"{k} differs from a recomputation")
     if readme_block(body) != blob["readme_block"]:

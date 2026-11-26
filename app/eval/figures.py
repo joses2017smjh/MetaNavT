@@ -530,6 +530,7 @@ def write_from_results(root: Path) -> None:
     write_small_rerankers_figure(root, out_dir)  # M43: likewise
     write_small_rerankers_shapes_figure(root, out_dir)  # M51: likewise (from its frontier file)
     write_agent_loops_figure(root, out_dir)  # M47: likewise
+    write_long_context_figure(root, out_dir)  # M53: likewise
 
 
 # ---- M41: the current open models beside the app's default ones (make figures; app/eval/models_2026.py)
@@ -1071,3 +1072,86 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
+
+
+# ---- M53: long context against RAG, success against prompt tokens (make figures; app/eval/long_context.py) -----------
+LONG_CONTEXT_FIGURE = "long-context.svg"
+LONG_CONTEXT_POSITION_COLORS = {"start": "#3987E5", "mid": "#D95926", "end": "#199E70"}
+
+
+def write_long_context_figure(root: Path, out_dir: Path) -> list[Path]:
+    """M53's chart from bench/results/long_context.json (nothing is drawn while it is missing): one panel per model;
+    success with its 95% interval against the cell's median server prompt tokens (log axis); a line per position of
+    the fixture block over the four nominal lengths, `full` and `rag` as reference points, `rag-L` as points. Every
+    line is labelled with its position, so no reading depends on telling hues apart; no headline is drawn."""
+    import json
+    import math
+
+    path = root / "bench" / "results" / "long_context.json"
+    if not path.exists():
+        return []
+    cells = json.loads(path.read_text())["cells"]
+    models = [m for m in ("qwen3.5:27b", "gemma4:26b", "qwen3.5:122b") if any(k.endswith("@" + m) for k in cells)]
+
+    def point(cell, model):
+        e = cells.get(f"{cell}@{model}") or {}
+        s, c = e.get("success"), (e.get("cost") or {}).get("prompt_tokens_median")
+        return (c, s["mean"], s["lo"], s["hi"]) if isinstance(s, dict) and c else None
+
+    pts = [point(c, m) for m in models for c in ("rag", "full") + tuple(f"{p}-{L}{s}" for L in ("8k", "32k", "64k", "128k")
+                                                                     for p, s in (("pad", "-start"), ("pad", "-mid"), ("pad", "-end"), ("rag", "")))]
+    xs = [p[0] for p in pts if p]
+    if not xs:
+        return []
+    w, left, right, panel_h, gap = 960, 80, 120, 230, 60
+    plot_w = w - left - right
+    x_lo, x_hi = min(xs) / 1.5, max(xs) * 1.5
+    sx = lambda v: left + plot_w * (math.log10(v) - math.log10(x_lo)) / (math.log10(x_hi) - math.log10(x_lo))  # noqa: E731
+    font = 'font-family="ui-sans-serif, system-ui, sans-serif"'
+    top = 96
+    h = top + len(models) * (panel_h + gap) + 40
+    parts = []
+    for i, model in enumerate(models):
+        y0 = top + i * (panel_h + gap)
+        sy = lambda v, y0=y0: y0 + panel_h * (1 - v)  # noqa: E731
+        parts.append(f'<text x="{left}" y="{y0 - 12}" fill="{TEXT}" {font} font-size="13" font-weight="700">{_esc(model)}, reasoning off</text>')
+        for v in (0.0, 0.25, 0.5, 0.75, 1.0):
+            parts.append(f'<line x1="{left}" y1="{sy(v):.1f}" x2="{left + plot_w}" y2="{sy(v):.1f}" stroke="{GRID}"/>'
+                         f'<text x="{left - 8}" y="{sy(v) + 4:.1f}" text-anchor="end" fill="{MUTED}" {font} font-size="10.5">{v:.2f}</text>')
+        for v in _log_ticks(x_lo, x_hi):
+            parts.append(f'<text x="{sx(v):.1f}" y="{y0 + panel_h + 16}" text-anchor="middle" fill="{MUTED}" {font} font-size="10.5">{v:g}</text>')
+        for pos, color in LONG_CONTEXT_POSITION_COLORS.items():
+            line = [point(f"pad-{L}-{pos}", model) for L in ("8k", "32k", "64k", "128k")]
+            line = [p for p in line if p]
+            if not line:
+                continue
+            parts.append(f'<polyline points="{" ".join(f"{sx(p[0]):.1f},{sy(p[1]):.1f}" for p in line)}" fill="none" stroke="{color}" stroke-width="2"/>')
+            for p in line:
+                parts.append(f'<path d="M{sx(p[0]):.1f},{sy(p[3]):.1f}V{sy(p[2]):.1f}" stroke="{color}" stroke-width="1.2" opacity="0.7"/>'
+                             f'<circle cx="{sx(p[0]):.1f}" cy="{sy(p[1]):.1f}" r="3.5" fill="{color}"/>')
+            last = line[-1]
+            parts.append(f'<text x="{sx(last[0]) + 8:.1f}" y="{sy(last[1]) + 4:.1f}" fill="{TEXT}" {font} font-size="11">block at the {pos}</text>')
+        for cell, label in (("rag", "rag"), ("full", "full")):
+            p = point(cell, model)
+            if p:
+                parts.append(f'<rect x="{sx(p[0]) - 4:.1f}" y="{sy(p[1]) - 4:.1f}" width="8" height="8" fill="{MUTED}"/>'
+                             f'<text x="{sx(p[0]) + 7:.1f}" y="{sy(p[1]) - 6:.1f}" fill="{TEXT}" {font} font-size="11">{label}</text>')
+        for L in ("8k", "32k", "64k", "128k"):
+            p = point(f"rag-{L}", model)
+            if p:
+                parts.append(f'<circle cx="{sx(p[0]):.1f}" cy="{sy(p[1]):.1f}" r="4" fill="none" stroke="{MUTED}" stroke-width="1.5"/>')
+    title = "Long context against RAG  ·  answer success against prompt tokens"
+    sub = ("Success (95% bootstrap interval) against the cell's median server prompt tokens (log scale); open circles: rag-L, RAG over "
+           "the same padded corpus. Verdicts and their readings are in the README block; the position rows are exploratory.")
+    svg = f'''<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" role="img" aria-label="{_esc(title)}">
+  <rect width="{w}" height="{h}" fill="{BG}"/>
+  <rect x="12" y="12" width="{w - 24}" height="{h - 24}" rx="16" fill="{PANEL}" stroke="{GRID}"/>
+  <text x="32" y="44" fill="{TEXT}" {font} font-size="18" font-weight="700">{_esc(title)}</text>
+  <text x="32" y="66" fill="{MUTED}" {font} font-size="12">{_esc(sub)}</text>
+  {"".join(parts)}
+</svg>
+'''
+    out = out_dir / LONG_CONTEXT_FIGURE
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(svg)
+    return [out]
