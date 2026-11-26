@@ -366,7 +366,7 @@ bench-agent-loops-check: ## M47 (CPU, no model, no torch): the freeze, every pro
 # The pre-registration is bench/prereg/long_context.md (F1, appended once at F2); GPU work runs through the Slurm scripts
 # mnt_work/slurm/m53_*.sbatch. BEIR_DATA_DIR holds the pinned SciFact and FiQA zips' extraction (git-ignored
 # bench/external by default); LONG_CONTEXT_WORK is a directory OUTSIDE the repository (rows in flight, dev corpora).
-.PHONY: bench-long-context-design bench-long-context-gguf bench-long-context-pilot bench-long-context-pilot-summary bench-long-context-layouts bench-long-context-preflight bench-long-context-run bench-long-context-pack bench-long-context-export bench-long-context-judge bench-long-context bench-long-context-check
+.PHONY: bench-long-context-design bench-long-context-gguf bench-long-context-pilot bench-long-context-pilot-summary bench-long-context-pilot-pack bench-long-context-pilot-check bench-long-context-layouts bench-long-context-preflight bench-long-context-run bench-long-context-pack bench-long-context-export bench-long-context-judge bench-long-context bench-long-context-check
 BEIR_DATA_DIR ?= bench/external
 LONG_CONTEXT_WORK ?=
 LONG_CONTEXT_MODEL ?= qwen3.5:27b
@@ -383,8 +383,14 @@ LONG_CONTEXT_PARTS ?= A,B,C
 bench-long-context-pilot: ## M53 (GPU, Ollama; dev corpus 201 only, never fixture v1; refuses unless HEAD descends from F1 with its prereg unchanged): pilot parts LONG_CONTEXT_PARTS for LONG_CONTEXT_MODEL on the lane its Slurm job runs on -> rows under $(LONG_CONTEXT_WORK)/pilot
 	$(PYTHON) -m app.eval.long_context_run pilot --model $(LONG_CONTEXT_MODEL) --work $(LONG_CONTEXT_WORK) --corpora-dir $(LONG_CONTEXT_CORPORA) --beir-data-dir $(BEIR_DATA_DIR) --parts $(LONG_CONTEXT_PARTS) $(LONG_CONTEXT_PILOT_FLAGS)
 
-bench-long-context-pilot-summary: ## M53 (CPU): the pilot file from the pilot rows under LONG_CONTEXT_WORK/pilot and the kept server logs LONG_CONTEXT_LOGS (dev corpus only; F2's mechanical values) -> bench/results/long_context_pilot.json
-	$(PYTHON) -m app.eval.long_context --pilot-summary --work $(LONG_CONTEXT_WORK) --server-logs $(LONG_CONTEXT_LOGS)
+bench-long-context-pilot-summary: ## M53 (CPU): the pilot file from every lane's pilot directory LONG_CONTEXT_PILOT_WORKS (space-separated, named by lane) and the kept server logs LONG_CONTEXT_LOGS (dev corpus only; F2's mechanical values) -> bench/results/long_context_pilot.json
+	$(PYTHON) -m app.eval.long_context --pilot-summary $(foreach w,$(LONG_CONTEXT_PILOT_WORKS),--work $(w)) --server-logs $(LONG_CONTEXT_LOGS)
+
+bench-long-context-pilot-pack: ## M53 (CPU): every lane's pilot rows, chunk table, prep, segments and the server-log lines the summary reads into sidecars -> bench/results/long_context_pilot.{calls.jsonl.gz,inputs.json.gz}
+	$(PYTHON) -m app.eval.long_context --pack-pilot $(foreach w,$(LONG_CONTEXT_PILOT_WORKS),--work $(w)) --server-logs $(LONG_CONTEXT_LOGS)
+
+bench-long-context-pilot-check: ## M53 (CPU, no model): bench/results/long_context_pilot.json (F2's values) recomputed from its committed sidecars; exit 1 on any difference
+	$(PYTHON) -m app.eval.long_context --pilot-check
 
 bench-long-context-layouts: ## M53 (CPU, BEIR_DATA_DIR): the fixture layouts at the effective budgets (F2's, after any recorded re-size), before any fixture call -> bench/results/long_context_layouts.json
 	$(PYTHON) -m app.eval.long_context --layouts --beir-data-dir $(BEIR_DATA_DIR)

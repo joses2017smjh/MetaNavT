@@ -191,7 +191,7 @@ def test_the_pilot_summary_reads_rows_into_f2_values(tmp_path):
 
     gold = corpus_gold(lc.DEV_CORPUS, ROOT)
     qs = gold[:4]
-    pw = tmp_path / "pilot"
+    pw = tmp_path / "rtx8000" / "pilot"
     seg = {"job": "7", "model": "qwen3.5:27b", "device": {"device_name": "Quadro RTX 8000"},
            "memory_probe": [{"num_ctx": c, "gates": {"full_offload": True, "offloaded": [[65, 65]]}} for c in lc.MEMORY_PROBE_CONTEXTS]}
     r = lr.CellRunner("qwen3.5:27b", lc.DEV_CORPUS, pw, INDEX, post=Fake(), segment=seg, digest="d" * 64)
@@ -208,8 +208,8 @@ def test_the_pilot_summary_reads_rows_into_f2_values(tmp_path):
     logs = tmp_path / "logs"
     logs.mkdir()
     (logs / "ollama-7.log").write_text("llama_context: n_ubatch = 1024\nload_tensors: offloaded 65/65 layers to GPU\n")
-    models = lc.pilot_summary(ROOT, tmp_path, logs)
-    s = models["qwen3.5:27b"]
+    models = lc.pilot_summary(ROOT, [tmp_path / "rtx8000"], logs)
+    s = models["qwen3.5:27b|rtx8000"]
     assert s["n_ubatch"] == 1024 and s["cold_gate"]["passes"]
     assert s["format"]["rag"]["n"] == 4 and s["format"]["empty_or_uncited_rate_all"] == 0
     for L in lc.LENGTHS:
@@ -220,12 +220,18 @@ def test_the_pilot_summary_reads_rows_into_f2_values(tmp_path):
     for L, v in f2["budgets"].items():
         assert v["budget"] == lc.budget(L, v["r"]) or v["resizes"] > 0
         assert v["fit"]["qwen3.5:27b"]["tokens"] < lc.CONTEXT
-    d = f2["models"]["qwen3.5:27b"]
-    assert d["eligibility"]["eligible"] and d["decision_on_pilot_lane"]["lane"] == "rtx8000"
-    seg["memory_probe"][-1]["gates"]["offloaded"] = []  # no offload line captured at C: incomplete, not a partial offload
+    assert f2["lanes"]["qwen3.5:27b|rtx8000"]["eligibility"]["eligible"] is True
+    choice = f2["models"]["qwen3.5:27b"]["lane_choice"]
+    assert choice["rule_step"] == "a" and choice["lane"] == "rtx8000" and choice["drops"] == []
+    seg["memory_probe"][-1]["gates"]["offloaded"] = []  # no offload line at C and none at the job's start: incomplete (D14)
     (pw / "segments" / "pilot-qwen3.5-27b-7.json").write_text(json.dumps(seg))
-    d = lc.f2_values(lc.pilot_summary(ROOT, tmp_path, logs))["models"]["qwen3.5:27b"]
-    assert d["eligibility"]["eligible"] == "incomplete" and d["decision_on_pilot_lane"]["eligible"] == "incomplete"
+    f2 = lc.f2_values(lc.pilot_summary(ROOT, [tmp_path / "rtx8000"], logs))
+    assert f2["lanes"]["qwen3.5:27b|rtx8000"]["eligibility"]["eligible"] == "incomplete"
+    assert f2["models"]["qwen3.5:27b"]["lane_choice"] == {"status": "incomplete: an eligibility input is missing on rtx8000"}
+    seg["server_gates_at_start"] = {"offloaded": [[65, 65]]}  # D14: the job's initial load at C counts
+    (pw / "segments" / "pilot-qwen3.5-27b-7.json").write_text(json.dumps(seg))
+    f2 = lc.f2_values(lc.pilot_summary(ROOT, [tmp_path / "rtx8000"], logs))
+    assert f2["lanes"]["qwen3.5:27b|rtx8000"]["eligibility"]["full_offload_at_C"] is True
 
 
 def test_the_fit_check_resizes_until_every_model_fits():
@@ -344,8 +350,8 @@ def test_the_pilot_file_rederives_from_its_sidecars(tmp_path):
     test_the_pilot_summary_reads_rows_into_f2_values(tmp_path)  # writes pilot rows, segments and a log under tmp_path
     root = tmp_path / "root"
     (root / "bench" / "results").mkdir(parents=True)
-    assert lc.pack_pilot(root, tmp_path, tmp_path / "logs")["rows"] > 0
-    models = lc.pilot_summary(ROOT, tmp_path, tmp_path / "logs")
+    assert lc.pack_pilot(root, [tmp_path / "rtx8000"], tmp_path / "logs")["rows"] > 0
+    models = lc.pilot_summary(ROOT, [tmp_path / "rtx8000"], tmp_path / "logs")
     (root / lc.PILOT_FILE).write_text(json.dumps({"models": models, "f2": lc.f2_values(models)}, default=str))
     assert lc.pilot_check(root) == []
     blob = json.loads((root / lc.PILOT_FILE).read_text())
@@ -368,3 +374,24 @@ def test_task_status_counts_missing_answers_and_holds_back_triggered_tasks(tmp_p
     assert set(lr.TASKS) == {("Q", f"T{i}") for i in range(1, 6)} | {("G", f"T{i}") for i in range(1, 4)} | {("X", "T1"), ("X", "T2")}
     assert sorted(c for k, v in lr.TASKS.items() if k[0] == "Q" for c in v) == sorted(lc.CELLS)
     assert sorted(c for k, v in lr.TASKS.items() if k[0] == "X" for c in v) == sorted(lc.X_CELLS)
+
+
+def _lane(lane, eligible, total, budget_key="Q"):
+    return {"lane": lane, "eligibility": {"eligible": eligible}, "projected_total_hours": total,
+            "within_budget": total <= lc.BUDGET_GPU_HOURS[budget_key], "_hours": {c: total / len(lc.CELLS) for c in lc.CELLS}}
+
+
+def test_the_lane_order_of_the_brief():
+    assert lc.choose_lane("Q", {"rtx8000": _lane("rtx8000", True, 12)})["rule_step"] == "a"  # Q: 12 of 20
+    assert lc.choose_lane("G", {"rtx8000": _lane("rtx8000", True, 12, "G")}) == {"status": "incomplete: the lane rule needs the a40 pilot"}
+    g = lc.choose_lane("G", {"rtx8000": _lane("rtx8000", True, 12, "G"), "a40": _lane("a40", True, 9, "G")})
+    assert g["rule_step"] == "b" and g["lane"] == "a40" and g["drops"] == []
+    g = lc.choose_lane("G", {"rtx8000": _lane("rtx8000", True, 12, "G"), "a40": _lane("a40", True, 15, "G")})
+    assert g["rule_step"] == "c" and g["lane"] == "rtx8000" and g["drops"]
+    g = lc.choose_lane("G", {"rtx8000": _lane("rtx8000", False, 12, "G"), "a40": _lane("a40", False, 9, "G")})
+    assert g == {"status": "incomplete: the lane rule needs the dgxh pilot"}
+    g = lc.choose_lane("G", {"rtx8000": _lane("rtx8000", False, 12, "G"), "a40": _lane("a40", False, 9, "G"), "dgxh": _lane("dgxh", True, 8, "G")})
+    assert g["rule_step"] == "d" and g["lane"] == "dgxh"
+    assert lc.choose_lane("Q", {"rtx8000": _lane("rtx8000", "incomplete", 5)})["status"].startswith("incomplete")
+    x = {"h200": {**_lane("h200", True, 6, "X"), "_hours": {c: 6 / len(lc.X_CELLS) for c in lc.X_CELLS}}}
+    assert lc.choose_lane("X", x)["rule_step"] == "X: h200"

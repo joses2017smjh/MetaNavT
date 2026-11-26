@@ -1043,7 +1043,7 @@ def pilot_model_summary(work: Path, model: str, chunks: Sequence[dict], log_text
                 if orig:
                     det.append(orig["answer"]["raw"] == r["answer"]["raw"])
         ratios = [x["chars"] / x["tokens"] for x in calls if x["tokens"]]
-        by_L[L] = {"calls": len(calls), "chars_per_token_median": _r(_median(ratios), 4),
+        by_L[L] = {"calls": len(calls), "chars_per_token_median": _r(_median(ratios), 4), "chars_per_token": [_r(x, 4) for x in ratios],
                    "tokens_per_char_max": _r(max((x["tokens"] / x["chars"] for x in calls if x["tokens"]), default=None) or 0, 6) if calls else None,
                    "max_prompt_tokens": max((x["tokens"] or 0 for x in calls), default=None),
                    "cold_prefill_s": {"median": _r(_median([x for x in cold_s if x is not None]), 2),
@@ -1182,95 +1182,163 @@ def lane_decision(key: str, lane: str, eligible: bool, hours: dict[str, float]) 
             "projected_hours": _r(total, 2), "terminal_rule": terminal}
 
 
-def pilot_summary(root: Path, work: Path, server_logs: Path | None = None) -> dict[str, Any]:
-    """The pilot file's values (dev corpus only): per model the format rates (A), tokens, cold gate, reuse, timings and
-    determinism per length (B), the memory probe (C) and the server-log lines relied on; then r_Q,L, B_L after the fit
-    check, each model's eligibility on the lane its pilot ran on, its projection, drops and the terminal rule."""
+def pilot_summary(root: Path, works: Sequence[Path] | Path, server_logs: Path | None = None) -> dict[str, Any]:
+    """The pilot file's values (dev corpus only), per (model, lane): the format rates (A), tokens, cold gate, reuse,
+    timings and determinism per length (B), the memory probe (C) and the server-log lines relied on. A lane is the
+    name of its pilot directory (pilot-work/<lane>, the LANE the job was submitted with); its GPU is recorded."""
     from app.eval.agent_loops_run import corpus_gold
 
-    pw = Path(work) / "pilot"
-    chunks = json.loads((pw / "chunks.json").read_text())["chunks"]
-    segs = [json.loads(p.read_text()) for p in sorted((pw / "segments").glob("*.json"))]
     gold_by_id = {q.id: q for q in corpus_gold(DEV_CORPUS, root)}
-    logs_dir = Path(server_logs) if server_logs else pw.parent / "logs"
-    models: dict[str, Any] = {}
-    for model in sorted({s["model"] for s in segs}):
-        mine = [s for s in segs if s["model"] == model]
-        texts = []
-        for s in mine:
-            p = logs_dir / f"ollama-{s.get('jobtag') or s.get('job')}.log"
-            texts.append(p.read_text(errors="replace") if p.exists() else "")
-        log = "\n".join(texts)
-        summ = pilot_model_summary(pw, model, chunks, log, gold_by_id)
-        lines = log.splitlines()
-        summ["log_lines"] = {"cache_ram": [x[-160:] for x in lines if CACHE_RAM_LINE in x][:4],
-                             "checkpoints": sum(1 for x in lines if "created context checkpoint" in x),
-                             "checkpoint_examples": [x[-160:] for x in lines if "created context checkpoint" in x][:4],
-                             "fit": [x[-200:] for x in lines if "fitting params to device memory" in x][:6],
-                             "offloaded": sorted({m.group(0) for x in lines for m in [OFFLOAD_RE.search(x)] if m}),
-                             "draft": [x[-200:] for x in lines if "draft" in x.lower() and ("spec" in x.lower() or "accept" in x.lower())][:8],
-                             "server_logs": [f"ollama-{s.get('jobtag') or s.get('job')}.log" for s in mine]}
-        peaks = []
-        for s in mine:
-            p = logs_dir / f"smi-{s.get('jobtag') or s.get('job')}.csv"
-            if p.exists():
-                vals = [int(r.split(",")[-1]) for r in p.read_text().splitlines() if r.strip() and r.split(",")[-1].strip().isdigit()]
-                peaks.append(max(vals) if vals else None)
-        summ["nvidia_smi_peak_mib"] = max((x for x in peaks if x is not None), default=None)
-        summ["segments"] = [{k: s.get(k) for k in ("job", "commit", "stopped", "cell_stops", "unload_before_cold", "budgets", "layouts",
-                                                    "server_gates_at_start", "server_gates_at_end", "cache_ram_env", "threads", "context_length_env")}
-                            | {"gpu": (s.get("device") or {}).get("device_name"), "memory_probe": s.get("memory_probe")} for s in mine]
-        models[model] = summ
-    return models
-
-
-def f2_values(models: dict[str, Any]) -> dict[str, Any]:
-    """F2's mechanical values from the pilot summary: r_Q,L, B_L after the fit check, eligibility, projection, lane, drops."""
-    q = models.get(MODELS["Q"])
-    if not q:
-        return {"status": "incomplete: qwen3.5:27b's pilot is missing"}
-    r_by_L = {L: q["by_length"][L]["chars_per_token_median"] for L in LENGTHS}
-    if any(v is None for v in r_by_L.values()):
-        return {"status": "incomplete: qwen3.5:27b's pilot B lacks a length", "r": r_by_L}
-    t_by = {m: {L: s["by_length"][L]["tokens_per_char_max"] for L in LENGTHS} for m, s in models.items()}
-    fit = fit_budgets(r_by_L, t_by)
-    out: dict[str, Any] = {"status": "computed", "r_Q_L": r_by_L, "budgets": fit, "models": {}}
-    for m, s in models.items():
-        key = MODEL_KEY[m]
-        seg = s["segments"][-1] if s["segments"] else {}
-        probe = seg.get("memory_probe") or []
-        at_c = next((x for x in probe if x["num_ctx"] == CONTEXT), None)
-        offload = at_c["gates"]["offloaded"] if at_c else []
-        full_at_c = "incomplete" if not offload else all(a == b for a, b in offload)
-        cold128 = s["by_length"]["128k"]["cold_prefill_s"]["max"]
-        fits = all(fit[L]["fit"][m]["tokens"] is not None and fit[L]["fit"][m]["tokens"] < CONTEXT for L in LENGTHS)
-        if full_at_c == "incomplete" or cold128 is None:
-            eligible = "incomplete"
-        else:
-            eligible = bool(full_at_c and cold128 <= COLD_PREFILL_LIMIT_S and fits)
-        hours = projection_hours(s, X_CELLS if key == "X" else CELLS)
-        lane = GPU_LANE.get(seg.get("gpu") or "", seg.get("gpu"))
-        out["models"][m] = {"eligibility": {"full_offload_at_C": full_at_c, "cold_128k_prefill_s_max": cold128, "fit_check": fits,
-                                            "eligible": eligible},
-                            "cold_gate": s["cold_gate"]["passes"], "reuse": {L: s["by_length"][L]["reuse_works"] for L in LENGTHS},
-                            "format_empty_or_uncited": s["format"]["empty_or_uncited_rate_all"],
-                            "projection_hours": {c: _r(h, 3) for c, h in hours.items()},
-                            "decision_on_pilot_lane": lane_decision(key, lane, eligible, hours) if eligible != "incomplete"
-                            else {"lane": lane, "eligible": "incomplete", "note": "an eligibility input is missing: the lane rule's next pilot completes it"}}
-    out["qwen_format_stop"] = (models[MODELS["Q"]]["format"]["empty_or_uncited_rate_all"] or 0) > 0.20
+    out: dict[str, Any] = {}
+    for work in [works] if isinstance(works, (str, Path)) else works:
+        pw = Path(work) / "pilot"
+        lane = Path(work).name
+        chunks = json.loads((pw / "chunks.json").read_text())["chunks"]
+        segs = [json.loads(p.read_text()) for p in sorted((pw / "segments").glob("*.json"))]
+        logs_dir = Path(server_logs) if server_logs else Path(work) / "logs"
+        for model in sorted({s["model"] for s in segs}):
+            mine = [s for s in segs if s["model"] == model]
+            texts = []
+            for s in mine:
+                lp = logs_dir / f"ollama-{s.get('jobtag') or s.get('job')}.log"
+                texts.append(lp.read_text(errors="replace") if lp.exists() else "")
+            log = "\n".join(texts)
+            summ = pilot_model_summary(pw, model, chunks, log, gold_by_id)
+            lines = log.splitlines()
+            summ["log_lines"] = {"cache_ram": [x[-160:] for x in lines if CACHE_RAM_LINE in x][:4],
+                                 "checkpoints": sum(1 for x in lines if "created context checkpoint" in x),
+                                 "checkpoint_examples": [x[-160:] for x in lines if "created context checkpoint" in x][:4],
+                                 "fit": [x[-200:] for x in lines if "fitting params to device memory" in x][:6],
+                                 "offloaded": sorted({m.group(0) for x in lines for m in [OFFLOAD_RE.search(x)] if m}),
+                                 "draft": [x[-200:] for x in lines if "draft" in x.lower() and ("spec" in x.lower() or "accept" in x.lower())][:8],
+                                 "server_logs": [f"ollama-{s.get('jobtag') or s.get('job')}.log" for s in mine]}
+            peaks = []
+            for s in mine:
+                sp = logs_dir / f"smi-{s.get('jobtag') or s.get('job')}.csv"
+                if sp.exists():
+                    vals = [int(r.split(",")[-1]) for r in sp.read_text().splitlines() if r.strip() and r.split(",")[-1].strip().isdigit()]
+                    peaks.append(max(vals) if vals else None)
+            summ["nvidia_smi_peak_mib"] = max((x for x in peaks if x is not None), default=None)
+            summ["segments"] = [{k: s.get(k) for k in ("job", "commit", "stopped", "cell_stops", "unload_before_cold", "budgets", "layouts",
+                                                        "server_gates_at_start", "server_gates_at_end", "cache_ram_env", "threads", "context_length_env")}
+                                | {"gpu": (s.get("device") or {}).get("device_name"), "memory_probe": s.get("memory_probe")} for s in mine]
+            out[f"{model}|{lane}"] = {"model": model, "lane": lane, **summ}
     return out
 
 
-def write_pilot(root: Path, work: Path, out: Path, server_logs: Path | None = None) -> dict[str, Any]:
+def offload_at_c(entry: dict) -> bool | str:
+    """D14: the memory probe's C entry's own offload lines; else the job's initial load at C; else "incomplete"."""
+    seg = entry["segments"][-1] if entry["segments"] else {}
+    at_c = next((x for x in seg.get("memory_probe") or [] if x["num_ctx"] == CONTEXT), None)
+    pairs = (at_c or {}).get("gates", {}).get("offloaded") or (seg.get("server_gates_at_start") or {}).get("offloaded") or []
+    return "incomplete" if not pairs else all(a == b for a, b in pairs)
+
+
+def lane_entry(entry: dict, fit: dict) -> dict[str, Any]:
+    """One (model, lane): eligibility (a full offload at C, the pilot's cold 128k prefill at most 900 s, the fit check),
+    "incomplete" when an input is missing (no usable call at some length, a stopped segment or a cell stop, no offload
+    line), the projection of every planned cell and whether it fits the model's budget."""
+    m, key = entry["model"], MODEL_KEY[entry["model"]]
+    seg = entry["segments"][-1] if entry["segments"] else {}
+    missing = [L for L in LENGTHS if not entry["by_length"][L]["calls"]]
+    stops = bool(seg.get("stopped") or seg.get("cell_stops"))
+    full = offload_at_c(entry)
+    cold128 = entry["by_length"]["128k"]["cold_prefill_s"]["max"]
+    fits = None if any((fit[L]["fit"].get(m) or {}).get("tokens") is None for L in LENGTHS) else all(fit[L]["fit"][m]["tokens"] < CONTEXT for L in LENGTHS)
+    if missing or stops or full == "incomplete" or cold128 is None or fits is None:
+        eligible: bool | str = "incomplete"
+    else:
+        eligible = bool(full and cold128 <= COLD_PREFILL_LIMIT_S and fits)
+    hours = projection_hours(entry, X_CELLS if key == "X" else CELLS)
+    total = sum(hours.values())
+    return {"model": m, "lane": entry["lane"], "gpu": seg.get("gpu"),
+            "eligibility": {"full_offload_at_C": full, "cold_128k_prefill_s_max": cold128, "fit_check": fits, "lengths_missing": missing,
+                            "stopped": seg.get("stopped"), "cell_stops": seg.get("cell_stops"), "eligible": eligible},
+            "projection_hours": {c: _r(h, 3) for c, h in hours.items()}, "projected_total_hours": _r(total, 2),
+            "within_budget": total <= BUDGET_GPU_HOURS[key], "_hours": hours}
+
+
+def choose_lane(key: str, lanes: dict[str, dict]) -> dict[str, Any]:
+    """The brief's lane order for Q and G: (a) rtx8000 if eligible and its projection of every planned cell fits the
+    budget; (b) else a40 likewise; (c) else the eligible one of rtx8000 and a40 with the lower projection, with drops;
+    (d) else dgxh, with drops. X runs on its h200 lane, with drops. A lane the rule needs without its pilot, or with an
+    incomplete eligibility, leaves the choice "incomplete"."""
+    def need(lane):
+        e = lanes.get(lane)
+        if e is None:
+            return f"incomplete: the lane rule needs the {lane} pilot"
+        return "incomplete: an eligibility input is missing on " + lane if e["eligibility"]["eligible"] == "incomplete" else None
+
+    def decide(e, step):
+        d = lane_decision(key, e["lane"], True, e["_hours"])
+        return {**d, "rule_step": step}
+
+    if key == "X":
+        e = lanes.get("h200")
+        if need("h200"):
+            return {"status": need("h200")}
+        return decide(e, "X: h200") if e["eligibility"]["eligible"] else {"status": "not run: X does not fit its h200 lane"}
+    if need("rtx8000"):
+        return {"status": need("rtx8000")}
+    r = lanes["rtx8000"]
+    if r["eligibility"]["eligible"] and r["within_budget"]:
+        return decide(r, "a")
+    if need("a40"):
+        return {"status": need("a40")}
+    a = lanes["a40"]
+    if a["eligibility"]["eligible"] and a["within_budget"]:
+        return decide(a, "b")
+    eligible = [e for e in (r, a) if e["eligibility"]["eligible"]]
+    if eligible:
+        return decide(min(eligible, key=lambda e: e["projected_total_hours"]), "c")
+    if need("dgxh"):
+        return {"status": need("dgxh")}
+    d = lanes["dgxh"]
+    return decide(d, "d") if d["eligibility"]["eligible"] else {"status": "not run: no eligible lane"}
+
+
+def f2_values(entries: dict[str, Any]) -> dict[str, Any]:
+    """F2's mechanical values from the pilot summary: r_Q,L pooled over qwen3.5:27b's pilot rows on every lane, t_M,L
+    the largest over a model's rows, B_L after the fit check, each (model, lane)'s eligibility and projection, and each
+    model's lane by the brief's order, with its drops and the terminal rule."""
+    by_model: dict[str, list[dict]] = {}
+    for e in entries.values():
+        by_model.setdefault(e["model"], []).append(e)
+    q = by_model.get(MODELS["Q"])
+    if not q:
+        return {"status": "incomplete: qwen3.5:27b's pilot is missing"}
+    r_by_L = {L: _r(_median([x for e in q for x in e["by_length"][L].get("chars_per_token", [])]), 4) for L in LENGTHS}
+    if any(v is None for v in r_by_L.values()):
+        return {"status": "incomplete: qwen3.5:27b's pilot B lacks a length", "r": r_by_L}
+    t_by = {m: {L: max((e["by_length"][L]["tokens_per_char_max"] for e in es if e["by_length"][L]["tokens_per_char_max"]), default=None)
+                for L in LENGTHS} for m, es in by_model.items()}
+    fit = fit_budgets(r_by_L, t_by)
+    out: dict[str, Any] = {"status": "computed", "r_Q_L": r_by_L, "budgets": fit, "lanes": {}, "models": {}}
+    for m, es in by_model.items():
+        lanes = {e["lane"]: lane_entry(e, fit) for e in es}
+        out["lanes"].update({f"{m}|{k}": {kk: vv for kk, vv in v.items() if kk != "_hours"} for k, v in lanes.items()})
+        first = es[0]
+        out["models"][m] = {"cold_gate": all(e["cold_gate"]["passes"] for e in es),
+                            "cache_ram_line": any(e["log_lines"]["cache_ram"] for e in es),
+                            "reuse": {L: all(e["by_length"][L]["reuse_works"] for e in es) for L in LENGTHS},
+                            "format_empty_or_uncited": first["format"]["empty_or_uncited_rate_all"],
+                            "lane_choice": choose_lane(MODEL_KEY[m], lanes)}
+    qf = [e["format"]["empty_or_uncited_rate_all"] for e in q if e["format"]["empty_or_uncited_rate_all"] is not None]
+    out["qwen_format_stop"] = bool(qf) and max(qf) > 0.20
+    return out
+
+
+def write_pilot(root: Path, works: Sequence[Path], out: Path, server_logs: Path | None = None) -> dict[str, Any]:
     started = git_state(root)
-    models = pilot_summary(root, work, server_logs)
+    entries = pilot_summary(root, works, server_logs)
     blob = {"git_sha": git_sha(root), **run_provenance(root=root, started=started), "timestamp": datetime.now(timezone.utc).isoformat(),
             "command": command_line(),
             "what": ("M53's pilot (dev corpus 201 only, never fixture v1): format rates, tokens per length, the cold gate, prefix reuse, "
-                     "timings, determinism, the memory probe and the server-log lines relied on; then F2's mechanical values"),
+                     "timings, determinism, the memory probe and the server-log lines relied on, per model and lane; then F2's "
+                     "mechanical values"),
             "does_not_show": ["any fixture outcome: the pilot ran on dev corpus 201 only",
                               "rates on the fixture's own layouts: the pilot's padded prompts use the provisional budgets (r0 = 3.6)"],
-            "models": models, "f2": f2_values(models)}
+            "models": entries, "f2": f2_values(entries)}
     blob = scrub(blob, root=root)
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(blob, indent=1) + "\n")
@@ -1327,51 +1395,57 @@ PILOT_INPUTS = "bench/results/long_context_pilot.inputs.json.gz"
 PILOT_LOG_RE = re.compile(r"n_ubatch|prompt cache is enabled|created context checkpoint|fitting params to device memory|offloaded \d+/\d+ layers|draft")
 
 
-def pack_pilot(root: Path, work: Path, server_logs: Path) -> dict[str, Any]:
-    """The pilot's rows (every model, every attempt), its chunk table, prep, segments, the server-log lines the summary
-    reads (PILOT_LOG_RE) and each job's nvidia-smi peak, into two gzip sidecars (mtime 0)."""
-    pw = Path(work) / "pilot"
-    rows = []
-    for p in sorted((pw / "calls" / DEV_CORPUS).glob("*/*.jsonl")):
-        rows += [dict(json.loads(x), _file=f"{p.parent.name}/{p.name}") for x in p.read_text().splitlines() if x.strip()]
-    segs = {p.name: json.loads(p.read_text()) for p in sorted((pw / "segments").glob("*.json"))}
-    logs, peaks = {}, {}
-    for s in segs.values():
-        tag = s.get("jobtag") or s.get("job")
-        lp, sp = Path(server_logs) / f"ollama-{tag}.log", Path(server_logs) / f"smi-{tag}.csv"
-        if lp.exists():
-            logs[f"ollama-{tag}.log"] = [x for x in lp.read_text(errors="replace").splitlines() if PILOT_LOG_RE.search(x)]
-        if sp.exists():
-            vals = [int(r.split(",")[-1]) for r in sp.read_text().splitlines() if r.strip() and r.split(",")[-1].strip().isdigit()]
-            peaks[f"smi-{tag}.csv"] = max(vals) if vals else None
+def pack_pilot(root: Path, works: Sequence[Path], server_logs: Path) -> dict[str, Any]:
+    """Every lane's pilot rows (every model, every attempt), chunk table, prep and segments, the server-log lines the
+    summary reads (PILOT_LOG_RE) and each job's nvidia-smi peak, into two gzip sidecars (mtime 0)."""
+    rows, lanes, logs, peaks = [], {}, {}, {}
+    for work in works:
+        lane, pw = Path(work).name, Path(work) / "pilot"
+        for p in sorted((pw / "calls" / DEV_CORPUS).glob("*/*.jsonl")):
+            rows += [dict(json.loads(x), _lane=lane, _file=f"{p.parent.name}/{p.name}") for x in p.read_text().splitlines() if x.strip()]
+        segs = {p.name: json.loads(p.read_text()) for p in sorted((pw / "segments").glob("*.json"))}
+        lanes[lane] = {"chunks": json.loads((pw / "chunks.json").read_text()),
+                       "prep": json.loads((pw / "prep.json").read_text()) if (pw / "prep.json").exists() else None, "segments": segs}
+        for sgm in segs.values():
+            tag = sgm.get("jobtag") or sgm.get("job")
+            lp, sp = Path(server_logs) / f"ollama-{tag}.log", Path(server_logs) / f"smi-{tag}.csv"
+            if lp.exists():
+                logs[f"ollama-{tag}.log"] = [x for x in lp.read_text(errors="replace").splitlines() if PILOT_LOG_RE.search(x)]
+            if sp.exists():
+                vals = [int(r.split(",")[-1]) for r in sp.read_text().splitlines() if r.strip() and r.split(",")[-1].strip().isdigit()]
+                peaks[f"smi-{tag}.csv"] = max(vals) if vals else None
     al.write_gz(root / PILOT_CALLS, "".join(json.dumps(r, sort_keys=True, ensure_ascii=False) + "\n" for r in rows).encode("utf-8"))
-    inputs = {"chunks": json.loads((pw / "chunks.json").read_text()), "prep": json.loads((pw / "prep.json").read_text()) if (pw / "prep.json").exists() else None,
-              "segments": segs, "log_lines": logs, "smi_peaks": peaks}
-    al.write_gz(root / PILOT_INPUTS, json.dumps(scrub(inputs, root=root), sort_keys=True).encode("utf-8"))
-    return {"rows": len(rows), "segments": len(segs), "logs": len(logs)}
+    al.write_gz(root / PILOT_INPUTS, json.dumps(scrub({"lanes": lanes, "log_lines": logs, "smi_peaks": peaks}, root=root), sort_keys=True).encode("utf-8"))
+    return {"rows": len(rows), "lanes": sorted(lanes), "logs": len(logs)}
 
 
-def unpack_pilot(root: Path, out: Path) -> tuple[Path, Path]:
-    """The pilot's work directory and log directory rebuilt from the sidecars (for --pilot-check)."""
-    pw, logs = Path(out) / "pilot", Path(out) / "logs"
-    rows = [json.loads(x) for x in al.read_gz(root / PILOT_CALLS).decode("utf-8").splitlines() if x.strip()]
-    for r in rows:
-        p = pw / "calls" / DEV_CORPUS / r.pop("_file")
+def unpack_pilot(root: Path, out: Path) -> tuple[list[Path], Path]:
+    """Every lane's pilot directory and the log directory rebuilt from the sidecars (for --pilot-check)."""
+    inputs = json.loads(al.read_gz(root / PILOT_INPUTS))
+    for x in al.read_gz(root / PILOT_CALLS).decode("utf-8").splitlines():
+        if not x.strip():
+            continue
+        r = json.loads(x)
+        p = Path(out) / r.pop("_lane") / "pilot" / "calls" / DEV_CORPUS / r.pop("_file")
         p.parent.mkdir(parents=True, exist_ok=True)
         with open(p, "a", encoding="utf-8") as f:
             f.write(json.dumps(r, ensure_ascii=False) + "\n")
-    inputs = json.loads(al.read_gz(root / PILOT_INPUTS))
-    (pw / "chunks.json").write_text(json.dumps(inputs["chunks"]))
-    (pw / "segments").mkdir(parents=True, exist_ok=True)
-    for name, seg in inputs["segments"].items():
-        (pw / "segments" / name).write_text(json.dumps(seg))
+    works = []
+    for lane, v in inputs["lanes"].items():
+        pw = Path(out) / lane / "pilot"
+        (pw / "segments").mkdir(parents=True, exist_ok=True)
+        (pw / "chunks.json").write_text(json.dumps(v["chunks"]))
+        for name, seg in v["segments"].items():
+            (pw / "segments" / name).write_text(json.dumps(seg))
+        works.append(Path(out) / lane)
+    logs = Path(out) / "_logs"
     logs.mkdir(parents=True, exist_ok=True)
     for name, lines in inputs["log_lines"].items():
         (logs / name).write_text("\n".join(lines) + "\n")
     for name, peak in inputs["smi_peaks"].items():
         if peak is not None:
             (logs / name).write_text(f"0,{peak}\n")
-    return Path(out), logs
+    return sorted(works), logs
 
 
 def pilot_check(root: Path) -> list[str]:
@@ -1380,10 +1454,11 @@ def pilot_check(root: Path) -> list[str]:
 
     blob = json.loads((root / PILOT_FILE).read_text())
     with tempfile.TemporaryDirectory() as tmp:
-        work, logs = unpack_pilot(root, Path(tmp))
-        models = pilot_summary(root, work, logs)
-    want = json.loads(json.dumps({"models": models, "f2": f2_values(models)}, default=str))
+        works, logs = unpack_pilot(root, Path(tmp))
+        entries = pilot_summary(root, works, logs)
+    want = json.loads(json.dumps({"models": entries, "f2": f2_values(entries)}, default=str))
     return [f"{k} differs from a recomputation" for k in ("models", "f2") if want[k] != blob[k]]
+
 
 def effective_budgets(root: Path) -> dict[str, int]:
     """B_L as F2 fixed it in the pilot file, after any recorded re-size in the decisions file."""
@@ -1420,7 +1495,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--beir-data-dir", type=Path, default=Path("bench/external"))
     ap.add_argument("--freeze-check", choices=("F1", "F2"), default=None)
     ap.add_argument("--pilot-summary", action="store_true", help="the pilot file from --work's rows -> " + PILOT_FILE)
-    ap.add_argument("--work", type=Path, default=None)
+    ap.add_argument("--work", type=Path, action="append", default=None, help="a lane's pilot directory (repeatable)")
     ap.add_argument("--server-logs", type=Path, default=None)
     ap.add_argument("--layouts", action="store_true", help="the fixture layouts at the effective budgets -> " + LAYOUTS_FILE)
     ap.add_argument("--pack-pilot", action="store_true", help="the pilot's rows and inputs -> " + PILOT_CALLS + ", " + PILOT_INPUTS)
