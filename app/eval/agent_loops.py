@@ -1581,6 +1581,27 @@ def compute(root: Path, judge_files: Sequence[Path], run_log: dict) -> dict[str,
     }
 
 
+def group_missing(rows: Sequence[dict], stage: str, model: str, branch: set[str], root: Path, run_log: dict) -> list[str]:
+    """The cells of one (stage, model) group with no usable episode: its declared population (the reasoning-on
+    branch's for a branch model), every arm, every trial (trial 0 too, except under the branch and in P1). A last
+    attempt that is an infrastructure failure counts as missing: it is re-run."""
+    from app.eval.agent_loops_run import corpus_gold, stage_arms, stage_questions
+
+    on = model in branch
+    sampled = list(run_log.get("trials", {}).get(stage, SAMPLED_TRIALS))
+    trials = sampled if (on or stage == "P1") else [0, *sampled]
+    corpora = [f"v0{seed}" for seed in REPLICATION_SEEDS] if stage == "P1" else ["fixture"]
+    have = {(r["corpus"], r["arm"], r["trial"], r["id"]) for r in rows if (r["stage"], r["model"]) == (stage, model)
+            and (r.get("failure") or {}).get("class") != "infrastructure"}
+    missing = []
+    for c in corpora:
+        qs = stage_questions(stage, c, corpus_gold(c, root), on)
+        for arm in stage_arms(stage, on):
+            for t in trials:
+                missing += [f"{c}/{q.id}/{arm}/t{t}" for q in qs if (c, arm, t, q.id) not in have]
+    return missing
+
+
 def export(root: Path, groups: Sequence[str]) -> dict[str, Any]:
     """Write the judge's input sets for the complete (stage, model) `groups` ("P0:qwen3.5:27b") and the sanity sets,
     from the committed sidecars. An exported file is never rewritten: an existing file must come out byte-identical.
@@ -1597,6 +1618,19 @@ def export(root: Path, groups: Sequence[str]) -> dict[str, Any]:
     gold_by_corpus = {c: {q.id: q for q in corpus_gold(c, root)} for c in sorted({r["corpus"] for r in rows})}
     order = [(s, m) for s in STAGE_ORDER for m in MODEL_ORDER]
     last = max(order.index(w) for w in wanted) if wanted else -1
+    # The declared order, enforced: a later set dedupes against every earlier one and an exported file is never
+    # rewritten, so a group is exported only together with every earlier group that has episodes, and only complete.
+    present = sorted({(r["stage"], r["model"]) for r in rows}, key=order.index)
+    skipped = [f"{s}:{m}" for s, m in present if order.index((s, m)) <= last and (s, m) not in wanted]
+    if skipped:
+        raise SystemExit(f"export the groups in the declared order: include {', '.join(skipped)} (later sets dedupe against them)")
+    run_log = json.loads((root / RUN_LOG).read_text()) if (root / RUN_LOG).exists() else {}
+    branch_all = reasoning_on_models(rows)
+    for s, m in wanted:
+        miss = group_missing(rows, s, m, branch_all, root, run_log)
+        if miss:
+            raise SystemExit(f"{s}:{m} is incomplete ({len(miss)} cells missing, e.g. {', '.join(miss[:3])}): "
+                             "a group is exported only when every shard of it is complete")
     upto = [r for r in rows if (r["stage"], r["model"]) in order[: last + 1]]
     files, _ = export_sets(upto, chunks, gold_by_corpus)
     out_dir = root / ANSWERS_DIR

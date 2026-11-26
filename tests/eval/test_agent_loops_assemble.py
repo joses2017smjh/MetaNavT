@@ -321,3 +321,29 @@ def test_the_readme_block_and_the_chart_carry_the_branch_label(branch_world, tmp
     (tmp_path / "bench" / "results" / "agent_loops.json").write_text(json.dumps(blob))
     svg = write_agent_loops_figure(tmp_path, tmp_path)[0].read_text()
     assert "gemma4:26b-think" in svg and svg.count("<circle") >= len(al.BRANCH_ARMS) + 1
+
+
+def test_export_keeps_the_declared_order_and_exports_only_complete_groups(world, branch_world, tmp_path_factory):
+    """A later set dedupes against every earlier one and an exported file is never rewritten, so a group may be
+    exported only with every earlier group that has episodes, and only once each of them is complete."""
+    def root_with(rows):
+        root = tmp_path_factory.mktemp("order")
+        (root / "bench" / "results").mkdir(parents=True)
+        for rel in ("bench/corpus", "bench/gold", "bench/prereg"):
+            os.symlink(ROOT / rel, root / rel)
+        al.write_gz(root / al.TRAJECTORIES, "".join(json.dumps(r, sort_keys=True) + "\n" for r in rows).encode())
+        os.symlink(world / al.CHUNKS, root / al.CHUNKS)
+        return root
+
+    qwen, _ = al.load_sidecars(world)
+    gemma, _ = al.load_sidecars(branch_world)
+    both = root_with(qwen + gemma)
+    with pytest.raises(SystemExit, match="declared order: include P0:qwen3.5:27b"):
+        al.export(both, ["P0:gemma4:26b"])
+    written = al.export(both, ["P0:qwen3.5:27b", "P0:gemma4:26b"])["written"]
+    assert any(n.startswith("P0_qwen3.5-27b_") for n in written)  # (the fake's gemma answers all dedupe against qwen's)
+    assert al.export(both, ["P0:qwen3.5:27b", "P0:gemma4:26b"])["written"] == []  # in order and complete: unchanged
+    holed = root_with(qwen + gemma[1:])  # one gemma cell missing
+    with pytest.raises(SystemExit, match="P0:gemma4:26b is incomplete \\(1 cells missing"):
+        al.export(holed, ["P0:qwen3.5:27b", "P0:gemma4:26b"])
+    al.export(holed, ["P0:qwen3.5:27b"])  # the earlier group alone is complete
