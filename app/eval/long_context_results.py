@@ -573,7 +573,23 @@ def header(root: Path) -> dict[str, Any]:
             "answer_cap": "num_predict 1024, added to answer calls by long_context_run.Client (a subclass of M47's MeteredClient)",
             "freeze_check": "M53's own (long_context.freeze_problems)", "context": lc.CONTEXT, "request": {**lc.ANSWER_OPTIONS, **lc.ANSWER_EXTRA_OPTIONS},
             "think": lc.THINK, "cache_ram": lc.CACHE_RAM_ENV, "first_fixture_job": freeze.get("first_fixture_job"),
-            "segments": SEGMENTS_FILE}
+            "segments": SEGMENTS_FILE, "m47_shas_merged": list(M47_SHAS_MERGED), "deviations": DEVIATIONS}
+
+
+# Every departure from the brief, each recorded in the milestone's notes before it was acted on.
+M47_SHAS_MERGED = ("e163d3cfcd68de0b4fab33080f9573e09ebd0696", "634569cc")  # day 1; the tip re-merged before the first report (data only)
+DEVIATIONS = [
+    "M47's modules are used read-only (the coordinator's rule): the brief's declared fallback for the freeze (an M53-local "
+    "check), and the answer cap kept without editing M47, through long_context_run.Client, a subclass of MeteredClient that "
+    "adds num_predict 1024 to an answer call's options before the request (the brief's fallback would have dropped the cap)",
+    "the runner and the Slurm scripts landed in commits after F1 that keep F1's pre-registration unchanged, before any M53 model "
+    "call (M47's precedent); the pilot refused unless the F1 freeze held",
+    "a third CPU module, app/eval/long_context_results.py, holds pack, scoring, export, assemble and --check",
+    "the generation queue order (D17): the tasks needing no rag-L cache were submitted at the F2 freeze commit while the "
+    "retrieval preflight waited for a GPU; T1 (rag, full, full-cold, rag-L) followed at the commit adding the cache",
+    "M47's branch was merged twice: e163d3c on day 1 and its tip 634569c before the first report (data only; the modules "
+    "M53 uses and the fixture chunk table are unchanged)",
+]
 
 
 DOES_NOT_SHOW = [

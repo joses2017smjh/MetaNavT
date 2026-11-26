@@ -163,7 +163,8 @@ def test_pack_export_assemble_and_check_end_to_end(tmp_path, monkeypatch):
     assert blob["judge"]["plan"]["level"] == 1
     assert v["V0"]["status"] == "computed" and v["V0"]["delta"] == 0 and v["V0"]["word"] == "covers zero"
     assert v["V1"]["status"] == "incomplete: not computed" and v["G0"]["status"] == "incomplete: not computed"
-    assert blob["header"]["m47_edits"].startswith("none")
+    assert blob["header"]["m47_edits"].startswith("none") and len(blob["header"]["deviations"]) == 5
+    assert blob["header"]["m47_shas_merged"][0] == lc.M47_SHA
     assert blob["readme_block"][0].startswith("**qwen3.5:27b, reasoning off.** whole corpus in the prompt against RAG (V0, primary): no difference")
     assert any(x.startswith("**V0**") for x in blob["readme_block"])
     assert blob["warm_cold_flips"][Q] == {"status": "incomplete: not computed"}
