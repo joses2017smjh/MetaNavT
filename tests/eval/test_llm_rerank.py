@@ -626,3 +626,43 @@ def test_the_m16_anchor_rederives_from_m52s_p0():
     orders, record = core.m16_check(ROOT, fx.gold, test, fx.path, fx.text, fx.n_files)
     assert record["means_rederive"] and record["example_passages_equal"] and orders is not None
     assert record["m16_means"] == {"hybrid@bge-small": 0.6956, "hybrid+listwise(qwen2.5:7b)@bge-small": 0.7571}
+
+
+# ---------------------------------------------------------------- the docs readers (README block, evidence, PLAN)
+
+
+def test_every_row_of_every_m52_file_appears_in_the_readme_block(pipeline):
+    from app.eval import llm_rerank_report as rep
+
+    root = pipeline["root"]
+    text = rep.table(root)
+    for blob in (b for fam in bar.load_blobs(root).values() for b in fam.values()):
+        for row in blob["rows"]:
+            assert f"`{row['config']}`" in text
+        for name in blob.get("not_run") or {}:
+            assert f"`{name}`" in text
+    assert bar.banned(text) == [] and "bar intervals, uncorrected" in text
+    assert "qwen3.5:27b, prompted zero-shot, listwise vs mxbai-rerank-large-v2: withheld" in text
+    assert rep.table(pipeline["work"]).startswith("_No M52 results file yet")
+
+
+def test_no_evidence_row_for_a_withheld_or_open_outcome(pipeline):
+    from app.eval import llm_rerank_report as rep
+
+    rows = rep.claims(pipeline["root"])
+    assert rows == []  # the fake fixture is withheld, so every outcome and answer is "withheld"
+    assert rep.plan_verdicts(pipeline["root"])  # the BEIR cells that are not withheld still have their stored words
+    assert all(not v["config"].startswith("fixture-held-out:") for v in rep.plan_verdicts(pipeline["root"]))
+
+
+def test_evidence_rows_for_outcomes_an_interval_supports(pipeline, monkeypatch):
+    from app.eval import llm_rerank_report as rep
+
+    def word(arm, ref, d):
+        return "above zero" if (arm, ref) == ("L27", "X1") else "covers zero"
+
+    monkeypatch.setattr(bar, "bar_cell", lambda blobs, repro, arm, ref, d: {"word": word(arm, ref, d), "block": None})
+    monkeypatch.setattr(bar, "load_reproduction", lambda root: None)
+    rows = rep.claims(pipeline["root"])
+    assert [r["value"] for r in rows] == ["better", "ONLY AGAINST THE SERVED CROSS-ENCODER"]
+    assert all("one of 27 bar intervals" in r["not_shown"] for r in rows) and not any(bar.banned(json.dumps(r)) for r in rows)

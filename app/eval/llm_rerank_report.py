@@ -1,0 +1,232 @@
+"""M52's readers for the docs: the README block `bench-llm-rerank`, the evidence rows and the PLAN verdicts, all from the
+committed results files, bench/llm_rerank/ (reproduction.json, declaration.json, ce_timing.json) and the read-time rules of
+app/eval/llm_rerank_bar.py. Nothing here computes an interval or stores an outcome.
+"""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+from typing import Any
+
+from app.eval import llm_query_bar as qb
+from app.eval import llm_rerank_bar as bar
+from app.eval import llm_rerank_spec as spec
+from app.eval.llm_rerank import CE_TIMING, DECLARATION
+
+ROOT = Path(__file__).resolve().parents[2]
+NAMES = {"fixture": "fixture v1, held-out half", "scifact": "BEIR SciFact test", "fiqa": "BEIR FiQA test"}
+SHORT = {"fixture": "fixture held-out", "scifact": "SciFact", "fiqa": "FiQA"}
+COMMANDS = {(f, d): f"make bench-llm-rerank FAMILY={f} DATASET={d}" for f in spec.FAMILIES for d in spec.DATASETS}
+REF_SHORT = {spec.X2: "X2", spec.X1: "X1", spec.P0: "P0"}
+
+
+def _load(root: Path, rel: str) -> Any:
+    p = root / rel
+    return json.loads(p.read_text()) if p.exists() else None
+
+
+def _mean(row_ci: dict | None) -> str:
+    if not row_ci:
+        return "—"
+    c = row_ci["ndcg@10"]
+    return f"{c['mean']:.4f} [{c['lo']:.4f}, {c['hi']:.4f}]"
+
+
+def _cell(blobs, repro, qidx, family: str, dataset: str, row: str, other: str) -> str:
+    c = bar.stored_cell(blobs, repro, family, dataset, spec.BAR_SCOPE[dataset], row, other)
+    if c["word"] == "withheld":
+        return "withheld"
+    if c["word"] is None:
+        return "—"
+    q = qidx.get((dataset, spec.BAR_SCOPE[dataset], row, other))
+    return f"{qb.fmt_block(c['block'])} {c['word']}" + (f" (q {q:.3f})" if q is not None else "")
+
+
+def _row_note(row: dict, family: str) -> str:
+    llm = row.get("llm") or {}
+    bits = [x for x in (llm.get("label"), row.get("label"), row.get("pairing_only") and "for pairing only") if x]
+    if llm.get("fallback_label"):
+        bits.append(llm["fallback_label"])
+    if llm.get("reading") == "strict" and llm.get("identity_permutations") is not None:
+        bits.append(f"identity permutations {llm['identity_permutations']}")
+    if llm.get("pointwise_mode"):
+        bits.append(f"pointwise mode {llm['pointwise_mode']}; units {llm.get('unit_statuses')}")
+    if llm.get("m46_agreement"):
+        a = llm["m46_agreement"]
+        bits.append(f"first word agrees with M46 on {a['first_word_agrees']} of {a['prompts_also_in_m46']} identical prompts")
+    if llm.get("effort"):
+        bits.append(f"reasoning effort {llm['effort']}")
+    return "; ".join(str(b) for b in bits)
+
+
+def table(root: Path | None = None) -> str:
+    root = Path(root) if root is not None else ROOT
+    blobs = bar.load_blobs(root)
+    repro = bar.load_reproduction(root)
+    decl = _load(root, DECLARATION)
+    if not blobs:
+        return ("_No M52 results file yet: `make llm-rerank-parents`, `make llm-rerank-reproduce`, then the probes and D1, the worklists "
+                "(`make llm-rerank-worklist`), the generation (`make llm-rerank-generate`) and the merge (`make llm-rerank-merge`); "
+                "`make bench-llm-rerank FAMILY=main|g120|extra DATASET=fixture|scifact|fiqa` scores the merged caches with no LLM "
+                "and no reranker. The bar is declared in `app/eval/llm_rerank_spec.py`._")
+    qidx = bar.qvalue_index(blobs, repro)
+    fam = bar.family_cells(blobs, repro)
+    d0 = ((decl or {}).get("D0") or "?")[:10]
+    d1 = ((decl or {}).get("D1") or "?")[:10]
+    lines = [
+        "Prompted, zero-shot open LLMs as rerankers (M52), against fine-tuned rerankers at the same depth. Every reranker here reorders "
+        f"exactly the 20 units of `{spec.P0}`'s fused top 20 (P0), the tail in fused order: X1 is `{spec.X1}` (bge-reranker-v2-m3, an "
+        f"encoder cross-encoder, the served reranker) and X2 is `{spec.X2}` (mxbai-rerank-large-v2, a 1.54B Qwen2 decoder fine-tuned for "
+        "pointwise reranking). On the fixture every bar row reads the chunk text only, as X1 and X2 do; on BEIR, title + text "
+        "(the LLMs cut at 2,000 characters, the fine-tuned rerankers at 512 tokens). Every LLM output was generated once, cached in "
+        "`bench/llm_rerank/` and read back; scoring calls no LLM and no reranker. **The bar was declared before any LLM call** "
+        f"(`app/eval/llm_rerank_spec.py`, D0 `{d0}`, D1 `{d1}`). Each cell is the paired nDCG@10 delta [95% CI] with the word stored "
+        "in its results file (from the raw bounds) and its Benjamini-Hochberg q within its declared family (descriptive; the decision "
+        f"uses the uncorrected words): {len(fam['bar'])} bar intervals, uncorrected; {len(fam['secondary'])} secondary intervals.",
+        "",
+    ]
+    for d in spec.DATASETS:
+        e = ((repro or {}).get("datasets") or {}).get(d)
+        if e:
+            x2 = e["x2"]
+            lines.append(f"- Reproduction, {SHORT[d]}: P0 and X1 {e['p0_x1']['reading']}; X2 {x2['reading']}"
+                         + (f" ({x2['label']})" if x2.get("label") else "") + ".")
+    lines.append("")
+    m41 = bar.m41_means(root)
+    for arm in spec.HEADLINE_ARMS:
+        h = bar.headline(blobs, repro, arm)
+        side = bar.beside(blobs, repro, arm, decl, m41)
+        lines.append(f"**{h['sentence']}**")
+        lines.append("")
+        for d in spec.DATASETS:
+            fb = side["fallback"].get(d)
+            rep = side["repaired_vs_x2"].get(d)
+            c = side["cost"].get(d) or {}
+            cost = ""
+            if c.get("llm_s_per_query"):
+                cost = (f"; cost on {', '.join(c.get('gpu') or [])}: {c['llm_s_per_query']['p50']:.2f} s and "
+                        f"{c['gpu_s_per_query']['p50']:.2f} GPU-s per query (p50), {c['generated_tokens_per_query']['mean']:.0f} generated tokens per query (mean)")
+            lines.append(f"- {SHORT[d]}: {fb or 'not run'}; {spec.REPAIRED_LABEL} vs X2: {rep or '—'}{cost}"
+                         + (f"; {side['x2_label'][d]}" if d in side["x2_label"] else ""))
+        for d, means in m41.items():
+            lines.append(f"- {SHORT[d]}, {spec.M41_LABEL}: `{spec.QWEN3_RERANK_8B}` {means.get(spec.QWEN3_RERANK_8B)}, "
+                         f"`{spec.X2_M41}` {means.get(spec.X2_M41)} (nDCG@10, M41 files)")
+        if h["answer"] == "NOT SHOWN AT THIS N" and decl:
+            mde = decl.get("minimum_detectable") or {}
+            lines.append("- declared minimum detectable nDCG@10 delta (X2 minus X1, M43 sidecars): "
+                         + ", ".join(f"{SHORT[d]} {v['mde']:.4f}" for d, v in mde.items()))
+        lines.append("")
+    lines += ["| arm | outcome vs X2 | outcome vs X1 | outcome vs P0 |", "|---|---|---|---|"]
+    for arm in ("L27", "G120", "P27"):
+        oc = bar.arm_outcomes(blobs, repro, arm)
+        lines.append(f"| `{spec.ARMS[arm]}` | " + " | ".join(oc[r]["outcome"] for r in spec.REFERENCE_KEYS) + " |")
+    lines.append("")
+    for d in spec.DATASETS:
+        lines += [f"**{NAMES[d]}** (n {next((b['scopes'][spec.BAR_SCOPE[d]]['n'] for f in spec.FAMILIES if (b := (blobs.get(f) or {}).get(d))), '—')})",
+                  "", "| row | nDCG@10 [95% CI] | vs X2 | vs X1 | vs P0 | notes |", "|---|---|---|---|---|---|"]
+        seen = set()
+        for family in spec.FAMILIES:
+            blob = (blobs.get(family) or {}).get(d)
+            if not blob:
+                continue
+            cis = {r["config"]: r["ci"] for r in blob["scopes"][spec.BAR_SCOPE[d]]["rows"]}
+            for row in blob["rows"]:
+                name = row["config"]
+                if name in seen:
+                    continue
+                seen.add(name)
+                cells = [_cell(blobs, repro, qidx, family, d, name, ref) if name not in spec.REFS else "—" for ref in (spec.X2, spec.X1, spec.P0)]
+                lines.append(f"| `{name}` | {_mean(cis.get(name))} | " + " | ".join(cells) + f" | {_row_note(row, family)} |")
+            for name, why in (blob.get("not_run") or {}).items():
+                if name not in seen:
+                    seen.add(name)
+                    lines.append(f"| `{name}` | {why} | — | — | — | |")
+        others = []
+        for family in spec.FAMILIES:
+            blob = (blobs.get(family) or {}).get(d)
+            if not blob:
+                continue
+            for c in blob["scopes"][spec.BAR_SCOPE[d]]["comparisons"]:
+                if c["other"] not in spec.REFS or c["row"] == spec.X2:
+                    q = qidx.get((d, spec.BAR_SCOPE[d], c["row"], c["other"]))
+                    word = "withheld" if bar.interval_withheld(repro, d, c["row"], c["other"]) else c["verdict"]
+                    others.append(f"`{c['row']}` minus `{c['other']}` {qb.fmt_block(c)} {word}" + (f" (q {q:.3f})" if q is not None else ""))
+        if others:
+            lines += ["", "Secondary, verdict words only: " + "; ".join(others) + "."]
+        lines.append("")
+    timing = _load(root, CE_TIMING) or []
+    if timing:
+        lines += ["Fine-tuned rerankers' time per query (one warm-up, then per list; `bench/llm_rerank/ce_timing.json`): "
+                  + "; ".join(f"{e['gpu']} {e['dataset']} ({e['step']}, {e['n_lists']} lists): X1 {e['x1']['p50']:.1f} ms, X2 {e['x2']['p50']:.1f} ms (p50)"
+                              for e in timing) + ". Every LLM-to-reranker ratio is within one GPU type.", ""]
+    files = [rel for f in spec.FAMILIES for d, rel in spec.RESULTS[f].items() if (root / rel).exists()]
+    lines.append("Results: " + " · ".join(f"[{rel}]({rel})" for rel in files) + " (each with its per-query sidecar). "
+                 "`make llm-rerank-rescore` recomputes every interval, word, changed count, permutation p, LLM and cost block on a CPU with "
+                 "no model and no dataset; `make llm-rerank-bar` prints the outcomes, answers and q-values; `make llm-rerank-check` checks "
+                 "the declaration. What the rows do not show: " + " ".join(spec.DOES_NOT_SHOW))
+    return "\n".join(lines)
+
+
+def claims(root: Path | None = None) -> list[dict]:
+    """Evidence rows: one per (bar arm, reference) whose outcome is better, worse or rule 5 or 6, and one per headline
+    answer from (b) to (e'). 'split on BEIR', 'mixed', 'not separated', 'open' and 'withheld' give none."""
+    root = Path(root) if root is not None else ROOT
+    blobs = bar.load_blobs(root)
+    if not blobs:
+        return []
+    repro = bar.load_reproduction(root)
+    qidx = bar.qvalue_index(blobs, repro)
+    out = []
+    for arm in ("L27", "G120", "P27"):
+        family = bar.arm_family(arm)
+        oc = bar.arm_outcomes(blobs, repro, arm)
+        side = bar.beside(blobs, repro, arm)
+        for ref in spec.REFERENCE_KEYS:
+            if oc[ref]["outcome"] not in spec.EVIDENCE_OUTCOMES:
+                continue
+            other = spec.REFERENCES[ref]
+            cells = [f"{SHORT[d]}: {_cell(blobs, repro, qidx, family, d, spec.ARMS[arm], other)}" for d in spec.DATASETS]
+            out.append({
+                "claim": f"`{spec.ARMS[arm]}` minus `{other}` ({ref}), paired nDCG@10 on the three datasets of M52's declared bar",
+                "value": oc[ref]["outcome"], "ci": "; ".join(cells),
+                "n": " / ".join(str(blobs[family][d]["scopes"][spec.BAR_SCOPE[d]]["n"]) for d in spec.DATASETS),
+                "command": ", ".join(COMMANDS[(family, d)] for d in spec.DATASETS),
+                "source": "; ".join(f"{spec.RESULTS[family][d]} @ {blobs[family][d].get('git_sha')}" for d in spec.DATASETS),
+                "not_shown": ("one of 27 bar intervals per cell, uncorrected (BH q within the 27 beside each); fallbacks: "
+                              + "; ".join(f"{SHORT[d]} {side['fallback'].get(d)}" for d in spec.DATASETS)
+                              + "".join(f"; {v}" for v in side["x2_label"].values()) + "; " + " ".join(spec.DOES_NOT_SHOW[:4])),
+            })
+        if arm in spec.HEADLINE_ARMS:
+            h = bar.headline(blobs, repro, arm)
+            if h["answer"] in spec.EVIDENCE_ANSWERS:
+                out.append({"claim": h["sentence"], "value": h["answer"],
+                            "ci": "; ".join(f"vs {r}: {oc[r]['outcome']}" for r in spec.REFERENCE_KEYS),
+                            "n": " / ".join(str(blobs[family][d]["scopes"][spec.BAR_SCOPE[d]]["n"]) for d in spec.DATASETS),
+                            "command": "make llm-rerank-bar", "source": ", ".join(spec.RESULTS[family].values()),
+                            "not_shown": ("one of 27 bar intervals per cell, uncorrected; fallbacks: "
+                                          + "; ".join(f"{SHORT[d]} {side['fallback'].get(d)}" for d in spec.DATASETS)
+                                          + "".join(f"; {v}" for v in side["x2_label"].values()) + "; " + " ".join(spec.DOES_NOT_SHOW[:4]))})
+    return out
+
+
+PLAN_PREFIX = {"fixture": "fixture-held-out", "scifact": "scifact", "fiqa": "fiqa"}
+
+
+def plan_verdicts(root: Path | None = None) -> list[dict]:
+    """The bar cells PLAN states: "<prefix>:<arm row>" against each reference, with the stored word (main file; the g120
+    file's only when it exists). A withheld dataset gives no word: PLAN says it in words."""
+    root = Path(root) if root is not None else ROOT
+    blobs = bar.load_blobs(root)
+    repro = bar.load_reproduction(root)
+    out = []
+    for arm in ("L27", "G120", "P27"):
+        family = bar.arm_family(arm)
+        for d in spec.DATASETS:
+            if d not in (blobs.get(family) or {}):
+                continue
+            for ref in spec.REFERENCE_KEYS:
+                c = bar.bar_cell(blobs, repro, arm, ref, d)
+                if c["word"] in spec.VERDICTS:
+                    out.append({"config": f"{PLAN_PREFIX[d]}:{spec.ARMS[arm]}", "reference": spec.REFERENCES[ref], "word": c["word"]})
+    return out
