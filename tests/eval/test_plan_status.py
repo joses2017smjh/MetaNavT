@@ -54,6 +54,7 @@ def late_interaction_files(root: Path = ROOT) -> tuple[str, ...]:
 
 LATE_INTERACTION_FILES = late_interaction_files()
 AGENT_LOOPS_FILE = "bench/results/agent_loops.json"  # M47: its verdicts are of success (pass^1) under the bar's label rule
+LONG_CONTEXT_FILE = "bench/results/long_context.json"  # M53: its verdicts are of answer success (bounded exact match or the gated judge)
 CLAIM = re.compile(r"`([^`]+)` ((?:(?:above zero|covers zero|below zero) vs `[^`]+`(?:,? and |, )?)+)")
 SUB = re.compile(r"(above zero|covers zero|below zero) vs `([^`]+)`")
 DEFAULT = re.compile(r"`([A-Z][A-Z0-9_]+)` \(default (\d+)\)")
@@ -108,6 +109,8 @@ def recorded_verdicts(root: Path = ROOT) -> dict[tuple[str, str], set[str]]:
     for v in injection_verdicts(root):
         out.setdefault((v["config"], v["reference"]), set()).add(v["interval"])
     for v in agent_loops_verdicts(root):
+        out.setdefault((v["config"], v["reference"]), set()).add(v["word"])
+    for v in long_context_verdicts(root):
         out.setdefault((v["config"], v["reference"]), set()).add(v["word"])
     return out
 
@@ -168,6 +171,16 @@ def agent_loops_verdicts(root: Path = ROOT) -> list[dict]:
             and v["stage"] in ("P0", "P2") and v.get("status") == "computed"]
 
 
+def long_context_verdicts(root: Path = ROOT) -> list[dict]:
+    """M53's verdicts PLAN.md states: V0 and V1 (the bar) and their gemma and 122B counterparts G0, G1, X0 and X1, when
+    computed; at most six (config, reference) pairs. None while the file is missing."""
+    path = root / LONG_CONTEXT_FILE
+    if not path.exists():
+        return []
+    blob = json.loads(path.read_text())
+    return [v for v in blob["verdicts"] if v["id"] in ("V0", "V1", "G0", "G1", "X0", "X1") and v.get("status") == "computed"]
+
+
 def evaluated_arms(root: Path = ROOT) -> set[tuple[str, str]]:
     """(arm, reference) pairs the plan must state: every frontier arm against its parent, every rerank arm against
     each reference it was scored against."""
@@ -195,6 +208,7 @@ def evaluated_arms(root: Path = ROOT) -> set[tuple[str, str]]:
     pairs |= {(v["config"], v["reference"]) for v in m46_verdicts(root)}  # both models' arms, so a loser of either stays
     pairs |= {(v["config"], v["reference"]) for v in late_interaction_verdicts(root) if v["plan"]}  # M49: PLAN_FLAGS, all eighteen
     pairs |= {(v["config"], v["reference"]) for v in agent_loops_verdicts(root)}
+    pairs |= {(v["config"], v["reference"]) for v in long_context_verdicts(root)}
     return pairs
 
 

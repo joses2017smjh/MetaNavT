@@ -193,7 +193,7 @@ def test_the_pilot_summary_reads_rows_into_f2_values(tmp_path):
     qs = gold[:4]
     pw = tmp_path / "pilot"
     seg = {"job": "7", "model": "qwen3.5:27b", "device": {"device_name": "Quadro RTX 8000"},
-           "memory_probe": [{"num_ctx": c, "gates": {"full_offload": True}} for c in lc.MEMORY_PROBE_CONTEXTS]}
+           "memory_probe": [{"num_ctx": c, "gates": {"full_offload": True, "offloaded": [[65, 65]]}} for c in lc.MEMORY_PROBE_CONTEXTS]}
     r = lr.CellRunner("qwen3.5:27b", lc.DEV_CORPUS, pw, INDEX, post=Fake(), segment=seg, digest="d" * 64)
     r.run_cell("rag", [(q.id, q.question, BLOCK[:8]) for q in qs])
     full = [(q.id, q.question, BLOCK) for q in qs]
@@ -222,6 +222,10 @@ def test_the_pilot_summary_reads_rows_into_f2_values(tmp_path):
         assert v["fit"]["qwen3.5:27b"]["tokens"] < lc.CONTEXT
     d = f2["models"]["qwen3.5:27b"]
     assert d["eligibility"]["eligible"] and d["decision_on_pilot_lane"]["lane"] == "rtx8000"
+    seg["memory_probe"][-1]["gates"]["offloaded"] = []  # no offload line captured at C: incomplete, not a partial offload
+    (pw / "segments" / "pilot-qwen3.5-27b-7.json").write_text(json.dumps(seg))
+    d = lc.f2_values(lc.pilot_summary(ROOT, tmp_path, logs))["models"]["qwen3.5:27b"]
+    assert d["eligibility"]["eligible"] == "incomplete" and d["decision_on_pilot_lane"]["eligible"] == "incomplete"
 
 
 def test_the_fit_check_resizes_until_every_model_fits():
@@ -247,3 +251,120 @@ def test_the_drop_ladder_and_the_terminal_rule():
     assert g2["cells"] == [] and g2["terminal_rule"] == "not run: budget (F2 projection)"
     q2 = lc.lane_decision("Q", "rtx8000", True, {c: 2.0 for c in lc.CELLS})
     assert q2["terminal_rule"].startswith("over budget by 6.0 GPU-hours")
+
+
+def _beir(tmp: Path) -> Path:
+    import json
+
+    words = ("tidal", "coral", "plankton", "salinity", "estuary", "kelp", "reef", "current", "sediment", "algae")
+    for source in ("scifact", "fiqa"):
+        d = tmp / "beir" / source
+        d.mkdir(parents=True)
+        rows = [{"_id": str(1000 + i), "title": f"{words[i % 10].title()} study {i}",
+                 "text": " ".join(words[(i + j) % 10] for j in range(40 + i % 30)) + "."} for i in range(90)]
+        (d / "corpus.jsonl").write_text("".join(json.dumps(r) + "\n" for r in rows))
+    return tmp / "beir"
+
+
+def _root(tmp: Path) -> Path:
+    """A repository stand-in: links to the fixture, the gold and M47's committed tables; M53's files are written here."""
+    r = tmp / "root"
+    (r / "bench" / "results").mkdir(parents=True)
+    (r / "bench" / "prereg").mkdir()
+    for rel in ("bench/corpus", "bench/gold"):
+        (r / rel).symlink_to(ROOT / rel)
+    for rel in (lc.M47_CHUNKS, al.SEARCH_CACHE):
+        (r / rel).symlink_to(ROOT / rel)
+    return r
+
+
+def test_layouts_preflight_and_a_fixture_run_end_to_end(tmp_path, monkeypatch):
+    """F2 to P0 on a CPU: the layouts file at small budgets over a synthetic BEIR corpus, its prompt lengths recomputed
+    without text, the preflight's padded corpora (hash index in place of bge), and the fixture run over a few cells
+    with the fake (no model; the fixture is used only as the corpus, no outcome is computed)."""
+    import json
+
+    from app.eval.agent_loops_run import entry_from_result
+    from app.eval.index_loader import build_index
+
+    beir, root = _beir(tmp_path), _root(tmp_path)
+    q = lc.longest_question(lc.fixture_gold(ROOT)).question
+    base = len(lc.prompt_for(q, BLOCK))
+    budgets = {"8k": base + 1500, "32k": base + 4000, "64k": base + 7000, "128k": base + 10000}
+    blob = lc.layouts_blob(root, beir, budgets)
+    lengths = {c.chunk_id: (f"[{c.path}:{c.start_byte}-{c.end_byte}]", len(c.text.strip())) for c in BLOCK}
+    for cell, v in blob["cells"].items():
+        assert lc.prompt_length(q, v["units"], lengths) == v["prompt_chars_longest_question"] <= budgets[v["L"]], cell
+        assert v["block_span"][1] - v["block_span"][0] == len(BLOCK)
+    assert blob["cells"]["pad-128k-mid-seedB"]["k"] > 0 and blob["cells"]["pad-128k-mid-fiqa"]["source"] == "fiqa"
+    seedb = {m["docid"] for m in blob["cells"]["pad-128k-mid-seedB"]["units"] if "docid" in m}
+    primary = {m["docid"] for m in blob["cells"]["pad-128k-start"]["units"] if "docid" in m}
+    assert not seedb & primary
+    (root / lc.LAYOUTS_FILE).write_text(json.dumps(blob))
+
+    def hash_index(files_root):
+        return build_index(files_root, embedder_name="hash", retrieve_k=50, rerank_n=8, enable_router=True, enable_rerank=True, reranker="overlap")
+
+    fixture_hash = hash_index(ROOT / "bench" / "corpus" / "files")
+    monkeypatch.setattr(run, "build_real_index", hash_index)
+    monkeypatch.setattr(run, "load_cache", lambda path, corpus: ({g.question: entry_from_result(fixture_hash.retrieve(g.question, k=50))
+                                                                 for g in lc.fixture_gold(ROOT)}, "stand-in"))
+    monkeypatch.setattr(lr, "project_root", lambda: root)
+    assert lr.main(["preflight", "--beir-data-dir", str(beir), "--out-dir", str(tmp_path / "padded"), "--out", str(root / lc.SEARCH_CACHE),
+                    "--no-freeze-check"]) == 0
+    cache = json.loads(al.read_gz(root / lc.SEARCH_CACHE))
+    assert set(cache["corpora"]) == {f"pad-{L}" for L in lc.LENGTHS} and cache["parity"]["equal"] == 136
+    assert all(all(v["checks"].values()) for v in cache["corpora"].values())
+
+    monkeypatch.undo()
+    monkeypatch.setattr(lr, "project_root", lambda: root)
+    fake = Fake()
+    orig = lr.make_client
+    monkeypatch.setattr(lr, "make_client", lambda model, **kw: orig(model, **{**kw, "post": fake}))
+    work = tmp_path / "work"
+    rc = lr.main(["run", "--model", "qwen3.5:27b", "--cells", "rag,full-cold,pad-8k-mid,rag-8k", "--work", str(work), "--beir-data-dir", str(beir),
+                  "--no-freeze-check", "--no-ollama-check"])
+    assert rc == 0
+    table = json.loads((work / "fixture" / "chunks.json").read_text())["chunks"]
+    for cell, n_re in (("rag", 0), ("full-cold", 0), ("pad-8k-mid", 3), ("rag-8k", 0)):
+        rows = lr.read_rows(lr.cell_file(work / "fixture", "qwen3.5:27b", "fixture", cell))
+        ans = [r for r in rows if r["kind"] == "answer"]
+        assert len([r for r in ans if not r["reissue"]]) == 136 and len([r for r in ans if r["reissue"]]) == n_re, cell
+        assert all(al.scored_answer(r, table, lc.CONTEXT)["failed"] in (None, "uncited_answer") for r in ans if r["calls"]), cell
+        if cell == "full-cold":
+            assert [r["kind"] for r in rows] == ["flush", "answer"] * 136
+    gold = {g.id: g for g in lc.fixture_gold(ROOT)}
+    drawn = [r["id"] for r in lr.read_rows(lr.cell_file(work / "fixture", "qwen3.5:27b", "fixture", "pad-8k-mid")) if r.get("reissue")]
+    assert drawn == lc.reissue_draw("pad-8k-mid", list(gold.values()))
+
+
+def test_the_pilot_file_rederives_from_its_sidecars(tmp_path):
+    import json
+
+    test_the_pilot_summary_reads_rows_into_f2_values(tmp_path)  # writes pilot rows, segments and a log under tmp_path
+    root = tmp_path / "root"
+    (root / "bench" / "results").mkdir(parents=True)
+    assert lc.pack_pilot(root, tmp_path, tmp_path / "logs")["rows"] > 0
+    models = lc.pilot_summary(ROOT, tmp_path, tmp_path / "logs")
+    (root / lc.PILOT_FILE).write_text(json.dumps({"models": models, "f2": lc.f2_values(models)}, default=str))
+    assert lc.pilot_check(root) == []
+    blob = json.loads((root / lc.PILOT_FILE).read_text())
+    blob["f2"]["budgets"]["8k"]["budget"] += 1
+    (root / lc.PILOT_FILE).write_text(json.dumps(blob))
+    assert lc.pilot_check(root) == ["f2 differs from a recomputation"]
+
+
+def test_task_status_counts_missing_answers_and_holds_back_triggered_tasks(tmp_path, capsys):
+    gold = lc.fixture_gold(ROOT)
+    st = lr.task_state("qwen3.5:27b", "T1", tmp_path, gold)
+    assert st == {"missing": 136 * len(lr.TASKS[("Q", "T1")]), "triggers": []}
+    st = lr.task_state("qwen3.5:27b", "T4", tmp_path, gold)
+    assert st["missing"] == (136 + 3) * 2
+    p = lr.cell_file(tmp_path / "fixture", "qwen3.5:27b", "fixture", "pad-128k-start")
+    lr.append(p, {"kind": "answer", "id": "q001", "slot": 0, "reissue": False, "failure": None, "trigger": {"kind": "input_cut"}})
+    (tmp_path / "tasks.tsv").write_text("qwen3.5:27b T1\nqwen3.5:27b T4\n")
+    assert lr.main(["status", "--tasks", str(tmp_path / "tasks.tsv"), "--work", str(tmp_path)]) == 0
+    assert capsys.readouterr().out.strip() == "0"
+    assert set(lr.TASKS) == {("Q", f"T{i}") for i in range(1, 6)} | {("G", f"T{i}") for i in range(1, 4)} | {("X", "T1"), ("X", "T2")}
+    assert sorted(c for k, v in lr.TASKS.items() if k[0] == "Q" for c in v) == sorted(lc.CELLS)
+    assert sorted(c for k, v in lr.TASKS.items() if k[0] == "X" for c in v) == sorted(lc.X_CELLS)

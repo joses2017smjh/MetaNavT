@@ -332,7 +332,9 @@ def nvidia_used_mib() -> int | None:
 
 
 def segment_info(model: str, base_url: str | None, *, check_ollama: bool = True) -> dict[str, Any]:
-    seg: dict[str, Any] = {"job": os.environ.get("SLURM_JOB_ID"), "array_task": os.environ.get("SLURM_ARRAY_TASK_ID"), "model": model,
+    job, task = os.environ.get("SLURM_JOB_ID"), os.environ.get("SLURM_ARRAY_TASK_ID")
+    jobtag = f"{os.environ.get('SLURM_ARRAY_JOB_ID')}_{task}" if task is not None else job  # the kept logs' names (m53_common.sh)
+    seg: dict[str, Any] = {"job": job, "array_task": task, "jobtag": jobtag, "model": model,
                            "commit": al.git_head_sha(project_root()), "device": device_info("auto"),
                            "context_length_env": os.environ.get("OLLAMA_CONTEXT_LENGTH"), "threads": os.environ.get("LLAMA_ARG_THREADS"),
                            "threads_batch": os.environ.get("LLAMA_ARG_THREADS_BATCH"), "cache_ram_env": os.environ.get("LLAMA_ARG_CACHE_RAM"),
@@ -359,7 +361,7 @@ def segment_problems(seg: dict) -> list[str]:
 def write_segment(work: Path, name: str, seg: dict) -> None:
     d = Path(work) / "segments"
     d.mkdir(parents=True, exist_ok=True)
-    (d / f"{name}-{seg.get('job') or 'local'}.json").write_text(json.dumps(seg, indent=1) + "\n")
+    (d / f"{name}-{seg.get('jobtag') or 'local'}.json").write_text(json.dumps(seg, indent=1) + "\n")
 
 
 def read_log(path: str | None) -> str:
@@ -714,6 +716,39 @@ def run_fixture(args) -> int:
     return code
 
 
+def read_task_lines(path: Path) -> list[tuple[str, str]]:
+    """The generation array's task table: one line per array task, MODEL TASK."""
+    return [tuple(x.split()[:2]) for x in Path(path).read_text().splitlines() if x.strip() and not x.startswith("#")]
+
+
+def task_state(model: str, task: str, work: Path, gold: Sequence[GoldQuestion]) -> dict[str, Any]:
+    """Missing answers of one task (each cell's 136 questions and its re-issues, last attempt not an infrastructure
+    failure) and any recorded trigger (a triggered task is never resubmitted by the sweeper: its decision comes first)."""
+    missing, triggers = 0, []
+    for cell in TASKS[(lc.MODEL_KEY[model], task)]:
+        rows = run.read_rows(cell_file(Path(work) / "fixture", model, "fixture", cell))
+        done = done_ids(rows)
+        missing += sum(1 for slot, q in enumerate(gold) if (q.id, slot) not in done)
+        if cell in lc.PADDED_CELLS:
+            rdone = done_ids(rows, reissue=True)
+            missing += sum(1 for slot, i in enumerate(lc.reissue_draw(cell, gold)) if (i, slot) not in rdone)
+        triggers += [f"{cell}: {(r.get('trigger') or {}).get('kind')}" for r in rows if r.get("trigger")]
+    return {"missing": missing, "triggers": triggers}
+
+
+def status(args) -> int:
+    gold = lc.fixture_gold(project_root())
+    todo = []
+    for i, (model, task) in enumerate(read_task_lines(args.tasks)):
+        st = task_state(model, task, args.work, gold)
+        if args.verbose:
+            print(i, model, task, st, file=sys.stderr)
+        if st["missing"] and not st["triggers"]:
+            todo.append(str(i))
+    print(",".join(todo))
+    return 0
+
+
 # ---- command line ----------------------------------------------------------------------------------------------------
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
@@ -743,6 +778,10 @@ def main(argv: list[str] | None = None) -> int:
     f.add_argument("--out-dir", type=Path, required=True, help="where the padded corpora are written (outside the repository)")
     f.add_argument("--out", type=Path, default=Path(lc.SEARCH_CACHE))
     f.add_argument("--no-freeze-check", action="store_true", help="tests only")
+    st = sub.add_parser("status", help="print the comma-separated array task ids that are incomplete and not triggered")
+    st.add_argument("--tasks", type=Path, required=True)
+    st.add_argument("--work", type=Path, required=True)
+    st.add_argument("--verbose", action="store_true")
     pp = sub.add_parser("pilot-prep")
     pp.add_argument("--work", type=Path, required=True)
     pp.add_argument("--corpora-dir", type=Path, required=True)
@@ -752,6 +791,8 @@ def main(argv: list[str] | None = None) -> int:
         return pilot(args)
     if args.cmd == "pilot-prep":
         return pilot_prep(args)
+    if args.cmd == "status":
+        return status(args)
     if args.cmd == "run":
         return run_fixture(args)
     if args.cmd == "preflight":

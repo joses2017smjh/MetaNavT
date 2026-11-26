@@ -951,6 +951,11 @@ def _answers(rows: Sequence[dict], *, reissue: bool | None = None) -> list[dict]
     return list(last.values())
 
 
+def usable(r: dict) -> bool:
+    """A row whose call completed with no failure and no trigger (an input cut, a configuration mismatch, a timeout)."""
+    return bool(r.get("calls")) and not r.get("failure") and not r.get("trigger") and r["calls"][-1].get("prompt_eval_count") is not None
+
+
 def _call(r: dict) -> dict | None:
     return r["calls"][-1] if r.get("calls") else None
 
@@ -964,7 +969,7 @@ def _after_flush(rows: Sequence[dict]) -> list[dict]:
     """Every answer row whose previous row in the file is a flush (in file order)."""
     out = []
     for prev, r in zip(rows, rows[1:]):
-        if prev.get("kind") == "flush" and r.get("kind") == "answer" and r.get("calls"):
+        if prev.get("kind") == "flush" and r.get("kind") == "answer" and r.get("calls") and usable(r):
             out.append(r)
     return out
 
@@ -1011,8 +1016,8 @@ def pilot_model_summary(work: Path, model: str, chunks: Sequence[dict], log_text
         calls, cold_s, warm_s, decode_s, reuse_ok, det, cold_total, warm_total = [], [], [], [], [], [], [], []
         for p in POSITIONS:
             rows = cells.get(f"pad-{L}-{p}", [])
-            first = [r for r in _answers(rows, reissue=False) if r.get("calls")]
-            re_ = [r for r in _answers(rows, reissue=True) if r.get("calls")]
+            first = [r for r in _answers(rows, reissue=False) if usable(r)]
+            re_ = [r for r in _answers(rows, reissue=True) if usable(r)]
             for r in first + re_:
                 c = _call(r)
                 calls.append({"chars": c["prompt_chars"], "tokens": c.get("prompt_eval_count")})
@@ -1041,7 +1046,8 @@ def pilot_model_summary(work: Path, model: str, chunks: Sequence[dict], log_text
         by_L[L] = {"calls": len(calls), "chars_per_token_median": _r(_median(ratios), 4),
                    "tokens_per_char_max": _r(max((x["tokens"] / x["chars"] for x in calls if x["tokens"]), default=None) or 0, 6) if calls else None,
                    "max_prompt_tokens": max((x["tokens"] or 0 for x in calls), default=None),
-                   "cold_prefill_s": {"median": _r(_median([x for x in cold_s if x is not None]), 2), "max": _r(max([x for x in cold_s if x is not None], default=0), 2), "n": len(cold_s)},
+                   "cold_prefill_s": {"median": _r(_median([x for x in cold_s if x is not None]), 2),
+                                      "max": _r(max([x for x in cold_s if x is not None], default=None), 2), "n": len(cold_s)},
                    "warm_prefill_s": {"median": _r(_median([x for x in warm_s if x is not None]), 2), "n": len(warm_s)},
                    "cold_total_s_mean": _r(statistics.fmean([x for x in cold_total if x is not None]), 2) if cold_total else None,
                    "warm_total_s_mean": _r(statistics.fmean([x for x in warm_total if x is not None]), 2) if warm_total else None,
@@ -1106,9 +1112,9 @@ def unit_meta(c: Chunk, block_ids: set[str]) -> dict[str, Any]:
     if c.chunk_id in block_ids:
         return {"fixture": c.chunk_id}
     source, docid = c.path[len("library/"):-len(".md")].split("-", 1)
-    raw = c.text.encode("utf-8")
-    return {"source": source, "docid": docid, "path": c.path, "bytes": len(raw), "chars": len(c.text), "text_chars": len(c.text.strip()),
-            "sha256": hashlib.sha256(raw).hexdigest()}
+    text = (c.metadata or {}).get("raw", c.text)  # the file as written (the chunk covers it whole)
+    return {"source": source, "docid": docid, "path": c.path, "bytes": c.end_byte, "chars": len(text), "text_chars": len(c.text.strip()),
+            "sha256": hashlib.sha256(text.encode("utf-8")).hexdigest()}
 
 
 PROMPT_HEAD_CHARS = len(build_prompt("", [], n=0)) - len("\n\nQuestion: \nAnswer:") - len("\n\n")
@@ -1192,7 +1198,7 @@ def pilot_summary(root: Path, work: Path, server_logs: Path | None = None) -> di
         mine = [s for s in segs if s["model"] == model]
         texts = []
         for s in mine:
-            p = logs_dir / f"ollama-{s.get('job')}.log"
+            p = logs_dir / f"ollama-{s.get('jobtag') or s.get('job')}.log"
             texts.append(p.read_text(errors="replace") if p.exists() else "")
         log = "\n".join(texts)
         summ = pilot_model_summary(pw, model, chunks, log, gold_by_id)
@@ -1203,10 +1209,10 @@ def pilot_summary(root: Path, work: Path, server_logs: Path | None = None) -> di
                              "fit": [x[-200:] for x in lines if "fitting params to device memory" in x][:6],
                              "offloaded": sorted({m.group(0) for x in lines for m in [OFFLOAD_RE.search(x)] if m}),
                              "draft": [x[-200:] for x in lines if "draft" in x.lower() and ("spec" in x.lower() or "accept" in x.lower())][:8],
-                             "server_logs": [f"ollama-{s.get('job')}.log" for s in mine]}
+                             "server_logs": [f"ollama-{s.get('jobtag') or s.get('job')}.log" for s in mine]}
         peaks = []
         for s in mine:
-            p = logs_dir / f"smi-{s.get('job')}.csv"
+            p = logs_dir / f"smi-{s.get('jobtag') or s.get('job')}.csv"
             if p.exists():
                 vals = [int(r.split(",")[-1]) for r in p.read_text().splitlines() if r.strip() and r.split(",")[-1].strip().isdigit()]
                 peaks.append(max(vals) if vals else None)
@@ -1234,10 +1240,14 @@ def f2_values(models: dict[str, Any]) -> dict[str, Any]:
         seg = s["segments"][-1] if s["segments"] else {}
         probe = seg.get("memory_probe") or []
         at_c = next((x for x in probe if x["num_ctx"] == CONTEXT), None)
-        full_at_c = bool(at_c and at_c["gates"]["full_offload"])
+        offload = at_c["gates"]["offloaded"] if at_c else []
+        full_at_c = "incomplete" if not offload else all(a == b for a, b in offload)
         cold128 = s["by_length"]["128k"]["cold_prefill_s"]["max"]
         fits = all(fit[L]["fit"][m]["tokens"] is not None and fit[L]["fit"][m]["tokens"] < CONTEXT for L in LENGTHS)
-        eligible = full_at_c and cold128 is not None and cold128 <= COLD_PREFILL_LIMIT_S and fits
+        if full_at_c == "incomplete" or cold128 is None:
+            eligible = "incomplete"
+        else:
+            eligible = bool(full_at_c and cold128 <= COLD_PREFILL_LIMIT_S and fits)
         hours = projection_hours(s, X_CELLS if key == "X" else CELLS)
         lane = GPU_LANE.get(seg.get("gpu") or "", seg.get("gpu"))
         out["models"][m] = {"eligibility": {"full_offload_at_C": full_at_c, "cold_128k_prefill_s_max": cold128, "fit_check": fits,
@@ -1245,7 +1255,8 @@ def f2_values(models: dict[str, Any]) -> dict[str, Any]:
                             "cold_gate": s["cold_gate"]["passes"], "reuse": {L: s["by_length"][L]["reuse_works"] for L in LENGTHS},
                             "format_empty_or_uncited": s["format"]["empty_or_uncited_rate_all"],
                             "projection_hours": {c: _r(h, 3) for c, h in hours.items()},
-                            "decision_on_pilot_lane": lane_decision(key, lane, eligible, hours)}
+                            "decision_on_pilot_lane": lane_decision(key, lane, eligible, hours) if eligible != "incomplete"
+                            else {"lane": lane, "eligible": "incomplete", "note": "an eligibility input is missing: the lane rule's next pilot completes it"}}
     out["qwen_format_stop"] = (models[MODELS["Q"]]["format"]["empty_or_uncited_rate_all"] or 0) > 0.20
     return out
 
@@ -1310,6 +1321,70 @@ def layouts_blob(root: Path, data_dir: Path, budgets: dict[str, int]) -> dict[st
             "cells": cells}
 
 
+# ---- the pilot's sidecars (so the pilot file re-derives from a clone) --------------------------------------------------
+PILOT_CALLS = "bench/results/long_context_pilot.calls.jsonl.gz"
+PILOT_INPUTS = "bench/results/long_context_pilot.inputs.json.gz"
+PILOT_LOG_RE = re.compile(r"n_ubatch|prompt cache is enabled|created context checkpoint|fitting params to device memory|offloaded \d+/\d+ layers|draft")
+
+
+def pack_pilot(root: Path, work: Path, server_logs: Path) -> dict[str, Any]:
+    """The pilot's rows (every model, every attempt), its chunk table, prep, segments, the server-log lines the summary
+    reads (PILOT_LOG_RE) and each job's nvidia-smi peak, into two gzip sidecars (mtime 0)."""
+    pw = Path(work) / "pilot"
+    rows = []
+    for p in sorted((pw / "calls" / DEV_CORPUS).glob("*/*.jsonl")):
+        rows += [dict(json.loads(x), _file=f"{p.parent.name}/{p.name}") for x in p.read_text().splitlines() if x.strip()]
+    segs = {p.name: json.loads(p.read_text()) for p in sorted((pw / "segments").glob("*.json"))}
+    logs, peaks = {}, {}
+    for s in segs.values():
+        tag = s.get("jobtag") or s.get("job")
+        lp, sp = Path(server_logs) / f"ollama-{tag}.log", Path(server_logs) / f"smi-{tag}.csv"
+        if lp.exists():
+            logs[f"ollama-{tag}.log"] = [x for x in lp.read_text(errors="replace").splitlines() if PILOT_LOG_RE.search(x)]
+        if sp.exists():
+            vals = [int(r.split(",")[-1]) for r in sp.read_text().splitlines() if r.strip() and r.split(",")[-1].strip().isdigit()]
+            peaks[f"smi-{tag}.csv"] = max(vals) if vals else None
+    al.write_gz(root / PILOT_CALLS, "".join(json.dumps(r, sort_keys=True, ensure_ascii=False) + "\n" for r in rows).encode("utf-8"))
+    inputs = {"chunks": json.loads((pw / "chunks.json").read_text()), "prep": json.loads((pw / "prep.json").read_text()) if (pw / "prep.json").exists() else None,
+              "segments": segs, "log_lines": logs, "smi_peaks": peaks}
+    al.write_gz(root / PILOT_INPUTS, json.dumps(scrub(inputs, root=root), sort_keys=True).encode("utf-8"))
+    return {"rows": len(rows), "segments": len(segs), "logs": len(logs)}
+
+
+def unpack_pilot(root: Path, out: Path) -> tuple[Path, Path]:
+    """The pilot's work directory and log directory rebuilt from the sidecars (for --pilot-check)."""
+    pw, logs = Path(out) / "pilot", Path(out) / "logs"
+    rows = [json.loads(x) for x in al.read_gz(root / PILOT_CALLS).decode("utf-8").splitlines() if x.strip()]
+    for r in rows:
+        p = pw / "calls" / DEV_CORPUS / r.pop("_file")
+        p.parent.mkdir(parents=True, exist_ok=True)
+        with open(p, "a", encoding="utf-8") as f:
+            f.write(json.dumps(r, ensure_ascii=False) + "\n")
+    inputs = json.loads(al.read_gz(root / PILOT_INPUTS))
+    (pw / "chunks.json").write_text(json.dumps(inputs["chunks"]))
+    (pw / "segments").mkdir(parents=True, exist_ok=True)
+    for name, seg in inputs["segments"].items():
+        (pw / "segments" / name).write_text(json.dumps(seg))
+    logs.mkdir(parents=True, exist_ok=True)
+    for name, lines in inputs["log_lines"].items():
+        (logs / name).write_text("\n".join(lines) + "\n")
+    for name, peak in inputs["smi_peaks"].items():
+        if peak is not None:
+            (logs / name).write_text(f"0,{peak}\n")
+    return Path(out), logs
+
+
+def pilot_check(root: Path) -> list[str]:
+    """The committed pilot file's models and F2 values recomputed from its sidecars."""
+    import tempfile
+
+    blob = json.loads((root / PILOT_FILE).read_text())
+    with tempfile.TemporaryDirectory() as tmp:
+        work, logs = unpack_pilot(root, Path(tmp))
+        models = pilot_summary(root, work, logs)
+    want = json.loads(json.dumps({"models": models, "f2": f2_values(models)}, default=str))
+    return [f"{k} differs from a recomputation" for k in ("models", "f2") if want[k] != blob[k]]
+
 def effective_budgets(root: Path) -> dict[str, int]:
     """B_L as F2 fixed it in the pilot file, after any recorded re-size in the decisions file."""
     pilot = json.loads((root / PILOT_FILE).read_text())
@@ -1348,6 +1423,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--work", type=Path, default=None)
     ap.add_argument("--server-logs", type=Path, default=None)
     ap.add_argument("--layouts", action="store_true", help="the fixture layouts at the effective budgets -> " + LAYOUTS_FILE)
+    ap.add_argument("--pack-pilot", action="store_true", help="the pilot's rows and inputs -> " + PILOT_CALLS + ", " + PILOT_INPUTS)
+    ap.add_argument("--pilot-check", action="store_true", help="the pilot file recomputed from its sidecars; exit 1 on any difference")
     args = ap.parse_args(argv)
     root = project_root()
     if args.freeze_check:
@@ -1359,6 +1436,12 @@ def main(argv: list[str] | None = None) -> int:
             raise SystemExit("--gguf-extract needs --model-store")
         blob = write_gguf(root, args.model_store, root / GGUF_FILE)
         print(json.dumps({m: {k: e[k] for k in ("context_length", "full_kv_layers", "f16_kv_bytes_per_token_full_layers")} for m, e in blob["models"].items()}))
+    if args.pack_pilot:
+        print(json.dumps(pack_pilot(root, args.work, args.server_logs)))
+    if args.pilot_check:
+        probs = pilot_check(root)
+        print("pilot check:", "OK" if not probs else "; ".join(probs))
+        return 1 if probs else 0
     if args.pilot_summary:
         if not args.work:
             raise SystemExit("--pilot-summary needs --work")

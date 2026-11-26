@@ -191,3 +191,25 @@ def test_newcombe_paired_interval():
     assert a["delta"] == pytest.approx(8 / 136) and a["lo"] < a["delta"] < a["hi"]
     b = lc.newcombe_paired(50, 2, 10, 74)
     assert b["lo"] == pytest.approx(-a["hi"]) and b["hi"] == pytest.approx(-a["lo"])
+
+
+def test_sentinel_golds_reach_no_prompt_and_layouts_never_read_gold():
+    """Leakage check 1 (M47's sentinel pattern): with every gold answer and relevant path replaced by a sentinel that
+    occurs nowhere in the corpus or the distractors, no rag, full or padded prompt holds a sentinel, and the layouts
+    are the same as with the real gold (they never read relevant_paths)."""
+    from dataclasses import replace
+
+    sentinel = [replace(q, answer=f"SENTINEL-ANSWER-{q.id}", relevant_paths=[f"SENTINEL/{q.id}.txt"]) for q in GOLD]
+    block = lc.m47_fixture_chunks(ROOT)
+    rag = lc.rag_units(ROOT, sentinel, block=block)
+    dist = _distractors(60)
+    q = lc.longest_question(sentinel).question
+    base = len(lc.prompt_for(q, block))
+    budgets = {"8k": base + 2000, "32k": base + 4000, "64k": base + 6000, "128k": base + 8000}
+    lay = lc.build_layouts(block, {"scifact": dist}, budgets, q, extra=False)
+    real = lc.build_layouts(block, {"scifact": dist}, budgets, lc.longest_question(GOLD).question, extra=False)
+    assert {c: [u.chunk_id for u in v["units"]] for c, v in lay.items()} == {c: [u.chunk_id for u in v["units"]] for c, v in real.items()}
+    for g in sentinel:
+        for units in (rag[g.id], block, lay["pad-32k-mid"]["units"]):
+            prompt = lc.prompt_for(g.question, units)
+            assert "SENTINEL" not in prompt

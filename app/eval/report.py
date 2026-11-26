@@ -19,11 +19,12 @@ from pathlib import Path
 FULL = "hybrid+rerank+router+staleness"
 ROUTER_OFF, ROUTER_ON = "hybrid+rerank", "hybrid+rerank+router"
 REFERENCE = "bm25_only"
-BLOCKS = ("bench-headline", "bench-table", "demo-stats", "bench-rrf-sweep-hash", "bench-neural", "bench-file-depth", "bench-models-2026", "bench-models-2026-cpu", "bench-beir", "bench-beir-bm25", "bench-beir-fiqa", "bench-beir-models-2026", "bench-beir-fiqa-models-2026", "bench-served-scale", "bench-pgvector-hnsw", "bench-parity", "api-latency", "bench-jury", "bench-jury-v3", "agent-injection", "agent-injection-v3", "agent-injection-v3-models-2026", "agent-injection-adaptive", "bench-frontier", "bench-frontier-neural", "bench-rerank-arms", "search-policy", "bench-small-rerankers", "bench-small-rerankers-shapes", "bench-late-interaction", "bench-adapted-embedders", "bench-llm-query-arms", "bench-agent-loops")
-FILES = {"README.md": ("bench-headline", "bench-table", "bench-rrf-sweep-hash", "bench-neural", "bench-file-depth", "bench-models-2026", "bench-models-2026-cpu", "bench-beir", "bench-beir-bm25", "bench-beir-fiqa", "bench-beir-models-2026", "bench-beir-fiqa-models-2026", "bench-served-scale", "bench-pgvector-hnsw", "bench-parity", "api-latency", "bench-jury", "bench-jury-v3", "agent-injection", "agent-injection-v3", "agent-injection-v3-models-2026", "agent-injection-adaptive", "bench-frontier", "bench-frontier-neural", "bench-rerank-arms", "search-policy", "bench-small-rerankers", "bench-small-rerankers-shapes", "bench-late-interaction", "bench-adapted-embedders", "bench-llm-query-arms", "bench-agent-loops"), "doc/demo.html": ("demo-stats",)}
+BLOCKS = ("bench-headline", "bench-table", "demo-stats", "bench-rrf-sweep-hash", "bench-neural", "bench-file-depth", "bench-models-2026", "bench-models-2026-cpu", "bench-beir", "bench-beir-bm25", "bench-beir-fiqa", "bench-beir-models-2026", "bench-beir-fiqa-models-2026", "bench-served-scale", "bench-pgvector-hnsw", "bench-parity", "api-latency", "bench-jury", "bench-jury-v3", "agent-injection", "agent-injection-v3", "agent-injection-v3-models-2026", "agent-injection-adaptive", "bench-frontier", "bench-frontier-neural", "bench-rerank-arms", "search-policy", "bench-small-rerankers", "bench-small-rerankers-shapes", "bench-late-interaction", "bench-adapted-embedders", "bench-llm-query-arms", "bench-agent-loops", "bench-long-context")
+FILES = {"README.md": ("bench-headline", "bench-table", "bench-rrf-sweep-hash", "bench-neural", "bench-file-depth", "bench-models-2026", "bench-models-2026-cpu", "bench-beir", "bench-beir-bm25", "bench-beir-fiqa", "bench-beir-models-2026", "bench-beir-fiqa-models-2026", "bench-served-scale", "bench-pgvector-hnsw", "bench-parity", "api-latency", "bench-jury", "bench-jury-v3", "agent-injection", "agent-injection-v3", "agent-injection-v3-models-2026", "agent-injection-adaptive", "bench-frontier", "bench-frontier-neural", "bench-rerank-arms", "search-policy", "bench-small-rerankers", "bench-small-rerankers-shapes", "bench-late-interaction", "bench-adapted-embedders", "bench-llm-query-arms", "bench-agent-loops", "bench-long-context"), "doc/demo.html": ("demo-stats",)}
 RERANK_ARMS_FILE = "bench/results/rerank_arms.json"
 SEARCH_POLICY_FILE = "bench/results/search_policy.json"  # M44: the RL search policy, trained once
 AGENT_LOOPS_FILE = "bench/results/agent_loops.json"  # M47: agent loops against single-shot RAG, open LLMs as the policy
+LONG_CONTEXT_FILE = "bench/results/long_context.json"  # M53: long context against RAG, and context rot with distractors
 FRONTIER_FILE = "bench/results/frontier.json"
 FRONTIER_NEURAL_FILE = "bench/results/frontier_neural.json"
 JURY_FILE = "bench/results/jury_v2.json"  # M29; bench/results/jury.json is the M4 run, linked from the block
@@ -121,6 +122,7 @@ SOURCES = {
     "bench-rerank-arms": RERANK_ARMS_FILE,
     "search-policy": SEARCH_POLICY_FILE,
     "bench-agent-loops": f"{AGENT_LOOPS_FILE} and bench/prereg/agent_loops.md",
+    "bench-long-context": f"{LONG_CONTEXT_FILE} and bench/prereg/long_context.md",
     "bench-small-rerankers": f"{SMALL_RERANKERS_FILE}, {BEIR_SMALL_RERANKERS_FILE}, {BEIR_FIQA_SMALL_RERANKERS_FILE}, {SMALL_RERANKERS_CPU_FILE} and bench/distill/",
     "bench-small-rerankers-shapes": ("bench/results/small_rerankers_shapes_frontier.json, the three small_rerankers_shapes results files, "
                                      "small_rerankers_shapes_exposure.json and small_rerankers_shapes_replicate.json"),
@@ -2886,6 +2888,17 @@ def _think_rule_why(blob: dict) -> str:
     return out + (", while thinking was empty on every think-false call" if th["holds"] else "")
 
 
+def long_context_table(root: Path | None = None) -> str:
+    """M53: long context against RAG, from bench/results/long_context.json and nothing else (app/eval/long_context.py
+    writes the block's text with the results file: the readings follow the bar's decision table, so this renderer
+    prints the stored lines and computes no word or sentence of its own)."""
+    blob = _load(root, LONG_CONTEXT_FILE)
+    if not blob:
+        return (f"_{LONG_CONTEXT_FILE} is missing; the runs are `make bench-long-context-run` on a GPU, then "
+                "`make bench-long-context`. The bar was declared before any run: bench/prereg/long_context.md._")
+    return "\n".join(blob["readme_block"])
+
+
 def agent_loops_table(blob: dict | None) -> str:
     """M47: the agent loops against single-shot RAG, one table per model, from bench/results/agent_loops.json and nothing
     else: multi-step success with its interval, the delta against the arm's control and against single-shot with the
@@ -4588,6 +4601,7 @@ def render(blob: dict, root: Path | None = None) -> dict[str, str]:
         "bench-adapted-embedders": adapted_embedders_table(root),
         "bench-llm-query-arms": llm_query_arms_table(root),
         "bench-agent-loops": agent_loops_table(_load(root, AGENT_LOOPS_FILE)),
+        "bench-long-context": long_context_table(root),
     }
 
 
