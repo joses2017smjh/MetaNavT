@@ -47,6 +47,16 @@
    ],
    "attempt": 1,
    "why": "fixture merged"
+  },
+  {
+   "timestamp": "2026-11-26T19:09:13.970616+00:00",
+   "dataset": "fixture",
+   "code_sha": "0347e61d3ad2c439354783c5bf93a008c058ebe1",
+   "seeds": [
+    "fixture"
+   ],
+   "attempt": 1,
+   "why": "fixture merged"
   }
  ]
 }

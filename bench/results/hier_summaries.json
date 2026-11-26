@@ -1,8 +1,8 @@
 {
  "schema": "hier-summaries-v1",
- "git_sha": "5f592bc",
- "git_head": "5f592bc7a18281c714db7700990a906079180335",
- "working_tree_dirty": true,
+ "git_sha": "0347e61",
+ "git_head": "0347e61d3ad2c439354783c5bf93a008c058ebe1",
+ "working_tree_dirty": false,
  "source_sha256": {
   "app/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
   "app/agent/__init__.py": "b0d3045af83a80e8fa46c8fde1dcc3744d8a9f244c66d7d2ea1e20e70743a998",
@@ -68,7 +68,7 @@
   "app/rl/reward.py": "8ba518f393c9f8993b2d45623bf4dccd3df4f03458b6211d246a09052455a1a3",
   "app/rl/search_r1.py": "8989e59c0ec88b4f833a5bc3e0139b190e4411ddf8ddf46b1e13478105802934"
  },
- "timestamp": "2026-11-26T18:08:32.405915+00:00",
+ "timestamp": "2026-11-26T19:09:13.636479+00:00",
  "command": "python -m app.eval.hier_score --dataset fixture",
  "dataset": "fixture",
  "corpora": [
@@ -6940,9 +6940,9 @@
   "the leaves are the repository's chunks, not RAPTOR's 100-token chunks"
  ],
  "scoring_run": {
-  "timestamp": "2026-11-26T18:08:32.734123+00:00",
+  "timestamp": "2026-11-26T19:09:13.970616+00:00",
   "dataset": "fixture",
-  "code_sha": "5f592bc7a18281c714db7700990a906079180335",
+  "code_sha": "0347e61d3ad2c439354783c5bf93a008c058ebe1",
   "seeds": [
    "fixture"
   ],

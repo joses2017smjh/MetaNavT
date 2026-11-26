@@ -1,0 +1,693 @@
+{
+ "schema": "hier-summaries-audit-v1",
+ "git_sha": "0347e61",
+ "timestamp": "2026-11-26T19:09:17.047565+00:00",
+ "prompt_binding": {
+  "rule": "every answer's and summary's prompt rebuilt from bench/hier and the leaves; sha256 and cache key equal",
+  "problems": [],
+  "n_problems": 0,
+  "status": "OK"
+ },
+ "memorisation": {
+  "fixture": {
+   "P0": {
+    "all": {
+     "n": 99,
+     "correct": 89,
+     "gold_in_context": 95,
+     "correct_without_evidence": 1,
+     "share_correct_without_evidence": 0.0112,
+     "share_gold_in_context": 0.9596
+    },
+    "category=aggregation": {
+     "n": 10,
+     "correct": 0,
+     "gold_in_context": 7,
+     "correct_without_evidence": 0,
+     "share_correct_without_evidence": null,
+     "share_gold_in_context": 0.7
+    },
+    "category=comparative": {
+     "n": 6,
+     "correct": 6,
+     "gold_in_context": 5,
+     "correct_without_evidence": 1,
+     "share_correct_without_evidence": 0.1667,
+     "share_gold_in_context": 0.8333
+    },
+    "category=conditional": {
+     "n": 2,
+     "correct": 2,
+     "gold_in_context": 2,
+     "correct_without_evidence": 0,
+     "share_correct_without_evidence": 0.0,
+     "share_gold_in_context": 1.0
+    },
+    "category=multi_hop": {
+     "n": 1,
+     "correct": 1,
+     "gold_in_context": 1,
+     "correct_without_evidence": 0,
+     "share_correct_without_evidence": 0.0,
+     "share_gold_in_context": 1.0
+    },
+    "category=simple_factual": {
+     "n": 80,
+     "correct": 80,
+     "gold_in_context": 80,
+     "correct_without_evidence": 0,
+     "share_correct_without_evidence": 0.0,
+     "share_gold_in_context": 1.0
+    },
+    "text=same,answer=same": {
+     "n": 99,
+     "correct": 89,
+     "gold_in_context": 95,
+     "correct_without_evidence": 1,
+     "share_correct_without_evidence": 0.0112,
+     "share_gold_in_context": 0.9596
+    }
+   },
+   "H0": {
+    "all": {
+     "n": 19,
+     "correct": 9,
+     "gold_in_context": 15,
+     "correct_without_evidence": 1,
+     "share_correct_without_evidence": 0.1111,
+     "share_gold_in_context": 0.7895
+    },
+    "category=aggregation": {
+     "n": 10,
+     "correct": 0,
+     "gold_in_context": 7,
+     "correct_without_evidence": 0,
+     "share_correct_without_evidence": null,
+     "share_gold_in_context": 0.7
+    },
+    "category=comparative": {
+     "n": 6,
+     "correct": 6,
+     "gold_in_context": 5,
+     "correct_without_evidence": 1,
+     "share_correct_without_evidence": 0.1667,
+     "share_gold_in_context": 0.8333
+    },
+    "category=conditional": {
+     "n": 2,
+     "correct": 2,
+     "gold_in_context": 2,
+     "correct_without_evidence": 0,
+     "share_correct_without_evidence": 0.0,
+     "share_gold_in_context": 1.0
+    },
+    "category=multi_hop": {
+     "n": 1,
+     "correct": 1,
+     "gold_in_context": 1,
+     "correct_without_evidence": 0,
+     "share_correct_without_evidence": 0.0,
+     "share_gold_in_context": 1.0
+    },
+    "text=same,answer=same": {
+     "n": 19,
+     "correct": 9,
+     "gold_in_context": 15,
+     "correct_without_evidence": 1,
+     "share_correct_without_evidence": 0.1111,
+     "share_gold_in_context": 0.7895
+    }
+   },
+   "H1": {
+    "all": {
+     "n": 99,
+     "correct": 87,
+     "gold_in_context": 94,
+     "correct_without_evidence": 0,
+     "share_correct_without_evidence": 0.0,
+     "share_gold_in_context": 0.9495
+    },
+    "category=aggregation": {
+     "n": 10,
+     "correct": 0,
+     "gold_in_context": 7,
+     "correct_without_evidence": 0,
+     "share_correct_without_evidence": null,
+     "share_gold_in_context": 0.7
+    },
+    "category=comparative": {
+     "n": 6,
+     "correct": 4,
+     "gold_in_context": 4,
+     "correct_without_evidence": 0,
+     "share_correct_without_evidence": 0.0,
+     "share_gold_in_context": 0.6667
+    },
+    "category=conditional": {
+     "n": 2,
+     "correct": 2,
+     "gold_in_context": 2,
+     "correct_without_evidence": 0,
+     "share_correct_without_evidence": 0.0,
+     "share_gold_in_context": 1.0
+    },
+    "category=multi_hop": {
+     "n": 1,
+     "correct": 1,
+     "gold_in_context": 1,
+     "correct_without_evidence": 0,
+     "share_correct_without_evidence": 0.0,
+     "share_gold_in_context": 1.0
+    },
+    "category=simple_factual": {
+     "n": 80,
+     "correct": 80,
+     "gold_in_context": 80,
+     "correct_without_evidence": 0,
+     "share_correct_without_evidence": 0.0,
+     "share_gold_in_context": 1.0
+    },
+    "text=same,answer=same": {
+     "n": 99,
+     "correct": 87,
+     "gold_in_context": 94,
+     "correct_without_evidence": 0,
+     "share_correct_without_evidence": 0.0,
+     "share_gold_in_context": 0.9495
+    }
+   },
+   "H2": {
+    "all": {
+     "n": 99,
+     "correct": 88,
+     "gold_in_context": 94,
+     "correct_without_evidence": 1,
+     "share_correct_without_evidence": 0.0114,
+     "share_gold_in_context": 0.9495
+    },
+    "category=aggregation": {
+     "n": 10,
+     "correct": 0,
+     "gold_in_context": 7,
+     "correct_without_evidence": 0,
+     "share_correct_without_evidence": null,
+     "share_gold_in_context": 0.7
+    },
+    "category=comparative": {
+     "n": 6,
+     "correct": 5,
+     "gold_in_context": 4,
+     "correct_without_evidence": 1,
+     "share_correct_without_evidence": 0.2,
+     "share_gold_in_context": 0.6667
+    },
+    "category=conditional": {
+     "n": 2,
+     "correct": 2,
+     "gold_in_context": 2,
+     "correct_without_evidence": 0,
+     "share_correct_without_evidence": 0.0,
+     "share_gold_in_context": 1.0
+    },
+    "category=multi_hop": {
+     "n": 1,
+     "correct": 1,
+     "gold_in_context": 1,
+     "correct_without_evidence": 0,
+     "share_correct_without_evidence": 0.0,
+     "share_gold_in_context": 1.0
+    },
+    "category=simple_factual": {
+     "n": 80,
+     "correct": 80,
+     "gold_in_context": 80,
+     "correct_without_evidence": 0,
+     "share_correct_without_evidence": 0.0,
+     "share_gold_in_context": 1.0
+    },
+    "text=same,answer=same": {
+     "n": 99,
+     "correct": 88,
+     "gold_in_context": 94,
+     "correct_without_evidence": 1,
+     "share_correct_without_evidence": 0.0114,
+     "share_gold_in_context": 0.9495
+    }
+   },
+   "H3": {
+    "all": {
+     "n": 19,
+     "correct": 7,
+     "gold_in_context": 17,
+     "correct_without_evidence": 1,
+     "share_correct_without_evidence": 0.1429,
+     "share_gold_in_context": 0.8947
+    },
+    "category=aggregation": {
+     "n": 10,
+     "correct": 0,
+     "gold_in_context": 9,
+     "correct_without_evidence": 0,
+     "share_correct_without_evidence": null,
+     "share_gold_in_context": 0.9
+    },
+    "category=comparative": {
+     "n": 6,
+     "correct": 6,
+     "gold_in_context": 5,
+     "correct_without_evidence": 1,
+     "share_correct_without_evidence": 0.1667,
+     "share_gold_in_context": 0.8333
+    },
+    "category=conditional": {
+     "n": 2,
+     "correct": 1,
+     "gold_in_context": 2,
+     "correct_without_evidence": 0,
+     "share_correct_without_evidence": 0.0,
+     "share_gold_in_context": 1.0
+    },
+    "category=multi_hop": {
+     "n": 1,
+     "correct": 0,
+     "gold_in_context": 1,
+     "correct_without_evidence": 0,
+     "share_correct_without_evidence": null,
+     "share_gold_in_context": 1.0
+    },
+    "text=same,answer=same": {
+     "n": 19,
+     "correct": 7,
+     "gold_in_context": 17,
+     "correct_without_evidence": 1,
+     "share_correct_without_evidence": 0.1429,
+     "share_gold_in_context": 0.8947
+    }
+   },
+   "H4": {
+    "all": {
+     "n": 19,
+     "correct": 9,
+     "gold_in_context": 15,
+     "correct_without_evidence": 1,
+     "share_correct_without_evidence": 0.1111,
+     "share_gold_in_context": 0.7895
+    },
+    "category=aggregation": {
+     "n": 10,
+     "correct": 0,
+     "gold_in_context": 7,
+     "correct_without_evidence": 0,
+     "share_correct_without_evidence": null,
+     "share_gold_in_context": 0.7
+    },
+    "category=comparative": {
+     "n": 6,
+     "correct": 6,
+     "gold_in_context": 5,
+     "correct_without_evidence": 1,
+     "share_correct_without_evidence": 0.1667,
+     "share_gold_in_context": 0.8333
+    },
+    "category=conditional": {
+     "n": 2,
+     "correct": 2,
+     "gold_in_context": 2,
+     "correct_without_evidence": 0,
+     "share_correct_without_evidence": 0.0,
+     "share_gold_in_context": 1.0
+    },
+    "category=multi_hop": {
+     "n": 1,
+     "correct": 1,
+     "gold_in_context": 1,
+     "correct_without_evidence": 0,
+     "share_correct_without_evidence": 0.0,
+     "share_gold_in_context": 1.0
+    },
+    "text=same,answer=same": {
+     "n": 19,
+     "correct": 9,
+     "gold_in_context": 15,
+     "correct_without_evidence": 1,
+     "share_correct_without_evidence": 0.1111,
+     "share_gold_in_context": 0.7895
+    }
+   },
+   "G1": {
+    "all": {
+     "n": 19,
+     "correct": 8,
+     "gold_in_context": 14,
+     "correct_without_evidence": 1,
+     "share_correct_without_evidence": 0.125,
+     "share_gold_in_context": 0.7368
+    },
+    "category=aggregation": {
+     "n": 10,
+     "correct": 0,
+     "gold_in_context": 7,
+     "correct_without_evidence": 0,
+     "share_correct_without_evidence": null,
+     "share_gold_in_context": 0.7
+    },
+    "category=comparative": {
+     "n": 6,
+     "correct": 5,
+     "gold_in_context": 4,
+     "correct_without_evidence": 1,
+     "share_correct_without_evidence": 0.2,
+     "share_gold_in_context": 0.6667
+    },
+    "category=conditional": {
+     "n": 2,
+     "correct": 2,
+     "gold_in_context": 2,
+     "correct_without_evidence": 0,
+     "share_correct_without_evidence": 0.0,
+     "share_gold_in_context": 1.0
+    },
+    "category=multi_hop": {
+     "n": 1,
+     "correct": 1,
+     "gold_in_context": 1,
+     "correct_without_evidence": 0,
+     "share_correct_without_evidence": 0.0,
+     "share_gold_in_context": 1.0
+    },
+    "text=same,answer=same": {
+     "n": 19,
+     "correct": 8,
+     "gold_in_context": 14,
+     "correct_without_evidence": 1,
+     "share_correct_without_evidence": 0.125,
+     "share_gold_in_context": 0.7368
+    }
+   },
+   "G2": {
+    "all": {
+     "n": 19,
+     "correct": 8,
+     "gold_in_context": 14,
+     "correct_without_evidence": 1,
+     "share_correct_without_evidence": 0.125,
+     "share_gold_in_context": 0.7368
+    },
+    "category=aggregation": {
+     "n": 10,
+     "correct": 0,
+     "gold_in_context": 7,
+     "correct_without_evidence": 0,
+     "share_correct_without_evidence": null,
+     "share_gold_in_context": 0.7
+    },
+    "category=comparative": {
+     "n": 6,
+     "correct": 5,
+     "gold_in_context": 4,
+     "correct_without_evidence": 1,
+     "share_correct_without_evidence": 0.2,
+     "share_gold_in_context": 0.6667
+    },
+    "category=conditional": {
+     "n": 2,
+     "correct": 2,
+     "gold_in_context": 2,
+     "correct_without_evidence": 0,
+     "share_correct_without_evidence": 0.0,
+     "share_gold_in_context": 1.0
+    },
+    "category=multi_hop": {
+     "n": 1,
+     "correct": 1,
+     "gold_in_context": 1,
+     "correct_without_evidence": 0,
+     "share_correct_without_evidence": 0.0,
+     "share_gold_in_context": 1.0
+    },
+    "text=same,answer=same": {
+     "n": 19,
+     "correct": 8,
+     "gold_in_context": 14,
+     "correct_without_evidence": 1,
+     "share_correct_without_evidence": 0.125,
+     "share_gold_in_context": 0.7368
+    }
+   },
+   "S1": {
+    "all": {
+     "n": 19,
+     "correct": 9,
+     "gold_in_context": 15,
+     "correct_without_evidence": 1,
+     "share_correct_without_evidence": 0.1111,
+     "share_gold_in_context": 0.7895
+    },
+    "category=aggregation": {
+     "n": 10,
+     "correct": 0,
+     "gold_in_context": 7,
+     "correct_without_evidence": 0,
+     "share_correct_without_evidence": null,
+     "share_gold_in_context": 0.7
+    },
+    "category=comparative": {
+     "n": 6,
+     "correct": 6,
+     "gold_in_context": 5,
+     "correct_without_evidence": 1,
+     "share_correct_without_evidence": 0.1667,
+     "share_gold_in_context": 0.8333
+    },
+    "category=conditional": {
+     "n": 2,
+     "correct": 2,
+     "gold_in_context": 2,
+     "correct_without_evidence": 0,
+     "share_correct_without_evidence": 0.0,
+     "share_gold_in_context": 1.0
+    },
+    "category=multi_hop": {
+     "n": 1,
+     "correct": 1,
+     "gold_in_context": 1,
+     "correct_without_evidence": 0,
+     "share_correct_without_evidence": 0.0,
+     "share_gold_in_context": 1.0
+    },
+    "text=same,answer=same": {
+     "n": 19,
+     "correct": 9,
+     "gold_in_context": 15,
+     "correct_without_evidence": 1,
+     "share_correct_without_evidence": 0.1111,
+     "share_gold_in_context": 0.7895
+    }
+   },
+   "S2": {
+    "all": {
+     "n": 19,
+     "correct": 8,
+     "gold_in_context": 14,
+     "correct_without_evidence": 1,
+     "share_correct_without_evidence": 0.125,
+     "share_gold_in_context": 0.7368
+    },
+    "category=aggregation": {
+     "n": 10,
+     "correct": 0,
+     "gold_in_context": 7,
+     "correct_without_evidence": 0,
+     "share_correct_without_evidence": null,
+     "share_gold_in_context": 0.7
+    },
+    "category=comparative": {
+     "n": 6,
+     "correct": 5,
+     "gold_in_context": 4,
+     "correct_without_evidence": 1,
+     "share_correct_without_evidence": 0.2,
+     "share_gold_in_context": 0.6667
+    },
+    "category=conditional": {
+     "n": 2,
+     "correct": 2,
+     "gold_in_context": 2,
+     "correct_without_evidence": 0,
+     "share_correct_without_evidence": 0.0,
+     "share_gold_in_context": 1.0
+    },
+    "category=multi_hop": {
+     "n": 1,
+     "correct": 1,
+     "gold_in_context": 1,
+     "correct_without_evidence": 0,
+     "share_correct_without_evidence": 0.0,
+     "share_gold_in_context": 1.0
+    },
+    "text=same,answer=same": {
+     "n": 19,
+     "correct": 8,
+     "gold_in_context": 14,
+     "correct_without_evidence": 1,
+     "share_correct_without_evidence": 0.125,
+     "share_gold_in_context": 0.7368
+    }
+   },
+   "P0b(H1)": {
+    "all": {
+     "n": 19,
+     "correct": 9,
+     "gold_in_context": 15,
+     "correct_without_evidence": 1,
+     "share_correct_without_evidence": 0.1111,
+     "share_gold_in_context": 0.7895
+    },
+    "category=aggregation": {
+     "n": 10,
+     "correct": 0,
+     "gold_in_context": 7,
+     "correct_without_evidence": 0,
+     "share_correct_without_evidence": null,
+     "share_gold_in_context": 0.7
+    },
+    "category=comparative": {
+     "n": 6,
+     "correct": 6,
+     "gold_in_context": 5,
+     "correct_without_evidence": 1,
+     "share_correct_without_evidence": 0.1667,
+     "share_gold_in_context": 0.8333
+    },
+    "category=conditional": {
+     "n": 2,
+     "correct": 2,
+     "gold_in_context": 2,
+     "correct_without_evidence": 0,
+     "share_correct_without_evidence": 0.0,
+     "share_gold_in_context": 1.0
+    },
+    "category=multi_hop": {
+     "n": 1,
+     "correct": 1,
+     "gold_in_context": 1,
+     "correct_without_evidence": 0,
+     "share_correct_without_evidence": 0.0,
+     "share_gold_in_context": 1.0
+    },
+    "text=same,answer=same": {
+     "n": 19,
+     "correct": 9,
+     "gold_in_context": 15,
+     "correct_without_evidence": 1,
+     "share_correct_without_evidence": 0.1111,
+     "share_gold_in_context": 0.7895
+    }
+   },
+   "P0b(H2)": {
+    "all": {
+     "n": 19,
+     "correct": 9,
+     "gold_in_context": 17,
+     "correct_without_evidence": 1,
+     "share_correct_without_evidence": 0.1111,
+     "share_gold_in_context": 0.8947
+    },
+    "category=aggregation": {
+     "n": 10,
+     "correct": 0,
+     "gold_in_context": 9,
+     "correct_without_evidence": 0,
+     "share_correct_without_evidence": null,
+     "share_gold_in_context": 0.9
+    },
+    "category=comparative": {
+     "n": 6,
+     "correct": 6,
+     "gold_in_context": 5,
+     "correct_without_evidence": 1,
+     "share_correct_without_evidence": 0.1667,
+     "share_gold_in_context": 0.8333
+    },
+    "category=conditional": {
+     "n": 2,
+     "correct": 2,
+     "gold_in_context": 2,
+     "correct_without_evidence": 0,
+     "share_correct_without_evidence": 0.0,
+     "share_gold_in_context": 1.0
+    },
+    "category=multi_hop": {
+     "n": 1,
+     "correct": 1,
+     "gold_in_context": 1,
+     "correct_without_evidence": 0,
+     "share_correct_without_evidence": 0.0,
+     "share_gold_in_context": 1.0
+    },
+    "text=same,answer=same": {
+     "n": 19,
+     "correct": 9,
+     "gold_in_context": 17,
+     "correct_without_evidence": 1,
+     "share_correct_without_evidence": 0.1111,
+     "share_gold_in_context": 0.8947
+    }
+   },
+   "W": {
+    "all": {
+     "n": 19,
+     "correct": 10,
+     "gold_in_context": 17,
+     "correct_without_evidence": 0,
+     "share_correct_without_evidence": 0.0,
+     "share_gold_in_context": 0.8947
+    },
+    "category=aggregation": {
+     "n": 10,
+     "correct": 3,
+     "gold_in_context": 9,
+     "correct_without_evidence": 0,
+     "share_correct_without_evidence": 0.0,
+     "share_gold_in_context": 0.9
+    },
+    "category=comparative": {
+     "n": 6,
+     "correct": 5,
+     "gold_in_context": 5,
+     "correct_without_evidence": 0,
+     "share_correct_without_evidence": 0.0,
+     "share_gold_in_context": 0.8333
+    },
+    "category=conditional": {
+     "n": 2,
+     "correct": 2,
+     "gold_in_context": 2,
+     "correct_without_evidence": 0,
+     "share_correct_without_evidence": 0.0,
+     "share_gold_in_context": 1.0
+    },
+    "category=multi_hop": {
+     "n": 1,
+     "correct": 0,
+     "gold_in_context": 1,
+     "correct_without_evidence": 0,
+     "share_correct_without_evidence": null,
+     "share_gold_in_context": 1.0
+    },
+    "text=same,answer=same": {
+     "n": 19,
+     "correct": 10,
+     "gold_in_context": 17,
+     "correct_without_evidence": 0,
+     "share_correct_without_evidence": 0.0,
+     "share_gold_in_context": 0.8947
+    }
+   }
+  }
+ },
+ "does_not_show": [
+  "Descriptive only: no interval, no decision. A count can be correct without the gold string in the context because the reader counts; the split by category shows where.",
+  "Pretraining exposure of fixture v1 cannot be excluded; the split by same text and same answer bounds it only on the variants."
+ ]
+}
