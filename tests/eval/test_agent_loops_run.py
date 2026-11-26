@@ -294,15 +294,39 @@ def test_a_call_is_flagged_only_by_a_real_truncation(tmp_path):
     assert run._count_truncations(str(log)) == 2  # the whole-log count, per job
 
 
-def test_a_truncated_call_anywhere_in_the_episode_fails_it():
+def test_a_truncated_call_follows_the_preregistered_reading():
+    """F1's taxonomy (D10): a prompt the server cut, on any call, or an answer call that ended at its limit or filled
+    the context fails the episode as a truncated call; a grader, rewriter or expander call whose generation filled the
+    context is parsed as it is and counted as node_capped. The 53cb7ff reading (any flag or filled context on any call)
+    is the labelled sensitivity. Shapes from real records: an input Ollama cut (m50 probe 22150790: prompt_eval_count
+    16387, eval_count 2, done_reason stop) and a generation that filled a 16384 context (M42 gemma q022: 1037 + 15346)."""
+    ctx = 16384
     chunks = [{"id": "c0", "path": "configs/run_340.yaml", "text": "lr: 0.0003", "start": 0, "end": 10}]
-    answer = {"role": "answer", "done_reason": "stop", "truncated_prompt": False, "context_filled": False}
+    answer = {"role": "answer", "done_reason": "stop", "truncated_prompt": False, "context_filled": False,
+              "prompt_eval_count": 900, "eval_count": 20}
     row = {"failure": None, "answer": {"raw": "0.0003 [configs/run_340.yaml:0-10]", "shown": [0], "n": 1}, "calls": [answer]}
-    assert al.scored_answer(row, chunks)["failed"] is None
-    for flag in ("truncated_prompt", "context_filled"):
-        assert al.scored_answer({**row, "calls": [{"role": "grader", flag: True}, answer]}, chunks)["failed"] == "truncated_call"
-        assert al.scored_answer({**row, "calls": [{**answer, flag: True}]}, chunks)["failed"] == "truncated_call"
-    assert al.scored_answer({**row, "calls": [{**answer, "done_reason": "length"}]}, chunks)["failed"] == "truncated_call"
+    assert al.scored_answer(row, chunks, ctx)["failed"] is None
+    filled = {"role": "grader", "prompt_eval_count": 1037, "eval_count": 15346, "done_reason": "length", "capped": True,
+              "truncated_prompt": True, "context_filled": True}  # llama-server's `truncated = 1` set the log flag
+    cut = {"role": "rewriter", "prompt_eval_count": 16387, "eval_count": 2, "done_reason": "stop", "truncated_prompt": True,
+           "context_filled": True}
+    flag_only = {"role": "expander", "prompt_eval_count": 300, "eval_count": 30, "done_reason": "stop", "truncated_prompt": True,
+                 "context_filled": False}
+    assert [al.call_truncation(c, ctx) for c in (answer, filled, cut, flag_only)] == [None, "generation_filled", "input_cut", "log_only"]
+    assert al.call_truncation({**filled, "done_reason": "stop"}, ctx) == "generation_filled"  # done_reason is not read
+    node_filled = {**row, "calls": [filled, answer]}
+    assert al.scored_answer(node_filled, chunks, ctx)["failed"] is None  # parsed as it is: not a failure row
+    assert al.scored_answer(node_filled, chunks, ctx, reading="53cb7ff")["failed"] == "truncated_call"
+    assert al.node_capped_calls(node_filled, ctx) == (1, 1)
+    for node in (cut, flag_only):
+        for reading in al.TRUNCATION_READINGS:
+            assert al.scored_answer({**row, "calls": [node, answer]}, chunks, ctx, reading)["failed"] == "truncated_call"
+    for bad in ({**answer, **{k: v for k, v in filled.items() if k != "role"}}, {**answer, "done_reason": "length"},
+                {**answer, **{k: v for k, v in cut.items() if k != "role"}}, {**answer, "truncated_prompt": True}):
+        for reading in al.TRUNCATION_READINGS:
+            assert al.scored_answer({**row, "calls": [bad]}, chunks, ctx, reading)["failed"] == "truncated_call"
+    # with no known context the runner's own context_filled flag reads as a filled generation
+    assert al.call_truncation({"role": "grader", "context_filled": True}, None) == "generation_filled"
 
 
 def test_the_reasoning_on_branch_runs_four_arms_on_the_multi_step_questions(tmp_path):

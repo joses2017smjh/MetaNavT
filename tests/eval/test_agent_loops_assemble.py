@@ -73,6 +73,27 @@ def test_pack_is_byte_identical_on_a_rerun(world):
     assert ((world / al.TRAJECTORIES).read_bytes(), (world / al.CHUNKS).read_bytes()) == before
 
 
+def test_packing_one_stage_keeps_the_others_and_refuses_to_drop_rows(world, tmp_path):
+    """Packing P1 after a committed P0 pack keeps P0's rows (as the segments of other stages are kept), so the export's
+    order guard still sees P0; re-packing a stage from a work directory that lacks its rows is refused."""
+    import shutil
+
+    root = tmp_path / "root"
+    (root / "bench" / "results").mkdir(parents=True)
+    for rel in ("bench/corpus", "bench/gold", "bench/prereg"):
+        os.symlink(ROOT / rel, root / rel)
+    for rel in (al.TRAJECTORIES, al.CHUNKS):
+        shutil.copy(world / rel, root / rel)
+    before = (root / al.TRAJECTORIES).read_bytes(), (root / al.CHUNKS).read_bytes()
+    empty = tmp_path / "empty-work"
+    (empty / "trajectories" / "P1").mkdir(parents=True)
+    assert al.pack(empty, None, root, ["P1"])["rows"] == len(al.load_sidecars(world)[0])
+    assert ((root / al.TRAJECTORIES).read_bytes(), (root / al.CHUNKS).read_bytes()) == before
+    with pytest.raises(SystemExit, match="would drop"):
+        al.pack(empty, None, root, ["P0"])
+    assert (root / al.TRAJECTORIES).read_bytes() == before[0]
+
+
 def test_every_stored_prompt_rebuilds_from_the_chunk_table(world):
     rows, chunks = al.load_sidecars(world)
     for r in rows:
@@ -139,6 +160,8 @@ def test_compute_labels_verdicts_and_reading(world):
     # even trials answer the gold verbatim on every multi-step question in every arm: a tie, all deltas zero
     assert v["V0"]["delta"] == 0.0 and v["V0"]["word"] == "covers zero" and v["V0"]["per_question_deltas"]["zero"] == 34
     assert v["V0"]["sign_flip_p"] == 1.0
+    assert v["V0"]["truncation_sensitivity"] == {"reading": "53cb7ff", "episodes_differ": 0}  # no node call filled a context
+    assert set(out["truncation"]["episodes_differ_by_arm"].values()) == {0}
     for arm in al.ARMS:  # trials 2 and 4 of the five sampled ones are correct everywhere
         assert out["per_arm"][f"{arm}@qwen3.5:27b"]["multi_step"]["success_pass1"]["mean"] == 0.4
     assert v["S2"]["status"] == "not run" and v["R0"]["status"] == "not run" and v["X0"]["status"] == "not run"
@@ -347,3 +370,37 @@ def test_export_keeps_the_declared_order_and_exports_only_complete_groups(world,
     with pytest.raises(SystemExit, match="P0:gemma4:26b is incomplete \\(1 cells missing"):
         al.export(holed, ["P0:qwen3.5:27b", "P0:gemma4:26b"])
     al.export(holed, ["P0:qwen3.5:27b"])  # the earlier group alone is complete
+
+
+def test_a_node_call_that_filled_the_context_is_scored_by_the_bar_and_reported_under_both_readings(branch_world, tmp_path_factory):
+    """D10: under the bar's (F1) reading a grader call whose generation filled the context is node_capped and its
+    episode is scored; the 53cb7ff reading fails it. The episode is exported (the bar's reading judges the most
+    episodes), counted per arm, and every verdict over that arm carries the recomputation under the stricter reading."""
+    rows, _ = al.load_sidecars(branch_world)
+    root = tmp_path_factory.mktemp("filled")
+    (root / "bench" / "results").mkdir(parents=True)
+    for rel in ("bench/corpus", "bench/gold", "bench/prereg"):
+        os.symlink(ROOT / rel, root / rel)
+    for rel in (al.DESIGN_FILE, "bench/results/jury_v2.json", al.M42_ANSWERS, al.JURY_V3_JUDGE):
+        os.symlink(ROOT / rel, root / rel)
+    os.symlink(branch_world / al.CHUNKS, root / al.CHUNKS)
+    target = next(r for r in rows if r["arm"] == "retrieval-loop+llm" and r["trial"] == 2 and any(c["role"] == "grader" for c in r["calls"]))
+    g = next(c for c in target["calls"] if c["role"] == "grader")
+    g.update(prompt_eval_count=1037, eval_count=15346, truncated_prompt=True, context_filled=True)  # a filled 16384 context
+    al.write_gz(root / al.TRAJECTORIES, "".join(json.dumps(r, sort_keys=True) + "\n" for r in rows).encode())
+    al.export(root, ["P0:gemma4:26b"])
+    judge = _fake_judge(root, _sanity_label)
+    log = {"trials": {"P0": [1, 2, 3, 4, 5]}, "not_run": {"P1": "x", "P2": "x"}, "not_run_models": {"qwen3.5:27b": "x"},
+           "context_length": 16384}
+    out = al.compute(root, [judge], log)
+    assert out["truncation"]["episodes_differ_by_arm"]["P0|gemma4:26b-think|retrieval-loop+llm"] == 1
+    assert sum(out["truncation"]["episodes_differ_by_arm"].values()) == 1
+    block = out["per_arm"]["retrieval-loop+llm@gemma4:26b-think"]["loop"]
+    assert block["truncated_calls"] == 0 and block["node_context_filled"] == 1 and block["truncation_readings_differ"] == 1
+    v = {x["id"]: x for x in out["verdicts"]}
+    s1 = v["S1.3"]  # retrieval-loop+llm vs single-shot, gemma
+    assert s1["config"] == "retrieval-loop+llm@gemma4:26b-think" and s1["truncation_sensitivity"]["episodes_differ"] == 1
+    assert s1["truncation_sensitivity"]["status"] == "computed"
+    # trial 2 answers the gold verbatim: the bar scores the episode correct, the 53cb7ff reading fails it
+    assert s1["truncation_sensitivity"]["a"] < s1["a"]
+    assert v["S2"]["truncation_sensitivity"] == {"reading": "53cb7ff", "episodes_differ": 0}

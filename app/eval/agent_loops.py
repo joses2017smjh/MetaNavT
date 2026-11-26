@@ -898,9 +898,79 @@ def export_id(corpus: str, qid: str) -> str:
     return qid if corpus == "fixture" else f"{corpus}/{qid}"
 
 
-def scored_answer(row: dict, chunks: Sequence[dict]) -> dict[str, Any]:
+TRUNCATION_READINGS = {
+    "bar": ("the pre-registration's (F1): a truncated call is a prompt the server cut (on any call) or an answer call "
+            "that ended at its length limit or filled the context; a grader, rewriter or expander call whose generation "
+            "filled the context is parsed as it is and counted as node_capped, not a failure"),
+    "53cb7ff": ("sensitivity, the runner commit 53cb7ff's reading: a server-log truncation flag or a filled context on any "
+                "call of the episode, node calls included, fails it as a truncated call"),
+}
+
+
+def call_truncation(call: dict, context: int | None) -> str | None:
+    """How one stored call was truncated, read from what every runner stores (its token counts, the server-log flag
+    `truncated_prompt`) and the job's context: "input_cut" (the prompt alone reached the context, so the server cut
+    it: Ollama logs "truncating input prompt" and reports the cut length), "generation_filled" (the prompt fit and the
+    prompt and output tokens reached the context), "log_only" (the server log flagged the call and its counts show
+    neither), or None. done_reason is not used: no kept record shows what a call whose generation filled the context
+    reports. Without a known context, the runner's own context_filled flag reads as generation_filled."""
+    pe, ec = call.get("prompt_eval_count"), call.get("eval_count")
+    if context and pe is not None:
+        if pe >= context - 1:
+            return "input_cut"
+        if ec is not None and pe + ec >= context - 1:
+            return "generation_filled"
+    elif call.get("context_filled"):
+        return "generation_filled"
+    return "log_only" if call.get("truncated_prompt") else None
+
+
+def truncated_call(row: dict, context: int | None, reading: str = "bar") -> bool:
+    """Whether an episode has a truncated call (a model-side failure row) under `reading` (TRUNCATION_READINGS)."""
+    if reading == "53cb7ff":
+        return (any(c.get("truncated_prompt") or c.get("context_filled") for c in row["calls"])
+                or any(c.get("done_reason") == "length" for c in row["calls"] if c["role"] == "answer"))
+    for c in row["calls"]:
+        kind = call_truncation(c, context)
+        if c["role"] == "answer":
+            if kind or c.get("done_reason") == "length":
+                return True
+        elif kind in ("input_cut", "log_only"):
+            return True
+    return False
+
+
+def node_capped_calls(row: dict, context: int | None) -> tuple[int, int]:
+    """(node_capped, of which the context filled): grader, rewriter and expander calls that ended at num_predict
+    (done_reason "length") or whose generation filled the context; parsed as they are, not failures."""
+    capped = filled = 0
+    for c in row["calls"]:
+        if c["role"] == "answer":
+            continue
+        f = call_truncation(c, context) == "generation_filled"
+        capped += int(bool(c.get("capped")) or f)
+        filled += int(f)
+    return capped, filled
+
+
+def job_contexts(root: Path, run_log: dict) -> tuple[dict[str, int], int | None]:
+    """The server context of each job (its segment's OLLAMA_CONTEXT_LENGTH), and the frozen one (the run log) for a
+    row whose job has no segment."""
+    segs = json.loads((root / SEGMENTS).read_text()) if (root / SEGMENTS).exists() else []
+    by_job = {str(s["job"]): int(s["context_length_env"]) for s in segs if s.get("job") and s.get("context_length_env")}
+    return by_job, run_log.get("context_length")
+
+
+def row_context(row: dict, contexts: tuple[dict[str, int], int | None] | None) -> int | None:
+    if not contexts:
+        return None
+    return contexts[0].get(str(row.get("job"))) or contexts[1]
+
+
+def scored_answer(row: dict, chunks: Sequence[dict], context: int | None = None, reading: str = "bar") -> dict[str, Any]:
     """M47's rules on one episode's raw answer reply (the scored text): whether it failed, and its valid citations
-    against the context the answer call was shown (cited_answer). chunks: the corpus's chunk table."""
+    against the context the answer call was shown (cited_answer). chunks: the corpus's chunk table; context: the
+    job's server context (call_truncation); reading: which truncation reading (TRUNCATION_READINGS; the bar's is F1's)."""
     from app.agent.generate import cited_answer
     from app.retrieval.types import Chunk, RetrievalHit
 
@@ -908,18 +978,13 @@ def scored_answer(row: dict, chunks: Sequence[dict]) -> dict[str, Any]:
     if fail:
         return {"failed": fail["kind"], "class": fail["class"]}
     ans = row["answer"]
-    calls = [c for c in row["calls"] if c["role"] == "answer"]
-    call = calls[-1] if calls else {}
     shown = [RetrievalHit(chunk=Chunk(chunk_id=chunks[i]["id"], path=chunks[i]["path"], text=chunks[i]["text"],
                                       start_byte=chunks[i]["start"], end_byte=chunks[i]["end"]), score=0.0, rank=k + 1)
              for k, i in enumerate(ans["shown"])]
     raw = ans["raw"]
     if not raw.strip():
         return {"failed": "empty_reply", "class": "model"}
-    # a truncated call (failure taxonomy): a prompt the server cut, or a context that filled, on any call of the
-    # episode; or an answer call that ended at its length limit
-    cut = any(c.get("truncated_prompt") or c.get("context_filled") for c in row["calls"])
-    if cut or call.get("done_reason") == "length":
+    if truncated_call(row, context, reading):
         return {"failed": "truncated_call", "class": "model"}
     info = cited_answer(raw, shown)
     out = {"failed": None, "citations": info["citations"], "abstained": info["abstained"], "uncited": info["uncited"],
@@ -959,14 +1024,15 @@ def sanity_files(root: Path) -> dict[str, str]:
     return out
 
 
-def export_sets(rows: Sequence[dict], chunk_tables: dict[str, list[dict]], gold_by_corpus: dict[str, dict[str, GoldQuestion]]
-                ) -> tuple[dict[str, str], dict[str, Any]]:
+def export_sets(rows: Sequence[dict], chunk_tables: dict[str, list[dict]], gold_by_corpus: dict[str, dict[str, GoldQuestion]],
+                contexts: tuple[dict[str, int], int | None] | None = None) -> tuple[dict[str, str], dict[str, Any]]:
     """(file name -> JSONL text, the mapping). Only rows whose success needs the judge are exported: non-simple
-    questions, not failed by M47's rules, with at least one valid citation; the answer is the raw reply (judge_stored
-    strips the citations), cited_paths the paths of cited_answer's valid citations on the shown context. Deduplication
-    key (export id, strip_citations(raw)); first exported wins in export_plan's order; a later set dedupes only against
-    earlier sets. mapping[(stage, model, arm, trial, export id)] = (file, export id) of the row that carries the verdict,
-    or the reason no verdict is needed."""
+    questions, not failed by M47's rules (the bar's truncation reading, which fails the fewest episodes, so every
+    episode either reading needs is judged), with at least one valid citation; the answer is the raw reply
+    (judge_stored strips the citations), cited_paths the paths of cited_answer's valid citations on the shown context.
+    Deduplication key (export id, strip_citations(raw)); first exported wins in export_plan's order; a later set dedupes
+    only against earlier sets. mapping[(stage, model, arm, trial, export id)] = (file, export id) of the row that
+    carries the verdict, or the reason no verdict is needed. contexts: job_contexts()."""
     by_key: dict[tuple, list[dict]] = {}
     for r in rows:
         by_key.setdefault((r["stage"], r["model"], r["arm"], r["trial"]), []).append(r)
@@ -984,7 +1050,7 @@ def export_sets(rows: Sequence[dict], chunk_tables: dict[str, list[dict]], gold_
                 continue
             eid = export_id(r["corpus"], r["id"])
             key = f"{stage}|{model}|{arm}|{trial}|{eid}"
-            s = scored_answer(r, chunk_tables[r["corpus"]])
+            s = scored_answer(r, chunk_tables[r["corpus"]], row_context(r, contexts))
             if s["failed"]:
                 mapping[key] = {"verdict": None, "reason": s["failed"]}
                 continue
@@ -1086,11 +1152,13 @@ def question_key(stage: str, corpus: str, qid: str, templates: dict[str, dict[st
     return templates[corpus][qid] if stage == "P1" else qid
 
 
-def success_tables(labelled: Sequence[dict], templates: dict[str, dict[str, str]]) -> dict[tuple, dict[str, dict[tuple, int | None]]]:
-    """{(stage, model, arm, rule): {question key: {(corpus, trial): success}}}."""
+def success_tables(labelled: Sequence[dict], templates: dict[str, dict[str, str]], labels: str = "labels"
+                   ) -> dict[tuple, dict[str, dict[tuple, int | None]]]:
+    """{(stage, model, arm, rule): {question key: {(corpus, trial): success}}}; labels: which labels (the bar's
+    truncation reading, or labels_53cb7ff for the sensitivity)."""
     out: dict[tuple, dict[str, dict[tuple, int | None]]] = {}
     for e in labelled:
-        for rule, lab in e["labels"].items():
+        for rule, lab in e[labels].items():
             key = (e["stage"], e["model"], e["arm"], rule)
             qk = question_key(e["stage"], e["corpus"], e["id"], templates)
             out.setdefault(key, {}).setdefault(qk, {})[(e["corpus"], e["trial"])] = lab["success"]
@@ -1311,19 +1379,37 @@ def chunk_table(corpus: str, corpora_dir: Path | None, root: Path) -> list[dict]
              "sha256": llm_nodes.sha256_text(c.text)} for c in index.chunks]
 
 
+def _row_line(r: dict) -> str:
+    return json.dumps(r, ensure_ascii=False, sort_keys=True)
+
+
 def pack(work: Path, corpora_dir: Path | None, root: Path, stages: Sequence[str]) -> dict[str, Any]:
     """Collect every trajectory line of `stages` (every attempt, in a fixed order) and the chunk tables of their
-    corpora into the two gzip sidecars (gzip mtime 0, level 9: a re-run is byte-identical)."""
+    corpora into the two gzip sidecars (gzip mtime 0, level 9: a re-run is byte-identical). The rows of every other
+    stage already in the sidecar are kept, as the segments of other stages are, so packing one stage never drops
+    another; and a re-packed stage must keep every row the sidecar already holds for it (trajectories are append-only),
+    so a pack from the wrong work directory is refused."""
     lines: list[str] = []
     for stage in stages:
         for path in sorted((Path(work) / "trajectories" / stage).rglob("*.jsonl")):
             lines += [ln for ln in path.read_text(encoding="utf-8").splitlines() if ln.strip()]
     rows = [json.loads(ln) for ln in lines]
+    old_rows: list[dict] = []
+    old_tables: dict[str, list[dict]] = {}
+    if (root / TRAJECTORIES).exists():
+        old_rows, old_tables = load_sidecars(root) if (root / CHUNKS).exists() else (
+            [json.loads(ln) for ln in read_gz(root / TRAJECTORIES).decode("utf-8").splitlines() if ln.strip()], {})
+        new = {_row_line(r) for r in rows}
+        lost = [r for r in old_rows if r["stage"] in stages and _row_line(r) not in new]
+        if lost:
+            raise SystemExit(f"packing {','.join(stages)} from {Path(work).name} would drop {len(lost)} rows the sidecar holds "
+                             f"(e.g. {lost[0]['stage']} {lost[0]['model']} {lost[0]['arm']} t{lost[0]['trial']} {lost[0]['id']})")
+        rows = [r for r in old_rows if r["stage"] not in stages] + rows
     rows.sort(key=lambda r: (STAGE_ORDER.index(r["stage"]) if r["stage"] in STAGE_ORDER else 9, MODEL_ORDER.index(r["model"]),
                              r["corpus"], ARMS.index(r["arm"]), r["trial"], r["id"], r["attempt"]))
-    write_gz(root / TRAJECTORIES, "".join(json.dumps(r, ensure_ascii=False, sort_keys=True) + "\n" for r in rows).encode())
+    write_gz(root / TRAJECTORIES, "".join(_row_line(r) + "\n" for r in rows).encode())
     corpora = sorted({r["corpus"] for r in rows})
-    tables = {c: chunk_table(c, corpora_dir, root) for c in corpora}
+    tables = {c: old_tables[c] if c in old_tables else chunk_table(c, corpora_dir, root) for c in corpora}
     write_gz(root / CHUNKS, json.dumps(tables, sort_keys=True, ensure_ascii=False).encode())
     segs = [json.loads(p.read_text()) for p in sorted((Path(work) / "segments").glob("*.json"))]
     segs = [s for s in segs if s.get("stage") in stages]
@@ -1453,8 +1539,10 @@ def arm_metrics(eps: Sequence[dict], gold: Sequence[GoldQuestion], trials: Seque
         "grader_out_of_range": sum(g["out_of_range"] for e in sampled for g in (e.get("grader") or [])),
         "rewriter_calls": sum(len(e.get("rewriter") or []) for e in sampled),
         "rewrite_empty": sum(1 for e in sampled for w in (e.get("rewriter") or []) if w["empty"]),
-        "node_capped": sum(1 for c in calls if c["role"] != "answer" and c.get("capped")),
+        "node_capped": sum(node_capped_calls(e, e.get("context"))[0] for e in sampled),
+        "node_context_filled": sum(node_capped_calls(e, e.get("context"))[1] for e in sampled),
         "truncated_calls": sum(1 for e in sampled if e["scored"]["failed"] == "truncated_call"),
+        "truncation_readings_differ": sum(1 for e in sampled if e.get("truncation_readings_differ")),
         "infrastructure_reruns": sum(1 for e in sampled if e["attempt"] > 1),
     }
     return out
@@ -1474,7 +1562,8 @@ def compute(root: Path, judge_files: Sequence[Path], run_log: dict) -> dict[str,
         gold_by_corpus[corpus] = {q.id: q for q in corpus_gold(corpus, root)}
         templates[corpus] = {m["id"]: m["template"] for m in p1_template_meta(int(corpus[1:]))
                              if not m["constant_answer"] and gold_by_corpus[corpus][m["id"]].category in MULTI_STEP}
-    files, exp = export_sets(rows, chunks, gold_by_corpus)
+    contexts = job_contexts(root, run_log)
+    files, exp = export_sets(rows, chunks, gold_by_corpus, contexts)
     verdicts, judge_info = load_verdicts(judge_files, root)
     g2 = gate2(verdicts, root)
     gate1 = bool(judge_info) and all(j["gate"]["passes"] for j in judge_info)
@@ -1484,14 +1573,19 @@ def compute(root: Path, judge_files: Sequence[Path], run_log: dict) -> dict[str,
     labelled = []
     for r in rows:
         q = gold_by_corpus[r["corpus"]][r["id"]]
-        s = scored_answer(r, chunks[r["corpus"]])
+        context = row_context(r, contexts)
+        s = scored_answer(r, chunks[r["corpus"]], context)
+        strict = scored_answer(r, chunks[r["corpus"]], context, reading="53cb7ff")
         m = exp["mapping"].get(f"{r['stage']}|{r['model']}|{r['arm']}|{r['trial']}|{export_id(r['corpus'], r['id'])}") or {}
         verdict = verdicts.get((m["verdict"], export_id(r["corpus"], r["id"]))) if m.get("verdict") else None
         e = dict(r)
-        e.update(q=q, scored=s, labels={rule: episode_label(q, s, verdict, rule) for rule in RULES},
+        e.update(q=q, scored=s, context=context, labels={rule: episode_label(q, s, verdict, rule) for rule in RULES},
+                 labels_53cb7ff={rule: episode_label(q, strict, verdict, rule) for rule in RULES},
+                 truncation_readings_differ=s["failed"] != strict["failed"],
                  shown_hits=_hits(r["answer"]["shown"], chunks[r["corpus"]]) if r.get("answer") else [])
         labelled.append(e)
     tables = success_tables(labelled, templates)
+    tables_strict = success_tables(labelled, templates, labels="labels_53cb7ff")
     trials = {st: list(run_log.get("trials", {}).get(st, SAMPLED_TRIALS)) for st in STAGE_ORDER}
     rule_authored: dict[tuple, set] = {}
     prompts: dict[tuple, dict] = {}
@@ -1505,7 +1599,10 @@ def compute(root: Path, judge_files: Sequence[Path], run_log: dict) -> dict[str,
         if e["trial"] in trials[e["stage"]]:
             c = counts.setdefault((e["stage"], e["model"], e["arm"]), Counter())
             c["truncated_calls"] += int(e["scored"]["failed"] == "truncated_call")
-            c["node_capped"] += sum(1 for x in e["calls"] if x["role"] != "answer" and x.get("capped"))
+            capped, filled = node_capped_calls(e, e["context"])
+            c["node_capped"] += capped
+            c["node_context_filled"] += filled
+            c["truncation_readings_differ"] += int(e["truncation_readings_differ"])
             c["infrastructure_reruns"] += int(e["attempt"] > 1)
     ties: dict[tuple, set] = {}
     for spec in VERDICTS:
@@ -1530,6 +1627,17 @@ def compute(root: Path, judge_files: Sequence[Path], run_log: dict) -> dict[str,
                 s["not_run_reason"] = BRANCH_NOT_RUN_REASON
         specs.append(s)
     computed = {s["id"]: compute_verdict(s, tables, ctx) for s in specs}
+    for s in specs:  # the truncation-reading sensitivity, beside every computed verdict
+        v = computed[s["id"]]
+        if v.get("status") != "computed":
+            continue
+        differ = sum(int(((v.get("arms") or {}).get(a) or {}).get("truncation_readings_differ", 0)) for a in (s["arm"], s["reference_arm"]))
+        sens: dict[str, Any] = {"reading": "53cb7ff", "episodes_differ": differ}
+        if differ:
+            w = compute_verdict(s, tables_strict, ctx)
+            sens.update({k: w.get(k) for k in ("status", "a", "b", "delta", "lo", "hi", "word")})
+            sens["verdict_changes"] = w.get("word") != v.get("word")
+        v["truncation_sensitivity"] = sens
     split_train, split_test = split_questions(gold)
     held_out = {gold[i].id for i in split_test} & {q.id for q in gold if q.category in MULTI_STEP}
     per_arm: dict[str, Any] = {}
@@ -1575,6 +1683,13 @@ def compute(root: Path, judge_files: Sequence[Path], run_log: dict) -> dict[str,
         "replication": {"R0_vs_V0": replication_reading(computed.get("V0"), computed.get("R0")),
                         **{f"{r}_vs_{s}": replication_reading(computed.get(s), computed.get(r)) for r, s in (("R1.1", "S1.1"), ("R1.2", "S1.2"))}},
         "per_arm": per_arm, "per_category": per_category, "costs": costs,
+        "truncation": {"readings": TRUNCATION_READINGS, "bar_reading": "bar",
+                       "episodes_differ_by_arm": {f"{st}|{model_label(m, branch)}|{a}": c.get("truncation_readings_differ", 0)
+                                                  for (st, m, a), c in sorted(counts.items(), key=lambda kv: (STAGE_ORDER.index(kv[0][0]), MODEL_ORDER.index(kv[0][1]), ARMS.index(kv[0][2])))},
+                       "note": ("episodes_differ_by_arm counts, over the sampled trials, the episodes that fail under the 53cb7ff "
+                                "reading and not under the bar's: an episode whose only truncation is a grader, rewriter or "
+                                "expander call whose generation filled the context. Every verdict carries "
+                                "truncation_sensitivity, recomputed under the 53cb7ff reading where that count is non-zero")},
         "m42_comparison": m42_comparison(labelled, verdicts, root),
         "episodes": {"rows": len(rows_all), "last_attempts": len(rows),
                      "by_stage_model": dict(Counter(f"{r['stage']}|{r['model']}" for r in rows))},
@@ -1632,7 +1747,7 @@ def export(root: Path, groups: Sequence[str]) -> dict[str, Any]:
             raise SystemExit(f"{s}:{m} is incomplete ({len(miss)} cells missing, e.g. {', '.join(miss[:3])}): "
                              "a group is exported only when every shard of it is complete")
     upto = [r for r in rows if (r["stage"], r["model"]) in order[: last + 1]]
-    files, _ = export_sets(upto, chunks, gold_by_corpus)
+    files, _ = export_sets(upto, chunks, gold_by_corpus, job_contexts(root, run_log))
     out_dir = root / ANSWERS_DIR
     out_dir.mkdir(parents=True, exist_ok=True)
     written, same = [], []
@@ -1711,7 +1826,7 @@ def m42_comparison(labelled: Sequence[dict], verdicts: dict, root: Path) -> dict
 
 RUN_LOG = "bench/prereg/agent_loops.freeze.json"  # F1, F2, the first fixture job, drops recorded before any verdict
 COMPUTED_KEYS = ("bar_population", "bar_label_rule", "judge", "export", "verdicts", "reading", "replication", "per_arm",
-                 "per_category", "costs", "m42_comparison", "episodes")
+                 "per_category", "costs", "truncation", "m42_comparison", "episodes")
 
 
 def bar_text(root: Path) -> str:
