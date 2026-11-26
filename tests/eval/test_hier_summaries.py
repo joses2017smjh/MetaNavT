@@ -19,11 +19,15 @@ from app.eval import hier_arms as arms
 from app.eval import hier_bar as bar
 from app.eval import hier_gen as gen
 from app.eval import hier_parse
+from app.eval import hier_score as _hier_score
 from app.eval import hier_spec as spec
 from app.retrieval.types import Chunk
 
+REAL_GOLD_OF_FN = _hier_score.gold_of
+
 ROOT = Path(__file__).resolve().parents[2]
 REAL_P0_REPRODUCTION = gen.p0_reproduction
+REAL_GOLD_OF = REAL_GOLD_OF_FN
 TOY_SEEDS = (9001, 9002)  # outside every milestone's seeds (M44 1-32, M47 101-104/201-202, M54 dev 1001-1002, test 501-524)
 
 
@@ -777,16 +781,21 @@ def toy_fixture(tmp_path_factory, toy):
     meta: list[dict] = []
     build_gold(variant_spec(9007), meta)
     templates = [m["template"] for m in meta]
-    mp = pytest.MonkeyPatch()
-    mp.setattr(gen, "fixture_questions", lambda r=None: gen.variant_questions(9007))
-
     def gold_of(r, dataset, corpus):
         from app.eval.gold import load_gold
 
+        if dataset != "fixture":
+            return REAL_GOLD_OF(r, dataset, corpus)
         return load_gold(r / "bench" / "gold" / "questions.jsonl"), templates
 
-    mp.setattr(sc, "gold_of", gold_of)
-    mp.setattr(gen, "p0_reproduction", lambda *a, **k: {"status": "reproduces", "withheld": False})
+    def patch(m):
+        """The toy fixture's gold and questions in place of fixture v1's (applied only while a test needs them)."""
+        m.setattr(gen, "fixture_questions", lambda r=None: gen.variant_questions(9007))
+        m.setattr(sc, "gold_of", gold_of)
+        m.setattr(gen, "p0_reproduction", lambda *a, **k: {"status": "reproduces", "withheld": False})
+
+    mp = pytest.MonkeyPatch()
+    patch(mp)
     work = tmp / "work"
     cache = gen.PromptRecordingCache(work / "cache" / "fixture" / "fixture.jsonl", dataset="fixture", corpus="fixture", job="1", gpu="toy",
                                      code_sha="x", post=_fake_post(), base_url="http://fake")
@@ -795,12 +804,13 @@ def toy_fixture(tmp_path_factory, toy):
     gen.merge(root, work, datasets=("fixture",))
     blob, side = sc.score(root, "fixture", log=False)
     sc.write(root, "fixture", blob, side)
-    yield root, blob, side, mp
     mp.undo()
+    return root, blob, side, patch
 
 
-def test_the_fixture_path_scores_every_scope_and_rescores(toy_fixture):
-    root, blob, side, _ = toy_fixture
+def test_the_fixture_path_scores_every_scope_and_rescores(toy_fixture, monkeypatch):
+    root, blob, side, patch = toy_fixture
+    patch(monkeypatch)
     assert set(blob["scopes"]) == {"fixture", "fixture-other", "fixture-sf", "fixture-held-out", "fixture-tune"}
     kinds = {c["kind"] for s in blob["scopes"].values() for c in s["comparisons"]}
     assert {"bar", "no-harm", "control", "secondary", "reference", "sensitivity"} <= kinds
@@ -878,3 +888,15 @@ def test_p0_reproduction_reports_a_difference(toy_fixture, monkeypatch):
                                                          "means": {m: 0.0 for m in zeros}})
     rep = REAL_P0_REPRODUCTION(root, [], rankings, c["table"])  # the module fixture patched gen.p0_reproduction
     assert rep["status"] == "differs" and rep["withheld"] and rep["n_per_query_differences"] > 0
+
+
+def test_rederive_rebuilds_every_ranking_from_bench_hier(toy):
+    """The optional CPU re-derivation on the toy corpora with the hash embedder: every tree and ranking hash is equal."""
+    from app.eval import hier_tools
+    from app.retrieval.embedders import HashEmbedder
+
+    root, work = toy
+    report = hier_tools.rederive(root, work / "corpora", embedder=HashEmbedder(), datasets=("variants",))
+    assert report["summary"]["differ"] == 0 and report["summary"]["rows_equal"] == report["summary"]["rows"] > 0
+    for c in report["corpora"].values():
+        assert all(c["trees_equal"].values()) and c["summary_prompts_not_in_the_cache"] == []

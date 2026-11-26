@@ -721,6 +721,8 @@ def main(argv: list[str] | None = None) -> int:
     s.add_argument("--d0", required=True)
     s.add_argument("--d1", required=True)
     sub.add_parser("bar")
+    s = sub.add_parser("rederive")
+    s.add_argument("--out", type=Path, default=None, help="write the report here (default: stdout only)")
     s = sub.add_parser("plan-cell")
     s.add_argument("--write", action="store_true", help="replace PLAN.md row 3.3's status cell")
     args = p.parse_args(argv)
@@ -783,6 +785,17 @@ def main(argv: list[str] | None = None) -> int:
         from app.eval.hier_tools import print_bar
 
         return print_bar(ROOT)
+    if args.cmd == "rederive":
+        import tempfile
+
+        from app.eval.hier_tools import regenerate_corpora, rederive
+
+        with tempfile.TemporaryDirectory(prefix="m54-rederive-") as tmp:
+            report = rederive(ROOT, regenerate_corpora(ROOT, Path(tmp)))
+        if args.out:
+            args.out.write_text(json.dumps(report, indent=1) + "\n")
+        print(json.dumps(report["summary"]))
+        return 0 if report["summary"]["differ"] == 0 else 1
     if args.cmd == "plan-cell":
         from app.eval.hier_tools import plan_cell, write_plan_cell
 

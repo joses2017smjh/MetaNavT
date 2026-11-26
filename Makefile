@@ -471,7 +471,7 @@ llm-query-arms-check: ## every test generation shard and scoring run is at D1 or
 # job (DATASET=fixture|variants; DATASET=dev SEEDS=1001-1002 is the probe), through Ollama at OLLAMA_BASE_URL.
 HIER_WORK ?= bench/external/hier
 SEEDS ?=
-.PHONY: hier-design-findings hier-corpora hier-probe hier-build hier-merge bench-hier bench-hier-variants hier-rescore hier-bar hier-audit hier-check hier-probe-report hier-plan-cell
+.PHONY: hier-design-findings hier-corpora hier-probe hier-build hier-merge bench-hier bench-hier-variants hier-rescore hier-bar hier-audit hier-check hier-probe-report hier-plan-cell hier-rederive
 hier-design-findings: ## M54's design findings recomputed from committed files and pure functions (CPU) -> bench/results/hier_design.json
 	$(PYTHON) -m app.eval.hier_gen design-findings
 
@@ -506,6 +506,9 @@ hier-bar: ## the declared bar, the chance states and the outcome from the commit
 
 hier-audit: ## every answer bound to its ranking (prompts rebuilt; variant leaves regenerated from the seed) and the memorisation audit (CPU) -> bench/results/hier_summaries_audit.json
 	$(PYTHON) -m app.eval.hier_gen audit
+
+hier-rederive: ## optional: every merged corpus rebuilt with no LLM (variant leaves from the seed, bge-small on this machine, the trees re-clustered, the summaries read back from bench/hier) and each row's ranking hash compared; equal per-query metrics with another hash is a near tie (CPU)
+	BGE_ALLOW_DOWNLOAD=1 $(PYTHON) -m app.eval.hier_gen rederive
 
 hier-plan-cell: ## PLAN.md row 3.3's status cell from the committed files (hier_bar.plan_outcome's PLAN form and the links)
 	$(PYTHON) -m app.eval.hier_gen plan-cell --write

@@ -567,3 +567,77 @@ def write_plan_cell(root: Path) -> str:
             path.write_text("\n".join(lines))
             return lines[i]
     raise ValueError(f"PLAN.md has no row {PLAN_ROW}")
+
+
+# ---------------------------------------------------------------- the optional CPU re-derivation (make hier-rederive)
+
+
+def rederive(root: Path, corpora_dir: Path | None, *, embedder: Any = None, datasets: Sequence[str] = ("fixture", "variants")) -> dict[str, Any]:
+    """Every merged corpus rebuilt with no LLM: the leaves (variants regenerated from their seeds), bge-small re-embedding on
+    this machine (a CPU), the trees re-clustered (PCA and GMM) with each summary body read back from summaries.jsonl.gz
+    by its prompt, every collapsed index rebuilt and every question re-ranked; then each row's ranking sha256 against the
+    committed one. M46's near-tie reading: a different hash with equal per-query metrics is a near tie, not a failure. A
+    summary prompt the cache does not hold (a CPU embedding that moved a GMM assignment) is reported; the committed
+    trees.json.gz stays the record."""
+    from app.eval import hier_arms as arms
+    from app.eval.hier_bar import retrieval_scores
+    from app.eval.hier_gen import load_embedder
+    from app.eval.hier_score import gold_of
+    from app.graph.raptor import build_cluster_tree
+
+    trees, rankings, _, summaries = _read(root)
+    emb = embedder or load_embedder("bge-small")
+    out: dict[str, Any] = {"corpora": {}}
+    for cid, c in trees["corpora"].items():
+        dataset, corpus = cid.split("/", 1)
+        if dataset not in datasets:
+            continue
+        leaves = leaves_for(root, dataset, corpus, corpora_dir)
+        memo = arms.MemoEmbedder(emb)
+        gold, _ = gold_of(root, dataset, corpus)
+        questions = [(g.id, g.question) for g in gold]
+        sm = [s for s in summaries if s["dataset"] == dataset and s["corpus"] == corpus]
+        by_prompt = {s["prompt_sha256"]: s for s in sm}
+        misses: list[str] = []
+
+        def summarize(bodies, name="?"):
+            rec = by_prompt.get(spec.prompt_sha256(spec.summary_prompt(bodies)))
+            if rec is None:
+                misses.append(name)
+                return None
+            return rec.get("body")
+
+        pt = arms.path_tree(leaves)
+        rebuilt: dict[str, Any] = {"path": pt}
+        bodies: dict[str, dict[str, str | None]] = {"path": {s["node"]: s.get("body") for s in sm if s["tree"] == "path"}}
+        tree_match = {"path": pt.sha256() == c["trees"]["path"]["tree_sha256"]}
+        for name, rec in c["trees"].items():
+            if rec["kind"] != "cluster":
+                continue
+            ct = build_cluster_tree(leaves, memo.encode, lambda b, name=name: summarize(b, name), spec.RAPTOR, rec["cluster"]["seed"])
+            rebuilt[name] = arms.cluster_tree(ct, leaves, name)
+            bodies[name] = {n.node_id: n.body for n in ct.nodes}
+            tree_match[name] = rebuilt[name].sha256() == rec["tree_sha256"]
+        rows = [r["row"] for r in rankings if r["dataset"] == dataset and r["corpus"] == corpus]
+        built = arms.build_rows(leaves, rebuilt, bodies, questions, memo, reader_questions={}, rows=rows)
+        per_row = {}
+        for r in rankings:
+            if r["dataset"] != dataset or r["corpus"] != corpus:
+                continue
+            again = [built.rankings[r["row"]][qid] for qid in r["ids"]] if r["row"] in built.rankings else None
+            same = again is not None and arms.ranking_sha256(again) == r["ranking_sha256"]
+            state = "equal"
+            if not same:
+                if again is None:
+                    state = "not rebuilt"
+                else:
+                    rel = {g.id: g.relevant_ids() for g in gold}
+                    diff = sum(1 for qid, a, b in zip(r["ids"], again, r["rankings"])
+                               if retrieval_scores(a, built.table, rel[qid]) != retrieval_scores(b, c["table"], rel[qid]))
+                    state = "near tie (equal per-query metrics)" if diff == 0 else f"differs on {diff} questions"
+            per_row[r["row"]] = state
+        out["corpora"][cid] = {"trees_equal": tree_match, "summary_prompts_not_in_the_cache": misses, "rows": per_row}
+    states = [s for c in out["corpora"].values() for s in c["rows"].values()]
+    out["summary"] = {"rows_equal": sum(1 for s in states if s == "equal"), "near_ties": sum(1 for s in states if s.startswith("near tie")),
+                      "differ": sum(1 for s in states if s.startswith("differs") or s == "not rebuilt"), "rows": len(states)}
+    return out
