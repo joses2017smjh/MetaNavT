@@ -1,0 +1,18 @@
+[
+ {
+  "seed": 1001,
+  "n_files": 61,
+  "n_gold": 136,
+  "corpus_sha256": "4c984fd0a11edaf3607ff4c7165d17488f66ef0b8acedb8c88c5bb3df8ef5cfb",
+  "gold_sha256": "d570225e7f948e556a709bc05eed5f874ddc3f98823b0ccdee39cc4a6e046201",
+  "written": "2026-11-26T15:23:58.802874+00:00"
+ },
+ {
+  "seed": 1002,
+  "n_files": 61,
+  "n_gold": 136,
+  "corpus_sha256": "5d4f1a26f411619e40d5396ebd90c876480ea156f8b5831a3635cd5fbc3b4b15",
+  "gold_sha256": "c0d1c8876d4ab25ffab683aa4869b00468130f352835667092d1b049e028167f",
+  "written": "2026-11-26T15:23:58.930112+00:00"
+ }
+]

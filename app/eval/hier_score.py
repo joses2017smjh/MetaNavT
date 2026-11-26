@@ -307,6 +307,45 @@ def decompose_role_r(root: Path, dataset: str, corpora: Sequence[str], sidecar: 
     return out
 
 
+DISPLAY_ROWS = {"R": ("H3", "H4", "K1", "K2"), "A": ("H3", "H4", "P0b(H1)", "P0b(H2)")}
+
+
+def display_comparisons(sidecar: dict[str, Any], scope: str) -> list[dict[str, Any]]:
+    """The README tables' "delta vs P0" for the rows the declared comparisons do not set against P0 (H3, H4, K1, K2 in
+    role R; H3, H4 and the P0b controls in role A): secondary intervals computed by hier_bar.comparison_block, stored
+    apart from the declared comparisons (`display_comparisons`), counted in `n_intervals_display`, and recomputed by
+    `make hier-rescore` (rescore_display). They decide nothing."""
+    out = []
+    pops = sidecar["scopes"][scope]
+    for role in spec.SCOPES[scope]["roles"]:
+        if role not in pops:
+            continue
+        have = sidecar["scores"]["R" if role == "R" else "A"]
+        for row in DISPLAY_ROWS[role]:
+            if row in have and "P0" in have:
+                out.append(bar.comparison_block(sidecar, scope, row, "P0", spec.METRIC[role], role, "secondary"))
+    return [c for c in out if c.get("word") is not None]
+
+
+def rescore_display(root: Path) -> tuple[int, list[str]]:
+    """(files checked, differences) of the display comparisons, from each results file's sidecar."""
+    checked, problems = 0, []
+    for dataset, rel in bar.RESULTS.items():
+        path = root / rel
+        if not path.exists():
+            continue
+        blob = json.loads(path.read_text())
+        side = json.loads(bar.sidecar_path(path).read_text())
+        for scope, block in (blob.get("scopes") or {}).items():
+            again = display_comparisons(side, scope)
+            bar._differences(f"{rel}: {scope}.display_comparisons", block.get("display_comparisons") or [], again, problems)
+        n = sum(len(b.get("display_comparisons") or []) for b in (blob.get("scopes") or {}).values())
+        if n != blob.get("n_intervals_display", 0):
+            problems.append(f"{rel}: n_intervals_display {blob.get('n_intervals_display')} but {n} display comparisons")
+        checked += 1
+    return checked, problems
+
+
 def h0_fired_by_scope(sidecar: dict[str, Any], trees: dict[str, Any], dataset: str) -> dict[str, dict[str, int]]:
     tab = sidecar["tables"]["R"]
     out = {}
@@ -434,8 +473,10 @@ def score(root: Path, dataset: str, *, today: date | None = None, log: bool = Tr
         pops = sidecar["scopes"][scope]
         blob["scopes"][scope] = {"populations": {k: len(v["idx"]) for k, v in pops.items()},
                                  "comparisons": bar.scope_comparisons(sidecar, scope, blob["h0_fires"]),
-                                 "means": bar.row_means(sidecar, scope)}
+                                 "means": bar.row_means(sidecar, scope),
+                                 "display_comparisons": display_comparisons(sidecar, scope)}
     blob["n_intervals"] = bar.count_intervals(blob)
+    blob["n_intervals_display"] = sum(len(b["display_comparisons"]) for b in blob["scopes"].values())
     blob["bar_chances"] = spec.BAR_CHANCES
     blob["bar"] = spec.BAR
     blob["rows"] = {r: spec.ROWS[r] for r in spec.rows_for(dataset)}
@@ -473,8 +514,17 @@ def main(argv: list[str] | None = None) -> int:
     import argparse
 
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("--dataset", choices=("fixture", "variants"), required=True)
+    p.add_argument("--dataset", choices=("fixture", "variants"))
+    p.add_argument("--rescore-display", action="store_true", help="recompute the README's display comparisons from the sidecars")
     args = p.parse_args(argv)
+    if args.rescore_display:
+        checked, problems = rescore_display(ROOT)
+        for line in problems[:40]:
+            print(f"  - {line}")
+        print(f"hier display comparisons: {'OK' if not problems else f'{len(problems)} differences'}, {checked} files")
+        return 1 if problems else 0
+    if not args.dataset:
+        p.error("pass --dataset or --rescore-display")
     blob, sidecar = score(ROOT, args.dataset)
     write(ROOT, args.dataset, blob, sidecar)
     print(json.dumps({"dataset": args.dataset, "corpora": blob["n_corpora"], "n_intervals": blob["n_intervals"],

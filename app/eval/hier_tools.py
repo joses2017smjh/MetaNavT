@@ -514,7 +514,7 @@ def print_bar(root: Path) -> int:
     for key, ch in out["bar"]["chances"].items():
         cells = "; ".join(f"{c['scope']} vs {spec.row_name(c['other'])}: {bar.fmt_block(c['block'])} {c['word'] or 'missing'}" for c in ch["cells"])
         print(f"  {key:6s} {ch['state']:6s} {cells}")
-    total = sum((b.get("n_intervals") or {}).get("total", 0) for b in blobs.values())
+    total = sum((b.get("n_intervals") or {}).get("total", 0) + int(b.get("n_intervals_display") or 0) for b in blobs.values())
     print(f"uncorrected intervals in the M54 files: {total}")
     print(f"\noutcome: {out['readme']}")
     return 0
@@ -531,3 +531,34 @@ def design_findings(root: Path) -> dict[str, Any]:
 
     (root / DESIGN).write_text(json.dumps(scrub(out), indent=1) + "\n")
     return out
+
+
+# ---------------------------------------------------------------- PLAN.md row 3.3 (make hier-plan-cell)
+
+PLAN_ROW = "3.3"
+PLAN_LINK = "([routing and answer tables](README.md#bench-hier-summaries), [reference](doc/engineering-reference.md#hierarchical-summaries-measured))"
+
+
+def plan_cell(root: Path) -> str:
+    """Row 3.3's status cell from the committed files: plan_outcome's PLAN form (the outcome word first, the bar claims, the
+    no-harm claims and every generated clause; counts and attempts in words), then the links. No typed number."""
+    from app.eval import hier_bar as bar
+
+    blobs = bar.load_blobs(root)
+    if not blobs:
+        return "built (extractive), not evaluated"
+    out = bar.plan_outcome(blobs)
+    return f"{out['plan']} {PLAN_LINK}"
+
+
+def write_plan_cell(root: Path) -> str:
+    """Replace row 3.3's status cell in PLAN.md (the item cell is kept)."""
+    path = root / "PLAN.md"
+    lines = path.read_text().split("\n")
+    for i, line in enumerate(lines):
+        cells = line.split("|")
+        if len(cells) >= 5 and cells[1].strip() == PLAN_ROW:
+            lines[i] = f"| {PLAN_ROW} | {cells[2].strip()} | {plan_cell(root)} |"
+            path.write_text("\n".join(lines))
+            return lines[i]
+    raise ValueError(f"PLAN.md has no row {PLAN_ROW}")

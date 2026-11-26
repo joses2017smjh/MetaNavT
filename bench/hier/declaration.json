@@ -26,5 +26,27 @@
    "app/eval/hier_arms.py": []
   }
  },
- "rule": "between D0 and D1: (a) only NUM_PREDICT and PRESENCE_PENALTY (syntax tree), (b) cleaning fixes the probe showed, (c) byte-identical, (d) only a bug the probe exposed with a failing test first, (e) plumbing; after D1 (a)-(d) are frozen"
+ "rule": "between D0 and D1: (a) only NUM_PREDICT and PRESENCE_PENALTY (syntax tree), (b) cleaning fixes the probe showed, (c) byte-identical, (d) only a bug the probe exposed with a failing test first, (e) plumbing; after D1 (a)-(d) are frozen",
+ "scoring_runs": [
+  {
+   "timestamp": "2026-11-26T18:07:08.685038+00:00",
+   "dataset": "fixture",
+   "code_sha": "5f592bc7a18281c714db7700990a906079180335",
+   "seeds": [
+    "fixture"
+   ],
+   "attempt": 1,
+   "why": "fixture merged"
+  },
+  {
+   "timestamp": "2026-11-26T18:08:32.734123+00:00",
+   "dataset": "fixture",
+   "code_sha": "5f592bc7a18281c714db7700990a906079180335",
+   "seeds": [
+    "fixture"
+   ],
+   "attempt": 1,
+   "why": "fixture merged"
+  }
+ ]
 }

@@ -676,6 +676,8 @@ def test_rescore_round_trip_and_no_network(toy, monkeypatch):
     sc.write(root, "variants", blob, side)
     checked, problems = bar.rescore(root)
     assert checked == 1 and problems == []
+    assert sc.rescore_display(root) == (1, [])
+    assert blob["n_intervals_display"] == sum(len(s["display_comparisons"]) for s in blob["scopes"].values()) > 0
     assert blob["n_intervals"]["bar"] >= 1 and blob["outcome"]["word"]
     # a changed stored word is found
     path = root / bar.RESULTS["variants"]
@@ -842,6 +844,14 @@ def test_outcome_verdicts_and_block_from_computed_fixture_and_variant_files(toy_
     text = hier_summaries_table(root)
     for row in set(blob["rows"]) | set(vblob["rows"]):
         assert f"`{spec.row_name(row)}`" in text, row
+    # PLAN.md row 3.3 written from the files: the word first, no typed number, every claim recorded
+    from app.eval.hier_tools import write_plan_cell
+
+    (root / "PLAN.md").write_text("x\n## Status\n\n| Phase | Item | Status |\n|---|---|---|\n| 3.3 | Hierarchical summaries | old |\n\n---\n")
+    write_plan_cell(root)
+    status = plan.status_rows((root / "PLAN.md").read_text())["3.3"][1]
+    assert status.startswith(out["word"]) and _no_digit_outside_code(status)
+    assert all(recorded.get((row, ref)) == word for _, row, word, ref in plan.plan_claims((root / "PLAN.md").read_text()))
     # the withheld path: a fixture P0 that did not reproduce leaves every fixture cell open
     data = json.loads((root / bar.RESULTS["fixture"]).read_text())
     data["reproduction"] = {"status": "differs", "withheld": True}

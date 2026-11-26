@@ -2,6 +2,7 @@
 
 Broad questions hit folder summaries; specific ones hit chunks.
 Folder summaries also become organizer topic labels.
+Measured by M54 against plain hybrid retrieval (PLAN.md row 3.3; README #bench-hier-summaries); off every served path.
 """
 
 from __future__ import annotations

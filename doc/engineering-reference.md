@@ -1723,6 +1723,11 @@ hier-audit` rebuilds every reader prompt from the committed rankings and checks
 each answer's prompt hash and cache key, then reports, descriptively, how often a
 correct answer's context lacked the gold value.
 
+**Results so far: fixture v1 (a check, not the decision).** The fixture's P0 reproduces the committed `hybrid@bge-small` row in every per-query score, and the as-built keyword router fires on none of the questions; the variant corpora decide, and their file is scored once, when all are merged or at the cut, so the outcome in [the block](../README.md#bench-hier-summaries) and in PLAN.md is open until then.
+In routing, the qwen3.5:27b cluster tree is below zero on the fixture's target questions, -0.1087 [-0.1852, -0.0402] nDCG@10, which already fails that chance's "not below zero" condition; with its summary nodes dropped from the same ranked lists the delta is -0.0021, so the loss comes from the summary nodes taking ranks above the leaves.<!-- num: bench/results/hier_summaries.json#/scopes/fixture/comparisons/1/delta; #/scopes/fixture/comparisons/1/lo; #/scopes/fixture/comparisons/1/hi; #/descriptive/role_r_decomposition/rows/H2/delta_leaves_only -->
+The extractive path tree as built covers zero there, -0.0156 [-0.0761, +0.0419], and is above zero on the other questions, +0.0552 [+0.0090, +0.1057], a no-harm cell outside its role.<!-- num: bench/results/hier_summaries.json#/scopes/fixture/comparisons/0/delta; #/scopes/fixture/comparisons/0/lo; #/scopes/fixture/comparisons/0/hi; #/scopes/fixture-other/comparisons/0/delta; #/scopes/fixture-other/comparisons/0/lo; #/scopes/fixture-other/comparisons/0/hi -->
+In answers, both arms cover zero on the fixture's single-value golds and change no simple factual answer.
+
 **What this does not show.** Not RAPTOR's setting: the whole corpus fits one
 reader prompt, so a tie does not say RAPTOR fails at scale and a win does not say
 it scales; the whole-corpus row shows the reader's headroom. Only the collapsed
@@ -2797,8 +2802,9 @@ row's `teacher` field says which). It records no dense or BM25 score and no
 rank after the rerank, so it cannot leak the label into a feature.
 
 Still without a benchmark row: GraphRAG with LLM extraction or modularity
-clustering, Tier 2 conflict notes (`app/graph/conflicts.py`), hierarchy
-summaries and citation verification.
+clustering, Tier 2 conflict notes (`app/graph/conflicts.py`) and citation
+verification. Hierarchy summaries have theirs since M54 ([Hierarchical
+summaries, measured](#hierarchical-summaries-measured)).
 
 ### Modules with no measured result
 

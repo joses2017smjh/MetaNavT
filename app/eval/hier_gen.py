@@ -721,6 +721,8 @@ def main(argv: list[str] | None = None) -> int:
     s.add_argument("--d0", required=True)
     s.add_argument("--d1", required=True)
     sub.add_parser("bar")
+    s = sub.add_parser("plan-cell")
+    s.add_argument("--write", action="store_true", help="replace PLAN.md row 3.3's status cell")
     args = p.parse_args(argv)
     if args.cmd == "corpora":
         rows = write_corpora(parse_seeds(args.seeds), args.out)
@@ -781,6 +783,11 @@ def main(argv: list[str] | None = None) -> int:
         from app.eval.hier_tools import print_bar
 
         return print_bar(ROOT)
+    if args.cmd == "plan-cell":
+        from app.eval.hier_tools import plan_cell, write_plan_cell
+
+        print(write_plan_cell(ROOT) if args.write else plan_cell(ROOT))
+        return 0
     return 2
 
 

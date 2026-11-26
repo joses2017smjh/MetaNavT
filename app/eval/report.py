@@ -4349,6 +4349,9 @@ def hier_summaries_table(root: Path | None) -> str:
     def cell(scope: str, row: str, other: str, metric: str, pop: str, *, tie_k1: bool = False) -> str:
         blob = bar.blob_for(scope, blobs)
         b = bar.find(blob, scope, row, other, metric, pop)
+        if b is None and other == "P0":  # a secondary computed for this table (hier_score.display_comparisons)
+            b = next((c for c in (((blob or {}).get("scopes") or {}).get(scope) or {}).get("display_comparisons") or []
+                      if (c["row"], c["metric"], c["population"]) == (row, metric, pop)), None)
         if not b or b.get("word") is None:
             return "—"
         return f"{bar.fmt_block(b)} {bar.display_word(b['word'], structural_tie=tie_k1)}"
@@ -4380,8 +4383,6 @@ def hier_summaries_table(root: Path | None) -> str:
         if r not in listed:
             continue
         cells = ["(parent)" if r == "P0" else cell(s, r, "P0", "em", "A") for s in a_scopes]
-        if r.startswith("P0b("):
-            cells = ["(control; see below)" if c == "—" else c for c in cells]
         if r == "H0":
             cells = ["equals P0 where `route_level` did not fire" if c == "—" else c for c in cells]
         state = out["states"].get(f"{r}/A", "") if r in spec.BAR_ARMS else ""
@@ -4399,9 +4400,9 @@ def hier_summaries_table(root: Path | None) -> str:
                     lines.append(f"| `{spec.row_name(c['row'])}` minus `{spec.row_name(c['other'])}` | {c['metric']} | {scope} | "
                                  f"{bar.fmt_block(c)} {bar.display_word(c['word'])} |")
     # notes
-    total = sum((b.get("n_intervals") or {}).get("total", 0) for b in blobs.values())
+    total = sum((b.get("n_intervals") or {}).get("total", 0) + int(b.get("n_intervals_display") or 0) for b in blobs.values())
     notes = [f"{out['k']} of {spec.BAR_CHANCES} declared (arm, role) chances pass ({', '.join(f'{k} {v}' for k, v in out['states'].items())}); "
-             f"{total} uncorrected intervals in the M54 files"]
+             f"{total} uncorrected intervals in the M54 files (the declared comparisons and the secondary deltas vs P0 of the rows above)"]
     for d, b in blobs.items():
         desc = b.get("descriptive") or {}
         h0 = b.get("h0_fired") or {}

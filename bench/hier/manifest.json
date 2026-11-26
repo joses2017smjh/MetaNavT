@@ -1,0 +1,220 @@
+{
+ "about": "the merged M54 build outputs (make hier-merge); scoring and hier-rescore read only these files",
+ "corpora": {
+  "fixture/fixture": {
+   "calls_issued_this_job": 600,
+   "code_sha": [
+    "ca1ec11d7ea133f34b6cc112e5a3a7f9338e84c4"
+   ],
+   "corpus": "fixture",
+   "counts": {
+    "answers": {
+     "calls": 523,
+     "empty": 0,
+     "failed": 0,
+     "overflowed": 0,
+     "thinking": 0,
+     "truncated": 7
+    },
+    "omitted": {
+     "cluster": 0,
+     "cluster-s1": 0,
+     "cluster-s2": 0,
+     "path": 0,
+     "path (H3)": 0
+    },
+    "summaries": {
+     "calls": 77,
+     "empty": 0,
+     "failed": 0,
+     "overflowed": 0,
+     "thinking": 0,
+     "truncated": 35
+    }
+   },
+   "dataset": "fixture",
+   "determinism": [
+    {
+     "byte_identical": 18,
+     "log": "fixture.determinism.jsonl",
+     "n": 20
+    }
+   ],
+   "embedder": "st:BAAI/bge-small-en-v1.5",
+   "gpu": "Quadro RTX 8000",
+   "ingest": {
+    "chunks_embedded": 71,
+    "files_indexed": 61,
+    "files_seen": 61
+   },
+   "job_server": {
+    "22155381": {
+     "build_exit": 0,
+     "context_length": 8192,
+     "cpus": 4,
+     "dataset": "fixture",
+     "digest": "64ae5b1d651fb2709d5928ccb8dcfb4bb2cc9c2c8001ac34497e36a6cf905b59",
+     "gpu": "Quadro RTX 8000",
+     "job": "22155381",
+     "load_check": "passed",
+     "load_seconds": 13,
+     "memory_used_mib": 17421,
+     "model": "qwen3.5:27b",
+     "offloaded": "offloaded 65/65 layers",
+     "params_blob": {
+      "details": {
+       "families": [
+        "qwen35"
+       ],
+       "family": "qwen35",
+       "format": "gguf",
+       "parameter_size": "26.9B",
+       "parent_model": "qwen35-validation-20261004:27b-q4",
+       "quantization_level": "Q4_K_M",
+       "runner": "llamacpp"
+      },
+      "parameters": "presence_penalty               1.5\ntemperature                    1\ntop_k                          20\ntop_p                          0.95",
+      "template_sha256": "b507b9c2f6ca642bffcd06665ea7c91f235fd32daeefdf875a0f938db05fb315"
+     },
+     "seeds": "",
+     "server_log_truncated": 0,
+     "sha": "ca1ec11d7ea133f34b6cc112e5a3a7f9338e84c4",
+     "size": 17089775533,
+     "size_vram": 17089775533,
+     "threads": 4
+    }
+   },
+   "jobs": [
+    "22155381"
+   ],
+   "k1_context_chars": 13149,
+   "n_files": 61,
+   "n_leaves": 71,
+   "p0_ranking_sha256": "1eb4d9fb68d7218856c38be9f42c4fa6961d9024ed324ab97c1071260a785dcc",
+   "probe": false,
+   "reproduction": {
+    "against": [
+     "bench/results/small_rerankers.per_query.json scores['hybrid@bge-small'] (unrounded)",
+     "bench/results/neural.json hybrid@bge-small retrieval (rounded)"
+    ],
+    "mean_differences": {},
+    "means": {
+     "mrr@10": 0.7049,
+     "ndcg@10": 0.6956,
+     "recall@10": 0.8201,
+     "recall@50": 0.9375
+    },
+    "n_per_query_differences": 0,
+    "per_query_differences": [],
+    "status": "reproduces",
+    "withheld": false
+   },
+   "seconds_this_job": 3527.7,
+   "texts_embedded": 302
+  }
+ },
+ "embedder": {
+  "model": "BAAI/bge-small-en-v1.5",
+  "revision": "5c38ec7c405ec4b44b94cc5a9bb96e735b38267a",
+  "role": "the dense leg of every row and the clustering embeddings"
+ },
+ "files_sha256": {
+  "answers.jsonl.gz": "d967eb603640eeb8155ebc517e66b2f72847ed544edbfc7a54175973f0d69ab4",
+  "rankings.jsonl.gz": "d69d2f0c5c59353cf6504c916f1bcfb849d9670dfd4f9b38a0df4f0a22fd7808",
+  "summaries.jsonl.gz": "ceebdf15664d1de0f8307d1d88503bf9128f6ad258da7272027b3c29be91b667",
+  "trees.json.gz": "6f96d7c94b19b9e166185c089df3527a4d35201320511026727e8d541e773828"
+ },
+ "incomplete": {},
+ "model": {
+  "digest": "64ae5b1d651fb2709d5928ccb8dcfb4bb2cc9c2c8001ac34497e36a6cf905b59",
+  "family": "qwen35",
+  "licence": "apache-2.0",
+  "name": "qwen3.5:27b",
+  "parameters": "26.9B",
+  "quantization": "Q4_K_M",
+  "role": "main"
+ },
+ "num_predict": {
+  "answer": 256,
+  "summary": 256
+ },
+ "options": {
+  "answer": {
+   "num_predict": 256,
+   "seed": 0,
+   "temperature": 0
+  },
+  "summary": {
+   "num_predict": 256,
+   "seed": 0,
+   "temperature": 0
+  }
+ },
+ "presence_penalty": null,
+ "prompt_source": {
+  "check": "read byte for byte at that commit before D0 (milestones2/m54/NOTES.md)",
+  "commit": "7da1d48a7e1d7dec61a63c9d9aae84e2dfaa5767",
+  "file": "raptor/SummarizationModels.py",
+  "repository": "parthsarthi03/raptor"
+ },
+ "prompts": {
+  "reader": "app.agent.generate.build_prompt(question, hits, n), byte-identical, n passed explicitly; no system message",
+  "summary": "Write a summary of the following, including as many key details as possible: {context}:",
+  "summary_system": "You are a helpful assistant."
+ },
+ "prompts_sha256": {
+  "reader": "f5ecd87198d9858f5ecf6f4ea2ed5e5e387a985025a4bf539f2b1ea7293c2681",
+  "summary": "5b68c66c49c7c8cccd5715643200371387c9f9b3ae82e4c1e3ac73bdf6390fa1",
+  "summary_system": "75357d685f238b6afd7738be9786fdafde641eb6ca9a3be7471939715a68a4de"
+ },
+ "raptor": {
+  "cap_chars": 14000,
+  "cap_rule": "a cluster over the cap is clustered once more on its members with k forced to at least 2 (the eligible k of 2..max(2, K_max) with minimum BIC); a resulting cluster still over the cap, a re-clustering that leaves all members in one component, or one with no eligible k >= 2, is split into the fewest contiguous groups (in member order) that each fit within the cap; each group becomes one node; every event is counted",
+  "covariance_type": "full",
+  "eligibility": "a fitted k is eligible when every one of its k hard clusters (argmax posterior) holds at least d + 1 members; k is the eligible k with minimum BIC (ties: the smaller k); k = 1 is always eligible; a fit that raises or does not converge is skipped and recorded; only a failure at k = 1 stops the job",
+  "embedder": "BAAI/bge-small-en-v1.5",
+  "gmm_seed": 0,
+  "k_cap": 50,
+  "labels": {
+   "cluster": "cluster",
+   "root": "corpus"
+  },
+  "layer_stop_nodes": 11,
+  "n_init": 1,
+  "num_layers": 5,
+  "reduction_dimension": 10,
+  "reg_covar": 1e-06,
+  "root": "if the top layer has more than one node, one root node ('corpus') summarises it; a layer that ends with one node makes it the root",
+  "threshold": 0.1,
+  "unit_normalise": true
+ },
+ "request": {
+  "endpoint": "<path>/generate",
+  "keep_alive": "60m",
+  "load_check": "the job exits 5 unless <path>/ps reports size == size_vram and the server log reports every layer offloaded",
+  "num_ctx": "not sent (the server's OLLAMA_CONTEXT_LENGTH)",
+  "options": "OPTIONS_BASE plus num_predict = NUM_PREDICT[kind], plus presence_penalty only if PRESENCE_PENALTY is not None",
+  "overflow_guard": "a call is prompt-overflowed when prompt_eval_count + NUM_PREDICT[kind] > OLLAMA_CONTEXT_LENGTH; the server log's `truncated = [1-9]` lines are counted too; an overflowed call is a failed call",
+  "retries": "a transport error is retried at most twice; there is no retry for content (temperature 0 repeats itself)",
+  "server": {
+   "LLAMA_ARG_THREADS": 4,
+   "LLAMA_ARG_THREADS_BATCH": 4,
+   "OLLAMA_CONTEXT_LENGTH": 8192,
+   "OLLAMA_NOPRUNE": 1,
+   "OLLAMA_NO_CLOUD": 1,
+   "OLLAMA_NUM_PARALLEL": 1,
+   "cpus": 4,
+   "mem": "48G"
+  },
+  "stream": false,
+  "system": "summary calls send the top-level `system` field (PROMPTS['summary_system']); reader calls send none",
+  "system_check": "the probe sends one dev summary prompt with and without `system` and compares prompt_eval_count; equal counts (the string silently dropped) stop the probe",
+  "think": false,
+  "think_check": "any call with non-empty `thinking` is counted; on the probe a non-zero count stops it"
+ },
+ "server": {
+  "binary": "mnt_work/ollama-2026/bin/ollama",
+  "ollama": "0.40.16",
+  "store": "mnt_work/ollama/models-2026"
+ }
+}

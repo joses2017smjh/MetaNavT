@@ -1246,7 +1246,7 @@ def _hier_claims(root: Path = ROOT) -> list[dict]:
     if not blobs:
         return []
     out_bar = bar.plan_outcome(blobs)
-    total = sum((b.get("n_intervals") or {}).get("total", 0) for b in blobs.values())
+    total = sum((b.get("n_intervals") or {}).get("total", 0) + int(b.get("n_intervals_display") or 0) for b in blobs.values())
     rows = []
     for key, ch in out_bar["bar"]["chances"].items():
         if ch["state"] == "open":
