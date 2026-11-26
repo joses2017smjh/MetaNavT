@@ -1,0 +1,525 @@
+"""M54, part (e): the audit (prompt binding and memorisation), the probe report, the design findings, the D0/D1
+declaration and `hier-check`, and the printed bar. Plumbing; every word it prints is hier_bar's.
+
+    make hier-audit           -> bench/results/hier_summaries_audit.json (CPU; regenerates variant leaves from the seed)
+    make hier-check           -> exit 1 unless the D0/D1/one-look assertions hold (bench/hier/declaration.json)
+    make hier-bar             -> the declared bar and the outcome from the committed files
+    make hier-design-findings -> bench/results/hier_design.json (CPU)
+"""
+
+from __future__ import annotations
+
+import gzip
+import json
+import math
+import tempfile
+from collections import Counter
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any, Sequence
+
+import numpy as np
+
+from app.eval import hier_spec as spec
+
+ROOT = Path(__file__).resolve().parents[2]
+AUDIT = "bench/results/hier_summaries_audit.json"
+DESIGN = "bench/results/hier_design.json"
+
+
+# ---------------------------------------------------------------- rebuilding a corpus's rows from bench/hier
+
+
+def _read(root: Path):
+    from app.eval.hier_score import read_gz_lines, read_trees
+
+    return (read_trees(root), read_gz_lines(root / "bench/hier/rankings.jsonl.gz"), read_gz_lines(root / "bench/hier/answers.jsonl.gz"),
+            read_gz_lines(root / "bench/hier/summaries.jsonl.gz"))
+
+
+def rebuild_trees(c: dict[str, Any], leaves: Sequence[Any]) -> dict[str, Any]:
+    """The Tree objects of one corpus from trees.json.gz (path tree recomputed from the leaves; cluster trees from their
+    records), each checked against its stored tree_sha256."""
+    from app.eval import hier_arms as arms
+
+    out: dict[str, Any] = {}
+    for name, rec in c["trees"].items():
+        if rec["kind"] == "path":
+            t = arms.path_tree(leaves)
+        else:
+            nodes = []
+            for n in rec["cluster"]["nodes"]:
+                nodes.append(arms.SNode(tree=name, node_id=n["id"], level="corpus" if n["label"] == "corpus" else "cluster", label=n["label"],
+                                        layer=n["layer"], members=list(n["members"]), summarised_leaves=list(n["descendant_leaves"]),
+                                        descendant_leaves=list(n["descendant_leaves"]),
+                                        descendant_files=sorted({leaves[i].path for i in n["descendant_leaves"]})))
+            t = arms.Tree(name=name, kind="cluster", nodes=nodes, omitted=list(rec["cluster"]["omitted"]), record=rec["cluster"])
+        if t.sha256() != rec["tree_sha256"]:
+            raise RuntimeError(f"tree {name}: rebuilt sha256 differs from trees.json.gz")
+        out[name] = t
+    return out
+
+
+def leaves_for(root: Path, dataset: str, corpus: str, corpora_dir: Path | None):
+    from app.eval import hier_arms as arms
+    from app.rl.corpora import variant_root
+
+    if dataset == "fixture":
+        return arms.load_leaves(root / "bench" / "corpus" / "files")[0]
+    return arms.load_leaves(variant_root(Path(corpora_dir), int(corpus)) / "bench" / "corpus" / "files")[0]
+
+
+def rebuilt_prompts(root: Path, dataset: str, corpus: str, c: dict[str, Any], leaves: Sequence[Any], rankings: dict[str, Any],
+                    summaries: list[dict], questions: dict[str, str]) -> tuple[dict[tuple[str, str], str], dict[str, str]]:
+    """({(row, qid): reader prompt}, {"<tree>/<node>": summary prompt}) rebuilt from the committed rankings, summaries,
+    trees and the leaves."""
+    from app.eval import hier_arms as arms
+
+    if [lf.chunk_id for lf in leaves] != [e["ref"] for e in c["table"]["nodes"] if e["leaf"]]:
+        raise RuntimeError(f"{dataset}/{corpus}: the leaves are not the node table's")
+    trees = rebuild_trees(c, leaves)
+    bodies: dict[str, dict[str, str | None]] = {}
+    for s in summaries:
+        bodies.setdefault(s["tree"], {})[s["node"]] = s.get("body")
+    texts = arms.row_texts(trees, leaves, bodies)
+    refs = [e["ref"] for e in c["table"]["nodes"]]
+    leaf_chunk = {lf.chunk_id: lf for lf in leaves}
+    chunks_by_row: dict[str, dict[str, Any]] = {}
+    for row in spec.RANKED_ROWS:
+        tname = spec.TREE_OF.get(row)
+        cmap = dict(leaf_chunk)
+        if row == "H0":
+            ex = arms.extractive_texts(trees["path"], leaves)
+            cmap.update({n.ref: arms.node_chunk(n, ex[n.node_id]) for n in trees["path"].nodes})
+        elif row in texts and tname in trees:
+            cmap.update({ch.chunk_id: ch for ch in arms.summary_chunks(trees[tname], texts[row])})
+        chunks_by_row[row] = cmap
+    ids = c["ids"]
+
+    def hits(row: str, qid: str) -> list[Any]:
+        src = row
+        if row in ("G1", "G2"):
+            src = ("H1" if row == "G1" else "H2") if c["gate"].get(qid) else "P0"
+        ranking = rankings[src]["rankings"][ids.index(qid)]
+        return [arms.hit(chunks_by_row[src][refs[i]], k + 1) for k, i in enumerate(ranking)]
+
+    prompts: dict[tuple[str, str], str] = {}
+    for row in spec.READER_ROWS:
+        for qid in ids:
+            q = questions[qid]
+            if row == "W":
+                prompts[(row, qid)] = arms.whole_corpus_prompt(q, leaves)
+            elif row.startswith("P0b("):
+                arm = row[4:-1]
+                if arm in rankings:
+                    prompts[(row, qid)] = arms.fill_prompt(q, hits(arm, qid), hits("P0", qid))[0]
+            elif row in rankings:
+                prompts[(row, qid)] = arms.reader_prompt(q, hits(row, qid))
+    sprompts: dict[str, str] = {}
+    contexts = arms.llm_context_leaves(trees["path"], leaves)
+    for name, t in trees.items():
+        for n in t.nodes:
+            if name == "path":
+                sprompts[f"{name}/{n.node_id}"] = spec.summary_prompt(contexts[n.node_id])
+            else:
+                member = [str(leaves[int(m[5:])].text) if m.startswith("leaf:") else str(bodies[name].get(m)) for m in n.members]
+                sprompts[f"{name}/{n.node_id}"] = spec.summary_prompt(member)
+    return prompts, sprompts
+
+
+def audit_prompts(root: Path, corpora_dir: Path | None, datasets: Sequence[str] = ("fixture", "variants")) -> list[str]:
+    """Every answer's prompt sha256 and cache key, and every summary's, against prompts rebuilt from bench/hier and the
+    leaves. Returns the problems (empty: every answer is bound to its ranking)."""
+    from app.eval.hier_score import gold_of
+
+    trees, rankings, answers, summaries = _read(root)
+    digest = spec.MODELS[spec.MODEL_TAG]["digest"]
+    problems: list[str] = []
+    for cid, c in trees["corpora"].items():
+        dataset, corpus = cid.split("/", 1)
+        if dataset not in datasets:
+            continue
+        leaves = leaves_for(root, dataset, corpus, corpora_dir)
+        gold, _ = gold_of(root, dataset, corpus)
+        questions = {g.id: g.question for g in gold}
+        rk = {r["row"]: r for r in rankings if r["dataset"] == dataset and r["corpus"] == corpus}
+        sm = [s for s in summaries if s["dataset"] == dataset and s["corpus"] == corpus]
+        prompts, sprompts = rebuilt_prompts(root, dataset, corpus, c, leaves, rk, sm, questions)
+        for a in (x for x in answers if x["dataset"] == dataset and x["corpus"] == corpus):
+            p = prompts.get((a["row"], a["qid"]))
+            if p is None:
+                problems.append(f"{cid} {a['row']} {a['qid']}: no rebuilt prompt")
+                continue
+            if spec.prompt_sha256(p) != a["prompt_sha256"] or spec.cache_key(digest, "answer", p) != a["key"]:
+                problems.append(f"{cid} {a['row']} {a['qid']}: prompt or key differs from the rebuilt one")
+        for s in sm:
+            p = sprompts.get(f"{s['tree']}/{s['node']}")
+            if p is None or spec.prompt_sha256(p) != s["prompt_sha256"] or spec.cache_key(digest, "summary", p) != s["key"]:
+                problems.append(f"{cid} summary {s['tree']}/{s['node']}: prompt or key differs from the rebuilt one")
+    return problems
+
+
+def memorisation(root: Path, corpora_dir: Path | None, datasets: Sequence[str] = ("fixture", "variants")) -> dict[str, Any]:
+    """Descriptive: per dataset and row, split by (same text as a fixture question) x (same answer as the fixture), the
+    share of single-value answers marked correct whose rendered sources do not contain the gold ("correct without
+    evidence"), and the share whose sources do ("gold value in context"), with counts; also by category."""
+    from app.eval.hier_score import gold_of, sidecar_from_hier
+    from app.eval.judge import exact_match_label
+
+    trees, rankings, answers, summaries = _read(root)
+    out: dict[str, Any] = {}
+    for dataset in datasets:
+        corpora = [cid.split("/", 1)[1] for cid in trees["corpora"] if cid.split("/", 1)[0] == dataset]
+        if not corpora:
+            continue
+        side = sidecar_from_hier(root, dataset)
+        tab = side["tables"]["A"]
+        cell_of = {(tab["corpus"][i], tab["id"][i]): i for i in range(len(tab["id"]))}
+        acc: dict[str, dict[str, Counter]] = {}
+        for corpus in corpora:
+            c = trees["corpora"][f"{dataset}/{corpus}"]
+            leaves = leaves_for(root, dataset, corpus, corpora_dir)
+            gold, _ = gold_of(root, dataset, corpus)
+            gq = {g.id: g for g in gold}
+            rk = {r["row"]: r for r in rankings if r["dataset"] == dataset and r["corpus"] == corpus}
+            sm = [s for s in summaries if s["dataset"] == dataset and s["corpus"] == corpus]
+            prompts, _ = rebuilt_prompts(root, dataset, corpus, c, leaves, rk, sm, {g.id: g.question for g in gold})
+            for (row, qid), prompt in prompts.items():
+                i = cell_of.get((corpus, qid))
+                if i is None or tab["form"][i] != "single_value" or row not in side["scores"]["A"]:
+                    continue
+                em = side["scores"]["A"][row]["em"][i]
+                if em is None:
+                    continue
+                sources = prompt.split("\n\n", 1)[1].rsplit("\n\nQuestion:", 1)[0]
+                in_ctx = exact_match_label(sources, gq[qid].answer, bounded=True) == "correct"
+                split = f"text={'same' if tab['same_text'][i] else 'new'},answer={'same' if tab['same_answer'][i] else 'new'}"
+                for key in (split, f"category={tab['category'][i]}", "all"):
+                    cnt = acc.setdefault(row, {}).setdefault(key, Counter())
+                    cnt["n"] += 1
+                    cnt["correct"] += int(em)
+                    cnt["gold_in_context"] += int(in_ctx)
+                    cnt["correct_without_evidence"] += int(em and not in_ctx)
+        out[dataset] = {row: {k: {**dict(v), "share_correct_without_evidence": round(v["correct_without_evidence"] / v["correct"], 4) if v["correct"] else None,
+                                  "share_gold_in_context": round(v["gold_in_context"] / v["n"], 4) if v["n"] else None}
+                              for k, v in sorted(by.items())} for row, by in acc.items()}
+    return out
+
+
+def regenerate_corpora(root: Path, tmp: Path) -> Path:
+    """The variant leaves regenerated from their seeds into `tmp` (outside the repository), checked against
+    bench/hier/corpora.json."""
+    from app.rl.corpora import write_variants
+
+    rows = json.loads((root / "bench/hier/corpora.json").read_text()) if (root / "bench/hier/corpora.json").exists() else []
+    seeds = [r["seed"] for r in rows]
+    again = write_variants(seeds, tmp)
+    for want, got in zip(rows, again):
+        if (want["corpus_sha256"], want["gold_sha256"]) != (got["corpus_sha256"], got["gold_sha256"]):
+            raise RuntimeError(f"variant {want['seed']}: regenerated corpus differs from corpora.json")
+    return tmp
+
+
+def audit(root: Path, corpora_dir: Path | None = None) -> int:
+    from app.eval.provenance import git_sha, scrub
+
+    with tempfile.TemporaryDirectory(prefix="m54-audit-") as tmp:
+        cdir = corpora_dir or regenerate_corpora(root, Path(tmp))
+        problems = audit_prompts(root, cdir)
+        memo = memorisation(root, cdir)
+    blob = {"schema": "hier-summaries-audit-v1", "git_sha": git_sha(root), "timestamp": datetime.now(timezone.utc).isoformat(),
+            "prompt_binding": {"rule": "every answer's and summary's prompt rebuilt from bench/hier and the leaves; sha256 and cache key equal",
+                               "problems": problems[:50], "n_problems": len(problems), "status": "OK" if not problems else "FAILED"},
+            "memorisation": memo,
+            "does_not_show": ["Descriptive only: no interval, no decision. A count can be correct without the gold string in the "
+                              "context because the reader counts; the split by category shows where.",
+                              "Pretraining exposure of fixture v1 cannot be excluded; the split by same text and same answer bounds it only "
+                              "on the variants."]}
+    (root / AUDIT).write_text(json.dumps(scrub(blob), indent=1) + "\n")
+    print(json.dumps(blob["prompt_binding"], indent=1))
+    return 1 if problems else 0
+
+
+# ---------------------------------------------------------------- the probe report (dev seeds; no gold metric)
+
+
+def _digit_tokens(text: str) -> set[str]:
+    import re
+
+    return {t.lower() for t in re.findall(r"[\w.\-:/]*\d[\w.\-:/]*", text or "")}
+
+
+def probe_report(work: Path) -> dict[str, Any]:
+    """From the dev outputs and caches: think-off, the system check, truncation and overflow per kind and level, prefill
+    and decode rates, W's prompt_eval_count, tree shapes (BIC, eligibility, chosen k, sizes, cap events, omitted), fired
+    counts, P0b's m, summary lengths, digit-token coverage and unsupported tokens, and the presence decision by its rule.
+    Reads no gold: no answer, no relevant path, no metric."""
+    from app.eval.llm_query_gen import read_jsonl
+
+    out: dict[str, Any] = {"corpora": {}, "rule": spec.PRESENCE_RULE}
+    pair_rows: list[dict[str, Any]] = []
+    all_calls: list[dict] = []
+    for f in sorted((Path(work) / "out" / "dev").glob("*.json")):
+        if ".determinism-" in f.name:
+            continue
+        blob = json.loads(f.read_text())
+        corpus = blob["corpus"]
+        cache = read_jsonl(Path(work) / "cache" / "dev" / f"{corpus}.jsonl")
+        by_key = {e["key"]: e for e in cache if e.get("error") is None}
+        all_calls += [e for e in cache if e.get("error") is None]
+        meta = blob["meta"]
+        sums = blob["summaries"]
+        levels: dict[str, Counter] = {}
+        for s in sums:
+            lvl = "file" if s["level"] == "file" else "folder_cluster_root"
+            c = levels.setdefault(lvl, Counter())
+            c["n"] += 1
+            c["truncated"] += int(s.get("done_reason") == "length")
+            c["overflowed"] += int(s["status"] == "overflowed")
+            c["failed"] += int(s["status"] == "failed")
+            c["empty_or_omitted"] += int(not s.get("body"))
+            c["over_1200_chars"] += int(len(s.get("body") or "") > spec.READER_CUT)
+        ans = blob["answers"]
+        w = [a for a in ans if a["row"] == "W"]
+        tree_shape = {}
+        for name, t in blob["trees"].items():
+            if "cluster" in t:
+                cl = t["cluster"]
+                tree_shape[name] = {"chosen_k": cl["chosen_k"], "stop": cl["stop"], "single_cluster": cl["single_cluster"], "omitted": cl["omitted"],
+                                    "layers": [{k: L.get(k) for k in ("layer", "n", "d", "k_max", "bic", "skipped", "sizes", "min_size", "eligible",
+                                                                      "unconstrained_k", "chosen_k", "members_per_cluster", "cap_events")}
+                                               for L in cl["layers"]],
+                                    "node_context_chars": [n["context_chars"] for n in cl["nodes"]],
+                                    "soft_memberships": [len(n["members"]) for n in cl["nodes"]]}
+        fills = [v for k, v in blob["fill"].items()]
+        out["corpora"][corpus] = {
+            "think": {"calls_with_thinking": sum(1 for e in cache if (e.get("thinking_chars") or 0) > 0), "calls": len(cache)},
+            "system_check": meta.get("system_check"),
+            "summaries_by_level": {k: dict(v) for k, v in levels.items()},
+            "answers": {"n": len(ans), "truncated": sum(1 for a in ans if a.get("done_reason") == "length"),
+                        "overflowed": sum(1 for a in ans if a["status"] == "overflowed"), "failed": sum(1 for a in ans if a["status"] == "failed")},
+            "w_prompt_eval_count": {"max": max((a.get("prompt_eval_count") or 0) for a in w) if w else None,
+                                    "min": min((a.get("prompt_eval_count") or 0) for a in w) if w else None, "limit": spec.CONTEXT_LENGTH},
+            "trees": tree_shape, "fired": blob["fired"],
+            "p0b": {"m": dict(sorted(Counter(v["m"] for v in fills).items())), "budget_not_reached": sum(1 for v in fills if v["budget_not_reached"]),
+                    "budget_below_one_source": sum(1 for v in fills if v["budget_below_one_source"])},
+            "summary_chars": {"p50": float(np.percentile([len(s.get("body") or "") for s in sums], 50)) if sums else None,
+                              "max": max((len(s.get("body") or "") for s in sums), default=None)},
+            "k1_context_chars_vs_cap": {"chars": meta.get("k1_context_chars"), "cap": spec.RAPTOR["cap_chars"]},
+            "gpu": meta.get("gpu"), "load": meta.get("load_check")}
+        # the presence pair: digit-token coverage and truncation, omitted option vs 0
+        pairs = meta.get("presence_pair") or []
+        trees = blob["trees"]
+        for p in pairs:
+            e0, e1 = by_key.get(p["omitted_key"]), by_key.get(p["zero_key"])
+            if e0 is None or e1 is None:
+                continue
+            desc = _descendant_text(blob, p["tree"], p["node"], trees)
+            d = _digit_tokens(desc)
+            for which, e in (("omitted", e0), ("zero", e1)):
+                body = e.get("reply") or ""
+                toks = _digit_tokens(body)
+                pair_rows.append({"corpus": corpus, "tree": p["tree"], "node": p["node"], "level": p["level"], "setting": which,
+                                  "truncated": int(e.get("done_reason") == "length"),
+                                  "coverage": (len(toks & d) / len(d)) if d else None, "unsupported": len(toks - d),
+                                  "identical_to_other": (e0.get("reply") == e1.get("reply"))})
+    rates: dict[str, Any] = {}
+    for kind in spec.KINDS:
+        es = [e for e in all_calls if e.get("kind") == kind and e.get("prompt_eval_duration") and e.get("eval_duration")]
+        if es:
+            pre = [e["prompt_eval_count"] / (e["prompt_eval_duration"] / 1e9) for e in es if e.get("prompt_eval_count")]
+            dec = [e["eval_count"] / (e["eval_duration"] / 1e9) for e in es if e.get("eval_count")]
+            ms = [e.get("wall_ms") or 0.0 for e in es]
+            rates[kind] = {"calls": len(es), "prefill_tok_s_p50": round(float(np.median(pre)), 1) if pre else None,
+                           "decode_tok_s_p50": round(float(np.median(dec)), 1) if dec else None,
+                           "wall_s_mean": round(float(np.mean(ms)) / 1000, 2), "wall_s_total": round(float(np.sum(ms)) / 1000, 1),
+                           "prompt_eval_count_max": max(e.get("prompt_eval_count") or 0 for e in es)}
+    out["rates"] = rates
+    out["presence_pair"] = {"rows": pair_rows}
+    om = [r for r in pair_rows if r["setting"] == "omitted"]
+    ze = [r for r in pair_rows if r["setting"] == "zero"]
+    if om and ze:
+        cov = lambda rs: math.fsum(r["coverage"] for r in rs if r["coverage"] is not None) / max(1, sum(1 for r in rs if r["coverage"] is not None))  # noqa: E731
+        t_om, t_ze = sum(r["truncated"] for r in om), sum(r["truncated"] for r in ze)
+        c_om, c_ze = cov(om), cov(ze)
+        choose_zero = t_ze <= t_om and c_ze > c_om
+        out["presence_pair"].update({"n_nodes": len(om), "truncated": {"omitted": t_om, "zero": t_ze},
+                                     "mean_digit_token_coverage": {"omitted": c_om, "zero": c_ze},
+                                     "identical_replies": sum(1 for r in om if r["identical_to_other"]),
+                                     "decision": "presence_penalty 0" if choose_zero else "the params blob's value (option not sent)"})
+    stops = []
+    for corpus, rec in out["corpora"].items():
+        if rec["think"]["calls_with_thinking"]:
+            stops.append(f"{corpus}: thinking text in {rec['think']['calls_with_thinking']} calls")
+        sc = rec.get("system_check") or {}
+        if sc.get("dropped"):
+            stops.append(f"{corpus}: the system string was dropped (equal prompt_eval_count)")
+    out["stops"] = stops
+    return out
+
+
+def _descendant_text(blob: dict[str, Any], tree: str, node: str, trees: dict[str, Any]) -> str:
+    """The text of a summary node's descendant leaves (for its digit tokens), from the corpus output."""
+    t = trees[tree]
+    if "cluster" in t:
+        n = next(x for x in t["cluster"]["nodes"] if x["id"] == node)
+        idx = n["descendant_leaves"]
+    else:
+        n = next(x for x in t["nodes"] if x["id"] == node)
+        files = set(n["descendant_files"])
+        idx = [i for i, e in enumerate(blob["table"]["nodes"]) if e["leaf"] and blob["table"]["files"][e["file"]] in files]
+    return "\n".join(blob.get("leaf_texts", {}).get(str(i), "") for i in idx) if blob.get("leaf_texts") else ""
+
+
+# ---------------------------------------------------------------- D0, D1 and hier-check
+
+
+def _parts_files() -> list[str]:
+    from app.eval.hier_gen import PARTS
+
+    out = []
+    for v in PARTS.values():
+        out += list(v) if isinstance(v, tuple) else [v]
+    return out
+
+
+def _without_pins(source: str) -> str:
+    """Part (a)'s syntax tree with the NUM_PREDICT and PRESENCE_PENALTY values blanked (the allowed D0..D1 changes)."""
+    import ast
+
+    tree = ast.parse(source)
+    for node in ast.walk(tree):
+        if isinstance(node, (ast.Assign, ast.AnnAssign)):
+            targets = node.targets if isinstance(node, ast.Assign) else [node.target]
+            if any(getattr(t, "id", None) in ("NUM_PREDICT", "PRESENCE_PENALTY") for t in targets):
+                node.value = ast.Constant(value=None)
+    return ast.dump(tree, include_attributes=False)
+
+
+def declare(root: Path, d0: str, d1: str) -> dict[str, Any]:
+    from app.eval.llm_query_gen import _git, _show, changed_functions
+
+    d0, d1 = _git(root, "rev-parse", d0).strip(), _git(root, "rev-parse", d1).strip()
+    path = root / "bench/hier/declaration.json"
+    old = json.loads(path.read_text()) if path.exists() else {}
+    files = [x for x in _git(root, "diff", "--name-only", d0, d1).splitlines() if x]
+    changed = {}
+    for rel in _parts_files():
+        changed[rel] = changed_functions(_show(root, d0, rel), _show(root, d1, rel))
+    earlier = list(old.get("earlier_D0") or [])
+    if old.get("D0") and old["D0"] != d0:
+        earlier.append(old["D0"])
+    out = {**old, "D0": d0, "D1": d1, "D0_time": _git(root, "show", "-s", "--format=%cI", d0).strip(),
+           "D1_time": _git(root, "show", "-s", "--format=%cI", d1).strip(), "earlier_D0": earlier,
+           "d0_to_d1": {"files": files, "changed_functions": changed},
+           "rule": ("between D0 and D1: (a) only NUM_PREDICT and PRESENCE_PENALTY (syntax tree), (b) cleaning fixes the probe showed, (c) "
+                    "byte-identical, (d) only a bug the probe exposed with a failing test first, (e) plumbing; after D1 (a)-(d) are frozen")}
+    path.write_text(json.dumps(out, indent=1) + "\n")
+    return out
+
+
+def hier_check(root: Path) -> list[str]:
+    """The five assertions of hier-check (the brief's Held-out discipline)."""
+    from app.eval.llm_query_gen import _is_ancestor, _show
+
+    path = root / "bench/hier/declaration.json"
+    if not path.exists():
+        return ["bench/hier/declaration.json is missing"]
+    decl = json.loads(path.read_text())
+    d0, d1 = decl.get("D0"), decl.get("D1")
+    if not d0 or not d1:
+        return ["D0 or D1 is not declared"]
+    problems = []
+    # 2. D1 descends from D0
+    if not _is_ancestor(root, d0, d1):
+        problems.append(f"D1 {d1[:12]} does not descend from D0 {d0[:12]}")
+    # 3. between D0 and D1, (a) only NUM_PREDICT and PRESENCE_PENALTY, (c) not at all
+    a0, a1 = _show(root, d0, "app/eval/hier_spec.py"), _show(root, d1, "app/eval/hier_spec.py")
+    if a0 is None or a1 is None or _without_pins(a0) != _without_pins(a1):
+        problems.append("part (a) differs between D0 and D1 beyond NUM_PREDICT and PRESENCE_PENALTY")
+    if _show(root, d0, "app/eval/hier_bar.py") != _show(root, d1, "app/eval/hier_bar.py"):
+        problems.append("part (c) is not byte-identical between D0 and D1")
+    # 1. every fixture / test-corpus shard and every scoring run descends from D1 with (a)-(d) as at D1
+    shas: dict[str, str] = {}
+    manifest = root / "bench/hier/manifest.json"
+    d1_time = datetime.fromisoformat(decl["D1_time"])
+    if manifest.exists():
+        m = json.loads(manifest.read_text())
+        for cid, meta in (m.get("corpora") or {}).items():
+            if cid.startswith("dev/"):
+                continue
+            for sha in meta.get("code_sha") or []:
+                shas[sha] = f"build {cid}"
+    for run in decl.get("scoring_runs") or []:
+        if run.get("code_sha"):
+            shas[run["code_sha"]] = f"scoring run {run['timestamp']}"
+    for sha, what in sorted(shas.items()):
+        if not _is_ancestor(root, d1, sha):
+            problems.append(f"{what}: code {sha[:12]} does not descend from D1 {d1[:12]}")
+            continue
+        for rel in _parts_files():
+            if _show(root, d1, rel) != _show(root, sha, rel):
+                problems.append(f"{what}: {rel} differs from D1 at {sha[:12]}")
+    # 4. no fixture or test-corpus call before D1's commit time; no test corpus written before it
+    for rec in _gz_lines(root / "bench/hier/answers.jsonl.gz") + _gz_lines(root / "bench/hier/summaries.jsonl.gz"):
+        ts = rec.get("ts")
+        if ts and rec.get("dataset") in ("fixture", "variants") and datetime.fromisoformat(ts) < d1_time:
+            problems.append(f"{rec['dataset']}/{rec['corpus']}: a call at {ts} precedes D1")
+            break
+    corpora = root / "bench/hier/corpora.json"
+    if corpora.exists():
+        for row in json.loads(corpora.read_text()):
+            if row["seed"] in spec.TEST_SEEDS and row.get("written") and datetime.fromisoformat(row["written"]) < d1_time:
+                problems.append(f"test corpus {row['seed']} was written at {row['written']}, before D1")
+    # 5. the committed variant scores come from the first qualifying scoring run of their attempt
+    var = root / "bench/results/hier_summaries_variants.json"
+    if var.exists():
+        blob = json.loads(var.read_text())
+        runs = [r for r in decl.get("scoring_runs") or [] if r["dataset"] == "variants" and r.get("attempt") == blob.get("attempt")]
+        if not runs:
+            problems.append("the variants results file has no scoring run in declaration.json")
+        elif blob.get("scoring_run") and blob["scoring_run"]["timestamp"] != runs[0]["timestamp"]:
+            first = runs[0]
+            if blob["scoring_run"]["seeds"] != first["seeds"]:
+                problems.append("the committed variant scores are not from the first qualifying scoring run of their attempt")
+    return problems
+
+
+def _gz_lines(path: Path) -> list[dict]:
+    if not path.exists():
+        return []
+    with gzip.open(path, "rt", encoding="utf-8") as fh:
+        return [json.loads(x) for x in fh if x.strip()]
+
+
+# ---------------------------------------------------------------- the printed bar
+
+
+def print_bar(root: Path) -> int:
+    from app.eval import hier_bar as bar
+
+    blobs = bar.load_blobs(root)
+    out = bar.plan_outcome(blobs)
+    print("M54's declared bar (hier_spec.BAR):")
+    for role, conds in spec.BAR["conditions"].items():
+        print(f"  role {role} ({spec.ROLE_NAMES[role]}): " + "; ".join(conds))
+    for key, ch in out["bar"]["chances"].items():
+        cells = "; ".join(f"{c['scope']} vs {spec.row_name(c['other'])}: {bar.fmt_block(c['block'])} {c['word'] or 'missing'}" for c in ch["cells"])
+        print(f"  {key:6s} {ch['state']:6s} {cells}")
+    total = sum((b.get("n_intervals") or {}).get("total", 0) for b in blobs.values())
+    print(f"uncorrected intervals in the M54 files: {total}")
+    print(f"\noutcome: {out['readme']}")
+    return 0
+
+
+# ---------------------------------------------------------------- design findings (bench/results/hier_design.json)
+
+
+def design_findings(root: Path) -> dict[str, Any]:
+    from app.eval.hier_design import findings
+
+    out = findings(root)
+    from app.eval.provenance import scrub
+
+    (root / DESIGN).write_text(json.dumps(scrub(out), indent=1) + "\n")
+    return out

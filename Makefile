@@ -465,6 +465,50 @@ llm-query-audit: ## the memorisation and grader audit from the cached outputs: g
 llm-query-arms-check: ## every test generation shard and scoring run is at D1 or a descendant with parts (a)-(d) byte-identical to D1; D1 descends from D0; D0..D1 changed (a) only in NUM_PREDICT and (c) not at all (bench/llm_query/declaration.json)
 	$(PYTHON) -m app.eval.llm_query_gen check
 
+# ---- M54: hierarchical summaries, measured or retired (app/eval/hier_*.py, app/graph/raptor.py) ----
+# The variant corpora, the per-corpus call logs and the build outputs live in HIER_WORK (outside the repository); the
+# merge writes bench/hier, and the scoring targets call no LLM. hier-build runs every row of each corpus of SEEDS in one
+# job (DATASET=fixture|variants; DATASET=dev SEEDS=1001-1002 is the probe), through Ollama at OLLAMA_BASE_URL.
+HIER_WORK ?= bench/external/hier
+SEEDS ?=
+.PHONY: hier-design-findings hier-corpora hier-probe hier-build hier-merge bench-hier bench-hier-variants hier-rescore hier-bar hier-audit hier-check hier-probe-report
+hier-design-findings: ## M54's design findings recomputed from committed files and pure functions (CPU) -> bench/results/hier_design.json
+	$(PYTHON) -m app.eval.hier_gen design-findings
+
+hier-corpora: ## the variant corpora SEEDS (test seeds only at D1 or later), written outside the repository and checked against their MANIFESTs -> $(HIER_WORK)/corpora
+	$(PYTHON) -m app.eval.hier_gen corpora --seeds $(SEEDS) --out $(HIER_WORK)/corpora
+
+hier-probe: ## the probe at D0: dev seeds 1001-1002, every row, the presence pair and the system check; no gold metric (GPU, Ollama) -> $(HIER_WORK)/out/dev
+	$(PYTHON) -m app.eval.hier_gen corpora --seeds 1001-1002 --out $(HIER_WORK)/corpora
+	BGE_ALLOW_DOWNLOAD=1 $(PYTHON) -m app.eval.hier_gen build --dataset dev --seeds 1001-1002 --work $(HIER_WORK) $(if $(DEADLINE),--deadline $(DEADLINE))
+
+hier-probe-report: ## the probe's report from the dev outputs (CPU; no gold) -> $(HIER_WORK)/probe_report.json
+	$(PYTHON) -m app.eval.hier_gen probe-report --work $(HIER_WORK) --out $(HIER_WORK)/probe_report.json
+
+hier-build: ## every row of DATASET=fixture|variants (SEEDS=a-b) per corpus in seed order, resumable (DEADLINE=epoch seconds; GPU, Ollama) -> $(HIER_WORK)/out
+	BGE_ALLOW_DOWNLOAD=1 $(PYTHON) -m app.eval.hier_gen build --dataset $(DATASET) $(if $(SEEDS),--seeds $(SEEDS)) --work $(HIER_WORK) $(if $(DEADLINE),--deadline $(DEADLINE))
+
+hier-merge: ## every complete corpus into bench/hier (rankings, answers, summaries, trees, corpora, manifest), each call checked against its log (CPU)
+	$(PYTHON) -m app.eval.hier_gen merge --work $(HIER_WORK)
+
+bench-hier: ## fixture v1: every M54 row and comparison from bench/hier and the gold (CPU, no model) -> bench/results/hier_summaries.json and its sidecar
+	$(PYTHON) -m app.eval.hier_score --dataset fixture
+
+bench-hier-variants: ## the variant corpora, once (all 24 merged, or the completed seed prefix from the cut date; logged in bench/hier/declaration.json) -> bench/results/hier_summaries_variants.json and its sidecar
+	$(PYTHON) -m app.eval.hier_score --dataset variants
+
+hier-rescore: ## every value of the M54 results files from bench/hier, the gold and the sidecars (CPU; no model, no corpus files); exit 1 unless all equal
+	$(PYTHON) -m app.eval.hier_bar --rescore
+
+hier-bar: ## the declared bar, the chance states and the outcome from the committed files -> stdout
+	$(PYTHON) -m app.eval.hier_gen bar
+
+hier-audit: ## every answer bound to its ranking (prompts rebuilt; variant leaves regenerated from the seed) and the memorisation audit (CPU) -> bench/results/hier_summaries_audit.json
+	$(PYTHON) -m app.eval.hier_gen audit
+
+hier-check: ## the build shards and scoring runs are at D1 or a descendant with parts (a)-(d) as at D1; D1 descends from D0; D0..D1 changed (a) only in NUM_PREDICT and PRESENCE_PENALTY and (c) not at all; no call or test corpus before D1; one look (bench/hier/declaration.json)
+	$(PYTHON) -m app.eval.hier_gen check
+
 .PHONY: distill-train distill-manifest
 distill-train: ## train one student by the declared recipe: STUDENT=student-minilm-l6|student-minilm-l12, CHECKPOINTS=<dir>; TRAIN_MICRO=n accumulates over chunks of n lists for a GPU under 16 GB (needs .[ml] and a GPU) -> $(CHECKPOINTS)/$(STUDENT)/ (not committed)
 	BGE_ALLOW_DOWNLOAD=1 $(PYTHON) -m app.eval.distill_train train --student $(STUDENT) --data-dir $(BEIR_DATA_DIR) --checkpoint-dir $(CHECKPOINTS) $(if $(TRAIN_MICRO),--micro-lists $(TRAIN_MICRO))
