@@ -132,8 +132,10 @@ def findings(root: Path) -> dict[str, Any]:
         vg = build_gold(variant_spec(seed), meta)
         tgt = [(q, m) for q, m in zip(vg, meta) if q.category in spec.TARGET_CATEGORIES]
         same = [q for q, _ in tgt if normalise_question(q.question) in fx_text]
-        same_ans = [q.id for q in same if q.answer.strip().lower() == fx_answer[fx_text[normalise_question(q.question)]]]
-        nine[str(seed)] = {"same_text": len(same), "same_text_and_answer": len(same_ans), "same_answer_ids": same_ans,
+        pos = {q.id: i for i, q in enumerate(vg)}
+        same_ans = [q.id for q, _ in tgt if q.answer.strip().lower() == fx_answer[pos[q.id]]]  # the fixture's answer, same template
+        nine[str(seed)] = {"same_text": len(same), "same_answer_as_the_fixture": len(same_ans), "same_answer_ids": same_ans,
+                           "same_text_and_answer": sum(1 for q in same if q.id in same_ans),
                            "constant_templates": [m["template"] for _, m in tgt if m["constant_answer"]],
                            "single_value": sum(1 for q, _ in tgt if gold_form(q.answer) == "single_value")}
     out["9_variants_not_unseen"] = nine
@@ -153,15 +155,30 @@ def findings(root: Path) -> dict[str, Any]:
     cells = len(qs) * len(spec.TEST_SEEDS)
     out["sidecar_estimate"] = {"cells": cells, "ranked_rows": len([r for r in spec.RANKED_ROWS if r not in spec.FIXTURE_ONLY]),
                                "r_metrics": 5, "bytes_estimate": cells * 10 * 5 * 20, "rule": "over 8 MB for any file: stop and ask"}
-    out["beir_exclusion"] = beir_exclusion()
+    out["beir_exclusion"] = beir_exclusion(root)
     out["not_blind"] = "computed from fixture v1's gold (read at design) and the dev seeds' gold (pure functions); no test seed"
     return out
 
 
-def beir_exclusion() -> dict[str, Any]:
-    """SciFact and FiQA: queries, relevant pairs per query, words per document, and the estimated cost of a cluster tree
-    (labelled estimates). Without the files the exclusion is stated without figures."""
-    out: dict[str, Any] = {"reason": ("no aggregation, multi-step or corpus-level question; single-document lookup with few relevant "
+def m46_rates(root: Path) -> dict[str, Any]:
+    """Prefill and decode rates of qwen3.5:27b on an RTX 8000 from M46's committed fixture cache (medians)."""
+    import gzip
+
+    rel = "bench/llm_query/fixture.qwen3.5-27b.jsonl.gz"
+    with gzip.open(root / rel, "rt", encoding="utf-8") as fh:
+        rows = [json.loads(x) for x in fh if x.strip()]
+    pre = [r["prompt_eval_count"] / (r["prompt_eval_duration"] / 1e9) for r in rows if r.get("prompt_eval_duration") and r.get("prompt_eval_count")]
+    dec = [r["eval_count"] / (r["eval_duration"] / 1e9) for r in rows if r.get("eval_duration") and (r.get("eval_count") or 0) > 20]
+    return {"file": rel, "prefill_tok_s": round(statistics.median(pre), 1), "decode_tok_s": round(statistics.median(dec), 1),
+            "gpu": sorted({r.get("gpu") for r in rows if r.get("gpu")})}
+
+
+def beir_exclusion(root: Path | None = None) -> dict[str, Any]:
+    """SciFact and FiQA: queries, relevant pairs per query, words per document, and the estimated cost of a cluster tree's
+    first layer (labelled estimates, at M46's committed RTX 8000 rates). Without the files the exclusion is stated
+    without figures."""
+    rates = m46_rates(root) if root is not None else {"prefill_tok_s": 400.0, "decode_tok_s": 23.0, "file": None}
+    out: dict[str, Any] = {"rates": rates,"reason": ("no aggregation, multi-step or corpus-level question; single-document lookup with few relevant "
                                       "documents per query; a leaf already holds a whole abstract or post; the cost buys the wrong "
                                       "question; the no-harm conditions answer 'do summary nodes hurt ordinary lookups?'")}
     for name in ("scifact", "fiqa"):
@@ -182,14 +199,16 @@ def beir_exclusion() -> dict[str, Any]:
         queries = Counter(x[0] for x in lines)
         n_docs = len(words)
         groups = max(1, math.ceil(chars / spec.RAPTOR["cap_chars"]))
+        tokens = chars / 4
+        seconds = groups * spec.NUM_PREDICT["summary"] / rates["decode_tok_s"] + tokens / rates["prefill_tok_s"]
         out[name] = {"corpus_sha256": _sha(d / "corpus.jsonl"), "qrels_test_sha256": _sha(d / "qrels" / "test.tsv"),
                      "test_queries": len(queries), "relevant_pairs": len(lines),
                      "pairs_per_query": round(len(lines) / max(1, len(queries)), 3), "documents": n_docs,
                      "words_per_document_mean": round(math.fsum(words) / n_docs, 1), "words_per_document_median": statistics.median(words),
-                     "estimate": {"level_1_summaries_at_least": groups,
-                                  "summary_prompt_tokens": round(chars / 4),
-                                  "gpu_hours_at_decode_24_tok_s_and_prefill_rates": round(groups * (256 / 24 + 5) / 3600, 1),
-                                  "label": ("estimate: level-1 clusters at least corpus characters / the 14,000-character cap; "
-                                            "about 4 characters per token; decode about 24 tokens/s (M46's committed cache) and about 5 s "
-                                            "of prefill per capped prompt; not measured")}}
+                     "estimate": {"level_1_summaries_at_least": groups, "summary_prompt_tokens": round(tokens),
+                                  "gpu_hours_level_1_only": round(seconds / 3600, 1),
+                                  "label": ("estimate, not measured: level-1 clusters at least the corpus characters over the "
+                                            "14,000-character cap, about 4 characters per token, each summary at the full 256-token "
+                                            "cap, at the prefill and decode rates of M46's committed qwen3.5:27b RTX 8000 cache; the "
+                                            "upper layers, the root and every reader call come on top")}}
     return out

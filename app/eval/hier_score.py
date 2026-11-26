@@ -113,8 +113,9 @@ def sidecar_from_hier(root: Path, dataset: str, seeds: Sequence[str] | None = No
         reader_ids = sorted({k[2] for k in answers if k[0] == corpus}, key=pos.get)
         for i, g in enumerate(gold):
             same_text = normalise_question(g.question) in ref["text"]
-            same_answer = same_text and i < len(ref["answer_by_pos"]) and ref["text_by_pos"][i] == normalise_question(g.question) \
-                and g.answer.strip().lower() == ref["answer_by_pos"][i]
+            # the fixture's answer at the same template position (the variants keep the fixture's template order),
+            # independent of the text: the memorisation audit splits by text x answer
+            same_answer = i < len(ref["answer_by_pos"]) and g.answer.strip().lower() == ref["answer_by_pos"][i]
             for k, v in (("id", g.id), ("unit", templates[i]), ("corpus", corpus), ("category", g.category), ("form", gold_form(g.answer)),
                          ("same_text", bool(same_text)), ("same_answer", bool(same_answer))):
                 rcells[k].append(v)
@@ -334,11 +335,12 @@ def not_blind(root: Path, dataset: str, sidecar: dict[str, Any]) -> dict[str, An
         for i in range(len(tab["id"])):
             if tab["category"][i] not in spec.TARGET_CATEGORIES:
                 continue
-            s = per_seed.setdefault(tab["corpus"][i], {"same_text": 0, "same_text_and_answer": 0})
-            t = per_template.setdefault(tab["unit"][i], {"same_text": 0, "same_text_and_answer": 0})
+            s = per_seed.setdefault(tab["corpus"][i], {"same_text": 0, "same_answer": 0, "same_text_and_answer": 0})
+            t = per_template.setdefault(tab["unit"][i], {"same_text": 0, "same_answer": 0, "same_text_and_answer": 0})
             for d in (s, t):
                 d["same_text"] += int(tab["same_text"][i])
-                d["same_text_and_answer"] += int(tab["same_answer"][i])
+                d["same_answer"] += int(tab["same_answer"][i])
+                d["same_text_and_answer"] += int(tab["same_text"][i] and tab["same_answer"][i])
         out["target_questions_with_fixture_text"] = {"per_seed": per_seed, "per_template": per_template}
     return out
 
