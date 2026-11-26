@@ -4409,6 +4409,14 @@ def hier_summaries_table(root: Path | None) -> str:
                      + f"; single-cluster (k = 1) corpora {desc.get('single_cluster_corpora')} of {b.get('n_corpora')}; summaries: "
                      + ", ".join(f"{k} {v}" for k, v in (desc.get("summary_counts") or {}).items())
                      + f"; LLM path-tree summary nodes missing (H3) {desc.get('path_tree_llm_omitted')}")
+        dec = desc.get("role_r_decomposition") or {}
+        if dec.get("rows"):
+            notes.append(f"{d}: role R decomposed (descriptive): " + "; ".join(
+                f"`{v['name']}` {v['delta_as_scored']:+.4f} as scored, {v['delta_leaves_only']:+.4f} with its summary nodes dropped"
+                for r, v in dec["rows"].items() if r in ("H1", "H2", "K1", "K2")) + "; a summary node in the top 10: "
+                + ", ".join(f"{r} {n}" for r, n in sorted(dec.get("fired_top10", {}).items())))
+        for caveat in dec.get("caveats") or []:
+            notes.append(f"{d}: {caveat}")
         units = b.get("resampling_units") or {}
         notes.append(f"{d}: resampling units " + "; ".join(f"{s} {p}: {u['template_units']} templates x {u['corpora']} corpora, {u['cells']} cells"
                                                              for s, pops in units.items() for p, u in pops.items() if p in ("R", "A")))

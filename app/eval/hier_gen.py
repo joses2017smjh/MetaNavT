@@ -624,11 +624,26 @@ def merge(root: Path, work: Path, datasets: Sequence[str] = ("fixture", "variant
             dets = [json.loads(x.read_text()) for x in sorted(d.glob(f"{corpus}.determinism-*.json"))]
             manifest["corpora"][cid] = {**{k: v for k, v in blob["meta"].items()}, "determinism": dets,
                                         "counts": _merge_counts(blob)}
+    jobs = {}
+    for f in sorted((Path(work) / "jobs").glob("*.load.json")):
+        meta = json.loads(f.read_text())
+        show = Path(work) / "jobs" / f"{meta.get('job')}.show.json"
+        params = None
+        if show.exists():
+            try:
+                blob_show = json.loads(show.read_text())
+                params = {"parameters": blob_show.get("parameters"), "template_sha256": hashlib.sha256(str(blob_show.get("template", "")).encode()).hexdigest(),
+                          "details": blob_show.get("details")}
+            except ValueError:
+                params = None
+        jobs[str(meta.get("job"))] = {**meta, "params_blob": params}
+    for cid, m in manifest["corpora"].items():
+        m["job_server"] = {j: jobs[j] for j in m.get("jobs") or [] if j in jobs}
     files = {}
     out_dir = root / HIER_DIR
     files["rankings.jsonl.gz"] = write_gz(out_dir / "rankings.jsonl.gz", scrub(rankings))
-    files["answers.jsonl.gz"] = write_gz(out_dir / "answers.jsonl.gz", scrub(answers))
-    files["summaries.jsonl.gz"] = write_gz(out_dir / "summaries.jsonl.gz", scrub(summaries))
+    files["answers.jsonl.gz"] = write_gz(out_dir / "answers.jsonl.gz", scrub_keep_text(answers))
+    files["summaries.jsonl.gz"] = write_gz(out_dir / "summaries.jsonl.gz", scrub_keep_text(summaries))
     data = json.dumps(scrub(trees), sort_keys=True, ensure_ascii=False).encode("utf-8")
     with open(out_dir / "trees.json.gz", "wb") as raw:
         with gzip.GzipFile(filename="", mode="wb", fileobj=raw, mtime=0) as fh:
@@ -640,6 +655,26 @@ def merge(root: Path, work: Path, datasets: Sequence[str] = ("fixture", "variant
     manifest["files_sha256"] = files
     (out_dir / "manifest.json").write_text(json.dumps(scrub(manifest), indent=1, sort_keys=True, ensure_ascii=False) + "\n")
     return manifest
+
+
+TEXT_FIELDS = ("reply", "body")
+
+
+def scrub_keep_text(rows: Sequence[dict]) -> list[dict]:
+    """provenance.scrub on every field except the model's text (reply, body), which is kept byte for byte (a summary body
+    is part of later prompts, and an altered one would break their hashes). Model text that names this account or host
+    stops the merge instead of being committed or altered."""
+    from app.eval.provenance import scrub, scrub_names
+
+    out = []
+    for r in rows:
+        kept = {k: r[k] for k in TEXT_FIELDS if k in r}
+        for k, v in kept.items():
+            if isinstance(v, str) and scrub_names(v) != v:
+                raise RuntimeError(f"model text in {r.get('dataset')}/{r.get('corpus')} {r.get('row') or r.get('node')} names this account or host")
+        clean = scrub({k: v for k, v in r.items() if k not in TEXT_FIELDS})
+        out.append({**clean, **kept})
+    return out
 
 
 def _merge_counts(blob: dict[str, Any]) -> dict[str, Any]:

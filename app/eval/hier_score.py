@@ -233,6 +233,79 @@ def descriptive(root: Path, dataset: str, sidecar: dict[str, Any], corpora: Sequ
     return out
 
 
+def decompose_role_r(root: Path, dataset: str, corpora: Sequence[str], sidecar: dict[str, Any]) -> dict[str, Any]:
+    """Descriptive, CPU only (decides nothing): per ranked row, the target-scope nDCG@10 delta against P0 (a) as scored,
+    (b) re-scored with the row's summary nodes dropped from its ranked list (leaf re-ordering only), and (c) split by the
+    type of the node that first credits a gold file (leaf, file, folder or cluster, root); the fired counts (a summary
+    node in the top 10, summed over corpora) beside each arm's paths control, with the generated caveat when a control's
+    count is under half its arm's."""
+    from app.eval.hier_arms import expand
+    from app.eval.metrics import score_query
+
+    trees = read_trees(root)
+    rankings = {(r["corpus"], r["row"]): r for r in read_gz_lines(root / HIER / "rankings.jsonl.gz") if r["dataset"] == dataset}
+    out: dict[str, Any] = {"rows": {}, "fired_top10": {}, "caveats": []}
+    rows = [r for r in spec.RANKED_ROWS if r != "P0" and any((c, r) in rankings for c in corpora)]
+    acc: dict[str, dict[str, list[float]]] = {r: {"as_scored": [], "leaves_only": [], "p0": []} for r in rows}
+    by_type: dict[str, Counter] = {r: Counter() for r in rows}
+    n_type: dict[str, Counter] = {r: Counter() for r in rows}
+    for corpus in corpora:
+        c = trees["corpora"][f"{dataset}/{corpus}"]
+        table = c["table"]
+        level = {}
+        for name, t in c["trees"].items():
+            for n in t["nodes"]:
+                lv = n["level"] if t["kind"] == "path" else ("root" if n["label"] == "corpus" else "cluster")
+                level[f"__hier__/{name}/{n['id']}"] = {"corpus": "root", "folder": "folder or cluster", "cluster": "folder or cluster"}.get(lv, lv)
+        gold, _ = gold_of(root, dataset, corpus)
+        p0 = rankings[(corpus, "P0")]["rankings"]
+        for i, g in enumerate(gold):
+            if g.category not in spec.TARGET_CATEGORIES:
+                continue
+            rel = set(g.relevant_ids())
+            base = score_query(expand(p0[i], table)[0], list(rel))["ndcg@10"]
+            for row in rows:
+                rk = rankings.get((corpus, row))
+                if rk is None:
+                    continue
+                ranking = rk["rankings"][i]
+                full = score_query(expand(ranking, table)[0], list(rel))["ndcg@10"]
+                leaves = [j for j in ranking if table["nodes"][j]["leaf"]]
+                only = score_query(expand(leaves, table)[0], list(rel))["ndcg@10"]
+                acc[row]["as_scored"].append(full)
+                acc[row]["leaves_only"].append(only)
+                acc[row]["p0"].append(base)
+                first = "none"
+                for j in ranking:
+                    e = table["nodes"][j]
+                    files = {table["files"][e["file"]]} if e["leaf"] else {table["files"][f] for f in e["files"]}
+                    if files & rel:
+                        first = "leaf" if e["leaf"] else level.get(e["ref"], "summary")
+                        break
+                by_type[row][first] += full - base
+                n_type[row][first] += 1
+    for row in rows:
+        a = acc[row]
+        n = len(a["p0"])
+        if not n:
+            continue
+        mean = lambda xs: math.fsum(xs) / len(xs)  # noqa: E731
+        out["rows"][row] = {"name": spec.row_name(row), "n": n, "delta_as_scored": round(mean(a["as_scored"]) - mean(a["p0"]), 4),
+                            "delta_leaves_only": round(mean(a["leaves_only"]) - mean(a["p0"]), 4),
+                            "delta_by_first_crediting_node": {k: {"sum_of_deltas_over_n": round(v / n, 4), "questions": n_type[row][k]}
+                                                              for k, v in sorted(by_type[row].items())}}
+    fired: dict[str, int] = {}
+    for corpus in corpora:
+        for row, f in (trees["corpora"][f"{dataset}/{corpus}"].get("fired") or {}).items():
+            fired[row] = fired.get(row, 0) + int(f.get("summary_in_top10", 0))
+    out["fired_top10"] = fired
+    for arm, ctrl in (("H1", "K1"), ("H2", "K2")):
+        if arm in fired and ctrl in fired and fired[ctrl] < fired[arm] / 2:
+            out["caveats"].append(f"`{spec.row_name(ctrl)}` puts a summary node in the top 10 on {fired[ctrl]} questions against "
+                                  f"{fired[arm]} for `{spec.row_name(arm)}`: \"content beyond names\" is not separated from how readily a node ranks")
+    return out
+
+
 def h0_fired_by_scope(sidecar: dict[str, Any], trees: dict[str, Any], dataset: str) -> dict[str, dict[str, int]]:
     tab = sidecar["tables"]["R"]
     out = {}
@@ -298,7 +371,7 @@ def variant_prefix(merged: Sequence[str]) -> list[str]:
 
 def may_score_variants(merged: Sequence[str], today: date | None = None) -> tuple[bool, list[str], str]:
     """(allowed, the corpora to score, why) under VARIANT_SCORING."""
-    today = today or datetime.now(timezone.utc).date()
+    today = today or date.today()  # the local date: the cut opens at local midnight
     prefix = variant_prefix(merged)
     if len(prefix) == len(spec.TEST_SEEDS):
         return True, prefix, "all 24 test corpora merged"
@@ -351,6 +424,7 @@ def score(root: Path, dataset: str, *, today: date | None = None, log: bool = Tr
         manifest = json.loads((root / HIER / "manifest.json").read_text())
         blob["reproduction"] = (manifest["corpora"].get("fixture/fixture") or {}).get("reproduction")
     desc = descriptive(root, dataset, sidecar, corpora)
+    desc["role_r_decomposition"] = decompose_role_r(root, dataset, corpora, sidecar)
     blob["single_cluster_corpora"] = desc["single_cluster_corpora"]
     blob["single_cluster_all"] = dataset == "variants" and bool(corpora) and desc["single_cluster_corpora"] == len(corpora)
     blob["scopes"] = {}

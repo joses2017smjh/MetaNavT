@@ -89,7 +89,8 @@ def _other_schema(blob: dict, sidecar: dict) -> list[str]:
     """A sidecar written by another runner is checked by that runner's own recomputation (M43: the small-rerankers
     fixture file and its BEIR files, `make small-rerankers-rescore`; M46: the LLM query arms' files, whose every scope
     `llm_query_bar.rescore_blob` recomputes, as `make llm-query-arms-rescore` does; M48: the adapted-embedders files, by
-    their schema name, `make adapted-embedders-rescore`; M49: the late-interaction files, `make late-interaction-rescore`);
+    their schema name, `make adapted-embedders-rescore`; M49: the late-interaction files, `make late-interaction-rescore`; M54: the
+    hierarchy files, `make hier-rescore`);
     any other schema is a difference."""
     from app.eval import adapted_embedders as ae
     from app.eval import late_interaction as li
@@ -110,6 +111,10 @@ def _other_schema(blob: dict, sidecar: dict) -> list[str]:
         return li.rescore_fixture(blob, sidecar)
     if schema == PER_QUERY_SCHEMA and "late_interaction" in blob:  # M49: its BEIR files
         return li.rescore_beir(blob, sidecar)
+    from app.eval import hier_bar
+
+    if schema == hier_bar.SIDECAR_SCHEMA:  # M54: the hierarchy files, every comparison and mean (`make hier-rescore`)
+        return hier_bar.rescore_blob(blob, sidecar)
     return [f"sidecar schema {schema!r}, expected {SCHEMA!r}"]
 
 

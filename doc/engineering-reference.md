@@ -1640,6 +1640,100 @@ one corrective round: not measured. What the kept lines whose leading digits the
 frozen parser stripped did to any interval: counted by the audit, not measured.
 No correction for multiplicity.
 
+## Hierarchical summaries, measured
+
+`app/graph/hierarchy.py` was built as a demo: `build_hierarchy` makes chunk,
+file, folder and corpus nodes by path, `extractive_summary` writes a node's
+summary from the first lines of its first chunks, and `route_level` is a keyword
+gate meant to send broad questions to folder or corpus summaries and specific
+ones to chunks. Until M54 nothing called it but one test, and PLAN.md said "built
+(extractive), not evaluated". This section measures it, as built and with
+RAPTOR-style abstractive summaries (Sarthi et al.) written by qwen3.5:27b,
+in the role it was built for (aggregation and multi-step questions), in both
+places a summary can act: the ranked file list and the reader's context. The rows
+are in [the generated block](../README.md#bench-hier-summaries). Nothing here
+changes a served default; the live demo is as it was.
+
+**The bar, declared before any LLM call.** `app/eval/hier_spec.py` holds every
+pinned value and `app/eval/hier_bar.py` the rules that apply them, committed at
+the pre-probe commit D0 and frozen at the declaration commit D1 (`make
+hier-check` proves that every build shard and scoring run holds them). Two
+roles, one primary metric each: routing (nDCG@10 over gold files) and answer
+(bounded exact match on single-value golds, with an abstention, a failed or an
+overflowed call scoring zero). Two bar arms: the extractive path tree as built
+and the qwen3.5:27b cluster tree, each in M54's collapsed-tree wiring, against
+plain `hybrid@bge-small` (no reranker, no router, no staleness). A chance (arm,
+role) passes when its four cells hold: on the variant corpora, above zero
+against the parent and above zero against its control; on fixture v1, not below
+zero; and not below zero on a no-harm scope (the other templates for routing,
+the simple factual questions for answers). Each interval's word is computed from
+its raw bounds and stored, and every reader uses the stored word. Four chances
+are declared, so the outcome sentence says how many of the four pass, and a
+Bonferroni-width word is stored beside each variant cell.
+
+**The datasets.** The decision rests on the seeded variant corpora of the test
+seeds (`hier_spec.TEST_SEEDS`, written by the fixture's own builder at run time,
+outside the repository, never before D1); fixture v1 has been public since August and is a check, not
+the decision. A variant shares the fixture's target templates and many
+question texts, so the resampling unit is the template: the variants' intervals
+come from a two-way bootstrap over template units and corpora, not over the
+cells. One builder-constant template (the number of ablation rows, the same gold
+on every corpus) is left out of the answer role on the variants and reported
+with it included as a sensitivity.
+
+**The two trees.** The path tree is `build_hierarchy` itself (file, folder and
+corpus nodes, one structure whose bodies are swapped: extractive as built,
+qwen3.5:27b, or a paths-only control). The cluster tree
+(`app/graph/raptor.py`) embeds the leaves with bge-small, reduces them with PCA,
+fits a Gaussian mixture per number of clusters with full covariance, keeps a
+number of clusters only if every cluster holds at least one point more than the
+reduced dimension (a full covariance is otherwise singular without
+regularisation), takes the eligible one with the lowest BIC, assigns each leaf
+softly, splits an oversized cluster, summarises each cluster with RAPTOR's own
+prompt and adds a root. The departures from RAPTOR's code (PCA for UMAP, one
+stage, the eligibility rule, a character cap, the root) are listed in
+`hier_spec.RAPTOR_DEPARTURES` and in every results file. The extractive and
+paths bodies sit on the qwen3.5:27b tree object, so the arm and its controls
+differ in content only.
+
+**The wiring, and how a routing hit is credited.** Summary nodes join the
+leaves in the same index (RAPTOR's collapsed tree): BM25 and the dense leg read
+them like chunks, RRF fuses, nothing gates. A summary node in the ranked list
+credits its descendant files, ordered by their best leaf rank, then by path;
+this is credit by provenance, so the paths-only control (the same node, its
+file paths as its text) is part of the routing pass, and the answer role is the
+content check. The as-built keyword router is its own row; it fires on none of
+the target questions (the design findings, `bench/results/hier_design.json`).
+
+**The reader, and the context-volume control.** qwen3.5:27b, reasoning off,
+reads `build_prompt` with eight sources at the same character cut as every
+other reader, the served shape. A summary is longer than a leaf, so an answer gain could be more text,
+not better text: the control fills the same rendered character budget with the
+parent's own next leaves, per question, and the answer pass needs the arm above
+that control too.
+
+**What is cached, and how it re-scores.** Every summary and every answer is one
+request to Ollama at temperature zero, cached by a key over the model digest, the
+options, the system string and the prompt. The merged outputs (rankings as node
+indices, trees, summaries, answers, corpus identities, a manifest) are committed
+in `bench/hier/`; `make bench-hier` and, once, `make bench-hier-variants` score
+them with no LLM; `make hier-rescore` recomputes every value on a CPU from that
+directory, the gold and the per-query sidecars, with no corpus file; `make
+hier-audit` rebuilds every reader prompt from the committed rankings and checks
+each answer's prompt hash and cache key, then reports, descriptively, how often a
+correct answer's context lacked the gold value.
+
+**What this does not show.** Not RAPTOR's setting: the whole corpus fits one
+reader prompt, so a tie does not say RAPTOR fails at scale and a win does not say
+it scales; the whole-corpus row shows the reader's headroom. Only the collapsed
+tree, not tree traversal. No corpus-level question exists in fixture v1 or the
+variant templates. The variants are synthetic and templated, not unseen text.
+One open model as summariser and reader, one generation per prompt. Bounded exact
+match only (with strict, number-word and first-new-number readings as
+sensitivities); citations are not scored. The served shape is approximated, not
+reproduced. SciFact and FiQA are excluded with the reason in
+`bench/results/hier_design.json`. No multiplicity correction in the pass.
+
 ## The API serves the benchmarked pipeline
 
 `POST /api/retrieve/` is the same hybrid pipeline over Postgres + pgvector:

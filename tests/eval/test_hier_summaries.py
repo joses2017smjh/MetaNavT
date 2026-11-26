@@ -23,6 +23,7 @@ from app.eval import hier_spec as spec
 from app.retrieval.types import Chunk
 
 ROOT = Path(__file__).resolve().parents[2]
+REAL_P0_REPRODUCTION = gen.p0_reproduction
 TOY_SEEDS = (9001, 9002)  # outside every milestone's seeds (M44 1-32, M47 101-104/201-202, M54 dev 1001-1002, test 501-524)
 
 
@@ -748,3 +749,122 @@ def test_every_row_of_the_results_file_appears_in_the_readme_block(toy, monkeypa
     assert blob["outcome"]["readme"] in text
     rows = _hier_claims(root)  # an open chance (fewer than twelve toy corpora) gives no evidence row
     assert rows == [] or all(r["value"] in ("passes the bar", "does not pass") for r in rows)
+
+
+# ---------------------------------------------------------------- the fixture path end to end (a toy corpus laid out as a fixture)
+
+
+@pytest.fixture(scope="module")
+def toy_fixture(tmp_path_factory, toy):
+    """A toy variant (seed 9007) laid out as fixture v1 (bench/corpus/{files,MANIFEST.json}, bench/gold/questions.jsonl):
+    the fixture build (three GMM seeds, the simple_factual readers, P0's reproduction), merge and score."""
+    from app.eval import hier_score as sc
+    from app.retrieval.embedders import HashEmbedder
+    from app.rl.corpora import variant_spec, write_variants
+    from bench.corpus.build import build_gold
+
+    tmp = tmp_path_factory.mktemp("m54fx")
+    write_variants([9007], tmp / "src")
+    vroot = tmp / "src" / "variant_9007"
+    root = tmp / "root"
+    (root / "bench" / "gold").mkdir(parents=True)
+    (root / "bench" / "results").mkdir(parents=True)
+    (root / "bench" / "hier").mkdir(parents=True)
+    shutil.copytree(vroot / "bench" / "corpus", root / "bench" / "corpus")
+    shutil.copy(vroot / "bench" / "gold" / "questions.jsonl", root / "bench" / "gold" / "questions.jsonl")
+    meta: list[dict] = []
+    build_gold(variant_spec(9007), meta)
+    templates = [m["template"] for m in meta]
+    mp = pytest.MonkeyPatch()
+    mp.setattr(gen, "fixture_questions", lambda r=None: gen.variant_questions(9007))
+
+    def gold_of(r, dataset, corpus):
+        from app.eval.gold import load_gold
+
+        return load_gold(r / "bench" / "gold" / "questions.jsonl"), templates
+
+    mp.setattr(sc, "gold_of", gold_of)
+    mp.setattr(gen, "p0_reproduction", lambda *a, **k: {"status": "reproduces", "withheld": False})
+    work = tmp / "work"
+    cache = gen.PromptRecordingCache(work / "cache" / "fixture" / "fixture.jsonl", dataset="fixture", corpus="fixture", job="1", gpu="toy",
+                                     code_sha="x", post=_fake_post(), base_url="http://fake")
+    gen.build_corpus(root, "fixture", "fixture", root / "bench" / "corpus" / "files", gen.variant_questions(9007), HashEmbedder(), cache,
+                     work / "out", gmm_seeds=(0, 1, 2))
+    gen.merge(root, work, datasets=("fixture",))
+    blob, side = sc.score(root, "fixture", log=False)
+    sc.write(root, "fixture", blob, side)
+    yield root, blob, side, mp
+    mp.undo()
+
+
+def test_the_fixture_path_scores_every_scope_and_rescores(toy_fixture):
+    root, blob, side, _ = toy_fixture
+    assert set(blob["scopes"]) == {"fixture", "fixture-other", "fixture-sf", "fixture-held-out", "fixture-tune"}
+    kinds = {c["kind"] for s in blob["scopes"].values() for c in s["comparisons"]}
+    assert {"bar", "no-harm", "control", "secondary", "reference", "sensitivity"} <= kinds
+    rows = {c["row"] for s in blob["scopes"].values() for c in s["comparisons"]}
+    assert {"S1", "S2", "W", "P0b(H1)", "P0b(H2)"} <= rows | {c["other"] for s in blob["scopes"].values() for c in s["comparisons"]}
+    assert blob["resampling_units"]["fixture-sf"]["A"]["cells"] == sum(1 for c in side["tables"]["A"]["category"] if c == "simple_factual")
+    assert "outcome" not in blob  # the fixture file stores no outcome (it would go stale when the variants file lands)
+    checked, problems = bar.rescore(root)
+    assert checked == 1 and problems == []
+    from app.eval.per_question import differences
+
+    assert differences(json.loads((root / bar.RESULTS["fixture"]).read_text()), side) == []
+
+
+def test_outcome_verdicts_and_block_from_computed_fixture_and_variant_files(toy_fixture, toy, monkeypatch):
+    import importlib.util
+
+    from app.eval import hier_score as sc
+    from app.eval.report import hier_summaries_table
+
+    root, blob, side, _ = toy_fixture
+    vroot, _ = toy
+    monkeypatch.setattr(spec, "TEST_SEEDS", TOY_SEEDS)
+    vblob, vside = sc.score(vroot, "variants", today=date(2026, 12, 1), log=False)
+    sc.write(root, "variants", vblob, vside)
+    monkeypatch.setitem(spec.VARIANT_SCORING, "min_corpora", 1)
+    blobs = bar.load_blobs(root)
+    out = bar.plan_outcome(blobs)
+    assert out["word"] in ("measured", "measured, not adopted, labelled a demo", "measured in part, bar open")
+    assert _no_digit_outside_code(out["plan"])
+    for clause in out["clauses"]:
+        assert clause in out["plan"]
+    spec_path = ROOT / "tests" / "eval" / "test_plan_status.py"
+    mod_spec = importlib.util.spec_from_file_location("plan_status_for_m54", spec_path)
+    plan = importlib.util.module_from_spec(mod_spec)
+    mod_spec.loader.exec_module(plan)
+    claims = plan.plan_claims("x\n## Status\n\n| Phase | Item | Status |\n|---|---|---|\n| 3.3 | h | " + out["plan"] + " |\n\n---\n")
+    recorded = {(v["config"], v["reference"]): v["word"] for v in plan.hier_verdicts(root)}
+    assert claims and all(recorded.get((row, ref)) == word for _, row, word, ref in claims)
+    assert {(row, ref) for _, row, _, ref in claims} == set(recorded)
+    text = hier_summaries_table(root)
+    for row in set(blob["rows"]) | set(vblob["rows"]):
+        assert f"`{spec.row_name(row)}`" in text, row
+    # the withheld path: a fixture P0 that did not reproduce leaves every fixture cell open
+    data = json.loads((root / bar.RESULTS["fixture"]).read_text())
+    data["reproduction"] = {"status": "differs", "withheld": True}
+    (root / bar.RESULTS["fixture"]).write_text(json.dumps(data))
+    out2 = bar.plan_outcome(bar.load_blobs(root))
+    assert all(c["word"] is None for ch in out2["bar"]["chances"].values() for c in ch["cells"] if c["scope"].startswith("fixture"))
+    assert not [v for v in plan.hier_verdicts(root) if v["config"].startswith(("fixture-target:", "fixture-sf:", "fixture-other:"))]
+    (root / bar.RESULTS["fixture"]).write_text(json.dumps(blob))
+
+
+def test_p0_reproduction_reports_a_difference(toy_fixture, monkeypatch):
+    root, _, _, _ = toy_fixture
+    from app.eval.hier_score import read_gz_lines, read_trees
+
+    trees = read_trees(root)
+    c = trees["corpora"]["fixture/fixture"]
+    p0 = next(r for r in read_gz_lines(root / "bench/hier/rankings.jsonl.gz") if r["row"] == "P0")
+    rankings = dict(zip(p0["ids"], p0["rankings"]))
+    from app.eval.gold import load_gold
+
+    gold = load_gold(root / "bench/gold/questions.jsonl")
+    zeros = {m: [0.0] * len(gold) for m in ("ndcg@10", "recall@10", "mrr@10", "recall@50")}
+    monkeypatch.setattr(gen, "committed_p0", lambda r: {"ids": [g.id for g in gold], "scores": zeros,
+                                                         "means": {m: 0.0 for m in zeros}})
+    rep = REAL_P0_REPRODUCTION(root, [], rankings, c["table"])  # the module fixture patched gen.p0_reproduction
+    assert rep["status"] == "differs" and rep["withheld"] and rep["n_per_query_differences"] > 0
