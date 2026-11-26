@@ -301,3 +301,23 @@ def test_the_sanity_sets_export_before_any_episode_exists(tmp_path):
     assert sorted(al.export(tmp_path, [])["unchanged"]) == sorted(out["written"])  # never rewritten
     with pytest.raises(FileNotFoundError):  # a group needs the sidecars
         al.export(tmp_path, ["P0:qwen3.5:27b"])
+
+
+def test_the_readme_block_and_the_chart_carry_the_branch_label(branch_world, tmp_path):
+    from app.eval.figures import write_agent_loops_figure
+    from app.eval.report import agent_loops_table
+
+    al.export(branch_world, ["P0:gemma4:26b"])
+    judge = _fake_judge(branch_world, _sanity_label)
+    out = al.compute(branch_world, [judge], {"trials": {"P0": [1, 2, 3, 4, 5]}, "not_run": {"P1": "x", "P2": "x"},
+                                             "not_run_models": {"qwen3.5:27b": "x"}})
+    blob = {**out, "n_declared": al.N_DECLARED, "exploratory_label": al.EXPLORATORY_LABEL.format(n=al.N_DECLARED),
+            "freeze": {"F1": "a" * 40, "F2": "b" * 40}, "does_not_show": al.does_not_show(ROOT), "git_sha": "abc1234"}
+    text = agent_loops_table(blob)
+    assert "**gemma4:26b-think** (reasoning on" in text and "| deep-research+llm |" in text
+    assert "| retrieval-loop (as built) |" not in text  # the branch does not run the as-built loops
+    assert "(S2)" in text and "not run" in text  # gemma's S2 is computed; its no-harm cell reads not run
+    (tmp_path / "bench" / "results").mkdir(parents=True)
+    (tmp_path / "bench" / "results" / "agent_loops.json").write_text(json.dumps(blob))
+    svg = write_agent_loops_figure(tmp_path, tmp_path)[0].read_text()
+    assert "gemma4:26b-think" in svg and svg.count("<circle") >= len(al.BRANCH_ARMS) + 1
