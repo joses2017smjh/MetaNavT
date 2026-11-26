@@ -239,5 +239,16 @@ bench/results/agent_injection_adaptive_tune/
 !bench/results/agent_loops_judge_*.json
 !bench/results/agent_loops.segments.json
 
+# M53: long context against RAG. The pre-registration is bench/prereg/long_context.md; the design reads and the GGUF
+# extract (F1), the pilot summary and the layouts (F2), the results file and its judge files. The .gz sidecars and the
+# answers/ JSONL are not *.json.
+!bench/results/long_context.json
+!bench/results/long_context_design.json
+!bench/results/long_context_gguf.json
+!bench/results/long_context_pilot.json
+!bench/results/long_context_layouts.json
+!bench/results/long_context_judge_*.json
+!bench/results/long_context.segments.json
+
 # Task-local service and Slurm logs stay out of the measured evidence commit.
 bench/results/revamp_20261007/**/*.log

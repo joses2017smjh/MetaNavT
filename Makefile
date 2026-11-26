@@ -362,6 +362,26 @@ bench-agent-loops: ## M47 (CPU): the results file from the sidecars and the judg
 bench-agent-loops-check: ## M47 (CPU, no model, no torch): the freeze, every prompt rebuilt from the chunk table, every value of bench/results/agent_loops.json recomputed, the bootstrap simulation, judge_stored --check on each judge file; exit 1 on any difference
 	$(PYTHON) -m app.eval.agent_loops --check
 
+# ---- long context against RAG (M53): app/eval/long_context.py --------------------------------------------------------
+# The pre-registration is bench/prereg/long_context.md (F1, appended once at F2); GPU work runs through the Slurm scripts
+# mnt_work/slurm/m53_*.sbatch. BEIR_DATA_DIR holds the pinned SciFact and FiQA zips' extraction (git-ignored
+# bench/external by default); LONG_CONTEXT_WORK is a directory OUTSIDE the repository (rows in flight, dev corpora).
+.PHONY: bench-long-context-design bench-long-context-gguf bench-long-context-pilot
+BEIR_DATA_DIR ?= bench/external
+LONG_CONTEXT_WORK ?=
+LONG_CONTEXT_MODEL ?= qwen3.5:27b
+LONG_CONTEXT_STORE ?=
+bench-long-context-design: ## M53 (CPU, no model): the outcome-free design reads, the distractor pools (BEIR_DATA_DIR), the re-issue draws and the power example -> bench/results/long_context_design.json
+	$(PYTHON) -m app.eval.long_context --design --beir-data-dir $(BEIR_DATA_DIR)
+
+bench-long-context-gguf: ## M53 (CPU): the GGUF fields read from the Ollama model store LONG_CONTEXT_STORE (outside the repository) -> bench/results/long_context_gguf.json
+	$(PYTHON) -m app.eval.long_context --gguf-extract --model-store $(LONG_CONTEXT_STORE)
+
+LONG_CONTEXT_CORPORA ?= $(LONG_CONTEXT_WORK)/corpora
+LONG_CONTEXT_PARTS ?= A,B,C
+bench-long-context-pilot: ## M53 (GPU, Ollama; dev corpus 201 only, never fixture v1; refuses unless HEAD descends from F1 with its prereg unchanged): pilot parts LONG_CONTEXT_PARTS for LONG_CONTEXT_MODEL on the lane its Slurm job runs on -> rows under $(LONG_CONTEXT_WORK)/pilot
+	$(PYTHON) -m app.eval.long_context_run pilot --model $(LONG_CONTEXT_MODEL) --work $(LONG_CONTEXT_WORK) --corpora-dir $(LONG_CONTEXT_CORPORA) --beir-data-dir $(BEIR_DATA_DIR) --parts $(LONG_CONTEXT_PARTS) $(LONG_CONTEXT_PILOT_FLAGS)
+
 TRUSTED_ACTIONS_OUT ?= bench/results/trusted_actions_v2.json
 bench-trusted-actions: ## approval-gate regression on temporary fixtures (no LLM); each row names the refusing check -> $(TRUSTED_ACTIONS_OUT)
 	$(PYTHON) -m app.eval.trusted_actions --output $(TRUSTED_ACTIONS_OUT)
