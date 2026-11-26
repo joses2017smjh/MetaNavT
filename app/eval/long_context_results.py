@@ -44,9 +44,11 @@ SF_GUARD_CELLS = ("rag", "full", "pad-128k-start", "pad-128k-mid", "pad-128k-end
 
 
 # ---- pack ------------------------------------------------------------------------------------------------------------
-def pack(root: Path, work: Path) -> dict[str, Any]:
+def pack(root: Path, work: Path, logs: Path | None = None) -> dict[str, Any]:
     """Every fixture row (flushes, re-issues and every attempt included), the chunk table and the job segments from
-    WORK/fixture into the sidecars, gzip mtime 0. Refuses to drop a row an earlier pack holds."""
+    WORK/fixture into the sidecars, gzip mtime 0. Refuses to drop a row an earlier pack holds. With `logs` (the kept
+    server logs, outside the repository), each segment also carries its server-log lines the results rely on (offload,
+    cache-RAM, checkpoints, fit, n_ubatch, the draft model's settings and acceptance) and its nvidia-smi peak."""
     from app.eval.agent_loops_run import read_rows
 
     d = Path(work) / "fixture"
@@ -65,6 +67,14 @@ def pack(root: Path, work: Path) -> dict[str, Any]:
     table = json.loads((d / "chunks.json").read_text())["chunks"]
     al.write_gz(root / lc.CHUNKS_FILE, json.dumps({"fixture": table}, sort_keys=True).encode("utf-8"))
     segs = [json.loads(p.read_text()) for p in sorted((d / "segments").glob("*.json"))]
+    for seg in segs if logs else []:
+        tag = seg.get("jobtag") or seg.get("job")
+        lp, sp = Path(logs) / f"ollama-{tag}.log", Path(logs) / f"smi-{tag}.csv"
+        if lp.exists():
+            seg["server_log_lines"] = [x[-300:] for x in lp.read_text(errors="replace").splitlines() if lc.PILOT_LOG_RE.search(x) or "accept" in x.lower()]
+        if sp.exists():
+            vals = [int(r.split(",")[-1]) for r in sp.read_text().splitlines() if r.strip() and r.split(",")[-1].strip().isdigit()]
+            seg["smi_peak_mib"] = max(vals) if vals else None
     (root / SEGMENTS_FILE).write_text(json.dumps(scrub(segs, root=root), indent=1) + "\n")
     return {"rows": len(rows), "segments": len(segs), "chunks": len(table)}
 
@@ -268,12 +278,18 @@ def reading_sentences(v: dict, col: str, extra: dict) -> list[str]:
         out.append(f"over-inclusion counts: {extra['over_inclusion']}")
     if col == "V0" and "category_counts" in extra:
         out.append(extra["category_counts"])
-    if v["role"] != "primary":
+    if v["role"] != "primary" or LEVEL3_LABEL in v.get("label", ""):
         out = [f"{v['label']}: {s}" for s in out]
     return out
 
 
-def compute_verdicts(labels: dict, gold: Sequence[GoldQuestion], over: dict[tuple[str, str], int], fixture_tokens: int | None) -> list[dict]:
+LEVEL3_LABEL = "judge failed its gates; a smaller population"
+
+
+def compute_verdicts(labels: dict, gold: Sequence[GoldQuestion], over: dict[tuple[str, str], int], fixture_tokens: int | None,
+                     level3: bool = False) -> list[dict]:
+    """The 49 declared comparisons. level3 (the judge plan's level 3, no judge passed its gates): every row's population
+    becomes the 80 simple_factual questions (bounded exact match), and every reading carries LEVEL3_LABEL."""
     ids136 = [q.id for q in gold]
     ids80 = [q.id for q in gold if q.category == lc.SIMPLE]
     idx = {n: resample_indices(n, lc.N_BOOT, lc.BOOT_SEED) for n in (136, 80)}
@@ -283,7 +299,10 @@ def compute_verdicts(labels: dict, gold: Sequence[GoldQuestion], over: dict[tupl
         v = {k: spec[k] for k in ("id", "config", "reference", "model", "population", "role", "units", "metric", "kind")}
         role_word = lc.EXPLORATORY if spec["role"] == "exploratory" else lc.SENSITIVITY
         v["label"] = "the bar (declared before any run)" if spec["role"] == "primary" else role_word.format(n=lc.N_DECLARED)
-        ids = ids80 if spec["population"] == 80 else ids136
+        ids = ids80 if spec["population"] == 80 or level3 else ids136
+        if level3:
+            v["label"] = f"{v['label']}; {LEVEL3_LABEL}"
+            v["population"] = 80
         metric = "content_only" if spec["metric"] == "content_only" else "success"
         a = vector(labels, spec["model"], spec["a"], ids, metric)
         b = vector(labels, spec["model"], spec["b"], ids, metric)
@@ -418,6 +437,24 @@ def warm_cold_flips(rows: Sequence[dict], labels: dict, gold: Sequence[GoldQuest
     return {"status": "computed", "bytes_differ": al.wilson(bytes_diff, len(pairs)), "label_flips": al.wilson(sum(lab), len(pairs))}
 
 
+def twin_identity(root: Path, rows: Sequence[dict]) -> dict[str, Any]:
+    """Finding 9's cross-check, computed after F2 from bytes only: qwen3.5:27b's `rag` replies against M47's twin rows
+    (P0, single-shot, trial 0, the same search cache and prompt; only the server context and the answer cap differ)."""
+    path = root / lc.M47_TRAJECTORIES
+    sc = scored_rows(rows)
+    mine = {i: r for (m, c, i), r in sc.items() if m == lc.MODELS["Q"] and c == "rag" and r.get("calls")}
+    if not path.exists() or not mine:
+        return {"status": "incomplete: not computed"}
+    twins = {}
+    for line in al.read_gz(path).decode("utf-8").splitlines():
+        t = json.loads(line)
+        if t.get("stage") == "P0" and t.get("model") == lc.MODELS["Q"] and t.get("arm") == "single-shot" and t.get("trial") == 0:
+            twins[t["id"]] = t
+    same_prompt = sum(1 for i, r in mine.items() if i in twins and (twins[i]["calls"] or [{}])[-1].get("prompt_sha256") == r["prompt_sha256"])
+    same_reply = sum(1 for i, r in mine.items() if i in twins and (twins[i].get("answer") or {}).get("raw") == r["answer"]["raw"])
+    return {"status": "computed", "n": len(mine), "twin_rows": len(twins), "same_prompt_sha256": same_prompt, "same_reply_bytes": same_reply}
+
+
 def paragraph(model: str, v: dict, cells: dict) -> str:
     """The generated answer to "do we still need RAG?" for one model, from its V0-type and V1-type rows, its R row at
     128k and the cost ratios, by the decision table's sentences and nothing else; two separate sentences, never one
@@ -464,11 +501,15 @@ def assemble(root: Path) -> dict[str, Any]:
     rows, table = read_calls(root), read_table(root)
     labels, over, judge = labelled(root, rows, table, gold)
     design = json.loads((root / lc.DESIGN_FILE).read_text())
-    verdicts = compute_verdicts(labels, gold, over, design["findings"]["1_corpus"]["full_prompt_tokens_estimate"])
+    level3 = judge["plan"]["level"] == 3
+    verdicts = compute_verdicts(labels, gold, over, design["findings"]["1_corpus"]["full_prompt_tokens_estimate"], level3=level3)
     return {"labels_sha256": lc.sha256_text(json.dumps(sorted((list(k), v) for k, v in labels.items()), default=str)),
             "judge": judge, "cells": cell_table(labels, rows, gold), "verdicts": verdicts, "n_declared": lc.N_DECLARED,
+            "bar_population": "80 simple_factual" if level3 else "136",
+            "bar_label_rule": (f"bounded exact match ({LEVEL3_LABEL})" if level3
+                               else "simple_factual by bounded exact match; the other 56 by the gated judge's correctness verdict"),
             "warm_cold_flips": {m: warm_cold_flips(rows, labels, gold, m) for m in MODEL_ORDER[:2]},
-            "over_inclusion": {f"{c}@{m}": n for (m, c), n in sorted(over.items())}}
+            "over_inclusion": {f"{c}@{m}": n for (m, c), n in sorted(over.items())}, "twin_identity": twin_identity(root, rows)}
 
 
 def write_results(root: Path, out: Path) -> dict[str, Any]:
@@ -571,7 +612,7 @@ def check(root: Path) -> list[str]:
     probs = lc.freeze_problems(root, "F2", clean=False)
     blob = json.loads((root / lc.RESULTS_FILE).read_text())
     body = assemble(root)
-    for k in ("labels_sha256", "cells", "verdicts", "n_declared", "warm_cold_flips", "over_inclusion"):
+    for k in ("labels_sha256", "cells", "verdicts", "n_declared", "warm_cold_flips", "over_inclusion", "twin_identity", "bar_population", "bar_label_rule"):
         if json.loads(json.dumps(body[k], default=str)) != blob[k]:
             probs.append(f"{k} differs from a recomputation")
     if readme_block(body) != blob["readme_block"]:
@@ -583,6 +624,7 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--pack", action="store_true")
     ap.add_argument("--work", type=Path, default=None)
+    ap.add_argument("--server-logs", type=Path, default=None, help="the kept server logs (pack)")
     ap.add_argument("--export", action="store_true")
     ap.add_argument("--answer-files", action="store_true", help="print the judge's --answers list")
     ap.add_argument("--assemble", action="store_true")
@@ -590,7 +632,7 @@ def main(argv: list[str] | None = None) -> int:
     args = ap.parse_args(argv)
     root = project_root()
     if args.pack:
-        print(json.dumps(pack(root, args.work)))
+        print(json.dumps(pack(root, args.work, args.server_logs)))
     if args.export:
         print(json.dumps(write_export(root)))
     if args.answer_files:

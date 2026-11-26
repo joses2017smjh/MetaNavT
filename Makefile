@@ -396,8 +396,8 @@ LONG_CONTEXT_TASK ?= T1
 bench-long-context-run: ## M53 (GPU, Ollama; refuses unless HEAD descends from F2): one task of LONG_CONTEXT_MODEL's fixture cells (app/eval/long_context_run.py TASKS), resuming its cell files under LONG_CONTEXT_WORK/fixture
 	$(PYTHON) -m app.eval.long_context_run run --model $(LONG_CONTEXT_MODEL) --task $(LONG_CONTEXT_TASK) --work $(LONG_CONTEXT_WORK) --beir-data-dir $(BEIR_DATA_DIR) --resume $(LONG_CONTEXT_RUN_FLAGS)
 
-bench-long-context-pack: ## M53 (CPU): every fixture row (flushes, re-issues and every attempt), the chunk table and the job segments under LONG_CONTEXT_WORK/fixture into the sidecars -> bench/results/long_context.{calls.jsonl.gz,chunks.json.gz,segments.json}
-	$(PYTHON) -m app.eval.long_context_results --pack --work $(LONG_CONTEXT_WORK)
+bench-long-context-pack: ## M53 (CPU): every fixture row (flushes, re-issues and every attempt), the chunk table and the job segments under LONG_CONTEXT_WORK/fixture (with each job's kept server-log lines and nvidia-smi peak from LONG_CONTEXT_LOGS) into the sidecars -> bench/results/long_context.{calls.jsonl.gz,chunks.json.gz,segments.json}
+	$(PYTHON) -m app.eval.long_context_results --pack --work $(LONG_CONTEXT_WORK) $(if $(LONG_CONTEXT_LOGS),--server-logs $(LONG_CONTEXT_LOGS),)
 
 bench-long-context-export: ## M53 (CPU; refuses while a recorded trigger has no committed decision): the judge's input sets, written once, in the declared order -> bench/results/long_context_answers/
 	$(PYTHON) -m app.eval.long_context_results --export

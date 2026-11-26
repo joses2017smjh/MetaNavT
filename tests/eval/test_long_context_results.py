@@ -174,3 +174,9 @@ def test_pack_export_assemble_and_check_end_to_end(tmp_path, monkeypatch):
     blob["verdicts"][0]["delta"] = 0.5
     (root / lc.RESULTS_FILE).write_text(json.dumps(blob))
     assert res.check(root) == ["verdicts differs from a recomputation"]
+
+
+def test_the_level_3_fallback_moves_every_row_to_the_simple_factual_population():
+    v = {x["id"]: x for x in res.compute_verdicts(_labels(), GOLD, {}, None, level3=True)}
+    assert v["V0"]["status"] == "computed" and v["V0"]["n"] == 80 and v["V0"]["population"] == 80
+    assert all(s.startswith("the bar (declared before any run); " + res.LEVEL3_LABEL) for s in v["V0"]["reading_sentences"])
