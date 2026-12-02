@@ -246,6 +246,7 @@ bench/results/agent_injection_adaptive_tune/
 !bench/results/long_context_design.json
 !bench/results/long_context_gguf.json
 !bench/results/long_context_pilot.json
+!bench/results/long_context_pilot_x.json
 !bench/results/long_context_layouts.json
 !bench/results/long_context_judge_*.json
 !bench/results/long_context.segments.json

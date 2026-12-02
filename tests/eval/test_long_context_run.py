@@ -491,3 +491,102 @@ def test_a_fixture_job_writes_its_segment_at_start_so_a_killed_job_keeps_it(tmp_
                  "--no-freeze-check", "--no-ollama-check"])
     [seg] = [json.loads(p.read_text()) for p in (tmp_path / "fixture" / "segments").glob("*.json")]
     assert seg["ended"] is None and seg["server_gates_at_end"] is None and seg["cells"] == ["full"] and "server_gates_at_start" in seg
+
+
+# ---- X after F2 (D20): checked against the fixed budgets, never re-sizing them ---------------------------------------
+def _x_entry(hours_each=0.5, cold128=300.0, offloaded=((49, 49),)):
+    """A pilot summary entry whose projection gives each of X's cells `hours_each` GPU-hours."""
+    padded = hours_each * 3600 / 139  # 4 cold + 135 warm, no flush time
+    per_q = hours_each * 3600 / 136
+    seg = {"gpu": "NVIDIA H200", "stopped": None, "cell_stops": None,
+           "memory_probe": [{"num_ctx": lc.CONTEXT, "gates": {"offloaded": [list(p) for p in offloaded]}}]}
+    by_length = {L: {"calls": 12, "cold_total_s_mean": padded, "warm_total_s_mean": padded, "reuse_works": True,
+                     "cold_prefill_s": {"max": cold128 if L == "128k" else 10.0}} for L in lc.LENGTHS}
+    return {"model": lc.MODELS["X"], "lane": "h200", "segments": [seg], "by_length": by_length,
+            "pilot_a_seconds": {"rag_mean": per_q, "full_cold_mean": per_q, "full_warm_mean": per_q, "flush_mean": 0.0}}
+
+
+def _t(value=0.25, at=None):
+    return {L: {"tokens_per_char_max": (at or {}).get(L, value), "calls": 12} for L in lc.LENGTHS}
+
+
+BUDGETS = {"8k": 24_147, "32k": 127_975, "64k": 267_761, "128k": 550_629}
+
+
+def test_x_fits_and_runs_every_planned_cell():
+    xc = lc.x_check(_x_entry(), _t(), BUDGETS)
+    assert xc["status"] == "run" and xc["cells"] == list(lc.X_CELLS) and xc["not_run"] == {} and xc["not_fit"] == []
+    assert xc["eligibility"]["eligible"] is True and xc["budgets"] == BUDGETS
+    assert xc["fit"]["128k"]["tokens"] == math.ceil(550_629 * 0.25) + 1024
+
+
+def test_x_at_a_length_that_does_not_fit_reads_not_run_there_and_never_resizes():
+    t128 = (lc.CONTEXT - 1024) / 550_629  # ceil(B x t) + 1,024 == C: not < C
+    xc = lc.x_check(_x_entry(), _t(at={"128k": t128}), BUDGETS)
+    assert xc["not_fit"] == ["128k"] and xc["budgets"]["128k"] == 550_629
+    assert xc["not_run"] == {f"pad-128k-{p}": lc.NOT_FIT for p in lc.POSITIONS}
+    assert xc["status"] == "run" and not any(c.startswith("pad-128k") for c in xc["cells"])
+
+
+def test_x_eligibility_reads_the_offload_and_the_cold_128k_prefill():
+    slow = lc.x_check(_x_entry(cold128=901.0), _t(), BUDGETS)
+    assert slow["eligibility"]["eligible"] is False and slow["cells"] == []
+    assert set(slow["not_run"]) == set(lc.X_CELLS) and set(slow["not_run"].values()) == {"not run: X is not eligible on its h200 lane"}
+    partial = lc.x_check(_x_entry(offloaded=((48, 49),)), _t(), BUDGETS)
+    assert partial["eligibility"]["eligible"] is False
+    missing = lc.x_check(_x_entry(offloaded=()), _t(), BUDGETS)
+    assert missing["eligibility"]["eligible"] == "incomplete" and missing["status"] == "not run: X's h200 pilot is incomplete"
+    none = lc.x_check(None, _t(), BUDGETS)
+    assert none["status"] == "not run: X's h200 pilot is incomplete" and set(none["not_run"]) == set(lc.X_CELLS)
+
+
+def test_x_drop_ladder_and_its_terminal_rule():
+    eight = [f"pad-8k-{p}" for p in lc.POSITIONS]
+    sixty_four = [f"pad-64k-{p}" for p in lc.POSITIONS]
+    ladder = lc.x_check(_x_entry(hours_each=0.99), _t(), BUDGETS)  # 14 x 0.99 > 8; without 64k and 8k: 8 x 0.99
+    assert ladder["drops"] == sixty_four + eight and ladder["terminal_rule"] is None and len(ladder["cells"]) == 8
+    assert set(ladder["not_run"]) == set(sixty_four + eight) and set(ladder["not_run"].values()) == {lc.X_BUDGET_DROP}
+    keep = lc.x_check(_x_entry(hours_each=1.2), _t(), BUDGETS)  # 8 x 1.2 > 8: keep rag, full and the 128k cells (6.0)
+    assert keep["terminal_rule"] == "X kept rag, full and the 128k cells"
+    assert keep["cells"] == ["rag", "full"] + [f"pad-128k-{p}" for p in lc.POSITIONS] and keep["projected_hours"] == 6.0
+    gone = lc.x_check(_x_entry(hours_each=2.0), _t(), BUDGETS)  # 5 x 2.0 > 8
+    assert gone["cells"] == [] and gone["status"] == lc.X_BUDGET_DROP and set(gone["not_run"]) == set(lc.X_CELLS)
+
+
+def test_x_ratios_are_exact_and_the_x_pilot_rederives_from_its_sidecars(tmp_path):
+    import json
+
+    test_the_pilot_summary_reads_rows_into_f2_values(tmp_path)  # pilot rows under tmp_path/rtx8000 (qwen3.5:27b)
+    s = lc.pilot_summary(ROOT, [tmp_path / "rtx8000"], tmp_path / "logs")["qwen3.5:27b|rtx8000"]
+    exact = lc.x_ratios_exact(tmp_path / "rtx8000" / "pilot", "qwen3.5:27b")
+    for L in lc.LENGTHS:
+        assert round(exact[L]["tokens_per_char_max"], 6) == s["by_length"][L]["tokens_per_char_max"] and exact[L]["calls"] == 12
+    root = tmp_path / "root"
+    (root / "bench" / "results").mkdir(parents=True)
+    (root / "bench" / "prereg").mkdir(parents=True)
+    small = dict.fromkeys(lc.LENGTHS, 10_000)  # every length fits at the fake's tokens per character
+    (root / lc.PILOT_FILE).write_text(json.dumps({"f2": {"budgets": {L: {"budget": b} for L, b in small.items()}}}))
+    x_dir = tmp_path / "h200"
+    (x_dir / "pilot").parent.mkdir(parents=True, exist_ok=True)
+    import shutil
+
+    shutil.copytree(tmp_path / "rtx8000" / "pilot", x_dir / "pilot")
+    for p in (x_dir / "pilot").rglob("*.jsonl"):  # the same rows, relabelled as X's
+        p.write_text("".join(json.dumps({**json.loads(x), "model": lc.MODELS["X"]}) + "\n" for x in p.read_text().splitlines() if x.strip()))
+    d = x_dir / "pilot" / "calls" / lc.DEV_CORPUS
+    (d / "qwen3.5-27b").rename(d / "qwen3.5-122b")
+    seg = x_dir / "pilot" / "segments" / "pilot-qwen3.5-27b-7.json"
+    seg.write_text(json.dumps({**json.loads(seg.read_text()), "model": lc.MODELS["X"], "device": {"device_name": "NVIDIA H200"}}))
+    assert lc.pack_pilot(root, [x_dir], tmp_path / "logs", calls=lc.X_PILOT_CALLS, inputs=lc.X_PILOT_INPUTS)["rows"] > 0
+    assert not (root / lc.PILOT_CALLS).exists()  # F2's sidecars are untouched
+    blob = lc.write_x_pilot(root, [x_dir], root / lc.X_PILOT_FILE, tmp_path / "logs")
+    xc = blob["x_check"]
+    assert xc["model"] == lc.MODELS["X"] and xc["budgets"] == small and xc["eligibility"]["eligible"] is True and xc["status"] == "run"
+    assert lc.x_pilot_check(root) == []
+    assert lc.x_decisions(root) == []
+    blob["x_check"]["not_run"] = {"pad-8k-start": lc.NOT_FIT, "pad-8k-mid": lc.NOT_FIT, "rag": "not run: x"}
+    (root / lc.X_PILOT_FILE).write_text(json.dumps(blob))
+    assert lc.x_pilot_check(root) == ["x_check differs from a recomputation"]
+    assert lc.x_decisions(root) == [
+        {"kind": "not_run", "model": lc.MODELS["X"], "cells": ["rag"], "reason": "not run: x", "source": lc.X_PILOT_FILE},
+        {"kind": "not_run", "model": lc.MODELS["X"], "cells": ["pad-8k-start", "pad-8k-mid"], "reason": lc.NOT_FIT, "source": lc.X_PILOT_FILE}]

@@ -366,7 +366,7 @@ bench-agent-loops-check: ## M47 (CPU, no model, no torch): the freeze, every pro
 # The pre-registration is bench/prereg/long_context.md (F1, appended once at F2); GPU work runs through the Slurm scripts
 # mnt_work/slurm/m53_*.sbatch. BEIR_DATA_DIR holds the pinned SciFact and FiQA zips' extraction (git-ignored
 # bench/external by default); LONG_CONTEXT_WORK is a directory OUTSIDE the repository (rows in flight, dev corpora).
-.PHONY: bench-long-context-design bench-long-context-gguf bench-long-context-pilot bench-long-context-pilot-summary bench-long-context-pilot-pack bench-long-context-pilot-check bench-long-context-layouts bench-long-context-preflight bench-long-context-run bench-long-context-pack bench-long-context-export bench-long-context-judge bench-long-context bench-long-context-check bench-long-context-verify bench-long-context-prereg-check
+.PHONY: bench-long-context-design bench-long-context-gguf bench-long-context-pilot bench-long-context-pilot-summary bench-long-context-pilot-pack bench-long-context-pilot-check bench-long-context-x-pilot bench-long-context-x-pilot-pack bench-long-context-x-pilot-check bench-long-context-x-decisions bench-long-context-layouts bench-long-context-preflight bench-long-context-run bench-long-context-pack bench-long-context-export bench-long-context-judge bench-long-context bench-long-context-check bench-long-context-verify bench-long-context-prereg-check
 BEIR_DATA_DIR ?= bench/external
 LONG_CONTEXT_WORK ?=
 LONG_CONTEXT_MODEL ?= qwen3.5:27b
@@ -391,6 +391,19 @@ bench-long-context-pilot-pack: ## M53 (CPU): every lane's pilot rows, chunk tabl
 
 bench-long-context-pilot-check: ## M53 (CPU, no model): bench/results/long_context_pilot.json (F2's values) recomputed from its committed sidecars; exit 1 on any difference
 	$(PYTHON) -m app.eval.long_context --pilot-check
+
+LONG_CONTEXT_X_WORK ?=
+bench-long-context-x-pilot: ## M53 (CPU): X's pilot (qwen3.5:122b, run after F2 on its h200 lane; dev corpus only) and its check against F2's fixed budgets (fit per length, eligibility, projection, drops; F2's file is never rewritten) -> bench/results/long_context_pilot_x.json
+	$(PYTHON) -m app.eval.long_context --x-pilot --work $(LONG_CONTEXT_X_WORK) --server-logs $(LONG_CONTEXT_LOGS)
+
+bench-long-context-x-pilot-pack: ## M53 (CPU): X's pilot rows, chunk table, segments and the server-log lines its summary reads into sidecars -> bench/results/long_context_pilot_x.{calls.jsonl.gz,inputs.json.gz}
+	$(PYTHON) -m app.eval.long_context --pack-x-pilot --work $(LONG_CONTEXT_X_WORK) --server-logs $(LONG_CONTEXT_LOGS)
+
+bench-long-context-x-pilot-check: ## M53 (CPU, no model): bench/results/long_context_pilot_x.json recomputed from its committed sidecars and F2's budgets; exit 1 on any difference
+	$(PYTHON) -m app.eval.long_context --x-pilot-check
+
+bench-long-context-x-decisions: ## M53 (CPU): the decisions file's not_run entries (does not fit B_L, budget drops, not eligible) that the committed X check implies -> bench/prereg/long_context.decisions.json
+	$(PYTHON) -m app.eval.long_context --x-decisions
 
 bench-long-context-layouts: ## M53 (CPU, BEIR_DATA_DIR): the fixture layouts at the effective budgets (F2's, after any recorded re-size), before any fixture call -> bench/results/long_context_layouts.json
 	$(PYTHON) -m app.eval.long_context --layouts --beir-data-dir $(BEIR_DATA_DIR)
