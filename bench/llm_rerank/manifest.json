@@ -1,0 +1,347 @@
+{
+ "about": "the merged LLM caches of M52 (make llm-rerank-merge): one row per worklist prompt, the first completed output per cache key; scoring reads only these files",
+ "files": {
+  "fiqa.listwise.gpt-oss-120b": {
+   "bytes": 151455,
+   "duplicate_prompt_lines": 0,
+   "file": "bench/llm_rerank/fiqa.listwise.gpt-oss-120b.jsonl.gz",
+   "model": {
+    "cpus": 16,
+    "digest": "714d86958b6e870a9320e78126ac1ce3477727a1cd9bf7194b8ace0d84c62fd8",
+    "gpu": "H100 80GB (dgxh vram80g)",
+    "hf_created": "2025-08-04",
+    "hf_repo": "openai/gpt-oss-120b",
+    "licence": "apache-2.0",
+    "name": "gpt-oss:120b",
+    "role": "second family",
+    "server": "0.40.16"
+   },
+   "n_calls": 648,
+   "n_rows": 648,
+   "sha256": "45f9e7a76b4425494d95c7d3be52ddafb9129d7333a67c5cb9e8bd42ed763e0f",
+   "shards": [
+    {
+     "calls_logged": 648,
+     "code_sha": [
+      "9a34748554c7fe8ca21e9ee1ac3ed9f8f05c1e50"
+     ],
+     "determinism": {
+      "byte_identical": 20,
+      "jobs": [
+       "22203468"
+      ],
+      "n": 20
+     },
+     "gpu": [
+      "NVIDIA H200"
+     ],
+     "jobs": [
+      "22203468"
+     ],
+     "server": [
+      {
+       "context_length": 16384,
+       "cpus": 16,
+       "digest": "714d86958b6e870a9320e78126ac1ce3477727a1cd9bf7194b8ace0d84c62fd8",
+       "generate_exit": 0,
+       "gpu": "NVIDIA H200",
+       "job": "22203468",
+       "load_check": "passed",
+       "load_seconds": 34,
+       "memory_free_before_mib": 143201,
+       "memory_used_mib": 62657,
+       "model": "gpt-oss:120b",
+       "offloaded": "offloaded 37/37 layers",
+       "server_log_truncated": 0,
+       "size": 64469891809,
+       "size_vram": 64469891809,
+       "threads": 16
+      }
+     ],
+     "shard": "1/1"
+    }
+   ],
+   "tag": "gpt-oss-120b",
+   "worklist": "fiqa.listwise"
+  },
+  "fixture.listwise.gpt-oss-120b": {
+   "bytes": 26603,
+   "duplicate_prompt_lines": 0,
+   "file": "bench/llm_rerank/fixture.listwise.gpt-oss-120b.jsonl.gz",
+   "model": {
+    "cpus": 16,
+    "digest": "714d86958b6e870a9320e78126ac1ce3477727a1cd9bf7194b8ace0d84c62fd8",
+    "gpu": "H100 80GB (dgxh vram80g)",
+    "hf_created": "2025-08-04",
+    "hf_repo": "openai/gpt-oss-120b",
+    "licence": "apache-2.0",
+    "name": "gpt-oss:120b",
+    "role": "second family",
+    "server": "0.40.16"
+   },
+   "n_calls": 136,
+   "n_rows": 136,
+   "sha256": "caf6c15512c56970013ebd1cc63a99739cb65cb9de0bfb7bade05eb36ed6c272",
+   "shards": [
+    {
+     "calls_logged": 136,
+     "code_sha": [
+      "9a34748554c7fe8ca21e9ee1ac3ed9f8f05c1e50"
+     ],
+     "determinism": {
+      "byte_identical": 14,
+      "jobs": [
+       "22203468"
+      ],
+      "n": 20
+     },
+     "gpu": [
+      "NVIDIA H200"
+     ],
+     "jobs": [
+      "22203468"
+     ],
+     "server": [
+      {
+       "context_length": 16384,
+       "cpus": 16,
+       "digest": "714d86958b6e870a9320e78126ac1ce3477727a1cd9bf7194b8ace0d84c62fd8",
+       "generate_exit": 0,
+       "gpu": "NVIDIA H200",
+       "job": "22203468",
+       "load_check": "passed",
+       "load_seconds": 34,
+       "memory_free_before_mib": 143201,
+       "memory_used_mib": 62657,
+       "model": "gpt-oss:120b",
+       "offloaded": "offloaded 37/37 layers",
+       "server_log_truncated": 0,
+       "size": 64469891809,
+       "size_vram": 64469891809,
+       "threads": 16
+      }
+     ],
+     "shard": "1/1"
+    }
+   ],
+   "tag": "gpt-oss-120b",
+   "worklist": "fixture.listwise"
+  },
+  "fixture.listwise.gpt-oss-120b.path": {
+   "bytes": 26690,
+   "duplicate_prompt_lines": 0,
+   "file": "bench/llm_rerank/fixture.listwise.gpt-oss-120b.path.jsonl.gz",
+   "model": {
+    "cpus": 16,
+    "digest": "714d86958b6e870a9320e78126ac1ce3477727a1cd9bf7194b8ace0d84c62fd8",
+    "gpu": "H100 80GB (dgxh vram80g)",
+    "hf_created": "2025-08-04",
+    "hf_repo": "openai/gpt-oss-120b",
+    "licence": "apache-2.0",
+    "name": "gpt-oss:120b",
+    "role": "second family",
+    "server": "0.40.16"
+   },
+   "n_calls": 136,
+   "n_rows": 136,
+   "sha256": "0fe4d63dce02158e5ad5eaaa717b1f459e6be332c3d43d7fae94d0d107897514",
+   "shards": [
+    {
+     "calls_logged": 136,
+     "code_sha": [
+      "9a34748554c7fe8ca21e9ee1ac3ed9f8f05c1e50"
+     ],
+     "determinism": {
+      "byte_identical": 12,
+      "jobs": [
+       "22203468"
+      ],
+      "n": 20
+     },
+     "gpu": [
+      "NVIDIA H200"
+     ],
+     "jobs": [
+      "22203468"
+     ],
+     "server": [
+      {
+       "context_length": 16384,
+       "cpus": 16,
+       "digest": "714d86958b6e870a9320e78126ac1ce3477727a1cd9bf7194b8ace0d84c62fd8",
+       "generate_exit": 0,
+       "gpu": "NVIDIA H200",
+       "job": "22203468",
+       "load_check": "passed",
+       "load_seconds": 34,
+       "memory_free_before_mib": 143201,
+       "memory_used_mib": 62657,
+       "model": "gpt-oss:120b",
+       "offloaded": "offloaded 37/37 layers",
+       "server_log_truncated": 0,
+       "size": 64469891809,
+       "size_vram": 64469891809,
+       "threads": 16
+      }
+     ],
+     "shard": "1/1"
+    }
+   ],
+   "tag": "gpt-oss-120b",
+   "worklist": "fixture.listwise.path"
+  },
+  "scifact.listwise.gpt-oss-120b": {
+   "bytes": 71002,
+   "duplicate_prompt_lines": 0,
+   "file": "bench/llm_rerank/scifact.listwise.gpt-oss-120b.jsonl.gz",
+   "model": {
+    "cpus": 16,
+    "digest": "714d86958b6e870a9320e78126ac1ce3477727a1cd9bf7194b8ace0d84c62fd8",
+    "gpu": "H100 80GB (dgxh vram80g)",
+    "hf_created": "2025-08-04",
+    "hf_repo": "openai/gpt-oss-120b",
+    "licence": "apache-2.0",
+    "name": "gpt-oss:120b",
+    "role": "second family",
+    "server": "0.40.16"
+   },
+   "n_calls": 300,
+   "n_rows": 300,
+   "sha256": "30a0868910c21f14a8078f5ed80c20abaa085c06077927d07b684c70988f9145",
+   "shards": [
+    {
+     "calls_logged": 300,
+     "code_sha": [
+      "9a34748554c7fe8ca21e9ee1ac3ed9f8f05c1e50"
+     ],
+     "determinism": {
+      "byte_identical": 20,
+      "jobs": [
+       "22203468"
+      ],
+      "n": 20
+     },
+     "gpu": [
+      "NVIDIA H200"
+     ],
+     "jobs": [
+      "22203468"
+     ],
+     "server": [
+      {
+       "context_length": 16384,
+       "cpus": 16,
+       "digest": "714d86958b6e870a9320e78126ac1ce3477727a1cd9bf7194b8ace0d84c62fd8",
+       "generate_exit": 0,
+       "gpu": "NVIDIA H200",
+       "job": "22203468",
+       "load_check": "passed",
+       "load_seconds": 34,
+       "memory_free_before_mib": 143201,
+       "memory_used_mib": 62657,
+       "model": "gpt-oss:120b",
+       "offloaded": "offloaded 37/37 layers",
+       "server_log_truncated": 0,
+       "size": 64469891809,
+       "size_vram": 64469891809,
+       "threads": 16
+      }
+     ],
+     "shard": "1/1"
+    }
+   ],
+   "tag": "gpt-oss-120b",
+   "worklist": "scifact.listwise"
+  }
+ },
+ "incomplete": {},
+ "models": {
+  "gpt-oss-120b": {
+   "cpus": 16,
+   "digest": "714d86958b6e870a9320e78126ac1ce3477727a1cd9bf7194b8ace0d84c62fd8",
+   "gpu": "H100 80GB (dgxh vram80g)",
+   "hf_created": "2025-08-04",
+   "hf_repo": "openai/gpt-oss-120b",
+   "licence": "apache-2.0",
+   "name": "gpt-oss:120b",
+   "role": "second family",
+   "server": "0.40.16"
+  },
+  "qwen2.5-7b": {
+   "cpus": 4,
+   "digest": "845dbda0ea48ed749caafd9e6037047aa19acfcfd82e704d7ca97d631a0b697e",
+   "gpu": "Quadro RTX 8000",
+   "hf_created": "2024-09-16",
+   "hf_repo": "Qwen/Qwen2.5-7B-Instruct",
+   "licence": "apache-2.0",
+   "name": "qwen2.5:7b",
+   "role": "continuity",
+   "server": "0.34.3"
+  },
+  "qwen3.5-122b": {
+   "cpus": 16,
+   "digest": "8b9d11d807c57feb1e2ecb0d6cbf40334c37dcc3523bed5540af4f927f112a37",
+   "gpu": "H100 80GB (dgxh vram80g)",
+   "hf_created": "2026-02-24",
+   "hf_repo": "Qwen/Qwen3.5-122B-A10B",
+   "licence": "apache-2.0",
+   "name": "qwen3.5:122b",
+   "role": "stretch",
+   "server": "0.40.16"
+  },
+  "qwen3.5-27b": {
+   "cpus": 4,
+   "digest": "64ae5b1d651fb2709d5928ccb8dcfb4bb2cc9c2c8001ac34497e36a6cf905b59",
+   "gpu": "Quadro RTX 8000",
+   "hf_created": "2026-02-24",
+   "hf_repo": "Qwen/Qwen3.5-27B",
+   "licence": "apache-2.0",
+   "name": "qwen3.5:27b",
+   "role": "main",
+   "server": "0.40.16"
+  }
+ },
+ "normalise_steps": [],
+ "num_ctx_sent": {},
+ "num_predict": {
+  "gpt-oss-120b": {
+   "listwise": 4096
+  },
+  "qwen2.5-7b": {
+   "listwise": 200
+  },
+  "qwen3.5-122b": {
+   "listwise": 200
+  },
+  "qwen3.5-27b": {
+   "listwise": 200,
+   "pointwise": 16
+  }
+ },
+ "pointwise_mode": "logprob",
+ "request": {
+  "endpoint": "<path>/generate",
+  "keep_alive": "60m",
+  "load_check": "the job exits 5 unless <path>/ps reports size == size_vram and every 'offloaded N/N layers' line is full",
+  "options": "OPTIONS_BASE plus num_predict = NUM_PREDICT[model][method] (plus num_ctx = NUM_CTX_SENT[model] where set)",
+  "overflow_guard": "prompt_eval_count + num_predict > OLLAMA_CONTEXT_LENGTH, or a server-log 'truncated' line, counts the call as failed",
+  "pointwise_extra": "LOGPROB_FIELDS at the top level of the body",
+  "retries": "a transport error is retried at most twice; there is no content retry",
+  "server": {
+   "LLAMA_ARG_THREADS": "the job's CPUs (MODELS[model]['cpus'])",
+   "OLLAMA_CONTEXT_LENGTH": 16384,
+   "OLLAMA_NOPRUNE": 1,
+   "OLLAMA_NO_CLOUD": 1,
+   "OLLAMA_NUM_PARALLEL": 1
+  },
+  "stream": false,
+  "think": "THINK[model]: sent as given; None sends no think key"
+ },
+ "think": {
+  "gpt-oss-120b": "low",
+  "qwen2.5-7b": "absent",
+  "qwen3.5-122b": false,
+  "qwen3.5-27b": false
+ },
+ "total_bytes": 275750
+}
