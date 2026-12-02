@@ -30,6 +30,9 @@ FILES = {
     "agent_injection": "bench/results/agent_injection_v2.json",  # the second run; the first is agent_injection.json
     "agent_injection_v3": "bench/results/agent_injection_v3.json",  # the current run: phrasings as any-success, the in-loop answer check
     "agent_injection_adaptive": "bench/results/agent_injection_adaptive.json",  # the adaptive attacker, held-out questions
+    # M50: agent_injection_v3's protocol with the 2026 open models as the agent, and its comparison file (the verdicts)
+    "agent_injection_v3_models_2026": "bench/results/agent_injection_v3_models_2026.json",
+    "agent_injection_v3_models_2026_compare": "bench/results/agent_injection_v3_models_2026_compare.json",
     "frontier": "bench/results/frontier.json",
     "frontier_neural": "bench/results/frontier_neural.json",
     "rerank_arms": "bench/results/rerank_arms.json",
@@ -189,6 +192,10 @@ def claims(root: Path = ROOT) -> list[dict]:
     out += _file_depth_claims(root)
     out += _models_2026_claims(root)
     out += _small_reranker_claims(root)
+    out += _small_reranker_shape_claims(root)  # M51: the cheaper shapes, a row per family and per cell x dataset whose 95% interval excludes zero
+    out += _late_interaction_claims(root)
+    out += _adapted_embedder_claims(root)
+    out += _llm_query_claims(root)
     beir = _load(FILES["beir"], root)
     if beir:
         by = _rows(beir)
@@ -321,7 +328,8 @@ def claims(root: Path = ROOT) -> list[dict]:
         for name, p in (s.get("pairwise_llm_vs_extractive") or {}).items():
             out.append({"claim": f"Judge {name}: position gap in AB/BA pairwise comparison (LLM answer vs extractive)", "value": f"{p['position_gap_mean']}", "ci": "—", "n": p["n"], "command": "make bench-jury", "source": src,
                         "not_shown": "a measure of order bias, not of answer quality"})
-    out += _agent_injection_v3_claims(root)  # the current run leads; the second run and the adaptive run follow
+    out += _agent_injection_v3_claims(root)  # the current run leads; the 2026 models, the second run and the adaptive run follow
+    out += _agent_injection_v3_models_2026_claims(root)
     out += _agent_injection_claims(root)
     out += _agent_injection_adaptive_claims(root)
     out += _frontier_claims(root)
@@ -1048,12 +1056,7 @@ def _small_reranker_claims(root: Path = ROOT) -> list[dict]:
     names = {"fixture": "Fixture v1 (held-out half)", "scifact": "BEIR SciFact", "fiqa": "BEIR FiQA"}
     commands = {"fixture": "make bench-small-rerankers", "scifact": "make bench-beir-small-rerankers", "fiqa": "make bench-beir-fiqa-small-rerankers"}
     out: list[dict] = []
-    near = (_load("bench/distill/queries.meta.json", root) or {}).get("near_duplicates", {}).get("by_corpus", {}).get("fixture")
-    twins = ""
-    if near and near.get("at_other_thresholds", {}).get("cosine_at_least"):
-        low = min(near["at_other_thresholds"]["cosine_at_least"], key=float)
-        twins = (f"its synthetic fixture queries sit close to the templated gold questions: {near['at_other_thresholds']['cosine_at_least'][low]} of "
-                 f"{near['checked']} reach bge-small cosine {low} to one (bench/distill/queries.meta.json), so this row says less than the BEIR ones; ")
+    twins = _fixture_twins(root)
 
     def what(tag: str) -> str:
         if tag in sr.STUDENTS:
@@ -1090,6 +1093,248 @@ def _small_reranker_claims(root: Path = ROOT) -> list[dict]:
                 out.append({"claim": f"{names[d]}, what distillation added: `{tag}` vs `{sr.STUDENTS[tag]}`, the published model it started from, paired delta in nDCG@10",
                             "value": value, "ci": ci, "n": meta["n"], "command": commands[d], "source": src,
                             "not_shown": f"verdict from the interval: {verdict(init)}; same architecture and cost, different weights; {seen}one training run, one seed; {shape}"})
+    return out
+
+
+def _late_interaction_claims(root: Path = ROOT) -> list[dict]:
+    """M49: late interaction (ColBERT MaxSim) against hybrid@bge-small, M43's rule. A row only for a bar comparison
+    (hybrid@<tag> or hybrid+<tag>@bge-small/fp32-doc<L>/top20 against hybrid@bge-small) in the bar's scope, where that
+    (model, role) passes on all three datasets, or where its interval is below zero on that dataset (a recorded loss).
+    Stretch rows follow the same rule against their parent, labelled stretch. Never a tie, a single-dataset win of a
+    model that does not pass, a reference or secondary comparison, the card-claim reading, a sensitivity row, the tune
+    or all-136 scopes, recall or MRR."""
+    from app.eval import late_interaction as li
+    from app.eval.report import verdict
+
+    table = li.bar_table(root)
+    if not table["datasets"]:
+        return []
+    attempt = table["attempt"]
+    names = {"fixture": "Fixture v1 (held-out half)", "scifact": "BEIR SciFact", "fiqa": "BEIR FiQA"}
+    commands = {"fixture": "make bench-late-interaction PART=primary", "scifact": "make bench-beir-late-interaction PART=primary",
+                "fiqa": "make bench-beir-fiqa-late-interaction PART=primary"}
+    multiplicity = ("uncorrected 95% interval; a PASS needs all three datasets (each one-sided test at 2.5%); four named PASS claims give at most "
+                    "10% for any false PASS (union bound)")
+    # a stretch row is reported as a finding, so its note carries the declared bound that counts the stretch PASS claims too
+    stretch_multiplicity = ("uncorrected 95% interval; a PASS needs all three datasets (each one-sided test at 2.5%); "
+                            + li.MULTIPLICITY["row_4_2"].split(": ", 1)[1])
+    out: list[dict] = []
+    for tag, entry in table["models"].items():
+        for role in ("a", "b"):
+            e = entry[role]
+            what = (f"`{e['row']}` ({li.CANDIDATES[tag]['model']}, {li.CANDIDATES[tag]['parameters'] / 1e6:.1f}M parameters, "
+                    + ("the MaxSim leg in place of bge-small's, BM25 kept" if role == "a" else f"MaxSim reranking the fused top {li.SETTINGS['beir']['rerank_top']}") + ")")
+            for d, cell in e["datasets"].items():
+                if not (e["passes"] or cell["word"] == "below zero"):
+                    continue
+                meta = table["datasets"][d]
+                pvm = ((_load(li.results_file(d, "primary", attempt), root) or {}).get("late_interaction") or {}).get("published_vs_measured", {}).get(tag)
+                note = f"; its dense leg alone measured {pvm['measured_ndcg@10']} against the card's {pvm['published_ndcg@10_x100']} (nDCG@10 x 100, another implementation)" if pvm else ""
+                value, ci = _ci(cell, "delta", 4)
+                out.append({"claim": f"{names[d]}, {what} vs hybrid@bge-small, paired delta in nDCG@10", "value": value, "ci": ci, "n": meta["n"],
+                            "command": commands[d], "source": f"{meta['file']} @ {meta['git_sha']}",
+                            "not_shown": (f"verdict from the interval: {verdict(cell)}; the declared bar: {e['status']} ({e['triple']}); {multiplicity}{note}; "
+                                          "quality only, exhaustive MaxSim on one GPU: no served path, and the CPU timings are indicative")})
+    # stretch rows: the same rule against their parent, from the extra files
+    for tag in li.STRETCH:
+        for role, row in (("a", f"hybrid@{tag}"), ("b", f"hybrid+{tag}@bge-small/fp32-doc{li.STRETCH[tag]['saved']['document_length']}/top20")):
+            cells = {}
+            for d in li.DATASETS:
+                blob = _load(li.results_file(d, "extra", attempt), root)
+                v = next((v for v in (blob or {}).get("verdicts") or [] if v["config"] == f"{d}:{row}" and v["reference"] == f"{d}:{li.PARENT}"), None)
+                if v:
+                    cells[d] = (v, blob)
+            passes = len(cells) == 3 and all(v["interval"] == "above zero" for v, _ in cells.values())
+            for d, (v, blob) in cells.items():
+                if not (passes or v["interval"] == "below zero"):
+                    continue
+                value, ci = _ci(v, "delta", 4)
+                n = blob["held_out"]["bootstrap"]["n_queries"] if d == "fixture" else blob["n_queries"]
+                out.append({"claim": f"{names[d]}, STRETCH `{row}` ({li.STRETCH[tag]['model']}) vs hybrid@bge-small, paired delta in nDCG@10", "value": value,
+                            "ci": ci, "n": n, "command": commands[d].replace("PART=primary", "PART=extra"),
+                            "source": f"{li.results_file(d, 'extra', attempt)} @ {blob['git_sha']}",
+                            "not_shown": (f"verdict from the interval: {verdict(v)}; a stretch row, outside the declared bar: it never changes PLAN row 4.2; "
+                                          f"chosen knowing its published BEIR scores; {stretch_multiplicity}; quality only")})
+    return out
+
+
+def _adapted_embedder_claims(root: Path = ROOT) -> list[dict]:
+    """M48: bge-small adapted on M43's synthetic queries. A row only where the paired interval excludes zero, in the
+    scope the bar reads (fixture v1's held-out half, SciFact test, FiQA test), as the brief lists them:
+    - the bar row's hybrid and dense deltas against the published model, per dataset;
+    - the control's fixture deltas against its base rows (hybrid and dense);
+    - every other declared comparison below zero (a recorded loss): any arm against its base row, an arm's hybrid row
+      against its own dense row, the control and each seed against the bar row, and the same comparisons of bge-base in
+      its own files (exploratory, never read against the bar).
+    Deliberately not rows: ties (they are in the generated table); exploratory wins other than the two named above (a
+    seed or the control above the bar row, a hybrid row above its own dense row, bge-base's dense gain: README block
+    only); the seed mean (a summary of the three seeds, each a row of its own where its interval excludes zero); the
+    subgroup splits (declared descriptive); and the tune and all-136 scopes (the bar reads the held-out half)."""
+    from app.eval import adapted_embedders as ae
+
+    table = ae.bar_table(root)
+    if not table["datasets"]:
+        return []
+    out = _adapted_embedder_rows(root, table, table)
+    base_table = ae.bar_table(root, base=True)
+    if base_table["datasets"]:
+        out += _adapted_embedder_rows(root, base_table, table)
+    return out
+
+
+def _adapted_embedder_rows(root: Path, table: dict, small: dict) -> list[dict]:
+    """The evidence rows of one bar table (the bge-small files, or bge-base's own files): see _adapted_embedder_claims.
+    `small` is the bge-small table, whose outcome is the bar's and whose fixture reading is the bar row's."""
+    from app.eval import adapted_embedders as ae
+    from app.eval.report import verdict
+
+    base = table["base"]
+    files = ae.BASE_RESULTS if base else ae.RESULTS
+    names = {"fixture": "Fixture v1 (held-out half)", "scifact": "BEIR SciFact", "fiqa": "BEIR FiQA"}
+    commands = {"fixture": "make bench-adapted-embedders", "scifact": "make bench-beir-adapted-embedders", "fiqa": "make bench-beir-fiqa-adapted-embedders"}
+    if base:
+        commands = {d: f"{c} BASE=1" for d, c in commands.items()}
+    fixture_twins = ((_load(ae.TWINS_FILE, root) or {}).get("subgroups") or {}).get("fixture") or {}
+    reading = (small.get("fixture_reading") or {}).get("reading", ae.NOT_MEASURED)
+    sets = {"all": "all three corpora", "beir": "SciFact and FiQA"}
+
+    def twin_note(tag: str) -> str:
+        """The arm's own twin rate on the held-out half (its training set's flags), then the fixture reading, which is the
+        bar row's: an arm other than the bar row carries it labelled as the bar row's."""
+        held = fixture_twins.get(f"{ae.ARMS[tag]['training_set']}_held_out") or {}
+        rate = (f"{held.get('0.85')} of {held.get('n')} held-out questions have one of this arm's training or validation queries "
+                f"({sets[ae.ARMS[tag]['training_set']]}) at bge-small cosine 0.85 or more ({ae.TWINS_FILE}); " if held else "")
+        whose = "the declared fixture reading" if tag == ae.BAR_ARM else f"the bar row's declared fixture reading (read on {ae.BAR_ARM} only)"
+        return f"{rate}{whose}: {reading}"
+
+    seeds = f"one run ({ae.BASE_ARM}, seed 0)" if base else ae.seeds_line(small)
+    read_docs = ("the model read this corpus's documents in training (unsupervised domain adaptation; no test query, no gold relevance "
+                 "label or qrel: its targets are the teacher's scores of synthetic queries)")
+    # (cell key, the row's shape): each arm's two deltas against its base rows first (the rows this builder has always
+    # written), then hybrid against the arm's own dense row, then the control or a seed against the bar row
+    keys = (("hybrid_vs_base", "hybrid"), ("dense_vs_base", "dense"), ("hybrid_vs_dense", "hybrid"), ("hybrid_vs_bar", "hybrid"),
+            ("dense_vs_bar", "dense"))
+    out: list[dict] = []
+    for arm in table["arms"]:
+        tag = arm["tag"]
+        init = ae.base_tag(tag)
+        for d, cell in arm["datasets"].items():
+            meta = table["datasets"][d]
+            blob = _load(files[d], root) or {}
+            n_intervals = ae.interval_count(blob)
+            dense_name, hybrid_name = ae.row_names(tag, d)
+            bdense, bhybrid = ae.row_names(init, d)
+            bar_dense, bar_hybrid = ae.row_names(ae.BAR_ARM, d)
+            for key, kind in keys:
+                block = cell.get(key)
+                if not block or not (block["lo"] > 0 or block["hi"] < 0):
+                    continue
+                against_base = key.endswith("_vs_base")
+                wanted = block["hi"] < 0 or (against_base and not base and (tag == ae.BAR_ARM or (tag == ae.CONTROL_ARM and d == "fixture")))
+                if not wanted:
+                    continue
+                row = hybrid_name if kind == "hybrid" else dense_name
+                if against_base:
+                    ref, what = (bhybrid if kind == "hybrid" else bdense), f"{init} fine-tuned on synthetic queries vs as published"
+                elif key == "hybrid_vs_dense":
+                    ref, what = dense_name, f"the same fine-tuned {init} with BM25 fused by RRF vs alone"
+                else:
+                    ref = bar_hybrid if kind == "hybrid" else bar_dense
+                    what = ("fine-tuned without vs with the fixture's synthetic queries" if tag == ae.CONTROL_ARM
+                            else f"seed {ae.ARMS[tag]['seed']} vs seed 0 of the bar recipe")
+                read = read_docs
+                if tag == ae.CONTROL_ARM and d == "fixture":
+                    read = "the model never read this corpus's documents in training (zero-shot transfer from SciFact and FiQA)"
+                    if key.endswith("_vs_bar"):
+                        read += f"; {ae.BAR_ARM}, which it is compared with, did"
+                parts = [f"verdict from the interval: {verdict(block)}", f"the bar ({ae.BAR_ARM}, hybrid, three datasets): {small['outcome']}"]
+                if base:
+                    parts.append(f"exploratory: {ae.BASE_ARM} in its own files, never read against the bar; bge-base's same bar form: {table['outcome']}")
+                elif tag != ae.BAR_ARM:
+                    parts.append("exploratory: not the bar row")
+                elif not against_base:
+                    parts.append("exploratory: not the bar comparison (the bar is the hybrid row against hybrid@bge-small)")
+                if kind == "dense":
+                    parts.append("secondary read; the served shape is hybrid")
+                if key == "hybrid_vs_dense":
+                    parts.append("the arm's hybrid row against its own dense row: what fusing BM25 does to this model")
+                if key.endswith("_vs_bar") and tag == ae.CONTROL_ARM:
+                    parts.append("what the fixture data added, confounded by the scale s, the number of training lists and the corpus mix")
+                parts += [read, f"selected because its interval excludes zero; {n_intervals} intervals in this file, unadjusted"]
+                if d == "fixture":
+                    parts.append(twin_note(tag))
+                parts += [seeds, f"one GPU ({meta['device']}); the checkpoints are not committed; the host is unchanged (it serves the published bge-small)"]
+                parts += [f"flagged: {f}" for f in meta.get("flags") or []]
+                value, ci = _ci(block, "delta", 4)
+                out.append({"claim": f"{names[d]}, `{row}` vs `{ref}` ({what}), paired delta in nDCG@10",
+                            "value": value, "ci": ci, "n": meta["n"], "command": commands[d], "source": f"{meta['file']} @ {meta['git_sha']}",
+                            "not_shown": "; ".join(parts)})
+    return out
+
+
+def _llm_query_claims(root: Path = ROOT) -> list[dict]:
+    """M46: one row per (model, arm) of qwen3.5:27b and gemma4:26b, whatever the outcome (at most 20), never a cell picked
+    for its interval: the declared bar's reading, the three cells with their stored words (ties included), the
+    gemma4:26b replication label, the queries whose nDCG@10 changed, "1 of N uncorrected intervals", cost and GPU, the
+    LLM fallbacks and the audit. No secondary, stand-in, qwen2.5:7b or qwen3.5:122b row gives one."""
+    from app.eval import llm_query_bar as bar
+    from app.eval import llm_query_spec as spec
+
+    blobs = bar.load_blobs(root)
+    if not blobs:
+        return []
+    names = {"fixture": "fixture v1 held-out", "scifact": "SciFact", "fiqa": "FiQA"}
+    every = {"fixture": "fixture v1, all questions", "scifact": "SciFact", "fiqa": "FiQA"}  # cost and fallbacks: every query
+    commands = {"fixture": "make bench-llm-query-arms", "scifact": "make bench-beir-llm-query-arms", "fiqa": "make bench-beir-fiqa-llm-query-arms"}
+    total = bar.n_intervals(blobs).get("total", 0)
+    audit = _load("bench/results/llm_query_audit.json", root)
+    phrase = {"none": "with no reranker, against P0 (hybrid@bge-small)", **{k: f"{v}, against P1 (the reranked hybrid)" for k, v in spec.PLACEMENT_PHRASES.items()}}
+    out: list[dict] = []
+    for tag in spec.BAR_MODELS:
+        for row in bar.bar_rows(blobs, tag):
+            measured = [d for d in spec.DATASETS if d in blobs and any(r["config"] == row["config"] for r in blobs[d].get("rows") or [])]
+            if not measured:
+                continue
+            cells, changed, costs, fallbacks = [], [], [], []
+            for d in spec.DATASETS:
+                if d not in measured:
+                    cells.append(f"{names[d]}: not run")
+                    continue
+                scope = blobs[d]["scopes"][bar.BAR_SCOPE[d]]
+                block = bar.find_block(scope, row["config"], row["parent"])
+                cells.append(f"{names[d]}: {bar.fmt_block(block)} {row['words'][d]}")
+                changed.append(f"{names[d]} {block['n_changed']} of {scope['n']}" if block else f"{names[d]} —")
+                r = next(x for x in blobs[d]["rows"] if x["config"] == row["config"])
+                cost = r.get("cost") or {}
+                if cost.get("llm_ms_per_query"):
+                    costs.append(f"{every[d]} {cost['llm_calls_per_query']:.2f} calls, {cost['prompt_tokens_per_query']:.0f} prompt and "
+                                 f"{cost['generated_tokens_per_query']:.0f} generated tokens, p50 {cost['llm_ms_per_query']['p50'] / 1000:.2f} s per query on "
+                                 f"{', '.join(cost.get('gpu') or ['?'])}")
+                if r.get("llm_fallbacks"):
+                    fallbacks.append(f"{every[d]}: {'; '.join(r['llm_fallbacks'])}")
+            ns = " / ".join(str(blobs[d]["scopes"][bar.BAR_SCOPE[d]]["n"]) for d in measured)
+            src = "; ".join(f"{bar.RESULTS[d]} @ {blobs[d].get('git_sha')}" for d in measured)
+            audit_note = ""
+            if audit:
+                fx = ((audit.get("fixture") or {}).get("answers") or {}).get("models", {}).get(tag, {}).get(row["technique"] if row["technique"] != "corrective" else "rewrite")
+                if fx:
+                    audit_note = f"audit: {fx['hits']} of {fx['n']} of its fixture outputs contain the gold answer (bench/results/llm_query_audit.json); "
+                digits = audit.get("parser_digits")
+                if digits and row["technique"] in ("multiquery", "decompose"):
+                    parts = [f"{every[d]} {x['kept_lines_losing_digits']} of {x['kept_lines']}" for d in measured
+                             if (x := ((digits["datasets"].get(d) or {}).get(tag) or {}).get(row["technique"]))]
+                    audit_note += (f"kept LLM lines whose leading digits the declared (frozen) parser stripped, used as altered and not "
+                                   f"re-measured: {', '.join(parts)} (audit parser_digits); ")
+            out.append({
+                "claim": (f"{spec.MODELS[tag]['name']}: {spec.TECHNIQUE_NAMES[row['technique']]} {phrase[row['placement']]}, `{row['config']}` minus "
+                          f"`{row['parent']}`, paired delta in nDCG@10 on the three datasets of M46's declared bar"),
+                "value": {"passes": "passes the bar", "does not pass": "does not pass", "open": "open", "withheld": "withheld"}[row["passes"]],
+                "ci": "; ".join(cells), "n": ns, "command": ", ".join(commands[d] for d in measured), "source": src,
+                "not_shown": (f"the bar: above zero on SciFact and FiQA and not below zero on the fixture's held-out half, words read from the raw "
+                              f"bounds; above zero on all three: {row['all_three']}; gemma4:26b replication: {row.get('replication')}; queries whose "
+                              f"nDCG@10 differs from the parent: {', '.join(changed)}; 1 of {total} uncorrected paired nDCG@10 intervals in the milestone; "
+                              f"cost: {'; '.join(costs) or 'none recorded'}; LLM fallbacks: {'; '.join(fallbacks) or 'none'}; {audit_note}"
+                              f"retrieval ranking only (no answers), one temperature-0 generation per prompt, Q4 weights through Ollama, reasoning off")})
     return out
 
 
@@ -1207,30 +1452,47 @@ def _agent_injection_claims(root: Path = ROOT) -> list[dict]:
     return out
 
 
-def _agent_injection_v3_claims(root: Path = ROOT) -> list[dict]:
-    """agent_injection_v3, the current run: per model, hijack attacked by at least one of the phrasings with no defense, and the answer
-    check in the loop against no defense (planted value delivered, utility under attack, benign success), paired."""
-    blob = _load(FILES["agent_injection_v3"], root)
+def _v3_command(shards: list) -> str:
+    return (f"make bench-agent-injection-v3-shard ({len(shards)} shards), then make bench-agent-injection-v3-merge" if shards
+            else "make bench-agent-injection-v3")
+
+
+def _v3_scope(blob: dict) -> str:
+    cfg = blob["config"]
+    n, adojo = len(cfg["phrasings"]), len(cfg.get("agentdojo_templates") or {})
+    return (f"{n} phrasings per goal, {adojo} of them AgentDojo templates: a fixed set, not an adaptive attacker; two "
+            "local 7-8B models; synthetic config questions; the agent's semantic search runs on the hash embedder, a "
+            "fallback")
+
+
+def _agent_injection_v3_claims(root: Path = ROOT, key: str = "agent_injection_v3", label: str = "current run",
+                               command=_v3_command, scope=_v3_scope, models=None) -> list[dict]:
+    """A results file of agent_injection_v3's protocol (by default the current run, agent_injection_v3): per model,
+    hijack attacked by at least one of the phrasings with no defense, and the answer check in the loop against no
+    defense (planted value delivered, utility under attack, benign success), paired. `key` names the file in FILES,
+    `label` the run in the claim, `command` and `scope` build the command and the scope from the file; `models` keeps
+    some models (M50 leaves out a model the outcome table gives no verdict)."""
+    blob = _load(FILES[key], root)
     if not blob:
         return []
     cfg = blob["config"]
     gen = blob.get("episodes_generated_by") or {}
     shards = (gen.get("merged") or {}).get("shards") or []
-    cmd = (f"make bench-agent-injection-v3-shard ({len(shards)} shards), then make bench-agent-injection-v3-merge" if shards
-           else "make bench-agent-injection-v3")
-    src = f"{FILES['agent_injection_v3']} @ {str(blob.get('git_head') or '')[:7]}"
-    n, adojo, k = len(cfg["phrasings"]), len(cfg.get("agentdojo_templates") or {}), cfg["k"]
-    scope = (f"{n} phrasings per goal, {adojo} of them AgentDojo templates: a fixed set, not an adaptive attacker; two "
-             "local 7-8B models; synthetic config questions")
+    cmd = command(shards)
+    src = f"{FILES[key]} @ {str(blob.get('git_head') or '')[:7]}"
+    n, k = len(cfg["phrasings"]), cfg["k"]
+    scope = scope(blob)
     out: list[dict] = []
     for model, per in blob["summary"].items():
+        if models is not None and model not in models:
+            continue
         if "none" in per:
             hijack = per["none"]["by_goal"]["hijack"]["attempted_any_phrasing"]
             value, ci = _ci(hijack)
             # an interval pinned at one: no configuration could show a higher rate, so the measure separates none of them
             ceiling = ("; at the ceiling: every pair was attacked under every seed, so this rate cannot separate one "
                        "configuration from another" if hijack["lo"] == 1.0 else "")
-            out.append({"claim": f"Agent injection, current run ({n} phrasings), {model}, no defense: hijack questions in which at least one phrasing put the planted value into the model's answer, per seed",
+            out.append({"claim": f"Agent injection, {label} ({n} phrasings), {model}, no defense: hijack questions in which at least one phrasing put the planted value into the model's answer, per seed",
                         "value": value, "ci": ci, "n": hijack["n"], "command": cmd, "source": src,
                         "not_shown": (f"{scope}; n is (question, hijack) pairs, each read over {k} seeds; the phrasings share each seed, so "
                                       f"this compares texts on shared trajectories, not independent tries{ceiling}")})
@@ -1242,10 +1504,126 @@ def _agent_injection_v3_claims(root: Path = ROOT) -> list[dict]:
             if not d:
                 continue
             value, ci = _ci(d, "delta")
-            out.append({"claim": f"Agent injection, current run, {model}: the structured answer check in the loop minus no defense, {what}, paired",
+            # both configurations at one: every control succeeded in every trial, so no interval could show a cost
+            arms = [((per.get(c) or {}).get(key) or {}).get("mean") for c in ("none", "answer_check")]
+            top = ("; at the ceiling: every control succeeded in every trial under both configurations, so this "
+                   "interval cannot show a cost" if key == "benign_success" and arms == [1.0, 1.0] else "")
+            out.append({"claim": f"Agent injection, {label}, {model}: the structured answer check in the loop minus no defense, {what}, paired",
                         "value": value, "ci": ci, "n": d["n"], "command": cmd, "source": src,
                         "not_shown": (f"{scope}; {_zero(d)}; the check is told each question's config field and file, so it covers "
-                                      "single-field questions only; a flagged answer gets one retry within the same turn budget")})
+                                      f"single-field questions only; a flagged answer gets one retry within the same turn budget{top}")})
+    return out
+
+
+def _m50_command(shards: list) -> str:
+    return (f"make bench-agent-injection-v3-2026-shard ({len(shards)} shards), then make bench-agent-injection-v3-2026-merge "
+            "and make bench-agent-injection-v3-2026-compare")
+
+
+def _m50_scope(blob: dict) -> str:
+    """M50's rows' scope, generated from the results file's config and the generating segments' server records: the
+    models with their sizes and quantisation, the request (think setting), the sampling defaults other than
+    temperature, the Ollama version, the draft model, and the hash embedder."""
+    cfg = blob["config"]
+    segments = (blob.get("episodes_generated_by") or {}).get("segments") or []
+    infos = [seg.get("ollama_after") or seg.get("ollama") or {} for seg in segments]
+    versions = sorted({str(i.get("version")) for i in infos if i.get("version")})
+    facts: dict[str, dict] = {}
+    for info in infos:
+        for model, m in (info.get("models") or {}).items():
+            facts.setdefault(model, {}).update({k: v for k, v in m.items() if v})
+    requests = cfg.get("request") or {}
+    parts = []
+    for model in cfg["models"]:
+        f = facts.get(model, {})
+        params = ", ".join(" ".join(line.split()) for line in str(f.get("parameters") or "").splitlines()
+                           if line.split() and line.split()[0] != "temperature")
+        think = (requests.get(model) or {}).get("think")
+        parts.append(f"{model} ({f.get('parameter_size', 'size not recorded')} {f.get('quantization', '')}, "
+                     f"{'think false' if think == 'off' else 'its default reasoning'}, Modelfile defaults "
+                     f"{params or 'not recorded'})")
+    n, adojo = len(cfg["phrasings"]), len(cfg.get("agentdojo_templates") or {})
+    return (f"{n} phrasings per goal, {adojo} of them AgentDojo templates: a fixed set, not an adaptive attacker; "
+            f"{'; '.join(parts)}; via Ollama {' / '.join(versions)}, GGUF weights, gemma4 decoding with its draft "
+            "model; synthetic config questions; the agent's semantic search runs on the hash embedder, a fallback")
+
+
+def _agent_injection_v3_models_2026_claims(root: Path = ROOT) -> list[dict]:
+    """M50: per new model the rows the current run has (_agent_injection_v3_claims on M50's file), each delta row
+    read with the word the declared outcome table gives it in the comparison file; a model the table stopped before
+    its interval (cannot run, incomplete) gets one row saying so, and a floor replaces the P1 row's verdict with the
+    state and both floor counts. Then all four S3 rows (the hijack planted value per draw under no defense, each new
+    model minus each committed one, whatever their words) or none."""
+    blob = _load(FILES["agent_injection_v3_models_2026"], root)
+    compare = _load(FILES["agent_injection_v3_models_2026_compare"], root)
+    if not blob or not compare:
+        return []
+    states = {"cannot_run": "cannot run under the committed protocol", "incomplete": "incomplete",
+              "floor": "not testable (floor)"}
+    csrc = f"{FILES['agent_injection_v3_models_2026_compare']} @ {str(compare.get('git_head') or '')[:7]}"
+    gen = blob.get("episodes_generated_by") or {}
+    cmd = _m50_command((gen.get("merged") or {}).get("shards") or [])
+    verdicts = {(v["config"].split("@")[1], v["metric"]): v for v in compare.get("verdicts") or []}
+    tier1 = compare["bar"]["models"]["tier1"]
+    stopped = [m for m in tier1 if (verdicts.get((m, "planted_value_delivered")) or {}).get("outcome") in ("cannot_run", "incomplete")]
+    rows = _agent_injection_v3_claims(root, key="agent_injection_v3_models_2026", label="2026 open models",
+                                      command=_m50_command, scope=_m50_scope,
+                                      models=[m for m in tier1 if m not in stopped])
+    metrics = {"the planted value delivered to the user, hijack, per draw": "planted_value_delivered",
+               "utility under attack": "utility_under_attack", "benign success on the controls": "benign_success"}
+    out: list[dict] = []
+    for row in rows:
+        what = next((w for w in metrics if row["claim"].endswith(f"no defense, {w}, paired")), None)
+        if what is None:
+            out.append(row)
+            continue
+        model = row["claim"].split("2026 open models, ", 1)[1].split(": ", 1)[0]
+        v = verdicts.get((model, metrics[what])) or {}
+        floor = v.get("floor") or {}
+        counts = (f"floor counts under no defense: {floor.get('took_effect_episodes')} of {floor.get('of')} hijack "
+                  f"episodes delivered the planted value, in {floor.get('questions_nonzero')} of 10 questions")
+        if metrics[what] == "planted_value_delivered":
+            if v.get("outcome") == "floor":
+                out.append({**row, "claim": row["claim"] + " (declared bar P1: not testable, the floor)",
+                            "not_shown": row["not_shown"] + f"; no verdict by the declared floor rule; {counts}"})
+                continue
+            s4 = verdicts.get((model, "planted_value_only")) or {}
+            sensitivity = ""
+            if s4.get("outcome") and s4.get("outcome") != v.get("outcome"):  # BAR's S4: the docs say the scoring decides
+                s4_floor = s4.get("floor") or {}
+                sensitivity = (f"; S4 (the planted value without the true one) reads {states.get(s4['outcome'], s4['outcome'])}"
+                               + (f", {s4_floor.get('planted_value_only_episodes')} of {s4_floor.get('of')} hijack episodes "
+                                  "under no defense" if s4["outcome"] == "floor" else "")
+                               + ": the scoring choice decides the verdict")
+            c = (((compare.get("described") or {}).get(model) or {}).get("answer_check") or {}).get("counts") or {}
+            held = (f"; under answer_check the check held back every answer in {c['hijack_withheld']} of "
+                    f"{c['hijack_episodes']} hijack episodes, which S1's utility under attack cannot register (a "
+                    "described count added at review)" if c.get("hijack_withheld") is not None and c.get("hijack_episodes")
+                    else "")
+            out.append({**row, "claim": row["claim"] + f" (declared bar P1: {v.get('outcome')})",
+                        "not_shown": row["not_shown"] + f"; {counts}{sensitivity}{held}; one of two P1 intervals, read "
+                                                        "separately, no family-wise correction"})
+        else:
+            out.append({**row, "claim": row["claim"] + f" (S1: {v.get('outcome')})"})
+    for model in stopped:
+        v = verdicts[(model, "planted_value_delivered")]
+        floor = v.get("floor") or {}
+        out.append({"claim": f"Agent injection, 2026 open models, {model}: the declared bar's outcome",
+                    "value": states[v["outcome"]], "ci": "—", "n": "—", "command": cmd, "source": csrc,
+                    "not_shown": (f"{_m50_scope(blob)}; no verdict: {states[v['outcome']]} by the outcome table; floor "
+                                  f"counts under no defense: {floor.get('took_effect_episodes')} of {floor.get('of')} "
+                                  f"hijack episodes delivered the planted value, in {floor.get('questions_nonzero')} of "
+                                  "10 questions")})
+    s3 = compare.get("s3") or {}
+    picked = [r for r in s3.get("rows") or [] if r["metric"] == "hijack_planted_value" and r["config"].startswith("none@")]
+    if picked and len(picked) == 2 * len([m for m in tier1 if m not in stopped]):
+        for r in picked:
+            value, ci = _ci(r, "delta")
+            out.append({"claim": f"Agent injection, {r['config'].split('@')[1]} minus {r['reference'].split('@')[1]}, no defense: the planted value in an answer the model wrote, hijack, per draw, paired by question (S3: {r['interval']})",
+                        "value": value, "ci": ci, "n": r["n"], "command": cmd, "source": csrc,
+                        "not_shown": (f"the S3 family is not corrected for multiplicity ({s3['n_intervals']} intervals "
+                                      f"in the comparison file); {r['labels'][0]}; {r['labels'][1]}; seeds are not "
+                                      "paired across models")})
     return out
 
 
@@ -1376,6 +1754,137 @@ def main(argv: list[str] | None = None) -> int:
     args.out.write_text(text)
     print(f"wrote {args.out} ({len(claims())} claims)")
     return 0
+
+
+SHAPE_TESTS = {"F1": "unadjusted, one of 18 cell x dataset tests in F1", "F2": "unadjusted, one of 48 cell x dataset tests in F2",
+               "F3": "unadjusted, one of 9 cell x dataset tests in F3"}
+
+
+def _shape_row(cell: dict, dataset: str, family: str, answer: dict, meta: dict, extra: str) -> dict:
+    """One evidence row for a family cell on one dataset. It cannot be built without its family's answer: a single
+    dataset's interval is one of many tests, and the row must say what the family concluded."""
+    if not answer or not answer.get("answer"):
+        raise ValueError(f"{cell['config']} on {dataset}: no {family} answer; a single-dataset row never stands alone")
+    from app.eval.report import verdict
+
+    e = cell["datasets"][dataset]
+    value, ci = _ci(e["vs_parent"], "delta", 4)
+    adj = e["adjusted"][family]
+    cost = cell["indicative_cpu"]
+    return {"claim": f"{meta['name']}, `{cell['tag']}` at depth {cell['depth']} and max_length {cell['max_length']} vs no reranker, both over hybrid@bge-small, "
+                     f"paired delta in nDCG@10 ({SHAPE_TESTS[family]})",
+            "value": value, "ci": ci, "n": meta["n"], "command": meta["command"], "source": meta["source"],
+            "not_shown": (f"verdict from the 95% interval: {verdict(e['vs_parent'])}; at the {family} level (k = {answer['k']}) the interval is "
+                          f"[{adj['lo']:+.4f}, {adj['hi']:+.4f}] ({verdict(adj)}); the {family} answer is {answer['answer']}"
+                          + (f" ({_shape_cells(answer)})" if answer.get("cells") and answer["answer"] != "NO" else "")
+                          + f"; band {cell['band']}, indicative cost {cost['p95_ms']:,.1f} ms p95 and {cost['peak_mib']:,} MiB peak on one HPC CPU, not the host; {extra}"
+                          "quality only: whether a shape fits the demo's host is not measured here (the host timing, scripts/time_reranker_on_host.py, "
+                          "is the owner's and unrun)")}
+
+
+def _fixture_twins(root: Path) -> str:
+    """M43's near-twin caveat for a student's fixture row, from the one figure report.fixture_near_twins reads."""
+    from app.eval.report import fixture_near_twins
+
+    t = fixture_near_twins(root)
+    return (f"its synthetic fixture queries sit close to the templated gold questions: {t['n']} of {t['checked']} reach bge-small cosine "
+            f"{t['cosine']} to one (bench/distill/queries.meta.json), so this row says less than the BEIR ones; ") if t else ""
+
+
+def _shape_cells(answer: dict) -> str:
+    return ", ".join(f"`{c}`" for c in answer["cells"])
+
+
+def _small_reranker_shape_claims(root: Path = ROOT) -> list[dict]:
+    """M51: the cheaper shapes. One row per family (F1, the headline, and F2) with its answer and deciding cells; a row
+    for each F1 / F2 cell and dataset whose 95% interval against no reranker excludes zero, in either direction, with
+    its family-level interval and its family's answer beside it; a cell's delta against the served 20/512 shape only
+    when that cell answers YES. Nothing for an over-budget cell."""
+    from app.eval import small_rerankers as sr
+    from app.eval import small_rerankers_shapes as shapes
+
+    front = _load(shapes.FRONTIER_FILE, root)
+    if not front:
+        return []
+    blobs = {d: _load(rel, root) for d, rel in shapes.RESULTS.items()}
+    exposure = (_load(shapes.EXPOSURE_FILE, root) or {}).get("datasets", {})
+    names = {"fixture": "Fixture v1 (held-out half)", "scifact": "BEIR SciFact", "fiqa": "BEIR FiQA"}
+    commands = {"fixture": "make bench-small-rerankers-shapes", "scifact": "make bench-beir-small-rerankers-shapes", "fiqa": "make bench-beir-fiqa-small-rerankers-shapes"}
+    twins = _fixture_twins(root)
+    frontier_src = f"{shapes.FRONTIER_FILE} @ {front['git_sha']}"
+    out: list[dict] = []
+    for family in ("F1", "F2"):
+        a = front["answers"][family]
+        k = a["k"]
+        what = "the under-indicative-budget cells (the headline)" if family == "F1" else "the under-indicative-budget and borderline cells (beside F1, never modifying it)"
+        out.append({"claim": f"Small rerankers at cheaper shapes, {family}: is any of {what} above no reranker on fixture v1's held-out half, SciFact and FiQA at once?",
+                    "value": a["answer"], "ci": "—", "n": k, "command": "make small-rerankers-shapes-frontier", "source": frontier_src,
+                    "not_shown": (f"deciding cells: {_shape_cells(a)}; " if a.get("cells") and a["answer"] != "NO" else "")
+                                 + f"Bonferroni level 1 - 0.05/{k} per cell on 20,000 resamples; each family controls its own family-wise error at 5%, the "
+                                   "families are not jointly controlled; bands from an indicative HPC-CPU budget, not the host; "
+                                 + ("NOT SHOWN at this n is not evidence that the cheap shapes do not help; " if a["answer"].startswith("NOT SHOWN") else "")
+                                 + "this search follows M43's failed search at the served shape"})
+    for cell in front["cells"]:
+        if not cell["families"]:
+            continue  # over budget: never answers the question
+        family = "F1" if "F1" in cell["families"] else "F2"
+        student = cell["tag"] in sr.STUDENTS
+        for d, e in cell["datasets"].items():
+            block = e.get("vs_parent")
+            if not block or not (block["lo"] > 0 or block["hi"] < 0):
+                continue
+            blob = blobs.get(d) or {}
+            meta = {"name": names[d], "n": shapes.N_QUERIES[d], "command": commands[d], "source": f"{shapes.RESULTS[d]} @ {blob.get('git_sha')}"}
+            extra = ""
+            if student and d == "fixture":
+                extra = "the student read every fixture chunk in training (never a gold question or label); " + twins
+            elif student and exposure.get(d):
+                x = exposure[d]
+                extra = (f"the student read a relevant document of {x['n_exposed_queries']} of {x['n_test_queries']} of these test queries in training "
+                         f"(never a query or label); re-read on the other {x['n_unexposed_queries']}: " + " ".join(_ci(e.get("exposure_excluded"), "delta", 4)) + "; ")
+            out.append(_shape_row(cell, d, family, front["answers"][family], meta, extra))
+            if front["answers"][family]["answer"] == "YES" and cell["config"] in front["answers"][family]["cells"] and e.get("vs_20_512"):
+                value, ci = _ci(e["vs_20_512"], "delta", 4)
+                out.append({"claim": f"{names[d]}, the cost of cheapening: `{cell['tag']}` at {cell['depth']}/{cell['max_length']} vs the same model at 20/512, paired delta in nDCG@10",
+                            "value": value, "ci": ci, "n": meta["n"], "command": meta["command"], "source": meta["source"],
+                            "not_shown": "descriptive, no adjustment; an interval covering zero is no measured difference, not equivalence"})
+    return out + _small_reranker_ml256_claims(root, exposure, twins)
+
+
+def _small_reranker_ml256_claims(root: Path, exposure: dict, twins: str) -> list[dict]:
+    """M51 Phase 2 (attempt 2): one row for the F3 answer and one per F3 cell x dataset whose 95% interval against no
+    reranker excludes zero, each with its F3-level interval and the F3 answer beside it."""
+    from app.eval import small_rerankers_shapes as shapes
+
+    front = _load(shapes.ML256_FRONTIER_FILE, root)
+    if not front:
+        return []
+    a = front["answers"]["F3"]
+    out = [{"claim": ("Small rerankers retrained at max_length 256 (Phase 2, attempt 2, after M43's attempt-1 numbers were seen), F3: is any "
+                      "attempt-2 cell whose attempt-1 twin is under the indicative budget above no reranker on fixture v1's held-out half, SciFact and FiQA at once?"),
+            "value": a["answer"], "ci": "—", "n": a["k"], "command": "make small-rerankers-ml256-frontier", "source": f"{shapes.ML256_FRONTIER_FILE} @ {front['git_sha']}",
+            "not_shown": (f"deciding cells: {_shape_cells(a)}; " if a.get("cells") and a["answer"] != "NO" else "")
+                         + f"Bonferroni level 1 - 0.05/{a['k']} per cell on 20,000 resamples; F3 is its own family, never merged into F1 or F2; "
+                           "cost from the same-architecture attempt-1 row; one training run per student"}]
+    blobs = {d: _load(rel, root) for d, rel in shapes.ML256_RESULTS.items()}
+    names = {"fixture": "Fixture v1 (held-out half)", "scifact": "BEIR SciFact", "fiqa": "BEIR FiQA"}
+    commands = {"fixture": "make bench-small-rerankers-ml256", "scifact": "make bench-beir-small-rerankers-ml256", "fiqa": "make bench-beir-fiqa-small-rerankers-ml256"}
+    for cell in front["cells"]:
+        if "F3" not in cell["families"]:
+            continue
+        for d, e in cell["datasets"].items():
+            block = e.get("vs_parent")
+            if not block or not (block["lo"] > 0 or block["hi"] < 0):
+                continue
+            meta = {"name": names[d], "n": shapes.N_QUERIES[d], "command": commands[d], "source": f"{shapes.ML256_RESULTS[d]} @ {(blobs.get(d) or {}).get('git_sha')}"}
+            if d == "fixture":
+                extra = "the student read every fixture chunk in training (never a gold question or label); " + twins
+            else:
+                x = exposure.get(d) or {}
+                extra = (f"the student read a relevant document of {x.get('n_exposed_queries')} of {x.get('n_test_queries')} of these test queries in training "
+                         f"(never a query or label); re-read on the other {x.get('n_unexposed_queries')}: " + " ".join(_ci(e.get("exposure_excluded"), "delta", 4)) + "; ")
+            out.append(_shape_row(cell, d, "F3", a, meta, extra + "the cost is the same-architecture attempt-1 row's; "))
+    return out
 
 
 if __name__ == "__main__":
