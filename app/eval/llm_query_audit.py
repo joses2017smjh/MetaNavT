@@ -4,7 +4,9 @@
 
 Every share here is descriptive; nothing decides anything. It reads the merged caches and parents.json.gz of
 bench/llm_query, the fixture's gold questions and files, and (a named qrels reader, like scoring) the BEIR corpora and
-test qrels, and the M46 results sidecars for the subgroup delta of (c).
+test qrels, and the M46 results sidecars for the subgroup delta of (c) (the qwen3.5:122b stretch's own sidecars for its
+HyDE arm). The stretch is audited alone into its own file, so the bar models' audit file is never rewritten by it:
+`make llm-query-audit MODEL=qwen3.5-122b` (--models qwen3.5-122b) -> bench/results/llm_query_audit_122b.json.
 
   (a) fixture answers   per model and kind, the share of query-only outputs (HyDE, multi-query, decomposition, rewrite)
                         that contain the gold answer (judge.contains_bounded on lowercased text, the 80 simple_factual
@@ -39,6 +41,7 @@ from app.eval import llm_query_spec as spec
 ROOT = Path(__file__).resolve().parents[2]
 SPAN = 13
 OUT = "bench/results/llm_query_audit.json"
+STRETCH_OUT = "bench/results/llm_query_audit_122b.json"  # `make llm-query-audit MODEL=qwen3.5-122b`: the stretch's outputs alone
 _TOKEN = re.compile(r"\w+")
 DOES_NOT_SHOW = (
     "Pretraining exposure to BEIR or to this repository cannot be excluded: the audit bounds verbatim copying (c) and "
@@ -137,14 +140,28 @@ def fixture_audit(root: Path, models: Sequence[str]) -> dict[str, Any]:
     return out
 
 
+def stretch_out(tag: str) -> str | None:
+    """The audit file of a model audited on its own: the qwen3.5:122b stretch's, else None (the bar models' file, OUT)."""
+    return STRETCH_OUT if tag == spec.STRETCH_MODEL else None
+
+
+def hyde_sidecar(root: Path, dataset: str, arm: str) -> dict | None:
+    """The committed M46 sidecar of a BEIR dataset that holds this HyDE arm's per-query scores: the bar file's, else the
+    qwen3.5:122b stretch's (beir_<dataset>_llm_query_arms_122b.per_query.json); None when neither does."""
+    for suffix in ("", "_122b"):
+        path = root / f"bench/results/beir_{dataset}_llm_query_arms{suffix}.per_query.json"
+        side = json.loads(path.read_text()) if path.exists() else None
+        if side and arm in side["scores"]:
+            return side
+    return None
+
+
 def beir_audit(root: Path, data_dir: Path, dataset: str, models: Sequence[str], parents: dict) -> dict[str, Any]:
     from app.eval import beir
     from app.eval.llm_query_arms import read_call
 
     corpus, _, qrels = beir.load_beir(Path(data_dir) / dataset, "test")  # a named qrels reader (audit)
     queries = {q["id"]: q for q in parents[dataset]["queries"]}
-    side_path = root / f"bench/results/beir_{dataset}_llm_query_arms.per_query.json"
-    side = json.loads(side_path.read_text()) if side_path.exists() else None
     out: dict[str, Any] = {"span": SPAN, "models": {}}
     for tag in models:
         entries = _entries(root, dataset, tag)
@@ -165,7 +182,8 @@ def beir_audit(root: Path, data_dir: Path, dataset: str, models: Sequence[str], 
                                  "p0_top_nonrelevant": {**_share(sum(1 for v in nonrel_runs.values() if v >= SPAN), n),
                                                         "max_run": max(nonrel_runs.values(), default=0)}}
         arm = spec.arm_name("hyde", "none", tag)
-        if side and arm in side["scores"]:
+        side = hyde_sidecar(root, dataset, arm)
+        if side:
             ids = side["ids"]
             d = [a - b for a, b in zip(side["scores"][arm]["ndcg@10"], side["scores"][spec.P0]["ndcg@10"])]
             keep = [i for i, q in enumerate(ids) if rel_runs.get(q, 0) < SPAN]
@@ -301,10 +319,12 @@ def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--data-dir", type=Path, required=True)
     p.add_argument("--models", default=",".join(spec.BAR_MODELS))
-    p.add_argument("--out", type=Path, default=ROOT / OUT)
+    p.add_argument("--out", type=Path, default=None, help=f"default {OUT}; {STRETCH_OUT} when the stretch model is audited alone")
     args = p.parse_args(argv)
-    blob = audit(ROOT, args.data_dir, [m.strip() for m in args.models.split(",") if m.strip()])
-    out = args.out if args.out.is_absolute() else ROOT / args.out
+    models = [m.strip() for m in args.models.split(",") if m.strip()]
+    blob = audit(ROOT, args.data_dir, models)
+    out = args.out or Path((stretch_out(models[0]) if len(models) == 1 else None) or OUT)
+    out = out if out.is_absolute() else ROOT / out
     out.write_text(json.dumps(blob, indent=1) + "\n")
     print(json.dumps({k: blob[k] for k in ("fixture", "beir_verbatim", "grader_vs_qrels")}, indent=1)[:4000])
     print(json.dumps(blob["parser_digits"]["total"]))
