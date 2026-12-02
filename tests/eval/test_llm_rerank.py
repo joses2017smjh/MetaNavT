@@ -11,6 +11,7 @@ import gzip
 import itertools
 import json
 import shutil
+import tempfile
 from pathlib import Path
 
 import pytest
@@ -871,3 +872,44 @@ def test_the_cost_is_in_the_readme_block_and_in_every_evidence_row(pipeline, mon
     claims = rep.claims(root)
     assert claims and all("cost: " in c["not_shown"] and "on Fake GPU" in c["not_shown"] for c in claims)
     assert all(all(f"{rep.EVERY[d]} on Fake GPU: " in c["not_shown"].split("cost: ", 1)[1] for d in spec.DATASETS) for c in claims)
+
+
+def test_the_chart_draws_each_llm_row_against_x2_by_gpu_time_and_names_what_it_cannot_draw(pipeline, tmp_path):
+    from app.eval import figures
+
+    assert figures.write_llm_rerank_figure(pipeline["work"], tmp_path / "none") == []  # no results file: nothing drawn
+    root = _copy_root(pipeline, tmp_path)
+    assert "P3 no GPU time recorded" in figures.write_llm_rerank_figure(root, tmp_path / "zero")[0].read_text()  # the fake server's 0 s
+    for rel in spec.RESULTS["main"].values():  # a copy whose rows took time, as real calls do (x is on a log scale)
+        blob = json.loads((root / rel).read_text())
+        for i, row in enumerate(r for r in blob["rows"] if r.get("cost")):
+            row["cost"]["gpu_s_per_query"]["p50"] = 1.5 + i
+        (root / rel).write_text(json.dumps(blob))
+    for fam in ("g120", "extra"):
+        for rel in spec.RESULTS[fam].values():
+            blob = json.loads((root / rel).read_text())
+            for i, row in enumerate(r for r in blob["rows"] if r.get("cost")):
+                row["cost"]["gpu_s_per_query"]["p50"] = 4.5 + 3 * i
+            (root / rel).write_text(json.dumps(blob))
+    written = figures.write_llm_rerank_figure(root, tmp_path / "out")
+    assert [p.name for p in written] == [figures.LLM_RERANK_FIGURE]
+    svg = written[0].read_text()
+    scifact, fiqa = svg.split("BEIR FiQA test")
+    for short in ("L27", "P27", "G120", "S122", "P3"):  # every LLM row with a cell vs X2 on SciFact is drawn, losers included
+        assert f">{short} " in scifact, short
+    assert "X1 · Fake GPU" in scifact and "X2 · Fake GPU" in scifact  # the rerankers timed on the GPU type the rows ran on
+    # the fake FiQA moves X2's mean, so every cell vs X2 there is withheld; G120 is cut and the stretch was rejected there
+    assert "not drawn:" in fiqa and "withheld" in fiqa and "cut on 2026-12-07" in fiqa and "request rejected" in fiqa
+    assert not any(f">{short} " in fiqa for short in ("L27", "P27", "G120", "S122", "P3"))
+    assert "Cost compares only within one GPU type" in svg and bar.banned(svg) == []
+
+
+def test_the_committed_chart_is_what_make_figures_draws():
+    from app.eval import figures
+
+    if not bar.load_blobs(ROOT):
+        pytest.skip("no M52 results file yet")
+    with tempfile.TemporaryDirectory() as out:
+        written = figures.write_llm_rerank_figure(ROOT, Path(out))
+        assert written and written[0].read_text() == (ROOT / "doc" / "figures" / figures.LLM_RERANK_FIGURE).read_text(), "run `make figures`"
+    assert f"](doc/figures/{figures.LLM_RERANK_FIGURE})" in (ROOT / "README.md").read_text()

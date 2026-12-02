@@ -529,6 +529,7 @@ def write_from_results(root: Path) -> None:
     write_models_2026_figures(root, out_dir)  # M41: nothing is drawn while its results files are missing
     write_small_rerankers_figure(root, out_dir)  # M43: likewise
     write_small_rerankers_shapes_figure(root, out_dir)  # M51: likewise (from its frontier file)
+    write_llm_rerank_figure(root, out_dir)  # M52: likewise (SciFact and FiQA, against X2)
 
 
 # ---- M41: the current open models beside the app's default ones (make figures; app/eval/models_2026.py)
@@ -982,6 +983,209 @@ def write_small_rerankers_shapes_figure(root: Path, out_dir: Path) -> list[Path]
 </svg>
 '''
     out = out_dir / SMALL_RERANKERS_SHAPES_FIGURE
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(svg)
+    return [out]
+
+
+# ---- M52: prompted open LLMs as rerankers, change against X2 by GPU-seconds per query (make figures; app/eval/llm_rerank*.py)
+
+LLM_RERANK_FIGURE = "llm-rerank.svg"
+LLM_RERANK_DATASETS = (("scifact", "BEIR SciFact test"), ("fiqa", "BEIR FiQA test"))
+LLM_RERANK_COLORS = {"L27": BLUE, "P27": LAVENDER, "G120": GOLD, "S122": PINK, "P3": SKY}
+TIMING_STEPS = ("parents", "generate", "probe")  # which ce_timing.json entry times X1 and X2 on a GPU type: the test lists first
+
+
+def _llm_rerank_rows():
+    """(short name, row, its legend text) of every row the chart may draw: the three bar arms, the stretch and the
+    continuity row (the path variants are fixture-only and the repaired readings share their arm's cost)."""
+    from app.eval import llm_rerank_spec as spec
+
+    names = {"L27": spec.L27, "P27": spec.P27, "G120": spec.G120, "S122": spec.S122, "P3": spec.P3}
+    out = []
+    for short, row in names.items():
+        meta = spec.LLM_ROW[row]
+        model = spec.MODELS[meta["model"]]["name"]
+        role = "" if meta["role"] == "bar" else f", {meta['role']}, outside the bar"
+        label = f" ({spec.P27_LABEL})" if short == "P27" else ""
+        out.append((short, row, f"{short}: {model} {meta['method']}{role}{label}"))
+    return out
+
+
+def _reranker_seconds(timing: list[dict], gpu: str, dataset: str) -> dict | None:
+    """X1's and X2's p50 per list (seconds) on one GPU type and dataset: the parents job's test-list entry when that GPU
+    ran it, else the earliest generation or probe entry (dev lists), so the comparison stays within the GPU type."""
+    entries = [e for e in timing if e.get("gpu") == gpu and e.get("dataset") == dataset and e.get("step") in TIMING_STEPS]
+    if not entries:
+        return None
+    e = min(entries, key=lambda e: (TIMING_STEPS.index(e["step"]), str(e.get("job"))))
+    return {"x1": e["x1"]["p50"] / 1000.0, "x2": e["x2"]["p50"] / 1000.0, "step": e["step"], "n_lists": e.get("n_lists")}
+
+
+def write_llm_rerank_figure(root: Path, out_dir: Path) -> list[Path]:
+    """M52's chart: on SciFact and FiQA, each prompted LLM row's paired change in nDCG@10 against X2 (with its 95%
+    interval and the word its results file stores) against its GPU-seconds per query (p50, log scale), with X1 and X2
+    timed on each GPU type an LLM row ran on. Nothing is drawn while no results file of those datasets exists; a cell
+    that is withheld, cut or not run is named, not drawn."""
+    import math
+
+    from app.eval import llm_query_bar as qb
+    from app.eval import llm_rerank_bar as bar
+    from app.eval import llm_rerank_spec as spec
+    from app.eval.llm_rerank import CE_TIMING
+
+    blobs = bar.load_blobs(root)
+    datasets = [(d, label) for d, label in LLM_RERANK_DATASETS if any(d in (blobs.get(f) or {}) for f in spec.FAMILIES)]
+    if not datasets:
+        return []
+    repro = bar.load_reproduction(root)
+    tpath = root / CE_TIMING
+    timing = json.loads(tpath.read_text()) if tpath.exists() else []
+    rows = _llm_rerank_rows()
+    panels = []
+    for d, label in datasets:
+        points, missing = [], []
+        for short, row, _ in rows:
+            files = [(f, (blobs.get(f) or {}).get(d) or {}) for f in spec.FAMILIES]
+            family = next((f for f, b in files if any(r["config"] == row and not r.get("pairing_only") for r in b.get("rows") or [])), None)
+            if family is None:
+                reason = next(((b.get("not_run") or {})[row] for _, b in files if row in (b.get("not_run") or {})), None)
+                if reason:
+                    missing.append(f"{short} {reason}")
+                continue
+            cell = bar.stored_cell(blobs, repro, family, d, spec.BAR_SCOPE[d], row, spec.X2)
+            cost = next(r.get("cost") for r in blobs[family][d]["rows"] if r["config"] == row) or {}
+            gs = (cost.get("gpu_s_per_query") or {}).get("p50")
+            if cell["word"] in spec.VERDICTS and gs:
+                points.append({"short": short, "block": cell["block"][qb.PRIMARY], "word": cell["word"], "x": gs, "gpu": cost.get("gpu") or []})
+            else:
+                why = cell["word"] if cell["word"] not in spec.VERDICTS else "no GPU time recorded"
+                missing.append(f"{short} {cell.get('missing') or why or 'no cell'}")
+        main = (blobs.get("main") or {}).get(d) or next(b for f in spec.FAMILIES if (b := (blobs.get(f) or {}).get(d)))
+        x2x1 = None if bar.interval_withheld(repro, d, spec.X2, spec.X1) else qb.find_block(main["scopes"][spec.BAR_SCOPE[d]], spec.X2, spec.X1)
+        x2x1 = x2x1[qb.PRIMARY] if x2x1 else None  # X2 minus X1 (a stored secondary); drawn as X1 minus X2 below the X2 line
+        refs = []
+        for gpu in sorted({g for p in points for g in p["gpu"]}):
+            t = _reranker_seconds(timing, gpu, d)
+            if t:
+                refs.append({"gpu": gpu, **t})
+        panels.append({"d": d, "label": label, "n": main["scopes"][spec.BAR_SCOPE[d]]["n"], "points": points, "missing": missing,
+                       "x2x1": x2x1, "refs": refs, "git_sha": main.get("git_sha")})
+
+    xs = [p["x"] for pa in panels for p in pa["points"]] + [t[k] for pa in panels for t in pa["refs"] for k in ("x1", "x2")]
+    x_lo, x_hi = (min(xs) / 1.8, max(xs) * 1.8) if xs else (0.01, 100.0)
+    w, left, right = 1040, 96, 44
+    plot_w = w - left - right
+    panel_h = 200
+    font = 'font-family="ui-sans-serif, system-ui, sans-serif"'
+    sx = lambda v: left + plot_w * (math.log10(v) - math.log10(x_lo)) / (math.log10(x_hi) - math.log10(x_lo))  # noqa: E731
+    subtitle = [
+        "Paired change in nDCG@10 against X2, mxbai-rerank-large-v2 over the same fused top 20 (dots with 95% bootstrap intervals; the shape is",
+        "the word stored in each results file). x: GPU-seconds per query, p50, log scale: an LLM row's sequential calls on the GPU it ran on;",
+        "X1 (bge-reranker-v2-m3, square, with the interval of X1 minus X2) and X2 (ring on the zero line): one rerank call on that GPU type.",
+        "Cost compares only within one GPU type (the block's cost table gives the ratios) and is never part of the bar.",
+    ]
+    parts = []
+    y0 = 70 + 16 * len(subtitle) + 18 + 24
+    for pa in panels:
+        values = [0.0] + [v for p in pa["points"] for v in (p["block"]["lo"], p["block"]["hi"])]
+        if pa["x2x1"]:
+            values += [-pa["x2x1"]["lo"], -pa["x2x1"]["hi"]]
+        step = _nice_step(max(values) - min(values) or 0.02)
+        y_lo, y_hi = math.floor(min(values) / step) * step, math.ceil(max(values) / step) * step
+        if y_hi - y_lo < step:
+            y_lo, y_hi = y_lo - step, y_hi + step
+        sy = lambda v, y0=y0, y_lo=y_lo, y_hi=y_hi: y0 + panel_h * (y_hi - v) / (y_hi - y_lo)  # noqa: E731
+        parts.append(f'<text x="{left}" y="{y0 - 12}" fill="{TEXT}" {font} font-size="13" font-weight="700">{_esc(pa["label"])}</text>'
+                     f'<text x="{left + 7.4 * len(pa["label"]) + 10:.1f}" y="{y0 - 12}" fill="{MUTED}" {font} font-size="11.5">'
+                     f'{pa["n"]} queries</text>')
+        for k in range(round((y_hi - y_lo) / step) + 1):
+            v = y_lo + k * step
+            y = sy(v)
+            zero = abs(v) < step / 1000
+            parts.append(f'<line x1="{left}" y1="{y:.1f}" x2="{left + plot_w}" y2="{y:.1f}" stroke="{MUTED if zero else GRID}" stroke-width="{1.4 if zero else 1}"/>')
+            parts.append(f'<text x="{left - 8}" y="{y + 4:.1f}" text-anchor="end" fill="{MUTED}" {font} font-size="10.5">{v:+.2f}</text>')
+        for v in _log_ticks(x_lo, x_hi):
+            parts.append(f'<line x1="{sx(v):.1f}" y1="{y0 + panel_h}" x2="{sx(v):.1f}" y2="{y0 + panel_h + 4}" stroke="{MUTED}" stroke-width="1"/>'
+                         f'<text x="{sx(v):.1f}" y="{y0 + panel_h + 17}" text-anchor="middle" fill="{MUTED}" {font} font-size="10.5">{v:g} s</text>')
+        parts.append(f'<text x="{left + plot_w / 2:.0f}" y="{y0 + panel_h + 34}" text-anchor="middle" fill="{MUTED}" {font} font-size="11">'
+                     f'GPU-seconds per query, p50 (log scale)</text>')
+        parts.append(f'<text x="{left + plot_w - 4}" y="{sy(0.0) - 5:.1f}" text-anchor="end" fill="{MUTED}" {font} font-size="10.5">X2</text>')
+        boxes: list[tuple[float, float, float, float]] = []  # labels placed so far in this panel (x0, y0, x1, y1)
+
+        def place(x: float, y: float, text: str, color: str, size: float = 11) -> str:
+            """A label right of its point (left of it near the right edge), moved down or up until it overlaps no
+            label already placed in the panel."""
+            width = 0.58 * size * len(text)
+            end = x + 9 + width > left + plot_w
+            x0 = x - 9 - width if end else x + 9
+            for dy in (0, 14, -14, 28, -28, 42, -42, 56):
+                box = (x0, y + dy - size, x0 + width, y + dy + 3)
+                if not any(box[0] < b[2] and b[0] < box[2] and box[1] < b[3] and b[1] < box[3] for b in boxes):
+                    break
+            boxes.append(box)
+            return (f'<text x="{x - 9 if end else x + 9:.1f}" y="{box[3] - 3:.1f}" text-anchor="{"end" if end else "start"}" fill="{color}" '
+                    f'stroke="{PANEL}" stroke-width="4" paint-order="stroke" {font} font-size="{size}">{_esc(text)}</text>')
+
+        labels = []
+        for t in pa["refs"]:
+            x = sx(t["x2"])
+            parts.append(f'<circle cx="{x:.1f}" cy="{sy(0.0):.1f}" r="5" fill="{PANEL}" stroke="{TEXT}" stroke-width="2"/>')
+            labels.append((x, sy(0.0) + 14, f"X2 · {t['gpu']}", MUTED, 10))
+            if pa["x2x1"]:
+                b = pa["x2x1"]
+                x, ya, yb, yd = sx(t["x1"]), sy(-b["lo"]), sy(-b["hi"]), sy(-b["delta"])
+                parts.append(f'<path d="M{x:.1f},{ya:.1f}V{yb:.1f}" stroke="{MUTED}" stroke-width="1.4" fill="none"/>'
+                             f'<rect x="{x - 4.5:.1f}" y="{yd - 4.5:.1f}" width="9" height="9" fill="{MUTED}" stroke="{PANEL}" stroke-width="2"/>')
+                labels.append((x, yd + 4, f"X1 · {t['gpu']}", MUTED, 10))
+        for p in pa["points"]:
+            x, b = sx(p["x"]), p["block"]
+            y_a, y_b = sy(b["hi"]), sy(b["lo"])
+            color = LLM_RERANK_COLORS[p["short"]]
+            whisker = f"M{x:.1f},{y_a:.1f}V{y_b:.1f}M{x - 4:.1f},{y_a:.1f}H{x + 4:.1f}M{x - 4:.1f},{y_b:.1f}H{x + 4:.1f}"
+            parts.append(f'<path d="{whisker}" stroke="{PANEL}" stroke-width="4" fill="none"/><path d="{whisker}" stroke="{color}" stroke-width="1.4" fill="none"/>')
+            parts.append(_marker(x, sy(b["delta"]), p["word"], color))
+            labels.append((x, sy(b["delta"]) - 4, f"{p['short']} {b['delta']:+.3f} · {', '.join(p['gpu'])}", TEXT, 11))
+        parts.extend(place(*label) for label in labels)
+        parts.append(f'<text x="{left - 62}" y="{y0 + panel_h / 2:.0f}" fill="{MUTED}" {font} font-size="10.5" text-anchor="middle" '
+                     f'transform="rotate(-90 {left - 62} {y0 + panel_h / 2:.0f})">Δ nDCG@10 vs X2</text>')
+        lines, line = [], "not drawn: "
+        for k, item in enumerate(pa["missing"]):
+            piece = item + ("; " if k < len(pa["missing"]) - 1 else "")
+            if len(line) + len(piece) > 140 and line.strip():
+                lines.append(line.rstrip())
+                line = "  "
+            line += piece
+        if pa["missing"]:
+            lines.append(line.rstrip())
+        for k, text in enumerate(lines):
+            parts.append(f'<text x="{left}" y="{y0 + panel_h + 54 + 14 * k}" fill="{MUTED}" {font} font-size="10.5">{_esc(text)}</text>')
+        y0 += panel_h + 54 + 14 * len(lines) + 48
+    base = y0 - 30
+    for k, (short, _, legend) in enumerate(rows):
+        x, y = left + (k % 2) * (plot_w / 2), base + 20 * (k // 2)
+        parts.append(f'<circle cx="{x + 5:.1f}" cy="{y - 4}" r="5" fill="{LLM_RERANK_COLORS[short]}"/>'
+                     f'<text x="{x + 16:.1f}" y="{y}" fill="{TEXT}" {font} font-size="11">{_esc(legend)}</text>')
+    x, y = left, base + 20 * ((len(rows) + 1) // 2)
+    for shape, text in (("above zero", "interval above zero"), ("covers zero", "covers zero"), ("below zero", "below zero")):
+        parts.append(_marker(x + 6, y - 4, shape, MUTED) + f'<text x="{x + 18}" y="{y}" fill="{TEXT}" {font} font-size="11.5">{text}</text>')
+        x += 30 + 6.6 * len(text)
+    parts.append(f'<rect x="{x + 1.5:.1f}" y="{y - 8.5}" width="9" height="9" fill="{MUTED}"/><text x="{x + 18:.1f}" y="{y}" fill="{TEXT}" {font} '
+                 f'font-size="11.5">X1 minus X2 (a stored secondary)</text>')
+    h = y + 50
+    sub = "".join(f'<text x="32" y="{64 + 16 * i}" fill="{MUTED}" {font} font-size="12">{_esc(line)}</text>' for i, line in enumerate(subtitle))
+    sources = ", ".join(f"{pa['d']}: results sha {pa['git_sha']}" for pa in panels) + ", timing: bench/llm_rerank/ce_timing.json"
+    title = "Prompted open LLMs as rerankers  ·  change against X2 by GPU time"
+    svg = f'''<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" role="img" aria-label="{_esc(title)}">
+  <rect width="{w}" height="{h}" fill="{BG}"/>
+  <rect x="12" y="12" width="{w - 24}" height="{h - 24}" rx="16" fill="{PANEL}" stroke="{GRID}"/>
+  <text x="32" y="44" fill="{TEXT}" {font} font-size="18" font-weight="700">{_esc(title)}</text>
+  {sub}
+  {"".join(parts)}
+  <text x="32" y="{h - 26}" fill="{MUTED}" {font} font-size="11">{_esc("make figures, from " + sources + ".")}</text>
+</svg>
+'''
+    out = out_dir / LLM_RERANK_FIGURE
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(svg)
     return [out]
