@@ -757,6 +757,15 @@ def test_every_row_of_the_results_file_appears_in_the_readme_block(toy, monkeypa
     assert rows == [] or all(r["value"] in ("passes the bar", "does not pass") for r in rows)
 
 
+def test_evidence_cost_labels_a_latency_pooled_over_two_gpu_types():
+    """A dataset whose corpora ran on two GPU types has one p50 over both: the evidence row says pooled, never one GPU's."""
+    from app.eval.evidence import _hier_gpu_phrase
+
+    assert _hier_gpu_phrase(["Quadro RTX 8000"]) == "on Quadro RTX 8000"
+    two = _hier_gpu_phrase(["NVIDIA A40", "Quadro RTX 8000"])
+    assert two.startswith("pooled over NVIDIA A40 and Quadro RTX 8000") and not two.startswith("on ")
+
+
 # ---------------------------------------------------------------- the fixture path end to end (a toy corpus laid out as a fixture)
 
 

@@ -1233,6 +1233,13 @@ def _adapted_embedder_rows(root: Path, table: dict, small: dict) -> list[dict]:
     return out
 
 
+def _hier_gpu_phrase(gpus: list[str] | None) -> str:
+    """M54: where a row's LLM latency was measured. A dataset whose corpora ran on two GPU types (each corpus on one) has
+    one p50 over both: it is labelled pooled, never read as one GPU's."""
+    gpus = list(gpus or ["?"])
+    return f"on {gpus[0]}" if len(gpus) == 1 else f"pooled over {' and '.join(gpus)} (each corpus on one)"
+
+
 def _hier_claims(root: Path = ROOT) -> list[dict]:
     """M54: one row per (bar arm, role) of the declared bar whose chance is decided (passes or fails), at most four, whatever
     the outcome: what was measured, the four cells with their stored words (ties as "covers zero: not shown at this n"),
@@ -1273,7 +1280,7 @@ def _hier_claims(root: Path = ROOT) -> list[dict]:
             ns.append(f"{c['scope']}: {units.get('template_units')} template units x {units.get('corpora')} corpora, {units.get('cells')} cells")
         desc_rows = {d: (b.get("descriptive") or {}).get("rows", {}).get(arm) or {} for d, b in blobs.items()}
         cost = "; ".join(f"{d}: mean prompt {r.get('mean_prompt_tokens')} tokens, LLM p50 {((r.get('llm_ms') or {}).get('p50') or 0) / 1000:.2f} s per answer "
-                         f"on {', '.join(r.get('gpu') or ['?'])}" for d, r in desc_rows.items() if r.get("llm_ms"))
+                         f"{_hier_gpu_phrase(r.get('gpu'))}" for d, r in desc_rows.items() if r.get("llm_ms"))
         fallbacks = "; ".join(f"{d}: answers failed {r.get('failed', 0)}, overflowed {r.get('overflowed', 0)}" for d, r in desc_rows.items() if r)
         rows.append({
             "claim": (f"{spec.WHAT_MEASURED_SHORT[arm]} (`{spec.row_name(arm)}`) against plain hybrid@bge-small (no reranker, no router, no staleness), "
