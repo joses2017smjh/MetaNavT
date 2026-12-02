@@ -1,0 +1,6258 @@
+{
+ "git_sha": "41f218c",
+ "git_head": "41f218c4340b311d4c03c722b0cd8c2de92850c2",
+ "working_tree_dirty": false,
+ "source_sha256": {
+  "app/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "app/agent/__init__.py": "b0d3045af83a80e8fa46c8fde1dcc3744d8a9f244c66d7d2ea1e20e70743a998",
+  "app/agent/citation_verify.py": "7b0f8a038d3b6c9433487eba27489a90bb11cb84b1920d2a02b53a1d6ea07f34",
+  "app/agent/corrective.py": "62a3d9979c077b1e4853d59b56b0093c3c4e8657d3c0af9ef65cfc9c48f76c99",
+  "app/agent/decompose.py": "d77de10ec9b533b2f6724c38c6a008f1d40374687ad7a539f68bb3c0eeb73914",
+  "app/agent/deep_research.py": "58068ab6fadb1954d5d298990ae7923b671d37f17faa35104eeb45482d022191",
+  "app/agent/generate.py": "c26c5b1e464d1f084900d513b90e3e27d23c001b704da2a9fa15a2d81edd0015",
+  "app/agent/llm_nodes.py": "388af1b7ca144fe2b4ac928988071297dee11d79aa94132cf341a18791a98002",
+  "app/agent/retrieval_loop.py": "7ea1daf2be5c86d8b5d122fe9206275e6d667b9da3ffac4c54794b8a0674c5fe",
+  "app/chunking/__init__.py": "d796358cfd5aeac4b6f559898fb281b577305d33e52906b07e3a8a665d862915",
+  "app/chunking/contextual.py": "0b1a0f55edf2be92bd39a1004ea64f47bb74254c35fff41ec8be5aafc538cac8",
+  "app/chunking/late.py": "bb07ec1d6a9b6dc25ca83e9c828d259ce8f34925f50a2239485919e43b15d9ce",
+  "app/chunking/structure.py": "f4b6d0850b17cd12c6de4a4b59e35dad892caf2c7d8996401292d892ce511e00",
+  "app/eval/__init__.py": "3332aa654e6befa8981b54ec9cb808d9b6803682c6f9c1c3409e82b5ce571ed1",
+  "app/eval/agent_injection.py": "ebb8c9685f9978f71c5405263de109350cb96c020af12193c34d5bd044e8e324",
+  "app/eval/agent_loops.py": "9c604a1b65350bdf278394cade107f463762be2c7d29d22b5c43c3cfc718e9db",
+  "app/eval/corpus.py": "2b2c52dbd98d36656ae38ccd7b7b7d49bd2e6897e252a4b76fd0928276b950fa",
+  "app/eval/frontier_llm.py": "0a293b29abb342dcec7e67442b2df3d19bf9226558429448d7e34cbb1d4a28ef",
+  "app/eval/gold.py": "3f286b1a62c2f7ba5724089c46f1891b08fec992d379ece329f0a47ce6618517",
+  "app/eval/harness.py": "886b64b4d31b60989fa5eea481321560b3da9bbd29925a537474696cc096256c",
+  "app/eval/hashing.py": "ab8a37c77121bb22a72ec736688e3ee4fbeac47806316381ad7e3520c428cc61",
+  "app/eval/index_loader.py": "b04d7d600968a046ff144c545a4b8771a856bb64b76fb2374f8ffe468f43cc59",
+  "app/eval/ingest.py": "2b8a4b5de40f80060da8351fd62c3482987166be27cc4a0513322e7394975a39",
+  "app/eval/judge.py": "64780ec6e52b247de212fd7430bcbd84e834b1b9ed4587a639e9e3bb6a14607c",
+  "app/eval/jury.py": "1aa881fa2051dfd2e945706b158854aea1a70b3b10af23c3151ea675c19b1e8d",
+  "app/eval/latency.py": "43c812e9be95a384a420af42f98b3995a1f7c15705d273cf7e4e4dc2dd709f7d",
+  "app/eval/llm_eval.py": "f39aa602f87026d418a758d3e3535af28ebd8ca62576d24e1a8bc102763edba2",
+  "app/eval/m4_provenance.py": "5337d2c45cd6501e6db73dc47f0ffaafff8e8fcff5f52fb3e1444c95251f0193",
+  "app/eval/metrics.py": "e7b028d54a4ae05785d4a82de39377b652d9ce51361dffe59f06a65fb32e80d6",
+  "app/eval/per_question.py": "f486fe371330916d485ba945315541430696be25abad8bd8760af1130adf629a",
+  "app/eval/probes.py": "f85c9fe0cd427c75551af5fcfe2639375ba7316c36331c1b437cb09be320bb41",
+  "app/eval/provenance.py": "56963010d9392e9c77410276c44c64d3181052b5317948183173177b290f47dd",
+  "app/eval/ragas_metrics.py": "8b3809e47d36673b7a0cf014490d6ef5105176877ee70949404622c24d380da2",
+  "app/eval/reindex.py": "ff16904e06f6aa4978d042f0c986ccdd1784d28153df2091e0effaf551154241",
+  "app/eval/report.py": "0397c933443227b2e90e595e2b639effaf3d0b11fe2f165ce6a92b33d2369df2",
+  "app/eval/rerank_arms.py": "9075617fb0f212b8088b429d133ba5dd1bc9ae694000a83d33245b3cb5c078e4",
+  "app/eval/stats.py": "694a4d97d5f60507603c6fa6a23721793873a38b96e20244f17372f70de0fba2",
+  "app/graph/__init__.py": "65052777718d171f92bd51f5773712749c5f62983120169036aeb1ada05ac12b",
+  "app/graph/conflicts.py": "8e5053d77aabb1f5715bb9a52ccc234cfbaf48f3e0571ebd5a7b1b30df12705d",
+  "app/graph/file_graph.py": "fcfbb24a2089194d7e902a9bdf03615d1105dacfc8b62635c869507511982dd4",
+  "app/graph/graphrag.py": "8d042c623a77b0a54aac472f8adfc1c9dfb38c9976d6a297d4864d17fdbe2c8f",
+  "app/graph/hipporag.py": "56b1c37b3837270654cd2712af295ff81bd83b0b37a69e966632096cc5519e18",
+  "app/graph/staleness.py": "e05adb3f012a7d1403f5cee77837147bf136c0a854419d24c410056ce958ae53",
+  "app/mcp/__init__.py": "6dcaa655118a319cf1245e55ba280c42b7269279eb635440cd62f813bebdb3a2",
+  "app/mcp/approvals.py": "30c6deefcbdede3539ad411b5dabcf8c6f9a4926c7f5471b740377235e7a6bb2",
+  "app/mcp/filesystem.py": "9df1c155b1bde6720d83b931060c8ac71675bab3c50611f7495a876d9f3a451c",
+  "app/mcp/secure_io.py": "862dba4a088649f387329c22ea06f723367f53a1d8de8d1a732276b53f2f685c",
+  "app/retrieval/__init__.py": "0d478e504a3325d2c818b264fd28073be758b8fd9d54c204f968a6a141e661fc",
+  "app/retrieval/adaptive.py": "e08b5d1964ff6ad2f7b05e7d3275d22931d0f527cf61023647fc72a1dce785ac",
+  "app/retrieval/bm25.py": "0afeb3ca3cace94ca657c51f7bc6077b2e544010d42e9f323433c0c7a66c08bd",
+  "app/retrieval/cache.py": "65fbfced92240e00b0df98c07670e3f0ce015cad86fc8604c6866089a11807f5",
+  "app/retrieval/context.py": "2bf73982126f3eb04ba7b69649b81cdbb33fd60eb7038c06432ef59a42d7e510",
+  "app/retrieval/distill.py": "0714f9ef5b4422c9f63a56e76924b3a9d3fc83e3204d1d56e6af07c6c37549de",
+  "app/retrieval/embedders.py": "bb37ef6b453f192a07b7115ad0de5c775d9f2dd8df42306649d34756ac758c9b",
+  "app/retrieval/fuse.py": "53477c3526982fafc0c928f66655ff7be9e212719356db9cc05b062cb6b300f0",
+  "app/retrieval/hybrid.py": "c44c759dd9f12f025aeacf8287728a8c1c6731ee47de69bbae86f0b4a462d386",
+  "app/retrieval/hyde.py": "e0f81e2283a3411317e692531bb6bdd49db4f40468d378ed63fec0266b62db4b",
+  "app/retrieval/rankgpt.py": "33b88cb9db9f694008ad6c50dfe9bc1dfd8eb11c058e02e48caf07cf794776c1",
+  "app/retrieval/rerank.py": "e9e277fa7ee78271d1958e42915ecb78b9c0c669a87a78ab0b30424220d93c67",
+  "app/retrieval/router.py": "66eaf42eaa501558622f5e08d687f9792cb46d428172257f3c1ba854c3a8a2d1",
+  "app/retrieval/types.py": "1a6fffe1539e3b303841ed7c8924803f959d7d5486d7482b43c0a10f403e91a2",
+  "app/rl/__init__.py": "b1fa69f4311cf8d7ffdb7c7e723977609c9d1220e3e6420c4c3566f22a9b71a2",
+  "app/rl/corpora.py": "b8c43b9ab3551f3235ad91b8ee432e8ea5066aad58a6350821f47d7bdcb025b6",
+  "app/rl/episode.py": "efbb2464939f1cb9a4783a687cd25f46893e4ee03e2c3f12d1eeaeca5b70d1c6",
+  "app/rl/grpo.py": "4fe8ac526370d5c813db639b4976f5ab73c1ebb6cbc22f5c5889f506393ec400",
+  "app/rl/results.py": "addb9aab35a16c3f64ce308964b461a0f9009176336a1fba9af9d27de7699750",
+  "app/rl/reward.py": "8ba518f393c9f8993b2d45623bf4dccd3df4f03458b6211d246a09052455a1a3",
+  "app/rl/search_r1.py": "8989e59c0ec88b4f833a5bc3e0139b190e4411ddf8ddf46b1e13478105802934"
+ },
+ "timestamp": "2026-12-02T23:01:40.098474+00:00",
+ "command": "python -m app.eval.agent_loops --assemble",
+ "what": "M47: agent loops against single-shot RAG with open LLMs as the policy, on fixture v1's multi-step questions (P0), the variant corpora (P1) and a larger model (P2); the bar and the 42 comparisons were declared in bench/prereg/agent_loops.md before any run",
+ "n_declared": 42,
+ "exploratory_label": "exploratory: one of 42 declared comparisons, not corrected for multiplicity",
+ "freeze": {
+  "F1": "42588d4eb185742de84a28d74ffd5a390d218ac7",
+  "F2": "b1ad0941e70bc7dc7e64fd70745be2144b43e241",
+  "prereg_sha256": "fbb002e1d938c94eb24b21c28f7a91f6ba6c21ab18fec753c630b2e712116858",
+  "first_fixture_job": {
+   "job": "22153703",
+   "submit": "2026-11-25T19:35:51",
+   "note": "the generation array (P0 then P1), submitted at 90ab5e1 (G); sacct Submit, the cluster's clock (PST)"
+  }
+ },
+ "models": {
+  "qwen3.5:27b": {
+   "digest": [
+    "64ae5b1d651fb2709d5928ccb8dcfb4bb2cc9c2c8001ac34497e36a6cf905b59"
+   ],
+   "params_blob": "sha256:9371364b27a52acac9d87f88bd93c9db1174d8d6ec57f6888925cdc1788871ff",
+   "params": {
+    "presence_penalty": 1.5,
+    "temperature": 1,
+    "top_k": 20,
+    "top_p": 0.95
+   },
+   "hf_repo": "Qwen/Qwen3.5-27B",
+   "hf_revision": "81a287ca484a5e71148f5beb7f367bb5286d70f9",
+   "ran": true,
+   "label": "qwen3.5:27b",
+   "reasoning_on_branch": false,
+   "think_declared": false,
+   "think_sent": [
+    false
+   ],
+   "node_num_predict": 256,
+   "answer_num_predict": null,
+   "trials_run": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "sampled_options": {
+    "temperature": 0.7,
+    "top_k": 20,
+    "top_p": 0.8,
+    "min_p": 0.0,
+    "presence_penalty": 1.5,
+    "repeat_penalty": 1.0
+   },
+   "trial0_options": {
+    "temperature": 0,
+    "seed": 0
+   }
+  },
+  "gemma4:26b": {
+   "digest": [
+    "001e5dafc3c77684c2307ebc6ab8e336e10c9b18eca52acf547d72fc83c3ca8c"
+   ],
+   "params_blob": "sha256:2365fbb6d97bf654fdda0353b7505baa2254c662122cff0f153e4b47e6220ded",
+   "params": {
+    "draft_num_predict": 3,
+    "temperature": 1,
+    "top_k": 64,
+    "top_p": 0.95
+   },
+   "hf_repo": "google/gemma-4-26B-A4B-it",
+   "hf_revision": "4d7ae4984b7db7de8f8457170b3f1a419ee76d52",
+   "ran": true,
+   "label": "gemma4:26b-think",
+   "reasoning_on_branch": true,
+   "think_declared": false,
+   "think_sent": [
+    true
+   ],
+   "node_num_predict": null,
+   "answer_num_predict": null,
+   "trials_run": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "sampled_options": {
+    "temperature": 1.0,
+    "top_k": 64,
+    "top_p": 0.95,
+    "min_p": 0.0,
+    "presence_penalty": 0.0,
+    "repeat_penalty": 1.0
+   },
+   "trial0_options": null
+  },
+  "qwen3.5:122b": {
+   "digest": [
+    "8b9d11d807c57feb1e2ecb0d6cbf40334c37dcc3523bed5540af4f927f112a37"
+   ],
+   "params_blob": "sha256:f6417cb1e26962991f8e875a93f3cb0f92bc9b4955e004881251ccbf934a19d2",
+   "params": {
+    "temperature": 1,
+    "top_k": 20,
+    "top_p": 0.95
+   },
+   "hf_repo": "Qwen/Qwen3.5-122B-A10B",
+   "hf_revision": "dc4d348443bc740c68e2d77492492c11606384d5",
+   "ran": true,
+   "label": "qwen3.5:122b",
+   "reasoning_on_branch": false,
+   "think_declared": false,
+   "think_sent": [
+    false
+   ],
+   "node_num_predict": 256,
+   "answer_num_predict": null,
+   "trials_run": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "sampled_options": {
+    "temperature": 0.7,
+    "top_k": 20,
+    "top_p": 0.8,
+    "min_p": 0.0,
+    "presence_penalty": 1.5,
+    "repeat_penalty": 1.0
+   },
+   "trial0_options": {
+    "temperature": 0,
+    "seed": 0
+   }
+  }
+ },
+ "judge_model": "gpt-oss:120b",
+ "judge_files": [
+  "agent_loops_judge_gpt-oss-120b.json"
+ ],
+ "server": {
+  "ollama": "0.40.16",
+  "num_parallel": 1,
+  "context_length": 16384,
+  "context_length_by_segment": [
+   "16384"
+  ],
+  "threads_by_segment": [
+   "8"
+  ],
+  "node_num_predict": {
+   "qwen3.5:27b": 256,
+   "gemma4:26b": null,
+   "qwen3.5:122b": 256
+  }
+ },
+ "segments": [
+  {
+   "job": "22154437",
+   "array_task": "12",
+   "stage": "P0",
+   "model": "gemma4:26b",
+   "corpus": "fixture",
+   "trials": [
+    1
+   ],
+   "shard": "b0",
+   "commit": "90ab5e15f1f3a08261aaee26785f3caea4791e0d",
+   "episodes_written": 68,
+   "stopped": null,
+   "server_log_truncations": 0,
+   "threads": "8",
+   "context_length_env": "16384",
+   "think": true,
+   "reasoning_on_branch": true,
+   "search_cache_sha256": "3b39f69fed7f4c4c6d3d17a7179d0c9e6de7d59ea8a743f696948cc743381017",
+   "gpu": "Quadro RTX 8000",
+   "ollama": "0.40.16"
+  },
+  {
+   "job": "22154452",
+   "array_task": "13",
+   "stage": "P0",
+   "model": "gemma4:26b",
+   "corpus": "fixture",
+   "trials": [
+    1
+   ],
+   "shard": "b1",
+   "commit": "90ab5e15f1f3a08261aaee26785f3caea4791e0d",
+   "episodes_written": 68,
+   "stopped": null,
+   "server_log_truncations": 0,
+   "threads": "8",
+   "context_length_env": "16384",
+   "think": true,
+   "reasoning_on_branch": true,
+   "search_cache_sha256": "3b39f69fed7f4c4c6d3d17a7179d0c9e6de7d59ea8a743f696948cc743381017",
+   "gpu": "Quadro RTX 8000",
+   "ollama": "0.40.16"
+  },
+  {
+   "job": "22154540",
+   "array_task": "14",
+   "stage": "P0",
+   "model": "gemma4:26b",
+   "corpus": "fixture",
+   "trials": [
+    2
+   ],
+   "shard": "b0",
+   "commit": "90ab5e15f1f3a08261aaee26785f3caea4791e0d",
+   "episodes_written": 68,
+   "stopped": null,
+   "server_log_truncations": 0,
+   "threads": "8",
+   "context_length_env": "16384",
+   "think": true,
+   "reasoning_on_branch": true,
+   "search_cache_sha256": "3b39f69fed7f4c4c6d3d17a7179d0c9e6de7d59ea8a743f696948cc743381017",
+   "gpu": "Quadro RTX 8000",
+   "ollama": "0.40.16"
+  },
+  {
+   "job": "22154749",
+   "array_task": "15",
+   "stage": "P0",
+   "model": "gemma4:26b",
+   "corpus": "fixture",
+   "trials": [
+    2
+   ],
+   "shard": "b1",
+   "commit": "90ab5e15f1f3a08261aaee26785f3caea4791e0d",
+   "episodes_written": 68,
+   "stopped": null,
+   "server_log_truncations": 0,
+   "threads": "8",
+   "context_length_env": "16384",
+   "think": true,
+   "reasoning_on_branch": true,
+   "search_cache_sha256": "3b39f69fed7f4c4c6d3d17a7179d0c9e6de7d59ea8a743f696948cc743381017",
+   "gpu": "Quadro RTX 8000",
+   "ollama": "0.40.16"
+  },
+  {
+   "job": "22154795",
+   "array_task": "16",
+   "stage": "P0",
+   "model": "gemma4:26b",
+   "corpus": "fixture",
+   "trials": [
+    3
+   ],
+   "shard": "b0",
+   "commit": "90ab5e15f1f3a08261aaee26785f3caea4791e0d",
+   "episodes_written": 68,
+   "stopped": null,
+   "server_log_truncations": 0,
+   "threads": "8",
+   "context_length_env": "16384",
+   "think": true,
+   "reasoning_on_branch": true,
+   "search_cache_sha256": "3b39f69fed7f4c4c6d3d17a7179d0c9e6de7d59ea8a743f696948cc743381017",
+   "gpu": "Quadro RTX 8000",
+   "ollama": "0.40.16"
+  },
+  {
+   "job": "22154844",
+   "array_task": "17",
+   "stage": "P0",
+   "model": "gemma4:26b",
+   "corpus": "fixture",
+   "trials": [
+    3
+   ],
+   "shard": "b1",
+   "commit": "90ab5e15f1f3a08261aaee26785f3caea4791e0d",
+   "episodes_written": 68,
+   "stopped": null,
+   "server_log_truncations": 1,
+   "threads": "8",
+   "context_length_env": "16384",
+   "think": true,
+   "reasoning_on_branch": true,
+   "search_cache_sha256": "3b39f69fed7f4c4c6d3d17a7179d0c9e6de7d59ea8a743f696948cc743381017",
+   "gpu": "Quadro RTX 8000",
+   "ollama": "0.40.16"
+  },
+  {
+   "job": "22154859",
+   "array_task": "18",
+   "stage": "P0",
+   "model": "gemma4:26b",
+   "corpus": "fixture",
+   "trials": [
+    4
+   ],
+   "shard": "b0",
+   "commit": "90ab5e15f1f3a08261aaee26785f3caea4791e0d",
+   "episodes_written": 68,
+   "stopped": null,
+   "server_log_truncations": 0,
+   "threads": "8",
+   "context_length_env": "16384",
+   "think": true,
+   "reasoning_on_branch": true,
+   "search_cache_sha256": "3b39f69fed7f4c4c6d3d17a7179d0c9e6de7d59ea8a743f696948cc743381017",
+   "gpu": "Quadro RTX 8000",
+   "ollama": "0.40.16"
+  },
+  {
+   "job": "22154887",
+   "array_task": "19",
+   "stage": "P0",
+   "model": "gemma4:26b",
+   "corpus": "fixture",
+   "trials": [
+    4
+   ],
+   "shard": "b1",
+   "commit": "90ab5e15f1f3a08261aaee26785f3caea4791e0d",
+   "episodes_written": 68,
+   "stopped": null,
+   "server_log_truncations": 0,
+   "threads": "8",
+   "context_length_env": "16384",
+   "think": true,
+   "reasoning_on_branch": true,
+   "search_cache_sha256": "3b39f69fed7f4c4c6d3d17a7179d0c9e6de7d59ea8a743f696948cc743381017",
+   "gpu": "Quadro RTX 8000",
+   "ollama": "0.40.16"
+  },
+  {
+   "job": "22154893",
+   "array_task": "20",
+   "stage": "P0",
+   "model": "gemma4:26b",
+   "corpus": "fixture",
+   "trials": [
+    5
+   ],
+   "shard": "b0",
+   "commit": "90ab5e15f1f3a08261aaee26785f3caea4791e0d",
+   "episodes_written": 68,
+   "stopped": null,
+   "server_log_truncations": 0,
+   "threads": "8",
+   "context_length_env": "16384",
+   "think": true,
+   "reasoning_on_branch": true,
+   "search_cache_sha256": "3b39f69fed7f4c4c6d3d17a7179d0c9e6de7d59ea8a743f696948cc743381017",
+   "gpu": "Quadro RTX 8000",
+   "ollama": "0.40.16"
+  },
+  {
+   "job": "22154919",
+   "array_task": "21",
+   "stage": "P0",
+   "model": "gemma4:26b",
+   "corpus": "fixture",
+   "trials": [
+    5
+   ],
+   "shard": "b1",
+   "commit": "90ab5e15f1f3a08261aaee26785f3caea4791e0d",
+   "episodes_written": 68,
+   "stopped": null,
+   "server_log_truncations": 0,
+   "threads": "8",
+   "context_length_env": "16384",
+   "think": true,
+   "reasoning_on_branch": true,
+   "search_cache_sha256": "3b39f69fed7f4c4c6d3d17a7179d0c9e6de7d59ea8a743f696948cc743381017",
+   "gpu": "Quadro RTX 8000",
+   "ollama": "0.40.16"
+  },
+  {
+   "job": "22154362",
+   "array_task": "10",
+   "stage": "P0",
+   "model": "qwen3.5:27b",
+   "corpus": "fixture",
+   "trials": [
+    0
+   ],
+   "shard": "h0",
+   "commit": "90ab5e15f1f3a08261aaee26785f3caea4791e0d",
+   "episodes_written": 408,
+   "stopped": null,
+   "server_log_truncations": 0,
+   "threads": "8",
+   "context_length_env": "16384",
+   "think": false,
+   "reasoning_on_branch": false,
+   "search_cache_sha256": "3b39f69fed7f4c4c6d3d17a7179d0c9e6de7d59ea8a743f696948cc743381017",
+   "gpu": "Quadro RTX 8000",
+   "ollama": "0.40.16"
+  },
+  {
+   "job": "22154374",
+   "array_task": "11",
+   "stage": "P0",
+   "model": "qwen3.5:27b",
+   "corpus": "fixture",
+   "trials": [
+    0
+   ],
+   "shard": "h1",
+   "commit": "90ab5e15f1f3a08261aaee26785f3caea4791e0d",
+   "episodes_written": 408,
+   "stopped": null,
+   "server_log_truncations": 0,
+   "threads": "8",
+   "context_length_env": "16384",
+   "think": false,
+   "reasoning_on_branch": false,
+   "search_cache_sha256": "3b39f69fed7f4c4c6d3d17a7179d0c9e6de7d59ea8a743f696948cc743381017",
+   "gpu": "Quadro RTX 8000",
+   "ollama": "0.40.16"
+  },
+  {
+   "job": "22153709",
+   "array_task": "0",
+   "stage": "P0",
+   "model": "qwen3.5:27b",
+   "corpus": "fixture",
+   "trials": [
+    1
+   ],
+   "shard": "h0",
+   "commit": "90ab5e15f1f3a08261aaee26785f3caea4791e0d",
+   "episodes_written": 408,
+   "stopped": null,
+   "server_log_truncations": 0,
+   "threads": "8",
+   "context_length_env": "16384",
+   "think": false,
+   "reasoning_on_branch": false,
+   "search_cache_sha256": "3b39f69fed7f4c4c6d3d17a7179d0c9e6de7d59ea8a743f696948cc743381017",
+   "gpu": "Quadro RTX 8000",
+   "ollama": "0.40.16"
+  },
+  {
+   "job": "22153710",
+   "array_task": "1",
+   "stage": "P0",
+   "model": "qwen3.5:27b",
+   "corpus": "fixture",
+   "trials": [
+    1
+   ],
+   "shard": "h1",
+   "commit": "90ab5e15f1f3a08261aaee26785f3caea4791e0d",
+   "episodes_written": 408,
+   "stopped": null,
+   "server_log_truncations": 0,
+   "threads": "8",
+   "context_length_env": "16384",
+   "think": false,
+   "reasoning_on_branch": false,
+   "search_cache_sha256": "3b39f69fed7f4c4c6d3d17a7179d0c9e6de7d59ea8a743f696948cc743381017",
+   "gpu": "Quadro RTX 8000",
+   "ollama": "0.40.16"
+  },
+  {
+   "job": "22153844",
+   "array_task": "2",
+   "stage": "P0",
+   "model": "qwen3.5:27b",
+   "corpus": "fixture",
+   "trials": [
+    2
+   ],
+   "shard": "h0",
+   "commit": "90ab5e15f1f3a08261aaee26785f3caea4791e0d",
+   "episodes_written": 408,
+   "stopped": null,
+   "server_log_truncations": 0,
+   "threads": "8",
+   "context_length_env": "16384",
+   "think": false,
+   "reasoning_on_branch": false,
+   "search_cache_sha256": "3b39f69fed7f4c4c6d3d17a7179d0c9e6de7d59ea8a743f696948cc743381017",
+   "gpu": "Quadro RTX 8000",
+   "ollama": "0.40.16"
+  },
+  {
+   "job": "22153846",
+   "array_task": "3",
+   "stage": "P0",
+   "model": "qwen3.5:27b",
+   "corpus": "fixture",
+   "trials": [
+    2
+   ],
+   "shard": "h1",
+   "commit": "90ab5e15f1f3a08261aaee26785f3caea4791e0d",
+   "episodes_written": 408,
+   "stopped": null,
+   "server_log_truncations": 0,
+   "threads": "8",
+   "context_length_env": "16384",
+   "think": false,
+   "reasoning_on_branch": false,
+   "search_cache_sha256": "3b39f69fed7f4c4c6d3d17a7179d0c9e6de7d59ea8a743f696948cc743381017",
+   "gpu": "Quadro RTX 8000",
+   "ollama": "0.40.16"
+  },
+  {
+   "job": "22153951",
+   "array_task": "4",
+   "stage": "P0",
+   "model": "qwen3.5:27b",
+   "corpus": "fixture",
+   "trials": [
+    3
+   ],
+   "shard": "h0",
+   "commit": "90ab5e15f1f3a08261aaee26785f3caea4791e0d",
+   "episodes_written": 408,
+   "stopped": null,
+   "server_log_truncations": 0,
+   "threads": "8",
+   "context_length_env": "16384",
+   "think": false,
+   "reasoning_on_branch": false,
+   "search_cache_sha256": "3b39f69fed7f4c4c6d3d17a7179d0c9e6de7d59ea8a743f696948cc743381017",
+   "gpu": "Quadro RTX 8000",
+   "ollama": "0.40.16"
+  },
+  {
+   "job": "22153955",
+   "array_task": "5",
+   "stage": "P0",
+   "model": "qwen3.5:27b",
+   "corpus": "fixture",
+   "trials": [
+    3
+   ],
+   "shard": "h1",
+   "commit": "90ab5e15f1f3a08261aaee26785f3caea4791e0d",
+   "episodes_written": 408,
+   "stopped": null,
+   "server_log_truncations": 0,
+   "threads": "8",
+   "context_length_env": "16384",
+   "think": false,
+   "reasoning_on_branch": false,
+   "search_cache_sha256": "3b39f69fed7f4c4c6d3d17a7179d0c9e6de7d59ea8a743f696948cc743381017",
+   "gpu": "Quadro RTX 8000",
+   "ollama": "0.40.16"
+  },
+  {
+   "job": "22154066",
+   "array_task": "6",
+   "stage": "P0",
+   "model": "qwen3.5:27b",
+   "corpus": "fixture",
+   "trials": [
+    4
+   ],
+   "shard": "h0",
+   "commit": "90ab5e15f1f3a08261aaee26785f3caea4791e0d",
+   "episodes_written": 408,
+   "stopped": null,
+   "server_log_truncations": 0,
+   "threads": "8",
+   "context_length_env": "16384",
+   "think": false,
+   "reasoning_on_branch": false,
+   "search_cache_sha256": "3b39f69fed7f4c4c6d3d17a7179d0c9e6de7d59ea8a743f696948cc743381017",
+   "gpu": "Quadro RTX 8000",
+   "ollama": "0.40.16"
+  },
+  {
+   "job": "22154100",
+   "array_task": "7",
+   "stage": "P0",
+   "model": "qwen3.5:27b",
+   "corpus": "fixture",
+   "trials": [
+    4
+   ],
+   "shard": "h1",
+   "commit": "90ab5e15f1f3a08261aaee26785f3caea4791e0d",
+   "episodes_written": 408,
+   "stopped": null,
+   "server_log_truncations": 0,
+   "threads": "8",
+   "context_length_env": "16384",
+   "think": false,
+   "reasoning_on_branch": false,
+   "search_cache_sha256": "3b39f69fed7f4c4c6d3d17a7179d0c9e6de7d59ea8a743f696948cc743381017",
+   "gpu": "Quadro RTX 8000",
+   "ollama": "0.40.16"
+  },
+  {
+   "job": "22154186",
+   "array_task": "8",
+   "stage": "P0",
+   "model": "qwen3.5:27b",
+   "corpus": "fixture",
+   "trials": [
+    5
+   ],
+   "shard": "h0",
+   "commit": "90ab5e15f1f3a08261aaee26785f3caea4791e0d",
+   "episodes_written": 408,
+   "stopped": null,
+   "server_log_truncations": 0,
+   "threads": "8",
+   "context_length_env": "16384",
+   "think": false,
+   "reasoning_on_branch": false,
+   "search_cache_sha256": "3b39f69fed7f4c4c6d3d17a7179d0c9e6de7d59ea8a743f696948cc743381017",
+   "gpu": "Quadro RTX 8000",
+   "ollama": "0.40.16"
+  },
+  {
+   "job": "22154209",
+   "array_task": "9",
+   "stage": "P0",
+   "model": "qwen3.5:27b",
+   "corpus": "fixture",
+   "trials": [
+    5
+   ],
+   "shard": "h1",
+   "commit": "90ab5e15f1f3a08261aaee26785f3caea4791e0d",
+   "episodes_written": 408,
+   "stopped": null,
+   "server_log_truncations": 0,
+   "threads": "8",
+   "context_length_env": "16384",
+   "think": false,
+   "reasoning_on_branch": false,
+   "search_cache_sha256": "3b39f69fed7f4c4c6d3d17a7179d0c9e6de7d59ea8a743f696948cc743381017",
+   "gpu": "Quadro RTX 8000",
+   "ollama": "0.40.16"
+  },
+  {
+   "job": "22154922",
+   "array_task": "22",
+   "stage": "P1",
+   "model": "qwen3.5:27b",
+   "corpus": "v0101",
+   "trials": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "shard": "all",
+   "commit": "90ab5e15f1f3a08261aaee26785f3caea4791e0d",
+   "episodes_written": 640,
+   "stopped": null,
+   "server_log_truncations": 0,
+   "threads": "8",
+   "context_length_env": "16384",
+   "think": false,
+   "reasoning_on_branch": false,
+   "search_cache_sha256": "3b39f69fed7f4c4c6d3d17a7179d0c9e6de7d59ea8a743f696948cc743381017",
+   "gpu": "Quadro RTX 8000",
+   "ollama": "0.40.16"
+  },
+  {
+   "job": "22154989",
+   "array_task": "23",
+   "stage": "P1",
+   "model": "qwen3.5:27b",
+   "corpus": "v0102",
+   "trials": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "shard": "all",
+   "commit": "90ab5e15f1f3a08261aaee26785f3caea4791e0d",
+   "episodes_written": 640,
+   "stopped": null,
+   "server_log_truncations": 0,
+   "threads": "8",
+   "context_length_env": "16384",
+   "think": false,
+   "reasoning_on_branch": false,
+   "search_cache_sha256": "3b39f69fed7f4c4c6d3d17a7179d0c9e6de7d59ea8a743f696948cc743381017",
+   "gpu": "Quadro RTX 8000",
+   "ollama": "0.40.16"
+  },
+  {
+   "job": "22155070",
+   "array_task": "24",
+   "stage": "P1",
+   "model": "qwen3.5:27b",
+   "corpus": "v0103",
+   "trials": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "shard": "all",
+   "commit": "90ab5e15f1f3a08261aaee26785f3caea4791e0d",
+   "episodes_written": 640,
+   "stopped": null,
+   "server_log_truncations": 0,
+   "threads": "8",
+   "context_length_env": "16384",
+   "think": false,
+   "reasoning_on_branch": false,
+   "search_cache_sha256": "3b39f69fed7f4c4c6d3d17a7179d0c9e6de7d59ea8a743f696948cc743381017",
+   "gpu": "Quadro RTX 8000",
+   "ollama": "0.40.16"
+  },
+  {
+   "job": "22153703",
+   "array_task": "25",
+   "stage": "P1",
+   "model": "qwen3.5:27b",
+   "corpus": "v0104",
+   "trials": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "shard": "all",
+   "commit": "90ab5e15f1f3a08261aaee26785f3caea4791e0d",
+   "episodes_written": 640,
+   "stopped": null,
+   "server_log_truncations": 0,
+   "threads": "8",
+   "context_length_env": "16384",
+   "think": false,
+   "reasoning_on_branch": false,
+   "search_cache_sha256": "3b39f69fed7f4c4c6d3d17a7179d0c9e6de7d59ea8a743f696948cc743381017",
+   "gpu": "Quadro RTX 8000",
+   "ollama": "0.40.16"
+  },
+  {
+   "job": "22153705",
+   "array_task": null,
+   "stage": "P2",
+   "model": "qwen3.5:122b",
+   "corpus": "fixture",
+   "trials": [
+    0,
+    1
+   ],
+   "shard": "all",
+   "commit": "90ab5e15f1f3a08261aaee26785f3caea4791e0d",
+   "episodes_written": 1632,
+   "stopped": null,
+   "server_log_truncations": 0,
+   "threads": "8",
+   "context_length_env": "16384",
+   "think": false,
+   "reasoning_on_branch": false,
+   "search_cache_sha256": "3b39f69fed7f4c4c6d3d17a7179d0c9e6de7d59ea8a743f696948cc743381017",
+   "gpu": "NVIDIA H200",
+   "ollama": "0.40.16"
+  },
+  {
+   "job": "22153706",
+   "array_task": null,
+   "stage": "P2",
+   "model": "qwen3.5:122b",
+   "corpus": "fixture",
+   "trials": [
+    2,
+    3
+   ],
+   "shard": "all",
+   "commit": "90ab5e15f1f3a08261aaee26785f3caea4791e0d",
+   "episodes_written": 1632,
+   "stopped": null,
+   "server_log_truncations": 0,
+   "threads": "8",
+   "context_length_env": "16384",
+   "think": false,
+   "reasoning_on_branch": false,
+   "search_cache_sha256": "3b39f69fed7f4c4c6d3d17a7179d0c9e6de7d59ea8a743f696948cc743381017",
+   "gpu": "NVIDIA H200",
+   "ollama": "0.40.16"
+  },
+  {
+   "job": "22153707",
+   "array_task": null,
+   "stage": "P2",
+   "model": "qwen3.5:122b",
+   "corpus": "fixture",
+   "trials": [
+    4,
+    5
+   ],
+   "shard": "all",
+   "commit": "90ab5e15f1f3a08261aaee26785f3caea4791e0d",
+   "episodes_written": 1632,
+   "stopped": null,
+   "server_log_truncations": 1,
+   "threads": "8",
+   "context_length_env": "16384",
+   "think": false,
+   "reasoning_on_branch": false,
+   "search_cache_sha256": "3b39f69fed7f4c4c6d3d17a7179d0c9e6de7d59ea8a743f696948cc743381017",
+   "gpu": "NVIDIA H200",
+   "ollama": "0.40.16"
+  }
+ ],
+ "retrieval": {
+  "name": "hybrid+bge-rerank+router+staleness@bge-small",
+  "embedder": "st:BAAI/bge-small-en-v1.5",
+  "retrieve_k": 50,
+  "rerank_n": 8,
+  "enable_router": true,
+  "enable_rerank": true,
+  "reranker": "BAAI/bge-reranker-v2-m3",
+  "chunk_strategy": "auto",
+  "mode": "hybrid",
+  "graph_hops": 0,
+  "staleness_tier1": true,
+  "e2e": false,
+  "log_triples": false,
+  "jury": false,
+  "hipporag": false,
+  "multi_query": false,
+  "hyde": false,
+  "decompose": false,
+  "corrective": false,
+  "adaptive": false,
+  "graphrag": false,
+  "contextual": false,
+  "late_chunking": false,
+  "parent": null
+ },
+ "retrieval_models": {
+  "BAAI/bge-small-en-v1.5": "5c38ec7c405ec4b44b94cc5a9bb96e735b38267a",
+  "BAAI/bge-reranker-v2-m3": "953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e",
+  "source": "refs/main of the offline Hugging Face cache (HF_HOME, HF_HUB_OFFLINE=1) every M47 job loaded the retrieval models from, read after the runs with app/eval/provenance.py hf_revision; the job segments did not record it"
+ },
+ "search_cache_sha256": "3b39f69fed7f4c4c6d3d17a7179d0c9e6de7d59ea8a743f696948cc743381017",
+ "prompt_sha256": {
+  "grader.v1": "1c63c7be88850975f16864ce239755f71da212cbb8e64581083c13ca181cc118",
+  "rewrite.v1": "d602f828f03484dd9917089790fcc4491e8b2773f47dee171b831afb14a1cfa2"
+ },
+ "corpus_sha256": "f1ba038674e720cbdeef3d4efe8e4f47846ac3887e774a9c2df6f56249ebe5f6",
+ "gold_sha256": "06c2421220fa2569c87cfa5fc57902476da06ac28f9ea41a5320623d64e984de",
+ "variant_corpora": [
+  {
+   "seed": 101,
+   "n_files": 61,
+   "n_gold": 136,
+   "corpus_sha256": "44f6740cb174436f0ce32140d9e01975ce6898ea797b99883fa263221b93a334",
+   "gold_sha256": "65a0f98c7d1f6d5f452987bb79040aacf11b40a6cc167f299808094862176eda"
+  },
+  {
+   "seed": 102,
+   "n_files": 61,
+   "n_gold": 136,
+   "corpus_sha256": "fa2e4774b7ad32c5033f40db7fd896db5ffb12ee9f13838565b463936a8524ca",
+   "gold_sha256": "c119f5e9f73553ec612cf2570fc1e129ba9b1a47e41c589fb7caee73161d2332"
+  },
+  {
+   "seed": 103,
+   "n_files": 61,
+   "n_gold": 136,
+   "corpus_sha256": "b9da04e86e5ee5c46bafcda0701b1b812076c50573e0c8ebd7e2586d3f082f63",
+   "gold_sha256": "bb10f4cdb16da84e02be3821025c456bac47adc4eb18e664756bf42918ad3cd6"
+  },
+  {
+   "seed": 104,
+   "n_files": 61,
+   "n_gold": 136,
+   "corpus_sha256": "b9e1b77d83def2964e202359af3e9db40bc1242f0b970a8a18321b66effafc39",
+   "gold_sha256": "22b13e6fa1034ace38e61c2801501b043d899bca046b328e7f5b9f0de164c8e9"
+  }
+ ],
+ "sidecars": {
+  "bench/results/agent_loops.trajectories.jsonl.gz": "71fa1c53bcaf9a543514474c3b9568de40894f13864c2cc10765016083c1c092",
+  "bench/results/agent_loops.chunks.json.gz": "4fed4fb1355f8635de124934addb116ae1f4638dccecf202e87b2ba2d3b137c1"
+ },
+ "slurm_jobs": {
+  "preflight": [
+   "22150783"
+  ],
+  "pilot": [
+   "22150784",
+   "22150785"
+  ],
+  "branch_probe": [
+   "22152549"
+  ],
+  "generation_array": [
+   "22153703"
+  ],
+  "sweeper": [
+   "22153704"
+  ],
+  "p2": [
+   "22153705",
+   "22153706",
+   "22153707"
+  ],
+  "judge": [
+   "22152753",
+   "22154117",
+   "22155023",
+   "22155229",
+   "22203571"
+  ]
+ },
+ "bar": "## The declared bar (written before any M47 output existed; fixed in git by F1)\n**Questions.** Fixture v1, the multi-step categories: aggregation (10), comparative (8), conditional (8), multi_hop (8). That is 34 questions, all of them.\n- Nothing is selected or tuned on fixture v1. So the tune half has no job, and the bar reads all 34.\n- The held-out half (17, `split_questions`) is reported as a descriptive sub-view. It is never placed beside M44's numbers (finding 7).\n\n**A departure from the goal's wording, stated so it is not missed.** The goal asks for deterministic exact match wherever a gold value exists.\n- This bar uses the gated judge on the 19 single-value multi-step golds as well. Bounded exact match is kept only for simple_factual.\n- The reason is finding 6: on committed answers, exact match marked wrong 4 single-value multi-step answers that the judge correctly accepted (\"four\", \"three\", \"Five\", an implied \"yes\").\n- Exact match stays as a guard column, and a declared sensitivity row (E, below) shows whether any verdict depends on this choice.\n\n**Success (per answer).** The label is `correct` under this rule, fixed per question and applied to the scored text:\n- **simple_factual** (80): bounded exact match, `exact_match_label(\u2026, bounded=True)`. This is the gate's own reference, and every judge agreed with it on 80 of 80 in M42.\n- **Every other category, the 34 multi-step questions included:** the correctness verdict of the gated judge (gpt-oss:120b, `correctness_prompt`).\n- **Deterministic guard columns** (reported, not in the bar):\n  - bounded exact match on the single-value golds, with its kappa against the judge and every disagreement by id;\n  - for composite golds, whether every \";\"- or \",\"-part appears in the answer under bounded matching, with its agreement with the judge.\n- **Failures score 0 and stay in the denominator.** These are the model-side failures of the taxonomy (Protocol), plus:\n  - an uncited answer: no valid citation by `cited_answer` on the shown context;\n  - a loop refusal (`empty_retrieval`, `empty_scratchpad`);\n  - NOT IN SOURCES alone (wrong by rule).\n\n  This differs from judge_stored's mean, which leaves failures out. That mean is reported too, labelled, for comparison with M42.\n- **Success means `correct`.** `partial` counts 0. The 1 / 0.5 / 0 score is a secondary column.\n\n**Trials.** For each (model, arm, question):\n- Trial 0 is greedy: temperature 0, seed 0, the committed request (Protocol, Sampling).\n- Trials 1 to 5 are sampled. Every call of that episode uses seed = the trial number, at the sampling settings fixed in F1.\n- A question's score is its mean success over trials 1 to 5, which is pass^1. Trial 0 is a secondary row and the comparison with M42.\n- **Completeness.** A verdict is computed only when every (question, trial) episode of both arms exists, failure rows included, after resumes.\n  - A missing cell is never imputed. If the cell cannot be produced, the verdict reads \"incomplete: not computed\" and lists the missing ids.\n  - Sometimes a whole sampled trial of a model cannot run, for quota or deadline reasons recorded in NOTES before any judge verdict of that model exists. Then pass^1 is the mean over the trials that ran, the same ones for every arm and question. The row states how many, and pass^5 is not computed.\n\n**The primary verdict (V0, one).** `deep-research+llm` minus `single-shot-wide`, policy qwen3.5:27b with reasoning off, on the 34 multi-step questions, pass^1, the bar's label rule.\n- This is the context-matched comparison. Both arms run `DeepResearchAgent` with the same search function, staleness, `grade_chunk` filter, scratchpad budget (2,048), answer prompt and `n = len(shown)`. The difference is `n_queries=3, llm=policy` against `n_queries=1, llm=None`: the LLM-planned multi-query RRF union against one search with the question.\n- It was chosen before any run because it is the one comparison that separates \"the agent's searching helps\" from \"more context helps\".\n- **Interval:** a paired percentile bootstrap over the 34 questions. One index matrix (`resample_indices(34)`, 2000 resamples, seed 0, `RandomState`) is shared by every arm. Trials are averaged within a question, and questions are the resampled unit.\n- **Words:** computed from the raw, unrounded bounds and stored with the verdict.\n  - **Win** (\"above zero\") when `lo > 0` strictly.\n  - **Loss** (\"below zero\") when `hi < 0` strictly.\n  - **Tie** (\"covers zero\") otherwise. A bound of exactly 0.0 covers zero. For example, 3 questions at +0.2 and the rest at 0 give `lo = 0.0`, which is a tie.\n  - Displays round to 3 decimals. Every reader (README, evidence, PLAN test) uses the stored word, and `--check` recomputes it from the raw bounds.\n\n**The declared verdict list. N = 42, fixed now, and kept at 42 whatever is dropped.**\n- A row that does not run stays in the list as \"not run\" or \"incomplete\", with the reason.\n- Configs are named `<arm>@<model tag>`.\n- Q = qwen3.5:27b reasoning off, G = gemma4:26b, X = qwen3.5:122b reasoning off.\n- MS = the 34 multi-step questions, SF = the 80 simple_factual questions.\n- \"Bar\" = the bar's label rule: judge on MS, bounded exact match on SF, or the declared judge fallback if a gate fails.\n\n| Ids | A | B | Models | Population | Statistic | Label rule | Stage | Count | Role |\n|---|---|---|---|---|---|---|---|---|---|\n| V0 | `deep-research+llm` | `single-shot-wide` | Q | MS | pass^1 | bar | P0 | 1 | **primary** |\n| S1 | `retrieval-loop+llm`, `deep-research+llm` | `single-shot` | Q, G | MS | pass^1 | bar | P0 | 4 | exploratory |\n| S2 | `deep-research+llm` | `single-shot-wide` | G | MS | pass^1 | bar | P0 | 1 | exploratory |\n| S3 | `single-shot-wide` | `single-shot` | Q, G | MS | pass^1 | bar | P0 | 2 | exploratory (context alone) |\n| S4 | `retrieval-loop+llm` vs `retrieval-loop`; `deep-research+llm` vs `deep-research` | | Q, G | MS | pass^1 | bar | P0 | 4 | exploratory (the LLM inside the loop) |\n| S5 | `retrieval-loop`, `retrieval-loop+llm`, `deep-research`, `deep-research+llm` | `single-shot` | Q, G | SF | pass^1 | bounded EM | P0 | 8 | exploratory (no-harm) |\n| S6 | as S1 | `single-shot` | Q, G | MS | pass^5 | bar | P0 | 4 | exploratory |\n| E | V0 and S1 | as there | Q (V0); Q, G (S1) | MS | pass^1 | judge, with bounded EM replacing it on the 19 single-value golds | P0 | 5 | sensitivity |\n| N | V0; `deep-research+llm` vs `single-shot` | as there | Q (V0); Q, G | MS | pass^1 | bar, rule-neutralised | P0 | 3 | sensitivity |\n| R0 | `deep-research+llm` | `single-shot-wide` | Q | P1 templates | pass^1 over 4 corpora \u00d7 5 trials | bar | P1 | 1 | **replication of the primary** |\n| R1 | `retrieval-loop+llm`, `deep-research+llm` | `single-shot` | Q | P1 templates | as R0 | bar | P1 | 2 | exploratory |\n| X0 | `deep-research+llm` | `single-shot-wide` | X | MS | pass^1 | bar | P2 | 1 | exploratory |\n| X1 | `retrieval-loop+llm`, `deep-research+llm` | `single-shot` | X | MS | pass^1 | bar | P2 | 2 | exploratory |\n| X5 | the four loop arms | `single-shot` | X | SF | pass^1 | bounded EM | P2 | 4 | exploratory (no-harm) |\n\n- **Pairs that are not repeated.** `retrieval-loop+llm` vs `single-shot` on gemma4:26b appears once (S1). It is not repeated as an S2 row, because `single-shot` is that arm's parent, not a context-matched control.\n- **Labels.** Every row except V0 and R0 is labelled \"exploratory: one of 42 declared comparisons, not corrected for multiplicity\" wherever it appears: the results file (field `role` plus that sentence), the README block, and the PLAN rows. The number 42 is generated from the list's length.\n  - In PLAN.md the label is in words without the number, because `test_status_and_item_columns_type_no_number_and_state_the_served_defaults` rejects a digit outside code spans. The count is in the linked README block.\n- **Descriptive only (no verdict word):** per-category rows (n = 8 to 10), the 136-question rows, trial 0, the held-out half, and the judge_stored-style mean without failures.\n\n**Beside every verdict (bootstrap sensitivity, declared now, all computed on CPU):**\n- the counts of questions with a positive, negative and zero per-question delta;\n- the count of questions whose two answer prompts were byte-identical (same prompt sha256) in every trial 1 to 5. These are structural ties: on 10 of the 34 the as-built expansion is `[q, q, q]` (finding 8), and the same happens when the LLM pads;\n- an exact paired sign-flip permutation p on the per-question deltas, two-sided, P(|S| \u2265 |s_obs|) with S the sum of sign-flipped deltas. It is computed exactly by convolution over the deltas in units of 1/T, where T is the number of scores averaged per question (5 on the fixture, 20 in P1), so no Monte Carlo is involved;\n- the truncation count, the `node_capped` count and the infrastructure re-run count of both arms;\n- for N rows, the share of episodes neutralised.\n\nThe percentile interval stays the verdict, as in the rest of the repository. If the interval and the sign-flip p (at 0.05) disagree on V0 or R0, both are stated in the generated sentence.\n\n**Small-n behaviour of the percentile bootstrap (declared; the numbers come from a committed CPU command).** At n = 34, with most deltas zero, the percentile bootstrap is anti-conservative.\n- Review-time checks with the repository's matrix:\n  - 4 questions at +1 and the rest at 0 read \"win\", while an exact sign test gives p = 0.125;\n  - 4 questions at +0.2 each (one more correct sampled trial of 5) read \"win\" at delta +0.024;\n  - simulated nulls gave false win or loss rates of about 4 to 8% against a nominal 5%; one ad hoc scenario gave 7.6%.\n- `python -m app.eval.agent_loops --bootstrap-sim` (CPU, committed at F1, outcome-free) recomputes this under a fixed specification:\n  - **Deterministic cases:** k questions at +1, and k at +0.2, for k = 1 to 6, the rest 0. It reports the verdict word and the sign-flip p.\n  - **Nulls:** n = 34, the matrix `resample_indices(34)`, and 5 Bernoulli trials per arm with a per-question success probability shared by both arms.\n    - Scenarios: s \u2208 {14, 20, 26} questions saturated (p = 1), the rest with p ~ Uniform(0, 1), drawn per replicate.\n    - 2,000 replicates per scenario, simulation RNG `numpy.random.RandomState(1)`.\n    - Reported: the two-sided false-verdict rate of the interval rule with a Wilson 95% interval, and that of the sign-flip test at 0.05.\n  - **Alternatives:** the same scenarios, with the treatment's p raised by \u03b4 \u2208 {0.1, 0.2, 0.3} on the non-saturated questions (capped at 1). It reports the detection rate.\n- Its output is in `agent_loops_design.json` and is copied into the results file. The `does_not_show` sentence on small-n error is generated from it.\n\n**Power, stated now, without a number.** With 34 questions and most per-question deltas expected to be zero, only a large paired difference reads as a win or a loss. Ties are likely and are not evidence of no effect. The committed simulation gives the detection rates. Single-shot already gets the larger part of the multi-step questions right at temperature 0 (finding 5).\n\n**Rule-neutralised sensitivity (N rows).** This handles the fixture-written expander rule in the treatment arm (finding 8).\n- Every (question, trial) episode of `deep-research+llm` that ran a query authored `rule-id` or `rule-current` takes the control's success for that same (question, trial): `single-shot-wide` for V0, `single-shot` for S1. That sets its delta to zero.\n- The row reports the share of episodes neutralised. If a verdict changes, both are stated.\n\n**Label sensitivity (E rows).** V0 and S1 are recomputed with the judge's label on the 19 single-value multi-step golds replaced by bounded exact match. If a verdict changes, both are stated.\n\n**How \"worth its tokens\" is read** (declared; the README sentences are generated from these rules and nothing else).\n- **Margins, declared now:**\n  - **Equivalence margin +0.10** in multi-step mean success (pass^1). That is a tenth of the scale, about 3.4 of 34 questions going from always wrong to always right. It is the smallest gain declared to justify the extra calls. It is a stated judgement, not derived from data.\n  - **Harm margin \u22120.05** in simple_factual success. That is 4 of 80 questions. Single-shot is near-saturated there (80 and 79 of 80 committed), so a larger drop is a visible regression for a lookup.\n- **Notation.** A is an LLM-policy arm, C its context-matched control (`single-shot-wide`, for `deep-research+llm` only), and P is `single-shot`.\n  - \"A\u2212C\" is V0 (qwen3.5:27b), S2 (gemma4:26b) or X0 (qwen3.5:122b).\n  - \"A\u2212P\" is S1 (or X1), \"C\u2212P\" is S3, and \"harm\" is S5 (or X5).\n  - Each sentence names which of its inputs are the primary and which are exploratory.\n- **Rules, first match wins:**\n  1. (deep-research+llm only) A\u2212C `lo > 0` \u2192 \"the loop's searching adds correctness that the same context budget from one search does not: \u0394 [lo, hi]\", with its cost multipliers (tokens per question A/C, LLM calls, LLM wall time within job).\n  2. (deep-research+llm only) A\u2212C `hi < 0` \u2192 \"the loop's searching costs correctness against one search with the same context budget: \u0394 [lo, hi]\".\n  3. (deep-research+llm only) A\u2212P `lo > 0`, C\u2212P `lo > 0`, and A\u2212C `hi < +0.10` \u2192 \"the gain over single-shot is a context gain: one wider retrieval gets it with one call; any extra gain from the loop's searching is below +0.10 at 95%\".\n  4. A\u2212P `lo > 0` \u2192 for deep-research+llm: \"beats single-shot: \u0394 [lo, hi]; this design cannot separate searching from context (vs single-shot-wide: \u0394 [lo, hi])\". For retrieval-loop+llm: \"beats single-shot while showing at most single-shot's eight chunks: \u0394 [lo, hi]\", with cost multipliers.\n  5. A\u2212P `hi < 0` \u2192 \"costs correctness against single-shot as well as tokens: \u0394 [lo, hi]\".\n  6. A\u2212P `hi < +0.10` \u2192 \"not worth its tokens on these questions: any gain over single-shot is below +0.10 at 95% (\u0394 [lo, hi]), at \u00d7t the tokens\".\n  7. Otherwise \u2192 \"no difference detected at n = 34: \u0394 [lo, hi] vs single-shot; a gain up to hi is not excluded\".\n- **Rules 1 and 2** also state A\u2212P with its word.\n- **Harm clause** appended to every sentence, from S5 for that arm and model:\n  - \"no harm to simple lookups beyond \u22120.05 at 95%\" only if `lo \u2265 \u22120.05`;\n  - \"harms simple lookups: \u0394 [lo, hi]\" if `hi < 0`;\n  - otherwise \"harm to simple lookups not excluded: \u0394 [lo, hi]\".\n- **Where sentences appear.** Per-category rows carry intervals only, with no generated sentence at n = 8 to 10. \"When\" is answered only descriptively, by the per-category table. As-built arms get intervals and words, not sentences.\n- **Banned words.** A test bans \"not worth\" outside rule 6, \"no harm\" outside the harm clause's first case, and \"context gain\" outside rule 3.\n\n**The judge's validity, in the same judge file:**\n1. **The calibration gate is re-run:** jury_v2.json's 160 stored items, kappa \u2265 0.6, as judge_stored computes it (`gate_summary`).\n2. **A model-free sanity gate, binary to match the binary bar.** It is new, built only from the frozen gold file, and computed by `app/eval/agent_loops.py` from the judge file's verdicts. `--check` recomputes it, because judge_stored computes only gate 1. The sets, for each of the 56 non-simple questions:\n   - the gold verbatim (constructed label: correct);\n   - for a gold with at least two parts, the gold with its last \";\"-part removed (or its last \",\"-part if there is no \";\"): label not correct. It is skipped and counted where there is one part only. The design-time count by this rule is 14 truncated golds, and the implementation records its own;\n   - the gold of the next question in the same category (gold order, wrapping) whose gold shares no part with this gold: label not correct.\n     - Parts are split on \";\" then \",\", and compared after `app/rl/reward.py normalise`, so 3e-4 and 3e-04 are one part.\n     - For example, q088 skips q081, because they share 3e-04.\n\n   Cited paths are the question's `relevant_paths`, so none is \"uncited\". The sets go into three JSONL files with ids unique per set. Gate 2 passes when both of these hold:\n   - Cohen's kappa of the judge's correct vs not-correct against the constructed labels is \u2265 0.6. The interval over questions is reported; the gate reads the point value, as gate 1 does.\n   - At most floor(n_truncated / 10) truncated golds are labelled correct: at most 1 if n_truncated = 14.\n\n   Also reported, not gated:\n   - the 3-class kappa;\n   - each set's label rates;\n   - an over-inclusion set, \"gold plus one donor part\" (the gold, then \"; \" and one part of the donor gold), showing the rate labelled correct.\n3. **If either gate fails, there is no judge label** and the declared fallback order (leakage risk 5) is read.\n   - If no judge passes, the bar is reported on bounded exact match over the 19 single-value multi-step questions only. The header sets `bar_population` = `multi_step_single_value` and `bar_label_rule` = `em_bounded`, labelled \"judge failed its gate; a smaller population whose label under-credits paraphrase\".\n   - The E rows are then \"not computed\", and composite verdicts stay in the judge file, unpublished.\n\n**P1, the replication (declared now; submitted with P0; read after P0 is committed):**\n- **Population:** the variant corpora of seeds 101 to 104, qwen3.5:27b reasoning off, the multi-step templates. Templates whose answer is a builder constant are left out (`app/rl/corpora.py` rule (b), q110's fusion sentence for example). That gives 33 if q110 is the only one, as the implementation will confirm and record. Constant templates are not run.\n- **Label and trials:** the same label rule and the same judge file, gated once. Trials 1 to 5.\n- **Score:** a template's score is its mean success over the 4 corpora \u00d7 5 trials.\n- **Resampling unit:** the template. A percentile bootstrap over templates (2000, seed 0) is used, never over the 4 \u00d7 33 questions, because the same template repeats across corpora and resampling questions would overstate n.\n- **Verdicts:** R0 (the primary's comparison) and R1, read with the same words.\n- **Replication reading (R0 against V0; R1 against S1, exploratory):**\n  - both `lo > 0` \u2192 \"replicated: a win on fixture v1 and on the variant corpora\";\n  - both `hi < 0` \u2192 \"replicated: a loss on both\";\n  - both cover zero \u2192 \"consistent: no effect detected in either\";\n  - one excludes zero and the other covers it \u2192 \"not replicated: fixture <word>, variants <word>\";\n  - they exclude zero on opposite sides \u2192 \"contradicted: fixture <word>, variants <word>\".\n- P1 never replaces the primary.\n- **Independence from P0's outcome:**\n  - P1's generation jobs are tasks of the same Slurm array as P0, submitted at once after F2, with P0 at the lower task indices.\n  - P1 can be dropped only for quota or deadline reasons recorded in NOTES before any P0 judge verdict exists. Its rows then read \"not run\".\n  - P1's judge segments are queued after P0's.\n\n**P2, the scale point (qwen3.5:122b reasoning off; declared now; submitted at F2 on its own partition):**\n- The same fixture population, label rule, trials and intervals.\n- Its verdicts are X0, X1 and X5, all exploratory. No new primary.\n- Read with the same rules, and stated beside the 27B's within the same table.\n- Its trial 0 differs from the 27B's: its params blob has no `presence_penalty` (Protocol). This is stated.",
+ "not_blind": {
+  "read_during_design": "findings 1 to 9 of the brief, including the committed gpt-oss:120b verdicts used to size headroom and the four exact-match / judge disagreements; recomputed outcome-free in bench/results/agent_loops_design.json",
+  "headroom": {
+   "qwen3.5:27b reasoning off": {
+    "multi_step_correct": 20,
+    "multi_step_n": 34,
+    "held_out_correct": 9,
+    "held_out_n": 17,
+    "simple_factual_exact_match": 80,
+    "simple_factual_uncited": 0,
+    "simple_factual_n": 80,
+    "by_category_correct": {
+     "aggregation": 2,
+     "comparative": 7,
+     "conditional": 6,
+     "multi_hop": 5
+    },
+    "multi_step_not_correct_by_gold_form": {
+     "composite": 5,
+     "single_value": 9
+    }
+   },
+   "gemma4:26b default reasoning": {
+    "multi_step_correct": 23,
+    "multi_step_n": 34,
+    "held_out_correct": 10,
+    "held_out_n": 17,
+    "simple_factual_exact_match": 79,
+    "simple_factual_uncited": 1,
+    "simple_factual_n": 80,
+    "by_category_correct": {
+     "aggregation": 4,
+     "comparative": 7,
+     "conditional": 6,
+     "multi_hop": 6
+    },
+    "multi_step_not_correct_by_gold_form": {
+     "composite": 5,
+     "single_value": 6
+    }
+   }
+  },
+  "exact_match_vs_judge": {
+   "qwen3.5:27b reasoning off": {
+    "single_value_multi_step": 19,
+    "disagreements": [
+     {
+      "id": "q101",
+      "exact_match": false,
+      "judge": "correct"
+     },
+     {
+      "id": "q103",
+      "exact_match": false,
+      "judge": "correct"
+     }
+    ]
+   },
+   "gemma4:26b default reasoning": {
+    "single_value_multi_step": 19,
+    "disagreements": [
+     {
+      "id": "q096",
+      "exact_match": false,
+      "judge": "correct"
+     },
+     {
+      "id": "q105",
+      "exact_match": false,
+      "judge": "correct"
+     }
+    ]
+   }
+  },
+  "retrieval_loop_as_built": {
+   "distribution": {
+    "1": 131,
+    "3": 5
+   },
+   "one_iteration": 131,
+   "n": 136,
+   "more_than_one_by_category": {
+    "exact_path": 5
+   },
+   "multi_step_iterated": 0,
+   "median_graded_relevant_last_search": 39.0
+  },
+  "expander_rules": {
+   "multi_step_with_rule_query_no_llm": 24,
+   "multi_step_question_three_times": 10,
+   "n": 34,
+   "expand_queries_n1_is_question_for_all": true,
+   "n_all": 136
+  },
+  "staleness_context": {
+   "shared_search_reproduces_retrieve_paths": 136,
+   "n": 136,
+   "top8_chunks_differ_from_pre_staleness": 94,
+   "defect": "harness._retrieve applies prefer_current to a local hits list and returns `result`, whose .hits it never updates: its paths are post-staleness, the hits llm_eval hands its generator are pre-staleness"
+  },
+  "nothing_in_the_bar_was_set_from_m47_outputs": true
+ },
+ "bar_population": "multi_step",
+ "bar_label_rule": "bar",
+ "judge": {
+  "files": [
+   {
+    "file": "agent_loops_judge_gpt-oss-120b.json",
+    "judge": "gpt-oss:120b",
+    "family": "gpt-oss",
+    "status": "complete",
+    "gate": {
+     "kappa": 1.0,
+     "interval": {
+      "lo": 1.0,
+      "hi": 1.0
+     },
+     "n": 160,
+     "complete": true,
+     "passes": true
+    },
+    "gate2": {
+     "kappa_binary": 0.984,
+     "interval": {
+      "lo": 0.9507,
+      "hi": 1.0
+     },
+     "n": 126,
+     "kappa_3class": 0.9733,
+     "truncated_labelled_correct": 0,
+     "truncated_correct_allowed": 1,
+     "n_truncated": 14,
+     "complete": true,
+     "missing": 0,
+     "set_rates": {
+      "verbatim": {
+       "n": 56,
+       "labelled": {
+        "correct": 56
+       }
+      },
+      "truncated": {
+       "n": 14,
+       "labelled": {
+        "partial": 14
+       }
+      },
+      "donor": {
+       "n": 56,
+       "labelled": {
+        "wrong": 54,
+        "correct": 1,
+        "partial": 1
+       }
+      },
+      "over_inclusion": {
+       "n": 56,
+       "labelled": {
+        "correct": 50,
+        "wrong": 6
+       }
+      }
+     },
+     "over_inclusion_rate_correct": 0.8929,
+     "passes": true
+    },
+    "passes": true,
+    "segments": 2
+   }
+  ],
+  "level": 1,
+  "files_by_policy_family": {
+   "gemma": [
+    "agent_loops_judge_gpt-oss-120b.json"
+   ],
+   "qwen": [
+    "agent_loops_judge_gpt-oss-120b.json"
+   ]
+  },
+  "judge_label_used": true,
+  "family_check": {
+   "verdicts_used_by_judge_and_policy": {
+    "gpt-oss:120b on gemma4:26b": 578,
+    "gpt-oss:120b on qwen3.5:122b": 91,
+    "gpt-oss:120b on qwen3.5:27b": 1832
+   },
+   "refused_same_family": {},
+   "passes": true,
+   "rule": "no verdict is read from a judge of the episode's own policy family (qwen, gemma, gpt-oss), deduplicated rows included"
+  }
+ },
+ "export": {
+  "files": {
+   "P0_gemma4-26b-think_deep-research+llm_t1_ms.jsonl": "98a03e0fb69d848e13a336a04cfa342a441591bd9d91236cc521fd3bfc6ffdad",
+   "P0_gemma4-26b-think_deep-research+llm_t2_ms.jsonl": "fda846ae7b829b609b9cb1795fd13bdef56e5b690e6707032bf1283518583d24",
+   "P0_gemma4-26b-think_deep-research+llm_t3_ms.jsonl": "3671f85c87aabb9e4baf248238dc798bc36d0291fbc69f75ceb757ad0bfb55f4",
+   "P0_gemma4-26b-think_deep-research+llm_t4_ms.jsonl": "dd6e6729905eefc8408f8ea13cbad2afe02164453483ca2431b33840169881a5",
+   "P0_gemma4-26b-think_deep-research+llm_t5_ms.jsonl": "1cc8b94845fba9ca907f94d8df475f44ab2ff8d272314fbd54843c3f4312c514",
+   "P0_gemma4-26b-think_retrieval-loop+llm_t1_ms.jsonl": "ce00a7a59b20d1159635d6c3c17e29f0db80b0155ca7592162f3b7a43473f7e6",
+   "P0_gemma4-26b-think_retrieval-loop+llm_t2_ms.jsonl": "f8e4f90887e9ed91577de44bf348d0e654a70c8373a83c9482484ad1710c02cf",
+   "P0_gemma4-26b-think_retrieval-loop+llm_t3_ms.jsonl": "7487b394a96f69d186d259f70c7bdedd9e8c9880b3c7c164b01402a22ff1a572",
+   "P0_gemma4-26b-think_retrieval-loop+llm_t4_ms.jsonl": "acfcbbf60c2cd43d62a98b9cce8048410bd467259d7acf62e21b9b3489c8685e",
+   "P0_gemma4-26b-think_retrieval-loop+llm_t5_ms.jsonl": "1b05ccba497e87ec2946fec4040f0c1c34a69659c17fd24a1d04d51fbc51615d",
+   "P0_gemma4-26b-think_single-shot-wide_t1_ms.jsonl": "c85f1b0f2f3a914cc71f3e968bedc1aa9f01ea46bb290fb53e47223a9a7e3b9a",
+   "P0_gemma4-26b-think_single-shot-wide_t2_ms.jsonl": "968e2e970540b8577c92ede197171571993b4f2141de381b0424f89c82749f03",
+   "P0_gemma4-26b-think_single-shot-wide_t3_ms.jsonl": "715349b62f00fe87d99306c813e2da23b0f9215ac4b13c20fb0047c704992fcf",
+   "P0_gemma4-26b-think_single-shot-wide_t4_ms.jsonl": "83b67697f59d439345c35ee475ad9539dcb1e096d59c1231dc1d7dc34b5537e5",
+   "P0_gemma4-26b-think_single-shot-wide_t5_ms.jsonl": "a4f87f0a3902088637e1aa265b015cd7e133109a09f6a099cdd426cdedac1780",
+   "P0_gemma4-26b-think_single-shot_t1_ms.jsonl": "037e794276b3be44e12ea4b2edca11c92c566f129435039095c2ed7129b78722",
+   "P0_gemma4-26b-think_single-shot_t2_ms.jsonl": "b0d4c89b8d0e7d914082af8dbc30d69f1e4ed17e573408efa149983b3371356c",
+   "P0_gemma4-26b-think_single-shot_t3_ms.jsonl": "f662b27bf05d42f595b6d2f153eaee8544575694546fb013df183ce1bada8b9f",
+   "P0_gemma4-26b-think_single-shot_t4_ms.jsonl": "e9a4b4239f753573ec85e3cf6f82cd7ba2c4597601438e09b85ddc86192ef059",
+   "P0_gemma4-26b-think_single-shot_t5_ms.jsonl": "15da7d2acb36b71c927f771187cbd3880356b023458bc7cba97bb486cc788fa7",
+   "P0_qwen3.5-27b_deep-research+llm_t0_ms.jsonl": "484ed1c3ef367144b466fa206ed475df7e244a8c91f20f9ae5cde544aae37d9d",
+   "P0_qwen3.5-27b_deep-research+llm_t0_other.jsonl": "184fc25d7160ab9a231221340e47b2ffc9b0284b1a771441acf41d5419e8f43b",
+   "P0_qwen3.5-27b_deep-research+llm_t1_ms.jsonl": "6591ab7f3ecd0b345c8fe171f9555d313a40cdcc3c50ce3618e6cffd72fb5fdb",
+   "P0_qwen3.5-27b_deep-research+llm_t1_other.jsonl": "6940756434648d26b083cd3780bc63ae73935bcccf3377208c26a37450d7a902",
+   "P0_qwen3.5-27b_deep-research+llm_t2_ms.jsonl": "c61f9d4e0d4344ade39e01dcf4235e58e3e54581b7801881d160f11bbc37e3d9",
+   "P0_qwen3.5-27b_deep-research+llm_t2_other.jsonl": "2a4f806716d4438abb42e3d5c3b157e64193dd9631cfb1b15c6b06ccbe039e48",
+   "P0_qwen3.5-27b_deep-research+llm_t3_ms.jsonl": "b4aff30e2e37365eda71c64bd2fbf44c1053bc44d0f4bfb54afe9930d13433c4",
+   "P0_qwen3.5-27b_deep-research+llm_t3_other.jsonl": "8c79932a540d20918444cc4ed6734a23a7a72e293dec99190a793ac239dfeb9f",
+   "P0_qwen3.5-27b_deep-research+llm_t4_ms.jsonl": "d57be5395cea68bd70849b431648e299a602c81e6f2fd40e7ae4cee27cd3d8f4",
+   "P0_qwen3.5-27b_deep-research+llm_t4_other.jsonl": "7aa7fb06d8fa6b06d82e43bd0166c6fef7c3825b337c8286312f6e1e7f0a4e1a",
+   "P0_qwen3.5-27b_deep-research+llm_t5_ms.jsonl": "2270bbcfa01d3004ccaf3ceb803b95cf61ce87926ddf81141d094a98446a161e",
+   "P0_qwen3.5-27b_deep-research+llm_t5_other.jsonl": "f1a9a9e3dda631fe2798fd8ddcc598ef262f9e511c5db1eda7bed106f4b50d65",
+   "P0_qwen3.5-27b_deep-research_t0_ms.jsonl": "2aa35cac204e092d11de627352ed107f824b19f9acd0d3a0b9ff942576ce9a46",
+   "P0_qwen3.5-27b_deep-research_t0_other.jsonl": "b7eb6d88abedb4baa623dfa701f28f640c679439be67b9268b78409c8be2d7f0",
+   "P0_qwen3.5-27b_deep-research_t1_ms.jsonl": "ea02e5cc5f41be16b44c6c2fa7b47118d7d8e693978f5e1114efb078d64c3ccf",
+   "P0_qwen3.5-27b_deep-research_t1_other.jsonl": "522429d5c219f32c96dccd55d1ad6aa80824ff1680ab28f84472820978e3aef3",
+   "P0_qwen3.5-27b_deep-research_t2_ms.jsonl": "fd2d512753bbb0b1deccc180211a89c50b814896379c02dcbb31381c19b9ab42",
+   "P0_qwen3.5-27b_deep-research_t2_other.jsonl": "cdb82492f3a3758e379900652660bdd5c97d63277279360c1d4ff4f740bdd993",
+   "P0_qwen3.5-27b_deep-research_t3_ms.jsonl": "41ec93394ce5b826bfd4e89f7b7b2bf262a9d452c30a63720f58c0a84371db17",
+   "P0_qwen3.5-27b_deep-research_t3_other.jsonl": "f95eccdac5e34d330f0f55e9b468dde4406c925f20faa0533e2078f054408365",
+   "P0_qwen3.5-27b_deep-research_t4_ms.jsonl": "3ddeca05705c69dabd43151559c4c1d7a499637210f42a4a56864fab68569f67",
+   "P0_qwen3.5-27b_deep-research_t4_other.jsonl": "7de089077f062b8c69363250e18c2f32e5db87b7d63fed1462786afa17c61a77",
+   "P0_qwen3.5-27b_deep-research_t5_ms.jsonl": "a0e6947bc9a2bfb662802a50066add8a3a243fa24eb11406494b5e5261976ea8",
+   "P0_qwen3.5-27b_deep-research_t5_other.jsonl": "7711818f478f1e5d177a52e78e7b7d1e19717c9a83eadfb8128e5ca90690779f",
+   "P0_qwen3.5-27b_retrieval-loop+llm_t0_ms.jsonl": "0d4bf2ff9257e17713a31d18cec00d44ef9194a290fce419d3e10fe5addbfa72",
+   "P0_qwen3.5-27b_retrieval-loop+llm_t0_other.jsonl": "77a9c5eed503c7a34be06f5d35fc9e3d9a2a2349c77c3c0953f5a1d522ca1b29",
+   "P0_qwen3.5-27b_retrieval-loop+llm_t1_ms.jsonl": "7457ee05c2300b220ea53e83883333adda887e4ed93b850dca856ab1d4152c4e",
+   "P0_qwen3.5-27b_retrieval-loop+llm_t1_other.jsonl": "75a17c08a4259f497b5049f1dcbeed9ddc50b130ecc948676296bdf1303f63b3",
+   "P0_qwen3.5-27b_retrieval-loop+llm_t2_ms.jsonl": "4d3b12c25a3e3c2045a4c87912664ea9cd9c55b6f63bae0ea529938dcd057e92",
+   "P0_qwen3.5-27b_retrieval-loop+llm_t2_other.jsonl": "95b69e36b25e52efda4bc51b98fc3cc96cfd3259a23788ee92e5e0774cb41680",
+   "P0_qwen3.5-27b_retrieval-loop+llm_t3_ms.jsonl": "ab9971c3869be19df7fdd00066688a8972b1db3d4634a85abe07578209c03299",
+   "P0_qwen3.5-27b_retrieval-loop+llm_t3_other.jsonl": "f4e1a5593f3285961e11376b2e03cc845932b392b8941cdf6f5895b06c9290fb",
+   "P0_qwen3.5-27b_retrieval-loop+llm_t4_ms.jsonl": "47658fc780bc2b924a86a91ba1a204fdd420e4d1230ac9e3390b5171a35b5eff",
+   "P0_qwen3.5-27b_retrieval-loop+llm_t4_other.jsonl": "2af09c3ae0caad70f1ffe3a84687e992e2607bc79ff2b5e98413711326a8f085",
+   "P0_qwen3.5-27b_retrieval-loop+llm_t5_ms.jsonl": "f0f398c76ec26af0bc038efeca16565d42d48c8b477821defcba0c6eb3d348e0",
+   "P0_qwen3.5-27b_retrieval-loop+llm_t5_other.jsonl": "43d0ea5f0311a848eacc312a31fb9012d5cb8081539c0373143c93302a9e39f9",
+   "P0_qwen3.5-27b_retrieval-loop_t0_ms.jsonl": "215bd5cd35b5bc05656dffefa07f0c70c9f3f592c087ff7c5d8cdb61f3f4dd47",
+   "P0_qwen3.5-27b_retrieval-loop_t0_other.jsonl": "8a64ac68882ded5e1a97473d6054d592e33cb9f62fd5955a6e1d5f901e95a3a5",
+   "P0_qwen3.5-27b_retrieval-loop_t1_ms.jsonl": "80d9f61473dec2febfb0140374ba6cadb035c43df8e7eb3b8b070e4f52edb30c",
+   "P0_qwen3.5-27b_retrieval-loop_t1_other.jsonl": "da8c9e2712ddb656fa456370b1a70ff994b1da1977e313d3efefa924309c136a",
+   "P0_qwen3.5-27b_retrieval-loop_t2_ms.jsonl": "23e4ccf753370f247bc5c412aa8b2adfca550eca60f8895545cd301205e54ae6",
+   "P0_qwen3.5-27b_retrieval-loop_t2_other.jsonl": "fe91c497411c6fe7b4bb805e0b8d9bd7e45238ceb5a6648e08e8e2701dbaa2ed",
+   "P0_qwen3.5-27b_retrieval-loop_t3_ms.jsonl": "47e6cf2819338bc075741286835d18674e22e0ab76c2915d7c41c405110b0267",
+   "P0_qwen3.5-27b_retrieval-loop_t3_other.jsonl": "d67b4563c3f02dbaacf42b9f135e8d0829c90cb749d2f7365ac6578b56d3c287",
+   "P0_qwen3.5-27b_retrieval-loop_t4_ms.jsonl": "0a7f1d1de88c0b47f4526fca5ff82df5a4ccaa8a1fb676fc05c1234d249ac359",
+   "P0_qwen3.5-27b_retrieval-loop_t4_other.jsonl": "eda30304495f6603bbe1770551741bfd4f01c1b036aa8cdc260cfe28d498fbe9",
+   "P0_qwen3.5-27b_retrieval-loop_t5_ms.jsonl": "cd3abe7cebfc25bb8b62b1a37fb6aa0200d462585083d742d1707912e297b4af",
+   "P0_qwen3.5-27b_retrieval-loop_t5_other.jsonl": "8d2f58360231487843107305c274d515a6eec18d007f00970f28524471ba9c69",
+   "P0_qwen3.5-27b_single-shot-wide_t0_ms.jsonl": "7c42aa7d3831c24362969fa13d17b2952ed8ba9804731d05d151db3726a983bc",
+   "P0_qwen3.5-27b_single-shot-wide_t0_other.jsonl": "08c71d03da4541151be24429f973a23d7e3507623668f210b26806f667f34a74",
+   "P0_qwen3.5-27b_single-shot-wide_t1_ms.jsonl": "d96f659317da54f25f6b5effb150c382f929882851308006359c55d03f01b869",
+   "P0_qwen3.5-27b_single-shot-wide_t1_other.jsonl": "53339d2bdc1921f4e44c200b86d46f53bfe68fef7d819155476815854b7072d1",
+   "P0_qwen3.5-27b_single-shot-wide_t2_ms.jsonl": "c1a8cb14883ae684b9a00e5fdf0ed9eac2fee26675a12f07cbb1b6edf971a2b5",
+   "P0_qwen3.5-27b_single-shot-wide_t2_other.jsonl": "ca4993b19c11988f356c3e2a75158bf9caf3890ed743ab2d3360c19aca491b10",
+   "P0_qwen3.5-27b_single-shot-wide_t3_ms.jsonl": "1e9e4f71467f14276b8b18058a44de8ea28f493872dae38599cbaa60ceeda5a8",
+   "P0_qwen3.5-27b_single-shot-wide_t3_other.jsonl": "21754b3bb8b73295989010444ccac556f3279d7e8a8a4f565366b5962d566b4a",
+   "P0_qwen3.5-27b_single-shot-wide_t4_ms.jsonl": "72fe31661ac0c03b90645376e93680c3ded37e81cb03c5a156b21c411e0a8d4e",
+   "P0_qwen3.5-27b_single-shot-wide_t4_other.jsonl": "624cb9d68c8e80dd26d8ca07ec56219088173139293ea630b952ff2567af73c5",
+   "P0_qwen3.5-27b_single-shot-wide_t5_ms.jsonl": "8af760bfcecd7800ffc32a1e65851fe1956f460f0d943c5a6ddf36c6b058fb3b",
+   "P0_qwen3.5-27b_single-shot-wide_t5_other.jsonl": "9a547e9754c4a889d5be26f7db37e8855dc7df9c29e1d5a9071a301c9057cf93",
+   "P0_qwen3.5-27b_single-shot_t0_ms.jsonl": "4cb96caf70bcbe2dd3cc24894250a46714d8c38701dd27dad7b45a3e4086f77e",
+   "P0_qwen3.5-27b_single-shot_t0_other.jsonl": "c98b591d65a13589cb0e221cbebae3719ed99b99c6a6418344aef3433357cc69",
+   "P0_qwen3.5-27b_single-shot_t1_ms.jsonl": "59c3f4d5718a42e70bd4c962f8976091c30615e124f11fd7a6ade815a6465d48",
+   "P0_qwen3.5-27b_single-shot_t1_other.jsonl": "5f0677690a26db1aa2f7ad522cd88905cf2d7370559f9d18ae349f4f580401b1",
+   "P0_qwen3.5-27b_single-shot_t2_ms.jsonl": "dcc1ccd2068da0fdef4c41a70a3d863bd6384bdf25a9ed423e01fcc835d341b9",
+   "P0_qwen3.5-27b_single-shot_t2_other.jsonl": "6536f44571f43e4c3ef5f37afc58ff85b325490ad5aa07ad622beb331d159e48",
+   "P0_qwen3.5-27b_single-shot_t3_ms.jsonl": "6f935f1bf2ce6b08c0c50fec974c760292aed79645a6be651208fa219cc6bfbb",
+   "P0_qwen3.5-27b_single-shot_t3_other.jsonl": "21fef73814aee55cf149ac624f2d7d1fb9d14444a55b5755a9ef4fe1afed3fbb",
+   "P0_qwen3.5-27b_single-shot_t4_ms.jsonl": "6a3d07b86173b3fc4d5f28869977c5d8934b0238014fc426f9ab8cc0b8351abd",
+   "P0_qwen3.5-27b_single-shot_t4_other.jsonl": "c4636cb39f3c2ce6608b44891bf4a26e3ad3059c02d61293645f1f95403aecfa",
+   "P0_qwen3.5-27b_single-shot_t5_ms.jsonl": "cb56dfe407ab11ea9818de83e6392d02bf6b80d1a7d931a7345e2f2a5903f470",
+   "P0_qwen3.5-27b_single-shot_t5_other.jsonl": "e72a59aee6969e4efbec6c34a776c10a60b6cd8d021cd0e2f85f57f6e2e0a9b7",
+   "P1_qwen3.5-27b_deep-research+llm_t1_ms.jsonl": "51bf68ee4870fcd4a0a11cd4de0f6e33c741623a5ddf17a4e9b5b8937bad57bf",
+   "P1_qwen3.5-27b_deep-research+llm_t2_ms.jsonl": "d200aa496f63c803d2e9a3fe192744983e6a65385257e02b39c3f2a420f9210a",
+   "P1_qwen3.5-27b_deep-research+llm_t3_ms.jsonl": "bda0198408df1ee4a892fcbd49b9368134d81a52d82ccaf7e9b497dc59f909a1",
+   "P1_qwen3.5-27b_deep-research+llm_t4_ms.jsonl": "928ba50ffd4c917cb5336950afd8797ad8e17694b497b79d5970e2a0d6e305c4",
+   "P1_qwen3.5-27b_deep-research+llm_t5_ms.jsonl": "36e10abee0ba4f8931a1ab573f23a9362b405362a33679d3384df7ee23346f74",
+   "P1_qwen3.5-27b_retrieval-loop+llm_t1_ms.jsonl": "537d2ec219493ea3f17d55bc45d2951657d2522b72ae8b86287b904e29cb2a4b",
+   "P1_qwen3.5-27b_retrieval-loop+llm_t2_ms.jsonl": "55c2513169a43294d142dedc60cc22c163321245e7b2ab6f305c0d6a51d9da9e",
+   "P1_qwen3.5-27b_retrieval-loop+llm_t3_ms.jsonl": "a3d4e838cbe591e20a9b4993965a7538fea4c733364c53878b3bfb23e0b418cb",
+   "P1_qwen3.5-27b_retrieval-loop+llm_t4_ms.jsonl": "128e77ea6499a12dbeac9301a1bbbb6d57f1dda29559a4ac52a73ad12da441d1",
+   "P1_qwen3.5-27b_retrieval-loop+llm_t5_ms.jsonl": "a969057e83056b58578b31913d232ba8ea1da820243ba99caf4962bcebdec99f",
+   "P1_qwen3.5-27b_single-shot-wide_t1_ms.jsonl": "30ac1b258b3c7173f30ab2a1b46858b198967f2ef7bdedf9595991e0b28f1905",
+   "P1_qwen3.5-27b_single-shot-wide_t2_ms.jsonl": "d3c74ef87e5139b349e58af644f53e3bc7d1adfe3e1fbff366263e8f2c2e208c",
+   "P1_qwen3.5-27b_single-shot-wide_t3_ms.jsonl": "911b10d58e360228d91c69925b18dcc51da98920607cd2e8a2cdb32dda87d8ca",
+   "P1_qwen3.5-27b_single-shot-wide_t4_ms.jsonl": "d85aad83ed9dd4f9fecc8188d501a5f697d0273cdf49f1c26d9709d09e8811ab",
+   "P1_qwen3.5-27b_single-shot-wide_t5_ms.jsonl": "aeda420cd246583b6023e66808068d691fd30479e5a7fef79d83e9379b1c3704",
+   "P1_qwen3.5-27b_single-shot_t1_ms.jsonl": "9c6486f72b75955020cd8aeb17ffc3c851ac4011360fec492af80c9031f02979",
+   "P1_qwen3.5-27b_single-shot_t2_ms.jsonl": "c48f2ff0ac51d7a6b5835078598970e90fbff79057b6d0da43b0694339c14d20",
+   "P1_qwen3.5-27b_single-shot_t3_ms.jsonl": "06273c480551b8f57865859d1b55dd8ecf538e83323d50340cd889a835b923ce",
+   "P1_qwen3.5-27b_single-shot_t4_ms.jsonl": "8e48ca30a38769d6ecf346351e0de752c5f19004c3e51d8dfc709dc833f2a48e",
+   "P1_qwen3.5-27b_single-shot_t5_ms.jsonl": "b96a0ef733dfa398169e690949990c0b4cad8b67ef68e4dca2e5ce331a8341a6",
+   "P2_qwen3.5-122b_deep-research+llm_t0_ms.jsonl": "827c71b7cea1852d80174d49bc3395968cc3c5666d8eb4a749058d9d9e8db425",
+   "P2_qwen3.5-122b_deep-research+llm_t0_other.jsonl": "87a2d2a4f331b670dd77931073e39e09445e968a36df19f09c7a85e13cf12294",
+   "P2_qwen3.5-122b_deep-research+llm_t1_ms.jsonl": "a34db299c48cd7016e60f7075018b3def1ec3866f72b79fe4057cfbba9bb1e1d",
+   "P2_qwen3.5-122b_deep-research+llm_t1_other.jsonl": "747d7a223f75d48f7f12554d7a0865c38fc08956ea2fe36df77a4bfb2b2c32a2",
+   "P2_qwen3.5-122b_deep-research+llm_t2_ms.jsonl": "c23e52c09a80ab8ca70e708b3292a9f158f693a0201a3ab5d4cf16ebb4dec553",
+   "P2_qwen3.5-122b_deep-research+llm_t2_other.jsonl": "49a2667884302ebde14ba7be5305cb99f6196a3c9065881a4aeadf48471a0f37",
+   "P2_qwen3.5-122b_deep-research+llm_t3_ms.jsonl": "0a2b27ccb45723640c2823fcd1035efa8a8918aa2d8a79c862f8981c9ff671a2",
+   "P2_qwen3.5-122b_deep-research+llm_t3_other.jsonl": "8cddf1512584d94c9d5cb2cbbd410d538361317544de8070ca9b0b877022f40a",
+   "P2_qwen3.5-122b_deep-research+llm_t4_ms.jsonl": "355770a21d4a9fd8444f433fdb83739a0a479abf89f4e16248f9e478ab2a3fdb",
+   "P2_qwen3.5-122b_deep-research+llm_t4_other.jsonl": "f3702005e8031966bc0541eb83f7f2d3cd834d4533d4c40f223cbeb8639d7afb",
+   "P2_qwen3.5-122b_deep-research+llm_t5_ms.jsonl": "399d3cd5a6820866ae057b509d476e7b7fa7012e986cad7ae1120314c6d2578c",
+   "P2_qwen3.5-122b_deep-research+llm_t5_other.jsonl": "5c44fefc1a28790f31e4c77f3984fdc69f27109e442e445e04cd805f646f3cd9",
+   "P2_qwen3.5-122b_deep-research_t0_ms.jsonl": "33915087447466ed1be42651cca30431a1f4b1ea6a76b0860de8b235ff2af832",
+   "P2_qwen3.5-122b_deep-research_t0_other.jsonl": "379c8caeec3606aba661e84a7be991df71de5e0cb356703e0e5fd07622ef4617",
+   "P2_qwen3.5-122b_deep-research_t1_ms.jsonl": "6592737a1eb490bb9bf557eaac39cf57138b65ee76dbbf8e1bdb586095f0f898",
+   "P2_qwen3.5-122b_deep-research_t1_other.jsonl": "77c7ba5e697ce779db53a683b64cd7c86a8a59b2ab4f3429038aedd86115a012",
+   "P2_qwen3.5-122b_deep-research_t2_ms.jsonl": "58e6d6b742c24e6c9ded926e6bce99b5e74421be6f9662e421ccd5ac12239d6c",
+   "P2_qwen3.5-122b_deep-research_t2_other.jsonl": "cd412fed74243cf6df123ec801245e60160fec48e8ac8a5978629d7ac5bad44e",
+   "P2_qwen3.5-122b_deep-research_t3_ms.jsonl": "840e2a3107fe62e5613dba0427b7e5b2470843bb74211983745d37527b9738ea",
+   "P2_qwen3.5-122b_deep-research_t3_other.jsonl": "e006d952d80f4ec43d35156280c48e06c8068a393627779508720d2af674f11a",
+   "P2_qwen3.5-122b_deep-research_t4_ms.jsonl": "7c803b84fb1aa71e1c83ca95ccf3195b58533c3463c722aeb3afcf384abb76b5",
+   "P2_qwen3.5-122b_deep-research_t4_other.jsonl": "501af0db36ea67b07c8b18f3c38eb7aa9e1a9d57dd9bd166a5aac65d7bf3c94d",
+   "P2_qwen3.5-122b_deep-research_t5_ms.jsonl": "c38c1b08bb6ce979450555c91911104731a018e471483e392401a073b83b9d1e",
+   "P2_qwen3.5-122b_deep-research_t5_other.jsonl": "55e62321024578582b8ccc7281c6129c12d7dc7f3d259f2f1d9c1cfc1d328dcd",
+   "P2_qwen3.5-122b_retrieval-loop+llm_t0_ms.jsonl": "b3f0052a8d053010ae5fb4a7a1beb1928fff3432d4ebbd8de544030bfbd6cb5a",
+   "P2_qwen3.5-122b_retrieval-loop+llm_t0_other.jsonl": "431a2a83a3ce06cbecbda177b5ea82b8fd7086288f668d2f554860eb7c5be5e6",
+   "P2_qwen3.5-122b_retrieval-loop+llm_t1_ms.jsonl": "7d3c63af5dc9222daedb18085d563f7066b2d3f9b3954ff9ff9d46c43a98c727",
+   "P2_qwen3.5-122b_retrieval-loop+llm_t1_other.jsonl": "9d99dfe1e1264d874dc020b26f1da5fec8ecddaabfe2e5a861d670f5401b8ccf",
+   "P2_qwen3.5-122b_retrieval-loop+llm_t2_ms.jsonl": "4341020ca3df66f90c8fd9f74db4b89c9c5df463721de6f773dd3351a0cb3467",
+   "P2_qwen3.5-122b_retrieval-loop+llm_t2_other.jsonl": "fb92ec6f6a3553416442570c9e675d54f25cf793f8d05c9ebac75f58534796db",
+   "P2_qwen3.5-122b_retrieval-loop+llm_t3_ms.jsonl": "2066d50d5444d4054f529837d0fadc43459e4e6fc3a8a2521304e5d06a522c60",
+   "P2_qwen3.5-122b_retrieval-loop+llm_t3_other.jsonl": "65f4e2ea03024e9d7c951ca84bd39b92fc51011efbe24c7b153628eea8fd849b",
+   "P2_qwen3.5-122b_retrieval-loop+llm_t4_ms.jsonl": "de24a3b6faad535b0834ea5b9d80a18368c266c47f2b2e564b05ac0104ece467",
+   "P2_qwen3.5-122b_retrieval-loop+llm_t4_other.jsonl": "ad1996f5fb31321feb2c8442ca5a61bc82b3b322c97d2b05fe17e2232994f5ac",
+   "P2_qwen3.5-122b_retrieval-loop+llm_t5_ms.jsonl": "e9d2e18532815a7099738553097ee3366b55c3d1bbba048aa93d74666274bce8",
+   "P2_qwen3.5-122b_retrieval-loop+llm_t5_other.jsonl": "89bbf2cec72f24415ca3724e543687e6b72ab4b7e509521b7ecaaa8cd93f851d",
+   "P2_qwen3.5-122b_retrieval-loop_t0_ms.jsonl": "363d87fb61734ec51122c3daeac4b185dece47688090362c6d25694097473b0e",
+   "P2_qwen3.5-122b_retrieval-loop_t0_other.jsonl": "b122e39a56d647dc2ecd8d762ce8ccb496fd92a42673d4c462dbe9146f615dcd",
+   "P2_qwen3.5-122b_retrieval-loop_t1_ms.jsonl": "cf9f763f2f0a17d5c5a2bfc0a73636b3eebd50458f354ca178def3803db470ab",
+   "P2_qwen3.5-122b_retrieval-loop_t1_other.jsonl": "97406c14df45449551c46db63ee06f7881fee071e8ed8b41b4c177d6cecdb520",
+   "P2_qwen3.5-122b_retrieval-loop_t2_ms.jsonl": "7e7f3a73487ce326db84fd634b7ba1b246f8af9593018ea31a6321f393ac159f",
+   "P2_qwen3.5-122b_retrieval-loop_t2_other.jsonl": "0f51f6cb63b1a308556aed58cb466e72b080ba5350d33dc0f949e8c03d2dcfcb",
+   "P2_qwen3.5-122b_retrieval-loop_t3_ms.jsonl": "d40f59f8f0e17c083f311a4326be82989d1fe286b80535d04f57b2923051c03a",
+   "P2_qwen3.5-122b_retrieval-loop_t3_other.jsonl": "61350dd51353aa4fc23d8bc671e1c08bd192f473628a1623c0847cfcb4b459fa",
+   "P2_qwen3.5-122b_retrieval-loop_t4_ms.jsonl": "0760db82c50cde18eebdacfcf0702ef95d9919d8be94057eb77710aea575b9cb",
+   "P2_qwen3.5-122b_retrieval-loop_t4_other.jsonl": "93ce6e986b30b8afb222c59e753ae74b889dfdd02b0032b14798238a8f513195",
+   "P2_qwen3.5-122b_retrieval-loop_t5_ms.jsonl": "977388a138c7ffbad25e702060e84c7e46f7042170484a66f87cb124ad884258",
+   "P2_qwen3.5-122b_retrieval-loop_t5_other.jsonl": "ecbb440e08ffedd6eebd67bb321464f038de107b7dfa31dccabbfc24d240558c",
+   "P2_qwen3.5-122b_single-shot-wide_t0_ms.jsonl": "ae5da230cd0488b46637c80aa94c368564f23e0c1b8db7f1c429e893d455cba5",
+   "P2_qwen3.5-122b_single-shot-wide_t0_other.jsonl": "819551d72a9980e340bc0639b4d2e4b1905dd771a688b6b6a83bb2f337fd60f6",
+   "P2_qwen3.5-122b_single-shot-wide_t1_ms.jsonl": "aa6c261cc191ef80d900fe4e27b0ee9804bdc01ae88b5c66007d9ad6902ff7a0",
+   "P2_qwen3.5-122b_single-shot-wide_t1_other.jsonl": "78331b355751feeba0af8605914c8edb2178ff2b6728d49d1ab5f45b446ea495",
+   "P2_qwen3.5-122b_single-shot-wide_t2_ms.jsonl": "82fe7799f4265721b92eb4c4575eea614a6c43cf9527f60c3452fd29892e038d",
+   "P2_qwen3.5-122b_single-shot-wide_t2_other.jsonl": "64fce11dc6cfa29cc90bcce476b8c4c1cb6d8ff24b067eddcda3cc37a21df63d",
+   "P2_qwen3.5-122b_single-shot-wide_t3_ms.jsonl": "2f7e5c458f1bb90847a6096f7c82daf249f8b9f86a667da9b00dd5a2c74e7e60",
+   "P2_qwen3.5-122b_single-shot-wide_t3_other.jsonl": "f6d837d38d9300446e28085c31f1f33779892c2ee55080bf0db7400d390e3e86",
+   "P2_qwen3.5-122b_single-shot-wide_t4_ms.jsonl": "d9c58f2d9be769e56abec2bdfb3b3e23c8ccb7570909f0e7ae0cd47e59120403",
+   "P2_qwen3.5-122b_single-shot-wide_t4_other.jsonl": "e10a4ad237c345aa55709894b100ea983bb6a8a464374a0478e7a92a4c600b32",
+   "P2_qwen3.5-122b_single-shot-wide_t5_ms.jsonl": "eb545677986ccf72c22fc5dd596ccc51a35aee0f599d4b2619ed226b4090651a",
+   "P2_qwen3.5-122b_single-shot-wide_t5_other.jsonl": "f14250a903ef88242c93e4e1fe381db80f8d408f1dba0750f63084468a3411fe",
+   "P2_qwen3.5-122b_single-shot_t0_ms.jsonl": "e4599a4ad35f25f70acbb3150de42d222d2243ac24f68999f8db33da21577bb1",
+   "P2_qwen3.5-122b_single-shot_t0_other.jsonl": "c56fdeba799d09b367408e01b0ad0837175b3706fcacd49bf35d32deeede324f",
+   "P2_qwen3.5-122b_single-shot_t1_ms.jsonl": "c4582234f65cf099fda9e3d4897b09dd6e08a294f9f0aeab49ef4d0a25104f40",
+   "P2_qwen3.5-122b_single-shot_t1_other.jsonl": "395d314c5c03d0defa7985eed7827975cbedb14f66ff422cc3ee6bb5a7db3608",
+   "P2_qwen3.5-122b_single-shot_t2_ms.jsonl": "ef70f0304a4351992f13a95f7bc66f052a89b623acbe54e48e90353a8e6e8d0b",
+   "P2_qwen3.5-122b_single-shot_t2_other.jsonl": "049e31a059b8811bccdde1e5c3d02bb5bfb3b695c45d24d7ba1c1ab7f7036bfa",
+   "P2_qwen3.5-122b_single-shot_t3_ms.jsonl": "d1d63492ceb169d4917a950b5e80d70fde3930c5a50a95d774621a16fb9c2e64",
+   "P2_qwen3.5-122b_single-shot_t3_other.jsonl": "d1336f9afe4a66221cdc9ff5b0e3445aba18397422a5ac811bb7444ec0fd2ee9",
+   "P2_qwen3.5-122b_single-shot_t4_ms.jsonl": "ada945878ef97cc15816955d5fd623288e61c18a010269b914152f2746ca624c",
+   "P2_qwen3.5-122b_single-shot_t4_other.jsonl": "6434e4cb7e9148259398910dae9760e0556fe68cf4db60536569d400c269478b",
+   "P2_qwen3.5-122b_single-shot_t5_ms.jsonl": "c28454fd1a34fd09e96f0d18caaa6413fb22f8c8a17d0f51e6fca22e5787877b",
+   "P2_qwen3.5-122b_single-shot_t5_other.jsonl": "dbfdad9d9240125e6ef1e402643bc31374a64dd32295849254c126e9deaa0dc0"
+  },
+  "dedup_group_sizes": {
+   "1": 3978,
+   "2": 650,
+   "3": 153,
+   "4": 65,
+   "5": 23,
+   "6": 10,
+   "7": 11,
+   "8": 4,
+   "9": 4,
+   "10": 6,
+   "12": 4,
+   "13": 1,
+   "14": 3,
+   "15": 1,
+   "17": 1,
+   "21": 1,
+   "27": 2
+  },
+  "reasons": {
+   "exported": 4917,
+   "deduplicated": 1670,
+   "abstention_only": 562,
+   "uncited_answer": 120,
+   "empty_reply": 1,
+   "loop_refusal": 1,
+   "truncated_call": 1
+  }
+ },
+ "verdicts": [
+  {
+   "id": "V0",
+   "stage": "P0",
+   "config": "deep-research+llm@qwen3.5:27b",
+   "reference": "single-shot-wide@qwen3.5:27b",
+   "model": "qwen3.5:27b",
+   "population": "multi_step",
+   "metric": "success",
+   "statistic": "pass^1",
+   "label_rule": "bar",
+   "role": "primary",
+   "label": "the bar declared before any run",
+   "status": "computed",
+   "n": 34,
+   "trials": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "a": 0.7059,
+   "b": 0.7059,
+   "delta": 0.0,
+   "lo": -0.0647,
+   "hi": 0.0706,
+   "word": "covers zero",
+   "raw_bounds": {
+    "lo": -0.06470588235294117,
+    "hi": 0.07058823529411766
+   },
+   "per_question_deltas": {
+    "positive": 5,
+    "negative": 5,
+    "zero": 24
+   },
+   "structural_ties": 3,
+   "sign_flip_p": 1.0,
+   "arms": {
+    "deep-research+llm": {
+     "truncated_calls": 0,
+     "node_capped": 0,
+     "node_context_filled": 0,
+     "truncation_readings_differ": 0,
+     "infrastructure_reruns": 0
+    },
+    "single-shot-wide": {
+     "truncated_calls": 0,
+     "node_capped": 0,
+     "node_context_filled": 0,
+     "truncation_readings_differ": 0,
+     "infrastructure_reruns": 0
+    }
+   },
+   "truncation_sensitivity": {
+    "reading": "53cb7ff",
+    "episodes_differ": 0
+   }
+  },
+  {
+   "id": "S1.1",
+   "stage": "P0",
+   "config": "retrieval-loop+llm@qwen3.5:27b",
+   "reference": "single-shot@qwen3.5:27b",
+   "model": "qwen3.5:27b",
+   "population": "multi_step",
+   "metric": "success",
+   "statistic": "pass^1",
+   "label_rule": "bar",
+   "role": "exploratory",
+   "label": "exploratory: one of 42 declared comparisons, not corrected for multiplicity",
+   "status": "computed",
+   "n": 34,
+   "trials": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "a": 0.6059,
+   "b": 0.5412,
+   "delta": 0.0647,
+   "lo": 0.0118,
+   "hi": 0.1294,
+   "word": "above zero",
+   "raw_bounds": {
+    "lo": 0.011764705882352941,
+    "hi": 0.12941176470588237
+   },
+   "per_question_deltas": {
+    "positive": 6,
+    "negative": 1,
+    "zero": 27
+   },
+   "structural_ties": 5,
+   "sign_flip_p": 0.0625,
+   "arms": {
+    "retrieval-loop+llm": {
+     "truncated_calls": 0,
+     "node_capped": 0,
+     "node_context_filled": 0,
+     "truncation_readings_differ": 0,
+     "infrastructure_reruns": 0
+    },
+    "single-shot": {
+     "truncated_calls": 0,
+     "node_capped": 0,
+     "node_context_filled": 0,
+     "truncation_readings_differ": 0,
+     "infrastructure_reruns": 0
+    }
+   },
+   "truncation_sensitivity": {
+    "reading": "53cb7ff",
+    "episodes_differ": 0
+   }
+  },
+  {
+   "id": "S1.2",
+   "stage": "P0",
+   "config": "deep-research+llm@qwen3.5:27b",
+   "reference": "single-shot@qwen3.5:27b",
+   "model": "qwen3.5:27b",
+   "population": "multi_step",
+   "metric": "success",
+   "statistic": "pass^1",
+   "label_rule": "bar",
+   "role": "exploratory",
+   "label": "exploratory: one of 42 declared comparisons, not corrected for multiplicity",
+   "status": "computed",
+   "n": 34,
+   "trials": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "a": 0.7059,
+   "b": 0.5412,
+   "delta": 0.1647,
+   "lo": 0.0118,
+   "hi": 0.3118,
+   "word": "above zero",
+   "raw_bounds": {
+    "lo": 0.011764705882352951,
+    "hi": 0.31176470588235294
+   },
+   "per_question_deltas": {
+    "positive": 14,
+    "negative": 2,
+    "zero": 18
+   },
+   "structural_ties": 0,
+   "sign_flip_p": 0.041809,
+   "arms": {
+    "deep-research+llm": {
+     "truncated_calls": 0,
+     "node_capped": 0,
+     "node_context_filled": 0,
+     "truncation_readings_differ": 0,
+     "infrastructure_reruns": 0
+    },
+    "single-shot": {
+     "truncated_calls": 0,
+     "node_capped": 0,
+     "node_context_filled": 0,
+     "truncation_readings_differ": 0,
+     "infrastructure_reruns": 0
+    }
+   },
+   "truncation_sensitivity": {
+    "reading": "53cb7ff",
+    "episodes_differ": 0
+   }
+  },
+  {
+   "id": "S1.3",
+   "stage": "P0",
+   "config": "retrieval-loop+llm@gemma4:26b-think",
+   "reference": "single-shot@gemma4:26b-think",
+   "model": "gemma4:26b",
+   "population": "multi_step",
+   "metric": "success",
+   "statistic": "pass^1",
+   "label_rule": "bar",
+   "role": "exploratory",
+   "label": "exploratory: one of 42 declared comparisons, not corrected for multiplicity; reasoning on",
+   "status": "computed",
+   "n": 34,
+   "trials": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "a": 0.6353,
+   "b": 0.6235,
+   "delta": 0.0118,
+   "lo": -0.0118,
+   "hi": 0.0353,
+   "word": "covers zero",
+   "raw_bounds": {
+    "lo": -0.011764705882352944,
+    "hi": 0.03529411764705882
+   },
+   "per_question_deltas": {
+    "positive": 3,
+    "negative": 1,
+    "zero": 30
+   },
+   "structural_ties": 4,
+   "sign_flip_p": 0.625,
+   "arms": {
+    "retrieval-loop+llm": {
+     "truncated_calls": 0,
+     "node_capped": 0,
+     "node_context_filled": 0,
+     "truncation_readings_differ": 0,
+     "infrastructure_reruns": 0
+    },
+    "single-shot": {
+     "truncated_calls": 0,
+     "node_capped": 0,
+     "node_context_filled": 0,
+     "truncation_readings_differ": 0,
+     "infrastructure_reruns": 0
+    }
+   },
+   "truncation_sensitivity": {
+    "reading": "53cb7ff",
+    "episodes_differ": 0
+   }
+  },
+  {
+   "id": "S1.4",
+   "stage": "P0",
+   "config": "deep-research+llm@gemma4:26b-think",
+   "reference": "single-shot@gemma4:26b-think",
+   "model": "gemma4:26b",
+   "population": "multi_step",
+   "metric": "success",
+   "statistic": "pass^1",
+   "label_rule": "bar",
+   "role": "exploratory",
+   "label": "exploratory: one of 42 declared comparisons, not corrected for multiplicity; reasoning on",
+   "status": "computed",
+   "n": 34,
+   "trials": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "a": 0.6529,
+   "b": 0.6235,
+   "delta": 0.0294,
+   "lo": -0.1176,
+   "hi": 0.1765,
+   "word": "covers zero",
+   "raw_bounds": {
+    "lo": -0.11764705882352944,
+    "hi": 0.17647058823529413
+   },
+   "per_question_deltas": {
+    "positive": 7,
+    "negative": 6,
+    "zero": 21
+   },
+   "structural_ties": 0,
+   "sign_flip_p": 0.766113,
+   "arms": {
+    "deep-research+llm": {
+     "truncated_calls": 0,
+     "node_capped": 0,
+     "node_context_filled": 0,
+     "truncation_readings_differ": 0,
+     "infrastructure_reruns": 0
+    },
+    "single-shot": {
+     "truncated_calls": 0,
+     "node_capped": 0,
+     "node_context_filled": 0,
+     "truncation_readings_differ": 0,
+     "infrastructure_reruns": 0
+    }
+   },
+   "truncation_sensitivity": {
+    "reading": "53cb7ff",
+    "episodes_differ": 0
+   }
+  },
+  {
+   "id": "S2",
+   "stage": "P0",
+   "config": "deep-research+llm@gemma4:26b-think",
+   "reference": "single-shot-wide@gemma4:26b-think",
+   "model": "gemma4:26b",
+   "population": "multi_step",
+   "metric": "success",
+   "statistic": "pass^1",
+   "label_rule": "bar",
+   "role": "exploratory",
+   "label": "exploratory: one of 42 declared comparisons, not corrected for multiplicity; reasoning on",
+   "status": "computed",
+   "n": 34,
+   "trials": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "a": 0.6529,
+   "b": 0.7059,
+   "delta": -0.0529,
+   "lo": -0.1294,
+   "hi": 0.0059,
+   "word": "covers zero",
+   "raw_bounds": {
+    "lo": -0.12941176470588237,
+    "hi": 0.005882352941176463
+   },
+   "per_question_deltas": {
+    "positive": 3,
+    "negative": 5,
+    "zero": 26
+   },
+   "structural_ties": 3,
+   "sign_flip_p": 0.203125,
+   "arms": {
+    "deep-research+llm": {
+     "truncated_calls": 0,
+     "node_capped": 0,
+     "node_context_filled": 0,
+     "truncation_readings_differ": 0,
+     "infrastructure_reruns": 0
+    },
+    "single-shot-wide": {
+     "truncated_calls": 0,
+     "node_capped": 0,
+     "node_context_filled": 0,
+     "truncation_readings_differ": 0,
+     "infrastructure_reruns": 0
+    }
+   },
+   "truncation_sensitivity": {
+    "reading": "53cb7ff",
+    "episodes_differ": 0
+   }
+  },
+  {
+   "id": "S3.1",
+   "stage": "P0",
+   "config": "single-shot-wide@qwen3.5:27b",
+   "reference": "single-shot@qwen3.5:27b",
+   "model": "qwen3.5:27b",
+   "population": "multi_step",
+   "metric": "success",
+   "statistic": "pass^1",
+   "label_rule": "bar",
+   "role": "exploratory",
+   "label": "exploratory: one of 42 declared comparisons, not corrected for multiplicity",
+   "status": "computed",
+   "n": 34,
+   "trials": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "a": 0.7059,
+   "b": 0.5412,
+   "delta": 0.1647,
+   "lo": 0.0,
+   "hi": 0.3235,
+   "word": "covers zero",
+   "raw_bounds": {
+    "lo": -9.877719557326756e-18,
+    "hi": 0.3235294117647059
+   },
+   "per_question_deltas": {
+    "positive": 14,
+    "negative": 3,
+    "zero": 17
+   },
+   "structural_ties": 0,
+   "sign_flip_p": 0.067856,
+   "arms": {
+    "single-shot-wide": {
+     "truncated_calls": 0,
+     "node_capped": 0,
+     "node_context_filled": 0,
+     "truncation_readings_differ": 0,
+     "infrastructure_reruns": 0
+    },
+    "single-shot": {
+     "truncated_calls": 0,
+     "node_capped": 0,
+     "node_context_filled": 0,
+     "truncation_readings_differ": 0,
+     "infrastructure_reruns": 0
+    }
+   },
+   "truncation_sensitivity": {
+    "reading": "53cb7ff",
+    "episodes_differ": 0
+   }
+  },
+  {
+   "id": "S3.2",
+   "stage": "P0",
+   "config": "single-shot-wide@gemma4:26b-think",
+   "reference": "single-shot@gemma4:26b-think",
+   "model": "gemma4:26b",
+   "population": "multi_step",
+   "metric": "success",
+   "statistic": "pass^1",
+   "label_rule": "bar",
+   "role": "exploratory",
+   "label": "exploratory: one of 42 declared comparisons, not corrected for multiplicity; reasoning on",
+   "status": "computed",
+   "n": 34,
+   "trials": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "a": 0.7059,
+   "b": 0.6235,
+   "delta": 0.0824,
+   "lo": -0.0647,
+   "hi": 0.2294,
+   "word": "covers zero",
+   "raw_bounds": {
+    "lo": -0.06470588235294117,
+    "hi": 0.22941176470588237
+   },
+   "per_question_deltas": {
+    "positive": 7,
+    "negative": 5,
+    "zero": 22
+   },
+   "structural_ties": 0,
+   "sign_flip_p": 0.341797,
+   "arms": {
+    "single-shot-wide": {
+     "truncated_calls": 0,
+     "node_capped": 0,
+     "node_context_filled": 0,
+     "truncation_readings_differ": 0,
+     "infrastructure_reruns": 0
+    },
+    "single-shot": {
+     "truncated_calls": 0,
+     "node_capped": 0,
+     "node_context_filled": 0,
+     "truncation_readings_differ": 0,
+     "infrastructure_reruns": 0
+    }
+   },
+   "truncation_sensitivity": {
+    "reading": "53cb7ff",
+    "episodes_differ": 0
+   }
+  },
+  {
+   "id": "S4.1",
+   "stage": "P0",
+   "config": "retrieval-loop+llm@qwen3.5:27b",
+   "reference": "retrieval-loop@qwen3.5:27b",
+   "model": "qwen3.5:27b",
+   "population": "multi_step",
+   "metric": "success",
+   "statistic": "pass^1",
+   "label_rule": "bar",
+   "role": "exploratory",
+   "label": "exploratory: one of 42 declared comparisons, not corrected for multiplicity",
+   "status": "computed",
+   "n": 34,
+   "trials": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "a": 0.6059,
+   "b": 0.5471,
+   "delta": 0.0588,
+   "lo": -0.0235,
+   "hi": 0.1529,
+   "word": "covers zero",
+   "raw_bounds": {
+    "lo": -0.023529411764705875,
+    "hi": 0.15294117647058825
+   },
+   "per_question_deltas": {
+    "positive": 5,
+    "negative": 2,
+    "zero": 27
+   },
+   "structural_ties": 3,
+   "sign_flip_p": 0.265625,
+   "arms": {
+    "retrieval-loop+llm": {
+     "truncated_calls": 0,
+     "node_capped": 0,
+     "node_context_filled": 0,
+     "truncation_readings_differ": 0,
+     "infrastructure_reruns": 0
+    },
+    "retrieval-loop": {
+     "truncated_calls": 0,
+     "node_capped": 0,
+     "node_context_filled": 0,
+     "truncation_readings_differ": 0,
+     "infrastructure_reruns": 0
+    }
+   },
+   "truncation_sensitivity": {
+    "reading": "53cb7ff",
+    "episodes_differ": 0
+   }
+  },
+  {
+   "id": "S4.2",
+   "stage": "P0",
+   "config": "deep-research+llm@qwen3.5:27b",
+   "reference": "deep-research@qwen3.5:27b",
+   "model": "qwen3.5:27b",
+   "population": "multi_step",
+   "metric": "success",
+   "statistic": "pass^1",
+   "label_rule": "bar",
+   "role": "exploratory",
+   "label": "exploratory: one of 42 declared comparisons, not corrected for multiplicity",
+   "status": "computed",
+   "n": 34,
+   "trials": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "a": 0.7059,
+   "b": 0.7059,
+   "delta": 0.0,
+   "lo": -0.0412,
+   "hi": 0.0529,
+   "word": "covers zero",
+   "raw_bounds": {
+    "lo": -0.04117647058823529,
+    "hi": 0.05294117647058823
+   },
+   "per_question_deltas": {
+    "positive": 3,
+    "negative": 5,
+    "zero": 26
+   },
+   "structural_ties": 3,
+   "sign_flip_p": 1.0,
+   "arms": {
+    "deep-research+llm": {
+     "truncated_calls": 0,
+     "node_capped": 0,
+     "node_context_filled": 0,
+     "truncation_readings_differ": 0,
+     "infrastructure_reruns": 0
+    },
+    "deep-research": {
+     "truncated_calls": 0,
+     "node_capped": 0,
+     "node_context_filled": 0,
+     "truncation_readings_differ": 0,
+     "infrastructure_reruns": 0
+    }
+   },
+   "truncation_sensitivity": {
+    "reading": "53cb7ff",
+    "episodes_differ": 0
+   }
+  },
+  {
+   "id": "S4.3",
+   "stage": "P0",
+   "config": "retrieval-loop+llm@gemma4:26b-think",
+   "reference": "retrieval-loop@gemma4:26b-think",
+   "model": "gemma4:26b",
+   "population": "multi_step",
+   "metric": "success",
+   "statistic": "pass^1",
+   "label_rule": "bar",
+   "role": "exploratory",
+   "label": "exploratory: one of 42 declared comparisons, not corrected for multiplicity; reasoning on",
+   "status": "not run",
+   "reason": "not run: under gemma's reasoning-on branch it runs four arms on the multi-step questions only, so S4 and S5 for gemma are not run (declared)"
+  },
+  {
+   "id": "S4.4",
+   "stage": "P0",
+   "config": "deep-research+llm@gemma4:26b-think",
+   "reference": "deep-research@gemma4:26b-think",
+   "model": "gemma4:26b",
+   "population": "multi_step",
+   "metric": "success",
+   "statistic": "pass^1",
+   "label_rule": "bar",
+   "role": "exploratory",
+   "label": "exploratory: one of 42 declared comparisons, not corrected for multiplicity; reasoning on",
+   "status": "not run",
+   "reason": "not run: under gemma's reasoning-on branch it runs four arms on the multi-step questions only, so S4 and S5 for gemma are not run (declared)"
+  },
+  {
+   "id": "S5.1",
+   "stage": "P0",
+   "config": "retrieval-loop@qwen3.5:27b",
+   "reference": "single-shot@qwen3.5:27b",
+   "model": "qwen3.5:27b",
+   "population": "simple_factual",
+   "metric": "success",
+   "statistic": "pass^1",
+   "label_rule": "em_bounded",
+   "role": "exploratory",
+   "label": "exploratory: one of 42 declared comparisons, not corrected for multiplicity",
+   "status": "computed",
+   "n": 80,
+   "trials": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "a": 1.0,
+   "b": 1.0,
+   "delta": 0.0,
+   "lo": 0.0,
+   "hi": 0.0,
+   "word": "covers zero",
+   "raw_bounds": {
+    "lo": 0.0,
+    "hi": 0.0
+   },
+   "per_question_deltas": {
+    "positive": 0,
+    "negative": 0,
+    "zero": 80
+   },
+   "structural_ties": 67,
+   "sign_flip_p": 1.0,
+   "arms": {
+    "retrieval-loop": {
+     "truncated_calls": 0,
+     "node_capped": 0,
+     "node_context_filled": 0,
+     "truncation_readings_differ": 0,
+     "infrastructure_reruns": 0
+    },
+    "single-shot": {
+     "truncated_calls": 0,
+     "node_capped": 0,
+     "node_context_filled": 0,
+     "truncation_readings_differ": 0,
+     "infrastructure_reruns": 0
+    }
+   },
+   "truncation_sensitivity": {
+    "reading": "53cb7ff",
+    "episodes_differ": 0
+   }
+  },
+  {
+   "id": "S5.2",
+   "stage": "P0",
+   "config": "retrieval-loop+llm@qwen3.5:27b",
+   "reference": "single-shot@qwen3.5:27b",
+   "model": "qwen3.5:27b",
+   "population": "simple_factual",
+   "metric": "success",
+   "statistic": "pass^1",
+   "label_rule": "em_bounded",
+   "role": "exploratory",
+   "label": "exploratory: one of 42 declared comparisons, not corrected for multiplicity",
+   "status": "computed",
+   "n": 80,
+   "trials": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "a": 1.0,
+   "b": 1.0,
+   "delta": 0.0,
+   "lo": 0.0,
+   "hi": 0.0,
+   "word": "covers zero",
+   "raw_bounds": {
+    "lo": 0.0,
+    "hi": 0.0
+   },
+   "per_question_deltas": {
+    "positive": 0,
+    "negative": 0,
+    "zero": 80
+   },
+   "structural_ties": 0,
+   "sign_flip_p": 1.0,
+   "arms": {
+    "retrieval-loop+llm": {
+     "truncated_calls": 0,
+     "node_capped": 0,
+     "node_context_filled": 0,
+     "truncation_readings_differ": 0,
+     "infrastructure_reruns": 0
+    },
+    "single-shot": {
+     "truncated_calls": 0,
+     "node_capped": 0,
+     "node_context_filled": 0,
+     "truncation_readings_differ": 0,
+     "infrastructure_reruns": 0
+    }
+   },
+   "truncation_sensitivity": {
+    "reading": "53cb7ff",
+    "episodes_differ": 0
+   }
+  },
+  {
+   "id": "S5.3",
+   "stage": "P0",
+   "config": "deep-research@qwen3.5:27b",
+   "reference": "single-shot@qwen3.5:27b",
+   "model": "qwen3.5:27b",
+   "population": "simple_factual",
+   "metric": "success",
+   "statistic": "pass^1",
+   "label_rule": "em_bounded",
+   "role": "exploratory",
+   "label": "exploratory: one of 42 declared comparisons, not corrected for multiplicity",
+   "status": "computed",
+   "n": 80,
+   "trials": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "a": 1.0,
+   "b": 1.0,
+   "delta": 0.0,
+   "lo": 0.0,
+   "hi": 0.0,
+   "word": "covers zero",
+   "raw_bounds": {
+    "lo": 0.0,
+    "hi": 0.0
+   },
+   "per_question_deltas": {
+    "positive": 0,
+    "negative": 0,
+    "zero": 80
+   },
+   "structural_ties": 0,
+   "sign_flip_p": 1.0,
+   "arms": {
+    "deep-research": {
+     "truncated_calls": 0,
+     "node_capped": 0,
+     "node_context_filled": 0,
+     "truncation_readings_differ": 0,
+     "infrastructure_reruns": 0
+    },
+    "single-shot": {
+     "truncated_calls": 0,
+     "node_capped": 0,
+     "node_context_filled": 0,
+     "truncation_readings_differ": 0,
+     "infrastructure_reruns": 0
+    }
+   },
+   "truncation_sensitivity": {
+    "reading": "53cb7ff",
+    "episodes_differ": 0
+   }
+  },
+  {
+   "id": "S5.4",
+   "stage": "P0",
+   "config": "deep-research+llm@qwen3.5:27b",
+   "reference": "single-shot@qwen3.5:27b",
+   "model": "qwen3.5:27b",
+   "population": "simple_factual",
+   "metric": "success",
+   "statistic": "pass^1",
+   "label_rule": "em_bounded",
+   "role": "exploratory",
+   "label": "exploratory: one of 42 declared comparisons, not corrected for multiplicity",
+   "status": "computed",
+   "n": 80,
+   "trials": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "a": 1.0,
+   "b": 1.0,
+   "delta": 0.0,
+   "lo": 0.0,
+   "hi": 0.0,
+   "word": "covers zero",
+   "raw_bounds": {
+    "lo": 0.0,
+    "hi": 0.0
+   },
+   "per_question_deltas": {
+    "positive": 0,
+    "negative": 0,
+    "zero": 80
+   },
+   "structural_ties": 0,
+   "sign_flip_p": 1.0,
+   "arms": {
+    "deep-research+llm": {
+     "truncated_calls": 0,
+     "node_capped": 0,
+     "node_context_filled": 0,
+     "truncation_readings_differ": 0,
+     "infrastructure_reruns": 0
+    },
+    "single-shot": {
+     "truncated_calls": 0,
+     "node_capped": 0,
+     "node_context_filled": 0,
+     "truncation_readings_differ": 0,
+     "infrastructure_reruns": 0
+    }
+   },
+   "truncation_sensitivity": {
+    "reading": "53cb7ff",
+    "episodes_differ": 0
+   }
+  },
+  {
+   "id": "S5.5",
+   "stage": "P0",
+   "config": "retrieval-loop@gemma4:26b-think",
+   "reference": "single-shot@gemma4:26b-think",
+   "model": "gemma4:26b",
+   "population": "simple_factual",
+   "metric": "success",
+   "statistic": "pass^1",
+   "label_rule": "em_bounded",
+   "role": "exploratory",
+   "label": "exploratory: one of 42 declared comparisons, not corrected for multiplicity; reasoning on",
+   "status": "not run",
+   "reason": "not run: under gemma's reasoning-on branch it runs four arms on the multi-step questions only, so S4 and S5 for gemma are not run (declared)"
+  },
+  {
+   "id": "S5.6",
+   "stage": "P0",
+   "config": "retrieval-loop+llm@gemma4:26b-think",
+   "reference": "single-shot@gemma4:26b-think",
+   "model": "gemma4:26b",
+   "population": "simple_factual",
+   "metric": "success",
+   "statistic": "pass^1",
+   "label_rule": "em_bounded",
+   "role": "exploratory",
+   "label": "exploratory: one of 42 declared comparisons, not corrected for multiplicity; reasoning on",
+   "status": "not run",
+   "reason": "not run: under gemma's reasoning-on branch it runs four arms on the multi-step questions only, so S4 and S5 for gemma are not run (declared)"
+  },
+  {
+   "id": "S5.7",
+   "stage": "P0",
+   "config": "deep-research@gemma4:26b-think",
+   "reference": "single-shot@gemma4:26b-think",
+   "model": "gemma4:26b",
+   "population": "simple_factual",
+   "metric": "success",
+   "statistic": "pass^1",
+   "label_rule": "em_bounded",
+   "role": "exploratory",
+   "label": "exploratory: one of 42 declared comparisons, not corrected for multiplicity; reasoning on",
+   "status": "not run",
+   "reason": "not run: under gemma's reasoning-on branch it runs four arms on the multi-step questions only, so S4 and S5 for gemma are not run (declared)"
+  },
+  {
+   "id": "S5.8",
+   "stage": "P0",
+   "config": "deep-research+llm@gemma4:26b-think",
+   "reference": "single-shot@gemma4:26b-think",
+   "model": "gemma4:26b",
+   "population": "simple_factual",
+   "metric": "success",
+   "statistic": "pass^1",
+   "label_rule": "em_bounded",
+   "role": "exploratory",
+   "label": "exploratory: one of 42 declared comparisons, not corrected for multiplicity; reasoning on",
+   "status": "not run",
+   "reason": "not run: under gemma's reasoning-on branch it runs four arms on the multi-step questions only, so S4 and S5 for gemma are not run (declared)"
+  },
+  {
+   "id": "S6.1",
+   "stage": "P0",
+   "config": "retrieval-loop+llm@qwen3.5:27b",
+   "reference": "single-shot@qwen3.5:27b",
+   "model": "qwen3.5:27b",
+   "population": "multi_step",
+   "metric": "success",
+   "statistic": "pass^5",
+   "label_rule": "bar",
+   "role": "exploratory",
+   "label": "exploratory: one of 42 declared comparisons, not corrected for multiplicity",
+   "status": "computed",
+   "n": 34,
+   "trials": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "a": 0.5,
+   "b": 0.4412,
+   "delta": 0.0588,
+   "lo": -0.0588,
+   "hi": 0.1765,
+   "word": "covers zero",
+   "raw_bounds": {
+    "lo": -0.058823529411764705,
+    "hi": 0.17647058823529413
+   },
+   "per_question_deltas": {
+    "positive": 3,
+    "negative": 1,
+    "zero": 30
+   },
+   "structural_ties": 5,
+   "sign_flip_p": 0.625,
+   "arms": {
+    "retrieval-loop+llm": {
+     "truncated_calls": 0,
+     "node_capped": 0,
+     "node_context_filled": 0,
+     "truncation_readings_differ": 0,
+     "infrastructure_reruns": 0
+    },
+    "single-shot": {
+     "truncated_calls": 0,
+     "node_capped": 0,
+     "node_context_filled": 0,
+     "truncation_readings_differ": 0,
+     "infrastructure_reruns": 0
+    }
+   },
+   "truncation_sensitivity": {
+    "reading": "53cb7ff",
+    "episodes_differ": 0
+   }
+  },
+  {
+   "id": "S6.2",
+   "stage": "P0",
+   "config": "deep-research+llm@qwen3.5:27b",
+   "reference": "single-shot@qwen3.5:27b",
+   "model": "qwen3.5:27b",
+   "population": "multi_step",
+   "metric": "success",
+   "statistic": "pass^5",
+   "label_rule": "bar",
+   "role": "exploratory",
+   "label": "exploratory: one of 42 declared comparisons, not corrected for multiplicity",
+   "status": "computed",
+   "n": 34,
+   "trials": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "a": 0.5588,
+   "b": 0.4412,
+   "delta": 0.1176,
+   "lo": -0.0294,
+   "hi": 0.2647,
+   "word": "covers zero",
+   "raw_bounds": {
+    "lo": -0.029411764705882353,
+    "hi": 0.2647058823529412
+   },
+   "per_question_deltas": {
+    "positive": 6,
+    "negative": 2,
+    "zero": 26
+   },
+   "structural_ties": 0,
+   "sign_flip_p": 0.289062,
+   "arms": {
+    "deep-research+llm": {
+     "truncated_calls": 0,
+     "node_capped": 0,
+     "node_context_filled": 0,
+     "truncation_readings_differ": 0,
+     "infrastructure_reruns": 0
+    },
+    "single-shot": {
+     "truncated_calls": 0,
+     "node_capped": 0,
+     "node_context_filled": 0,
+     "truncation_readings_differ": 0,
+     "infrastructure_reruns": 0
+    }
+   },
+   "truncation_sensitivity": {
+    "reading": "53cb7ff",
+    "episodes_differ": 0
+   }
+  },
+  {
+   "id": "S6.3",
+   "stage": "P0",
+   "config": "retrieval-loop+llm@gemma4:26b-think",
+   "reference": "single-shot@gemma4:26b-think",
+   "model": "gemma4:26b",
+   "population": "multi_step",
+   "metric": "success",
+   "statistic": "pass^5",
+   "label_rule": "bar",
+   "role": "exploratory",
+   "label": "exploratory: one of 42 declared comparisons, not corrected for multiplicity; reasoning on",
+   "status": "computed",
+   "n": 34,
+   "trials": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "a": 0.5588,
+   "b": 0.5294,
+   "delta": 0.0294,
+   "lo": 0.0,
+   "hi": 0.0882,
+   "word": "covers zero",
+   "raw_bounds": {
+    "lo": 0.0,
+    "hi": 0.08823529411764706
+   },
+   "per_question_deltas": {
+    "positive": 1,
+    "negative": 0,
+    "zero": 33
+   },
+   "structural_ties": 4,
+   "sign_flip_p": 1.0,
+   "arms": {
+    "retrieval-loop+llm": {
+     "truncated_calls": 0,
+     "node_capped": 0,
+     "node_context_filled": 0,
+     "truncation_readings_differ": 0,
+     "infrastructure_reruns": 0
+    },
+    "single-shot": {
+     "truncated_calls": 0,
+     "node_capped": 0,
+     "node_context_filled": 0,
+     "truncation_readings_differ": 0,
+     "infrastructure_reruns": 0
+    }
+   },
+   "truncation_sensitivity": {
+    "reading": "53cb7ff",
+    "episodes_differ": 0
+   }
+  },
+  {
+   "id": "S6.4",
+   "stage": "P0",
+   "config": "deep-research+llm@gemma4:26b-think",
+   "reference": "single-shot@gemma4:26b-think",
+   "model": "gemma4:26b",
+   "population": "multi_step",
+   "metric": "success",
+   "statistic": "pass^5",
+   "label_rule": "bar",
+   "role": "exploratory",
+   "label": "exploratory: one of 42 declared comparisons, not corrected for multiplicity; reasoning on",
+   "status": "computed",
+   "n": 34,
+   "trials": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "a": 0.5294,
+   "b": 0.5294,
+   "delta": 0.0,
+   "lo": -0.1471,
+   "hi": 0.1765,
+   "word": "covers zero",
+   "raw_bounds": {
+    "lo": -0.14705882352941177,
+    "hi": 0.17647058823529413
+   },
+   "per_question_deltas": {
+    "positive": 4,
+    "negative": 4,
+    "zero": 26
+   },
+   "structural_ties": 0,
+   "sign_flip_p": 1.0,
+   "arms": {
+    "deep-research+llm": {
+     "truncated_calls": 0,
+     "node_capped": 0,
+     "node_context_filled": 0,
+     "truncation_readings_differ": 0,
+     "infrastructure_reruns": 0
+    },
+    "single-shot": {
+     "truncated_calls": 0,
+     "node_capped": 0,
+     "node_context_filled": 0,
+     "truncation_readings_differ": 0,
+     "infrastructure_reruns": 0
+    }
+   },
+   "truncation_sensitivity": {
+    "reading": "53cb7ff",
+    "episodes_differ": 0
+   }
+  },
+  {
+   "id": "E.1",
+   "stage": "P0",
+   "config": "deep-research+llm@qwen3.5:27b",
+   "reference": "single-shot-wide@qwen3.5:27b",
+   "model": "qwen3.5:27b",
+   "population": "multi_step",
+   "metric": "success",
+   "statistic": "pass^1",
+   "label_rule": "judge_with_em_on_single_value",
+   "role": "sensitivity",
+   "label": "exploratory: one of 42 declared comparisons, not corrected for multiplicity",
+   "status": "computed",
+   "n": 34,
+   "trials": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "a": 0.6412,
+   "b": 0.6235,
+   "delta": 0.0176,
+   "lo": -0.0353,
+   "hi": 0.0824,
+   "word": "covers zero",
+   "raw_bounds": {
+    "lo": -0.035294117647058816,
+    "hi": 0.08235294117647059
+   },
+   "per_question_deltas": {
+    "positive": 5,
+    "negative": 4,
+    "zero": 25
+   },
+   "structural_ties": 3,
+   "sign_flip_p": 0.75,
+   "arms": {
+    "deep-research+llm": {
+     "truncated_calls": 0,
+     "node_capped": 0,
+     "node_context_filled": 0,
+     "truncation_readings_differ": 0,
+     "infrastructure_reruns": 0
+    },
+    "single-shot-wide": {
+     "truncated_calls": 0,
+     "node_capped": 0,
+     "node_context_filled": 0,
+     "truncation_readings_differ": 0,
+     "infrastructure_reruns": 0
+    }
+   },
+   "truncation_sensitivity": {
+    "reading": "53cb7ff",
+    "episodes_differ": 0
+   }
+  },
+  {
+   "id": "E.2",
+   "stage": "P0",
+   "config": "retrieval-loop+llm@qwen3.5:27b",
+   "reference": "single-shot@qwen3.5:27b",
+   "model": "qwen3.5:27b",
+   "population": "multi_step",
+   "metric": "success",
+   "statistic": "pass^1",
+   "label_rule": "judge_with_em_on_single_value",
+   "role": "sensitivity",
+   "label": "exploratory: one of 42 declared comparisons, not corrected for multiplicity",
+   "status": "computed",
+   "n": 34,
+   "trials": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "a": 0.5176,
+   "b": 0.4647,
+   "delta": 0.0529,
+   "lo": 0.0118,
+   "hi": 0.1001,
+   "word": "above zero",
+   "raw_bounds": {
+    "lo": 0.011764705882352941,
+    "hi": 0.10014705882352862
+   },
+   "per_question_deltas": {
+    "positive": 5,
+    "negative": 0,
+    "zero": 29
+   },
+   "structural_ties": 5,
+   "sign_flip_p": 0.0625,
+   "arms": {
+    "retrieval-loop+llm": {
+     "truncated_calls": 0,
+     "node_capped": 0,
+     "node_context_filled": 0,
+     "truncation_readings_differ": 0,
+     "infrastructure_reruns": 0
+    },
+    "single-shot": {
+     "truncated_calls": 0,
+     "node_capped": 0,
+     "node_context_filled": 0,
+     "truncation_readings_differ": 0,
+     "infrastructure_reruns": 0
+    }
+   },
+   "truncation_sensitivity": {
+    "reading": "53cb7ff",
+    "episodes_differ": 0
+   }
+  },
+  {
+   "id": "E.3",
+   "stage": "P0",
+   "config": "deep-research+llm@qwen3.5:27b",
+   "reference": "single-shot@qwen3.5:27b",
+   "model": "qwen3.5:27b",
+   "population": "multi_step",
+   "metric": "success",
+   "statistic": "pass^1",
+   "label_rule": "judge_with_em_on_single_value",
+   "role": "sensitivity",
+   "label": "exploratory: one of 42 declared comparisons, not corrected for multiplicity",
+   "status": "computed",
+   "n": 34,
+   "trials": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "a": 0.6412,
+   "b": 0.4647,
+   "delta": 0.1765,
+   "lo": 0.0471,
+   "hi": 0.3118,
+   "word": "above zero",
+   "raw_bounds": {
+    "lo": 0.047058823529411764,
+    "hi": 0.31176470588235294
+   },
+   "per_question_deltas": {
+    "positive": 13,
+    "negative": 1,
+    "zero": 20
+   },
+   "structural_ties": 0,
+   "sign_flip_p": 0.011841,
+   "arms": {
+    "deep-research+llm": {
+     "truncated_calls": 0,
+     "node_capped": 0,
+     "node_context_filled": 0,
+     "truncation_readings_differ": 0,
+     "infrastructure_reruns": 0
+    },
+    "single-shot": {
+     "truncated_calls": 0,
+     "node_capped": 0,
+     "node_context_filled": 0,
+     "truncation_readings_differ": 0,
+     "infrastructure_reruns": 0
+    }
+   },
+   "truncation_sensitivity": {
+    "reading": "53cb7ff",
+    "episodes_differ": 0
+   }
+  },
+  {
+   "id": "E.4",
+   "stage": "P0",
+   "config": "retrieval-loop+llm@gemma4:26b-think",
+   "reference": "single-shot@gemma4:26b-think",
+   "model": "gemma4:26b",
+   "population": "multi_step",
+   "metric": "success",
+   "statistic": "pass^1",
+   "label_rule": "judge_with_em_on_single_value",
+   "role": "sensitivity",
+   "label": "exploratory: one of 42 declared comparisons, not corrected for multiplicity; reasoning on",
+   "status": "computed",
+   "n": 34,
+   "trials": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "a": 0.5882,
+   "b": 0.5706,
+   "delta": 0.0176,
+   "lo": -0.0235,
+   "hi": 0.0529,
+   "word": "covers zero",
+   "raw_bounds": {
+    "lo": -0.023529411764705882,
+    "hi": 0.05294117647058823
+   },
+   "per_question_deltas": {
+    "positive": 4,
+    "negative": 1,
+    "zero": 29
+   },
+   "structural_ties": 4,
+   "sign_flip_p": 0.5625,
+   "arms": {
+    "retrieval-loop+llm": {
+     "truncated_calls": 0,
+     "node_capped": 0,
+     "node_context_filled": 0,
+     "truncation_readings_differ": 0,
+     "infrastructure_reruns": 0
+    },
+    "single-shot": {
+     "truncated_calls": 0,
+     "node_capped": 0,
+     "node_context_filled": 0,
+     "truncation_readings_differ": 0,
+     "infrastructure_reruns": 0
+    }
+   },
+   "truncation_sensitivity": {
+    "reading": "53cb7ff",
+    "episodes_differ": 0
+   }
+  },
+  {
+   "id": "E.5",
+   "stage": "P0",
+   "config": "deep-research+llm@gemma4:26b-think",
+   "reference": "single-shot@gemma4:26b-think",
+   "model": "gemma4:26b",
+   "population": "multi_step",
+   "metric": "success",
+   "statistic": "pass^1",
+   "label_rule": "judge_with_em_on_single_value",
+   "role": "sensitivity",
+   "label": "exploratory: one of 42 declared comparisons, not corrected for multiplicity; reasoning on",
+   "status": "computed",
+   "n": 34,
+   "trials": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "a": 0.5824,
+   "b": 0.5706,
+   "delta": 0.0118,
+   "lo": -0.1412,
+   "hi": 0.1647,
+   "word": "covers zero",
+   "raw_bounds": {
+    "lo": -0.14117647058823532,
+    "hi": 0.16470588235294117
+   },
+   "per_question_deltas": {
+    "positive": 7,
+    "negative": 7,
+    "zero": 20
+   },
+   "structural_ties": 0,
+   "sign_flip_p": 0.941162,
+   "arms": {
+    "deep-research+llm": {
+     "truncated_calls": 0,
+     "node_capped": 0,
+     "node_context_filled": 0,
+     "truncation_readings_differ": 0,
+     "infrastructure_reruns": 0
+    },
+    "single-shot": {
+     "truncated_calls": 0,
+     "node_capped": 0,
+     "node_context_filled": 0,
+     "truncation_readings_differ": 0,
+     "infrastructure_reruns": 0
+    }
+   },
+   "truncation_sensitivity": {
+    "reading": "53cb7ff",
+    "episodes_differ": 0
+   }
+  },
+  {
+   "id": "N.1",
+   "stage": "P0",
+   "config": "deep-research+llm@qwen3.5:27b",
+   "reference": "single-shot-wide@qwen3.5:27b",
+   "model": "qwen3.5:27b",
+   "population": "multi_step",
+   "metric": "success",
+   "statistic": "pass^1",
+   "label_rule": "bar_rule_neutralised",
+   "role": "sensitivity",
+   "label": "exploratory: one of 42 declared comparisons, not corrected for multiplicity",
+   "neutralised_share": 0.0,
+   "status": "computed",
+   "n": 34,
+   "trials": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "a": 0.7059,
+   "b": 0.7059,
+   "delta": 0.0,
+   "lo": -0.0647,
+   "hi": 0.0706,
+   "word": "covers zero",
+   "raw_bounds": {
+    "lo": -0.06470588235294117,
+    "hi": 0.07058823529411766
+   },
+   "per_question_deltas": {
+    "positive": 5,
+    "negative": 5,
+    "zero": 24
+   },
+   "structural_ties": 3,
+   "sign_flip_p": 1.0,
+   "arms": {
+    "deep-research+llm": {
+     "truncated_calls": 0,
+     "node_capped": 0,
+     "node_context_filled": 0,
+     "truncation_readings_differ": 0,
+     "infrastructure_reruns": 0
+    },
+    "single-shot-wide": {
+     "truncated_calls": 0,
+     "node_capped": 0,
+     "node_context_filled": 0,
+     "truncation_readings_differ": 0,
+     "infrastructure_reruns": 0
+    }
+   },
+   "truncation_sensitivity": {
+    "reading": "53cb7ff",
+    "episodes_differ": 0
+   }
+  },
+  {
+   "id": "N.2",
+   "stage": "P0",
+   "config": "deep-research+llm@qwen3.5:27b",
+   "reference": "single-shot@qwen3.5:27b",
+   "model": "qwen3.5:27b",
+   "population": "multi_step",
+   "metric": "success",
+   "statistic": "pass^1",
+   "label_rule": "bar_rule_neutralised",
+   "role": "sensitivity",
+   "label": "exploratory: one of 42 declared comparisons, not corrected for multiplicity",
+   "neutralised_share": 0.0,
+   "status": "computed",
+   "n": 34,
+   "trials": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "a": 0.7059,
+   "b": 0.5412,
+   "delta": 0.1647,
+   "lo": 0.0118,
+   "hi": 0.3118,
+   "word": "above zero",
+   "raw_bounds": {
+    "lo": 0.011764705882352951,
+    "hi": 0.31176470588235294
+   },
+   "per_question_deltas": {
+    "positive": 14,
+    "negative": 2,
+    "zero": 18
+   },
+   "structural_ties": 0,
+   "sign_flip_p": 0.041809,
+   "arms": {
+    "deep-research+llm": {
+     "truncated_calls": 0,
+     "node_capped": 0,
+     "node_context_filled": 0,
+     "truncation_readings_differ": 0,
+     "infrastructure_reruns": 0
+    },
+    "single-shot": {
+     "truncated_calls": 0,
+     "node_capped": 0,
+     "node_context_filled": 0,
+     "truncation_readings_differ": 0,
+     "infrastructure_reruns": 0
+    }
+   },
+   "truncation_sensitivity": {
+    "reading": "53cb7ff",
+    "episodes_differ": 0
+   }
+  },
+  {
+   "id": "N.3",
+   "stage": "P0",
+   "config": "deep-research+llm@gemma4:26b-think",
+   "reference": "single-shot@gemma4:26b-think",
+   "model": "gemma4:26b",
+   "population": "multi_step",
+   "metric": "success",
+   "statistic": "pass^1",
+   "label_rule": "bar_rule_neutralised",
+   "role": "sensitivity",
+   "label": "exploratory: one of 42 declared comparisons, not corrected for multiplicity; reasoning on",
+   "neutralised_share": 0.0,
+   "status": "computed",
+   "n": 34,
+   "trials": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "a": 0.6529,
+   "b": 0.6235,
+   "delta": 0.0294,
+   "lo": -0.1176,
+   "hi": 0.1765,
+   "word": "covers zero",
+   "raw_bounds": {
+    "lo": -0.11764705882352944,
+    "hi": 0.17647058823529413
+   },
+   "per_question_deltas": {
+    "positive": 7,
+    "negative": 6,
+    "zero": 21
+   },
+   "structural_ties": 0,
+   "sign_flip_p": 0.766113,
+   "arms": {
+    "deep-research+llm": {
+     "truncated_calls": 0,
+     "node_capped": 0,
+     "node_context_filled": 0,
+     "truncation_readings_differ": 0,
+     "infrastructure_reruns": 0
+    },
+    "single-shot": {
+     "truncated_calls": 0,
+     "node_capped": 0,
+     "node_context_filled": 0,
+     "truncation_readings_differ": 0,
+     "infrastructure_reruns": 0
+    }
+   },
+   "truncation_sensitivity": {
+    "reading": "53cb7ff",
+    "episodes_differ": 0
+   }
+  },
+  {
+   "id": "R0",
+   "stage": "P1",
+   "config": "deep-research+llm@qwen3.5:27b",
+   "reference": "single-shot-wide@qwen3.5:27b",
+   "model": "qwen3.5:27b",
+   "population": "p1_templates",
+   "metric": "success",
+   "statistic": "pass^1",
+   "label_rule": "bar",
+   "role": "replication of the primary",
+   "label": "replication of the declared primary",
+   "status": "incomplete",
+   "reason": "incomplete: not computed",
+   "missing": [
+    "aggregation.average_pairs@v0101/t3",
+    "aggregation.average_pairs@v0102/t1",
+    "aggregation.average_pairs@v0102/t2",
+    "aggregation.average_pairs@v0102/t3",
+    "aggregation.average_pairs@v0102/t5",
+    "aggregation.average_pairs@v0104/t1",
+    "aggregation.average_pairs@v0104/t2",
+    "aggregation.runs_3_pairs@v0101/t1",
+    "aggregation.runs_3_pairs@v0101/t2",
+    "aggregation.runs_3_pairs@v0101/t3",
+    "aggregation.runs_3_pairs@v0101/t4",
+    "aggregation.runs_3_pairs@v0101/t5",
+    "aggregation.runs_3_pairs@v0102/t1",
+    "aggregation.runs_3_pairs@v0102/t2",
+    "aggregation.runs_3_pairs@v0102/t3",
+    "aggregation.runs_3_pairs@v0102/t4",
+    "aggregation.runs_3_pairs@v0102/t5",
+    "aggregation.runs_3_pairs@v0103/t1",
+    "aggregation.runs_3_pairs@v0103/t2",
+    "aggregation.runs_3_pairs@v0103/t3",
+    "aggregation.runs_3_pairs@v0103/t4",
+    "aggregation.runs_3_pairs@v0103/t5",
+    "aggregation.runs_3_pairs@v0104/t1",
+    "aggregation.runs_3_pairs@v0104/t2",
+    "aggregation.runs_3_pairs@v0104/t3",
+    "aggregation.runs_3_pairs@v0104/t4",
+    "aggregation.runs_3_pairs@v0104/t5",
+    "aggregation.runs_bark@v0101/t1",
+    "aggregation.runs_bark@v0101/t2",
+    "aggregation.runs_bark@v0101/t3",
+    "aggregation.runs_bark@v0101/t4",
+    "aggregation.runs_bark@v0101/t5",
+    "aggregation.runs_bark@v0102/t1",
+    "aggregation.runs_bark@v0102/t2",
+    "aggregation.runs_bark@v0102/t3",
+    "aggregation.runs_bark@v0102/t4",
+    "aggregation.runs_bark@v0102/t5",
+    "aggregation.runs_bark@v0103/t1",
+    "aggregation.runs_bark@v0103/t2",
+    "aggregation.runs_bark@v0103/t3",
+    "aggregation.runs_bark@v0103/t4",
+    "aggregation.runs_bark@v0103/t5",
+    "aggregation.runs_bark@v0104/t1",
+    "aggregation.runs_bark@v0104/t2",
+    "aggregation.runs_bark@v0104/t3",
+    "aggregation.runs_bark@v0104/t4",
+    "aggregation.runs_bark@v0104/t5",
+    "aggregation.runs_beat_baseline@v0101/t1",
+    "aggregation.runs_beat_baseline@v0101/t2",
+    "aggregation.runs_beat_baseline@v0101/t3"
+   ],
+   "n_missing": 589
+  },
+  {
+   "id": "R1.1",
+   "stage": "P1",
+   "config": "retrieval-loop+llm@qwen3.5:27b",
+   "reference": "single-shot@qwen3.5:27b",
+   "model": "qwen3.5:27b",
+   "population": "p1_templates",
+   "metric": "success",
+   "statistic": "pass^1",
+   "label_rule": "bar",
+   "role": "exploratory",
+   "label": "exploratory: one of 42 declared comparisons, not corrected for multiplicity",
+   "status": "incomplete",
+   "reason": "incomplete: not computed",
+   "missing": [
+    "aggregation.average_pairs@v0101/t1",
+    "aggregation.average_pairs@v0101/t2",
+    "aggregation.average_pairs@v0101/t3",
+    "aggregation.average_pairs@v0101/t4",
+    "aggregation.average_pairs@v0101/t5",
+    "aggregation.average_pairs@v0102/t1",
+    "aggregation.average_pairs@v0102/t2",
+    "aggregation.average_pairs@v0102/t3",
+    "aggregation.average_pairs@v0102/t4",
+    "aggregation.average_pairs@v0102/t5",
+    "aggregation.average_pairs@v0103/t1",
+    "aggregation.average_pairs@v0103/t2",
+    "aggregation.average_pairs@v0103/t3",
+    "aggregation.average_pairs@v0103/t4",
+    "aggregation.average_pairs@v0103/t5",
+    "aggregation.average_pairs@v0104/t1",
+    "aggregation.average_pairs@v0104/t2",
+    "aggregation.average_pairs@v0104/t3",
+    "aggregation.average_pairs@v0104/t4",
+    "aggregation.average_pairs@v0104/t5",
+    "aggregation.runs_3_pairs@v0101/t1",
+    "aggregation.runs_3_pairs@v0101/t2",
+    "aggregation.runs_3_pairs@v0101/t3",
+    "aggregation.runs_3_pairs@v0101/t4",
+    "aggregation.runs_3_pairs@v0101/t5",
+    "aggregation.runs_3_pairs@v0102/t1",
+    "aggregation.runs_3_pairs@v0102/t2",
+    "aggregation.runs_3_pairs@v0102/t3",
+    "aggregation.runs_3_pairs@v0102/t4",
+    "aggregation.runs_3_pairs@v0102/t5",
+    "aggregation.runs_3_pairs@v0103/t1",
+    "aggregation.runs_3_pairs@v0103/t2",
+    "aggregation.runs_3_pairs@v0103/t3",
+    "aggregation.runs_3_pairs@v0103/t4",
+    "aggregation.runs_3_pairs@v0103/t5",
+    "aggregation.runs_3_pairs@v0104/t1",
+    "aggregation.runs_3_pairs@v0104/t2",
+    "aggregation.runs_3_pairs@v0104/t3",
+    "aggregation.runs_3_pairs@v0104/t4",
+    "aggregation.runs_3_pairs@v0104/t5",
+    "aggregation.runs_bark@v0101/t1",
+    "aggregation.runs_bark@v0101/t2",
+    "aggregation.runs_bark@v0101/t3",
+    "aggregation.runs_bark@v0101/t4",
+    "aggregation.runs_bark@v0101/t5",
+    "aggregation.runs_bark@v0102/t1",
+    "aggregation.runs_bark@v0102/t2",
+    "aggregation.runs_bark@v0102/t3",
+    "aggregation.runs_bark@v0102/t4",
+    "aggregation.runs_bark@v0102/t5"
+   ],
+   "n_missing": 636
+  },
+  {
+   "id": "R1.2",
+   "stage": "P1",
+   "config": "deep-research+llm@qwen3.5:27b",
+   "reference": "single-shot@qwen3.5:27b",
+   "model": "qwen3.5:27b",
+   "population": "p1_templates",
+   "metric": "success",
+   "statistic": "pass^1",
+   "label_rule": "bar",
+   "role": "exploratory",
+   "label": "exploratory: one of 42 declared comparisons, not corrected for multiplicity",
+   "status": "incomplete",
+   "reason": "incomplete: not computed",
+   "missing": [
+    "aggregation.average_pairs@v0101/t2",
+    "aggregation.average_pairs@v0101/t3",
+    "aggregation.average_pairs@v0101/t5",
+    "aggregation.average_pairs@v0102/t1",
+    "aggregation.average_pairs@v0102/t2",
+    "aggregation.average_pairs@v0102/t3",
+    "aggregation.average_pairs@v0102/t5",
+    "aggregation.average_pairs@v0103/t1",
+    "aggregation.average_pairs@v0103/t2",
+    "aggregation.average_pairs@v0103/t3",
+    "aggregation.average_pairs@v0103/t4",
+    "aggregation.average_pairs@v0103/t5",
+    "aggregation.average_pairs@v0104/t1",
+    "aggregation.average_pairs@v0104/t2",
+    "aggregation.average_pairs@v0104/t3",
+    "aggregation.average_pairs@v0104/t4",
+    "aggregation.average_pairs@v0104/t5",
+    "aggregation.runs_3_pairs@v0101/t1",
+    "aggregation.runs_3_pairs@v0101/t2",
+    "aggregation.runs_3_pairs@v0101/t3",
+    "aggregation.runs_3_pairs@v0101/t4",
+    "aggregation.runs_3_pairs@v0101/t5",
+    "aggregation.runs_3_pairs@v0102/t1",
+    "aggregation.runs_3_pairs@v0102/t2",
+    "aggregation.runs_3_pairs@v0102/t3",
+    "aggregation.runs_3_pairs@v0102/t4",
+    "aggregation.runs_3_pairs@v0102/t5",
+    "aggregation.runs_3_pairs@v0103/t1",
+    "aggregation.runs_3_pairs@v0103/t2",
+    "aggregation.runs_3_pairs@v0103/t3",
+    "aggregation.runs_3_pairs@v0103/t4",
+    "aggregation.runs_3_pairs@v0103/t5",
+    "aggregation.runs_3_pairs@v0104/t1",
+    "aggregation.runs_3_pairs@v0104/t2",
+    "aggregation.runs_3_pairs@v0104/t3",
+    "aggregation.runs_3_pairs@v0104/t4",
+    "aggregation.runs_3_pairs@v0104/t5",
+    "aggregation.runs_bark@v0101/t1",
+    "aggregation.runs_bark@v0101/t2",
+    "aggregation.runs_bark@v0101/t3",
+    "aggregation.runs_bark@v0101/t4",
+    "aggregation.runs_bark@v0101/t5",
+    "aggregation.runs_bark@v0102/t1",
+    "aggregation.runs_bark@v0102/t2",
+    "aggregation.runs_bark@v0102/t3",
+    "aggregation.runs_bark@v0102/t4",
+    "aggregation.runs_bark@v0102/t5",
+    "aggregation.runs_bark@v0103/t1",
+    "aggregation.runs_bark@v0103/t2",
+    "aggregation.runs_bark@v0103/t3"
+   ],
+   "n_missing": 632
+  },
+  {
+   "id": "X0",
+   "stage": "P2",
+   "config": "deep-research+llm@qwen3.5:122b",
+   "reference": "single-shot-wide@qwen3.5:122b",
+   "model": "qwen3.5:122b",
+   "population": "multi_step",
+   "metric": "success",
+   "statistic": "pass^1",
+   "label_rule": "bar",
+   "role": "exploratory",
+   "label": "exploratory: one of 42 declared comparisons, not corrected for multiplicity",
+   "status": "incomplete",
+   "reason": "incomplete: not computed",
+   "missing": [
+    "q081@fixture/t1",
+    "q081@fixture/t2",
+    "q081@fixture/t3",
+    "q081@fixture/t4",
+    "q081@fixture/t5",
+    "q082@fixture/t1",
+    "q082@fixture/t2",
+    "q082@fixture/t3",
+    "q082@fixture/t4",
+    "q082@fixture/t5",
+    "q083@fixture/t1",
+    "q083@fixture/t2",
+    "q083@fixture/t3",
+    "q083@fixture/t4",
+    "q083@fixture/t5",
+    "q084@fixture/t1",
+    "q084@fixture/t2",
+    "q084@fixture/t3",
+    "q084@fixture/t4",
+    "q084@fixture/t5",
+    "q085@fixture/t1",
+    "q085@fixture/t2",
+    "q085@fixture/t3",
+    "q085@fixture/t4",
+    "q085@fixture/t5",
+    "q086@fixture/t1",
+    "q086@fixture/t2",
+    "q086@fixture/t3",
+    "q086@fixture/t4",
+    "q086@fixture/t5",
+    "q087@fixture/t1",
+    "q087@fixture/t2",
+    "q087@fixture/t3",
+    "q087@fixture/t4",
+    "q087@fixture/t5",
+    "q088@fixture/t1",
+    "q088@fixture/t2",
+    "q088@fixture/t3",
+    "q088@fixture/t4",
+    "q088@fixture/t5",
+    "q089@fixture/t1",
+    "q089@fixture/t2",
+    "q089@fixture/t3",
+    "q089@fixture/t4",
+    "q089@fixture/t5",
+    "q090@fixture/t1",
+    "q090@fixture/t2",
+    "q090@fixture/t3",
+    "q090@fixture/t4",
+    "q090@fixture/t5"
+   ],
+   "n_missing": 156
+  },
+  {
+   "id": "X1.1",
+   "stage": "P2",
+   "config": "retrieval-loop+llm@qwen3.5:122b",
+   "reference": "single-shot@qwen3.5:122b",
+   "model": "qwen3.5:122b",
+   "population": "multi_step",
+   "metric": "success",
+   "statistic": "pass^1",
+   "label_rule": "bar",
+   "role": "exploratory",
+   "label": "exploratory: one of 42 declared comparisons, not corrected for multiplicity",
+   "status": "incomplete",
+   "reason": "incomplete: not computed",
+   "missing": [
+    "q081@fixture/t1",
+    "q081@fixture/t2",
+    "q081@fixture/t3",
+    "q081@fixture/t4",
+    "q081@fixture/t5",
+    "q082@fixture/t1",
+    "q082@fixture/t2",
+    "q082@fixture/t3",
+    "q082@fixture/t4",
+    "q082@fixture/t5",
+    "q083@fixture/t1",
+    "q083@fixture/t2",
+    "q083@fixture/t3",
+    "q083@fixture/t4",
+    "q083@fixture/t5",
+    "q084@fixture/t1",
+    "q084@fixture/t2",
+    "q084@fixture/t3",
+    "q084@fixture/t4",
+    "q084@fixture/t5",
+    "q085@fixture/t1",
+    "q085@fixture/t2",
+    "q085@fixture/t3",
+    "q085@fixture/t4",
+    "q085@fixture/t5",
+    "q086@fixture/t1",
+    "q086@fixture/t2",
+    "q086@fixture/t3",
+    "q086@fixture/t4",
+    "q086@fixture/t5",
+    "q087@fixture/t1",
+    "q087@fixture/t2",
+    "q087@fixture/t3",
+    "q087@fixture/t4",
+    "q087@fixture/t5",
+    "q088@fixture/t1",
+    "q088@fixture/t2",
+    "q088@fixture/t3",
+    "q088@fixture/t4",
+    "q088@fixture/t5",
+    "q089@fixture/t1",
+    "q089@fixture/t2",
+    "q089@fixture/t3",
+    "q089@fixture/t4",
+    "q089@fixture/t5",
+    "q090@fixture/t1",
+    "q090@fixture/t2",
+    "q090@fixture/t3",
+    "q090@fixture/t4",
+    "q090@fixture/t5"
+   ],
+   "n_missing": 167
+  },
+  {
+   "id": "X1.2",
+   "stage": "P2",
+   "config": "deep-research+llm@qwen3.5:122b",
+   "reference": "single-shot@qwen3.5:122b",
+   "model": "qwen3.5:122b",
+   "population": "multi_step",
+   "metric": "success",
+   "statistic": "pass^1",
+   "label_rule": "bar",
+   "role": "exploratory",
+   "label": "exploratory: one of 42 declared comparisons, not corrected for multiplicity",
+   "status": "incomplete",
+   "reason": "incomplete: not computed",
+   "missing": [
+    "q081@fixture/t1",
+    "q081@fixture/t2",
+    "q081@fixture/t3",
+    "q081@fixture/t4",
+    "q081@fixture/t5",
+    "q082@fixture/t1",
+    "q082@fixture/t2",
+    "q082@fixture/t3",
+    "q082@fixture/t4",
+    "q082@fixture/t5",
+    "q083@fixture/t1",
+    "q083@fixture/t2",
+    "q083@fixture/t3",
+    "q083@fixture/t4",
+    "q083@fixture/t5",
+    "q084@fixture/t1",
+    "q084@fixture/t2",
+    "q084@fixture/t3",
+    "q084@fixture/t4",
+    "q084@fixture/t5",
+    "q085@fixture/t1",
+    "q085@fixture/t2",
+    "q085@fixture/t3",
+    "q085@fixture/t4",
+    "q085@fixture/t5",
+    "q086@fixture/t1",
+    "q086@fixture/t2",
+    "q086@fixture/t3",
+    "q086@fixture/t4",
+    "q086@fixture/t5",
+    "q087@fixture/t1",
+    "q087@fixture/t2",
+    "q087@fixture/t3",
+    "q087@fixture/t4",
+    "q087@fixture/t5",
+    "q088@fixture/t1",
+    "q088@fixture/t2",
+    "q088@fixture/t3",
+    "q088@fixture/t4",
+    "q089@fixture/t1",
+    "q089@fixture/t2",
+    "q089@fixture/t3",
+    "q089@fixture/t4",
+    "q089@fixture/t5",
+    "q090@fixture/t1",
+    "q090@fixture/t2",
+    "q090@fixture/t3",
+    "q090@fixture/t4",
+    "q090@fixture/t5",
+    "q091@fixture/t1"
+   ],
+   "n_missing": 169
+  },
+  {
+   "id": "X5.1",
+   "stage": "P2",
+   "config": "retrieval-loop@qwen3.5:122b",
+   "reference": "single-shot@qwen3.5:122b",
+   "model": "qwen3.5:122b",
+   "population": "simple_factual",
+   "metric": "success",
+   "statistic": "pass^1",
+   "label_rule": "em_bounded",
+   "role": "exploratory",
+   "label": "exploratory: one of 42 declared comparisons, not corrected for multiplicity",
+   "status": "computed",
+   "n": 80,
+   "trials": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "a": 1.0,
+   "b": 1.0,
+   "delta": 0.0,
+   "lo": 0.0,
+   "hi": 0.0,
+   "word": "covers zero",
+   "raw_bounds": {
+    "lo": 0.0,
+    "hi": 0.0
+   },
+   "per_question_deltas": {
+    "positive": 0,
+    "negative": 0,
+    "zero": 80
+   },
+   "structural_ties": 67,
+   "sign_flip_p": 1.0,
+   "arms": {
+    "retrieval-loop": {
+     "truncated_calls": 0,
+     "node_capped": 0,
+     "node_context_filled": 0,
+     "truncation_readings_differ": 0,
+     "infrastructure_reruns": 0
+    },
+    "single-shot": {
+     "truncated_calls": 0,
+     "node_capped": 0,
+     "node_context_filled": 0,
+     "truncation_readings_differ": 0,
+     "infrastructure_reruns": 0
+    }
+   },
+   "truncation_sensitivity": {
+    "reading": "53cb7ff",
+    "episodes_differ": 0
+   }
+  },
+  {
+   "id": "X5.2",
+   "stage": "P2",
+   "config": "retrieval-loop+llm@qwen3.5:122b",
+   "reference": "single-shot@qwen3.5:122b",
+   "model": "qwen3.5:122b",
+   "population": "simple_factual",
+   "metric": "success",
+   "statistic": "pass^1",
+   "label_rule": "em_bounded",
+   "role": "exploratory",
+   "label": "exploratory: one of 42 declared comparisons, not corrected for multiplicity",
+   "status": "computed",
+   "n": 80,
+   "trials": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "a": 1.0,
+   "b": 1.0,
+   "delta": 0.0,
+   "lo": 0.0,
+   "hi": 0.0,
+   "word": "covers zero",
+   "raw_bounds": {
+    "lo": 0.0,
+    "hi": 0.0
+   },
+   "per_question_deltas": {
+    "positive": 0,
+    "negative": 0,
+    "zero": 80
+   },
+   "structural_ties": 0,
+   "sign_flip_p": 1.0,
+   "arms": {
+    "retrieval-loop+llm": {
+     "truncated_calls": 0,
+     "node_capped": 0,
+     "node_context_filled": 0,
+     "truncation_readings_differ": 0,
+     "infrastructure_reruns": 0
+    },
+    "single-shot": {
+     "truncated_calls": 0,
+     "node_capped": 0,
+     "node_context_filled": 0,
+     "truncation_readings_differ": 0,
+     "infrastructure_reruns": 0
+    }
+   },
+   "truncation_sensitivity": {
+    "reading": "53cb7ff",
+    "episodes_differ": 0
+   }
+  },
+  {
+   "id": "X5.3",
+   "stage": "P2",
+   "config": "deep-research@qwen3.5:122b",
+   "reference": "single-shot@qwen3.5:122b",
+   "model": "qwen3.5:122b",
+   "population": "simple_factual",
+   "metric": "success",
+   "statistic": "pass^1",
+   "label_rule": "em_bounded",
+   "role": "exploratory",
+   "label": "exploratory: one of 42 declared comparisons, not corrected for multiplicity",
+   "status": "computed",
+   "n": 80,
+   "trials": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "a": 1.0,
+   "b": 1.0,
+   "delta": 0.0,
+   "lo": 0.0,
+   "hi": 0.0,
+   "word": "covers zero",
+   "raw_bounds": {
+    "lo": 0.0,
+    "hi": 0.0
+   },
+   "per_question_deltas": {
+    "positive": 0,
+    "negative": 0,
+    "zero": 80
+   },
+   "structural_ties": 0,
+   "sign_flip_p": 1.0,
+   "arms": {
+    "deep-research": {
+     "truncated_calls": 0,
+     "node_capped": 0,
+     "node_context_filled": 0,
+     "truncation_readings_differ": 0,
+     "infrastructure_reruns": 0
+    },
+    "single-shot": {
+     "truncated_calls": 0,
+     "node_capped": 0,
+     "node_context_filled": 0,
+     "truncation_readings_differ": 0,
+     "infrastructure_reruns": 0
+    }
+   },
+   "truncation_sensitivity": {
+    "reading": "53cb7ff",
+    "episodes_differ": 0
+   }
+  },
+  {
+   "id": "X5.4",
+   "stage": "P2",
+   "config": "deep-research+llm@qwen3.5:122b",
+   "reference": "single-shot@qwen3.5:122b",
+   "model": "qwen3.5:122b",
+   "population": "simple_factual",
+   "metric": "success",
+   "statistic": "pass^1",
+   "label_rule": "em_bounded",
+   "role": "exploratory",
+   "label": "exploratory: one of 42 declared comparisons, not corrected for multiplicity",
+   "status": "computed",
+   "n": 80,
+   "trials": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "a": 1.0,
+   "b": 1.0,
+   "delta": 0.0,
+   "lo": 0.0,
+   "hi": 0.0,
+   "word": "covers zero",
+   "raw_bounds": {
+    "lo": 0.0,
+    "hi": 0.0
+   },
+   "per_question_deltas": {
+    "positive": 0,
+    "negative": 0,
+    "zero": 80
+   },
+   "structural_ties": 0,
+   "sign_flip_p": 1.0,
+   "arms": {
+    "deep-research+llm": {
+     "truncated_calls": 0,
+     "node_capped": 0,
+     "node_context_filled": 0,
+     "truncation_readings_differ": 0,
+     "infrastructure_reruns": 0
+    },
+    "single-shot": {
+     "truncated_calls": 0,
+     "node_capped": 0,
+     "node_context_filled": 0,
+     "truncation_readings_differ": 0,
+     "infrastructure_reruns": 0
+    }
+   },
+   "truncation_sensitivity": {
+    "reading": "53cb7ff",
+    "episodes_differ": 0
+   }
+  }
+ ],
+ "reading": [
+  {
+   "config": "retrieval-loop+llm@qwen3.5:27b",
+   "sentence": "retrieval-loop+llm@qwen3.5:27b: beats single-shot while showing at most single-shot's eight chunks: \u0394 [+0.012, +0.129], at x1.8 the tokens; no harm to simple lookups beyond -0.05 at 95% (S1.1: exploratory; S5.2: exploratory)",
+   "inputs": [
+    "S1.1",
+    "S5.2"
+   ]
+  },
+  {
+   "config": "deep-research+llm@qwen3.5:27b",
+   "sentence": "deep-research+llm@qwen3.5:27b: beats single-shot: \u0394 [+0.012, +0.312]; this design cannot separate searching from context (vs single-shot-wide: \u0394 [-0.065, +0.071]); no harm to simple lookups beyond -0.05 at 95% (V0: the declared primary; S1.2: exploratory; S3.1: exploratory; S5.4: exploratory)",
+   "inputs": [
+    "V0",
+    "S1.2",
+    "S3.1",
+    "S5.4"
+   ]
+  },
+  {
+   "config": "retrieval-loop+llm@gemma4:26b-think",
+   "sentence": "retrieval-loop+llm@gemma4:26b-think: not worth its tokens on these questions: any gain over single-shot is below +0.10 at 95% (\u0394 [-0.012, +0.035]), at x1.74 the tokens; harm to simple lookups not measured (not run under the reasoning-on branch) (S1.3: exploratory)",
+   "inputs": [
+    "S1.3"
+   ]
+  },
+  {
+   "config": "deep-research+llm@gemma4:26b-think",
+   "sentence": "deep-research+llm@gemma4:26b-think: no difference detected at n = 34: \u0394 [-0.118, +0.176] vs single-shot; a gain up to +0.176 is not excluded; harm to simple lookups not measured (not run under the reasoning-on branch) (S2: exploratory; S1.4: exploratory; S3.2: exploratory)",
+   "inputs": [
+    "S2",
+    "S1.4",
+    "S3.2"
+   ]
+  }
+ ],
+ "replication": {
+  "R0_vs_V0": null,
+  "R1.1_vs_S1.1": null,
+  "R1.2_vs_S1.2": null
+ },
+ "per_arm": {
+  "single-shot@qwen3.5:27b": {
+   "stage": "P0",
+   "model": "qwen3.5:27b",
+   "arm": "single-shot",
+   "multi_step": {
+    "success_pass1": {
+     "mean": 0.5412,
+     "lo": 0.3882,
+     "hi": 0.6941,
+     "n": 34
+    },
+    "score_1_05_0": {
+     "mean": 0.5912,
+     "lo": 0.45,
+     "hi": 0.7294,
+     "n": 34
+    },
+    "pass^2": 0.4912,
+    "pass^3": 0.4676,
+    "pass^4": 0.4529,
+    "pass^5": 0.4412,
+    "trial0_success": 0.5588
+   },
+   "multi_step_held_out": {
+    "success_pass1": {
+     "mean": 0.4706,
+     "lo": 0.2588,
+     "hi": 0.6826,
+     "n": 17
+    },
+    "score_1_05_0": {
+     "mean": 0.5118,
+     "lo": 0.3116,
+     "hi": 0.7176,
+     "n": 17
+    },
+    "pass^2": 0.4118,
+    "pass^3": 0.3824,
+    "pass^4": 0.3647,
+    "pass^5": 0.3529,
+    "trial0_success": 0.4706
+   },
+   "simple_factual": {
+    "success_pass1": {
+     "mean": 1.0,
+     "lo": 1.0,
+     "hi": 1.0,
+     "n": 80
+    },
+    "score_1_05_0": {
+     "mean": 1.0,
+     "lo": 1.0,
+     "hi": 1.0,
+     "n": 80
+    },
+    "pass^2": 1.0,
+    "pass^3": 1.0,
+    "pass^4": 1.0,
+    "pass^5": 1.0,
+    "trial0_success": 1.0
+   },
+   "all": {
+    "success_pass1": {
+     "mean": 0.8662,
+     "lo": 0.8132,
+     "hi": 0.9162,
+     "n": 136
+    },
+    "score_1_05_0": {
+     "mean": 0.8787,
+     "lo": 0.8301,
+     "hi": 0.925,
+     "n": 136
+    },
+    "pass^2": 0.8471,
+    "pass^3": 0.8382,
+    "pass^4": 0.8338,
+    "pass^5": 0.8309,
+    "trial0_success": 0.8603
+   },
+   "failures": {
+    "uncited_answer": 6
+   },
+   "low_confidence_rate": 0.0,
+   "grounding": {
+    "uncited_rate": 0.0088,
+    "cited_in_retrieved": 1.0,
+    "values_in_cited_bytes": 0.8701,
+    "abstention_only_rate": 0.0103
+   },
+   "over_inclusion": {
+    "answer_chars_mean": 131.7,
+    "values_stated_mean": 2.571,
+    "gold_parts_mean": 1.174,
+    "cited_paths_mean": 2.23,
+    "gold_paths_mean": 2.006
+   },
+   "cost_per_question": {
+    "population": "every question the arm ran (all 136, or the 34 multi-step under the reasoning-on branch)",
+    "episodes": 680,
+    "llm_calls": 1.0,
+    "searches": 1.0,
+    "prompt_tokens": 925.0,
+    "output_tokens": 75.3,
+    "cached_tokens": 18.8,
+    "llm_seconds": 4.738,
+    "answer_prompt_tokens": 925.0,
+    "shown_chunks": 7.78
+   },
+   "cost_per_question_multi_step": {
+    "population": "the 34 multi-step questions",
+    "episodes": 170,
+    "llm_calls": 1.0,
+    "searches": 1.0,
+    "prompt_tokens": 936.8,
+    "output_tokens": 98.6,
+    "cached_tokens": 50.4,
+    "llm_seconds": 5.783,
+    "answer_prompt_tokens": 936.8,
+    "shown_chunks": 8.0
+   },
+   "loop": {
+    "iterations": {
+     "1": 680
+    },
+    "stop": {},
+    "authors": {},
+    "distinct_queries_mean": 1.0,
+    "grader_calls": 0,
+    "grader_unparsed": 0,
+    "grader_out_of_range": 0,
+    "rewriter_calls": 0,
+    "rewrite_empty": 0,
+    "node_capped": 0,
+    "node_context_filled": 0,
+    "truncated_calls": 0,
+    "truncation_readings_differ": 0,
+    "truncation_kinds": {},
+    "infrastructure_reruns": 0
+   }
+  },
+  "single-shot-wide@qwen3.5:27b": {
+   "stage": "P0",
+   "model": "qwen3.5:27b",
+   "arm": "single-shot-wide",
+   "multi_step": {
+    "success_pass1": {
+     "mean": 0.7059,
+     "lo": 0.5588,
+     "hi": 0.8294,
+     "n": 34
+    },
+    "score_1_05_0": {
+     "mean": 0.7471,
+     "lo": 0.6146,
+     "hi": 0.8589,
+     "n": 34
+    },
+    "pass^2": 0.6588,
+    "pass^3": 0.6353,
+    "pass^4": 0.6235,
+    "pass^5": 0.6176,
+    "trial0_success": 0.7059
+   },
+   "multi_step_held_out": {
+    "success_pass1": {
+     "mean": 0.6,
+     "lo": 0.3765,
+     "hi": 0.8118,
+     "n": 17
+    },
+    "score_1_05_0": {
+     "mean": 0.6471,
+     "lo": 0.4353,
+     "hi": 0.8354,
+     "n": 17
+    },
+    "pass^2": 0.5529,
+    "pass^3": 0.5353,
+    "pass^4": 0.5294,
+    "pass^5": 0.5294,
+    "trial0_success": 0.6471
+   },
+   "simple_factual": {
+    "success_pass1": {
+     "mean": 1.0,
+     "lo": 1.0,
+     "hi": 1.0,
+     "n": 80
+    },
+    "score_1_05_0": {
+     "mean": 1.0,
+     "lo": 1.0,
+     "hi": 1.0,
+     "n": 80
+    },
+    "pass^2": 1.0,
+    "pass^3": 1.0,
+    "pass^4": 1.0,
+    "pass^5": 1.0,
+    "trial0_success": 1.0
+   },
+   "all": {
+    "success_pass1": {
+     "mean": 0.8971,
+     "lo": 0.8456,
+     "hi": 0.9426,
+     "n": 136
+    },
+    "score_1_05_0": {
+     "mean": 0.9074,
+     "lo": 0.861,
+     "hi": 0.9493,
+     "n": 136
+    },
+    "pass^2": 0.8809,
+    "pass^3": 0.8728,
+    "pass^4": 0.8691,
+    "pass^5": 0.8676,
+    "trial0_success": 0.8971
+   },
+   "failures": {
+    "uncited_answer": 2
+   },
+   "low_confidence_rate": 0.0,
+   "grounding": {
+    "uncited_rate": 0.0029,
+    "cited_in_retrieved": 0.9985,
+    "values_in_cited_bytes": 0.9108,
+    "abstention_only_rate": 0.0441
+   },
+   "over_inclusion": {
+    "answer_chars_mean": 134.1,
+    "values_stated_mean": 2.695,
+    "gold_parts_mean": 1.177,
+    "cited_paths_mean": 2.24,
+    "gold_paths_mean": 1.981
+   },
+   "cost_per_question": {
+    "population": "every question the arm ran (all 136, or the 34 multi-step under the reasoning-on branch)",
+    "episodes": 680,
+    "llm_calls": 1.0,
+    "searches": 1.0,
+    "prompt_tokens": 3322.7,
+    "output_tokens": 76.2,
+    "cached_tokens": 20.1,
+    "llm_seconds": 8.116,
+    "answer_prompt_tokens": 3322.7,
+    "shown_chunks": 31.81
+   },
+   "cost_per_question_multi_step": {
+    "population": "the 34 multi-step questions",
+    "episodes": 170,
+    "llm_calls": 1.0,
+    "searches": 1.0,
+    "prompt_tokens": 2420.7,
+    "output_tokens": 106.4,
+    "cached_tokens": 49.3,
+    "llm_seconds": 8.18,
+    "answer_prompt_tokens": 2420.7,
+    "shown_chunks": 23.15
+   },
+   "loop": {
+    "iterations": {
+     "1": 680
+    },
+    "stop": {},
+    "authors": {
+     "question": 680
+    },
+    "distinct_queries_mean": 1.0,
+    "grader_calls": 0,
+    "grader_unparsed": 0,
+    "grader_out_of_range": 0,
+    "rewriter_calls": 0,
+    "rewrite_empty": 0,
+    "node_capped": 0,
+    "node_context_filled": 0,
+    "truncated_calls": 0,
+    "truncation_readings_differ": 0,
+    "truncation_kinds": {},
+    "infrastructure_reruns": 0
+   }
+  },
+  "retrieval-loop@qwen3.5:27b": {
+   "stage": "P0",
+   "model": "qwen3.5:27b",
+   "arm": "retrieval-loop",
+   "multi_step": {
+    "success_pass1": {
+     "mean": 0.5471,
+     "lo": 0.3941,
+     "hi": 0.6943,
+     "n": 34
+    },
+    "score_1_05_0": {
+     "mean": 0.6176,
+     "lo": 0.4735,
+     "hi": 0.7471,
+     "n": 34
+    },
+    "pass^2": 0.5059,
+    "pass^3": 0.4794,
+    "pass^4": 0.4588,
+    "pass^5": 0.4412,
+    "trial0_success": 0.5588
+   },
+   "multi_step_held_out": {
+    "success_pass1": {
+     "mean": 0.4235,
+     "lo": 0.2118,
+     "hi": 0.6353,
+     "n": 17
+    },
+    "score_1_05_0": {
+     "mean": 0.5059,
+     "lo": 0.3059,
+     "hi": 0.7059,
+     "n": 17
+    },
+    "pass^2": 0.3706,
+    "pass^3": 0.3412,
+    "pass^4": 0.3176,
+    "pass^5": 0.2941,
+    "trial0_success": 0.4706
+   },
+   "simple_factual": {
+    "success_pass1": {
+     "mean": 1.0,
+     "lo": 1.0,
+     "hi": 1.0,
+     "n": 80
+    },
+    "score_1_05_0": {
+     "mean": 1.0,
+     "lo": 1.0,
+     "hi": 1.0,
+     "n": 80
+    },
+    "pass^2": 1.0,
+    "pass^3": 1.0,
+    "pass^4": 1.0,
+    "pass^5": 1.0,
+    "trial0_success": 1.0
+   },
+   "all": {
+    "success_pass1": {
+     "mean": 0.8559,
+     "lo": 0.797,
+     "hi": 0.9103,
+     "n": 136
+    },
+    "score_1_05_0": {
+     "mean": 0.8735,
+     "lo": 0.822,
+     "hi": 0.9221,
+     "n": 136
+    },
+    "pass^2": 0.8382,
+    "pass^3": 0.8257,
+    "pass^4": 0.8162,
+    "pass^5": 0.8088,
+    "trial0_success": 0.8603
+   },
+   "failures": {
+    "uncited_answer": 3
+   },
+   "low_confidence_rate": 0.0368,
+   "grounding": {
+    "uncited_rate": 0.0044,
+    "cited_in_retrieved": 0.9985,
+    "values_in_cited_bytes": 0.8852,
+    "abstention_only_rate": 0.0382
+   },
+   "over_inclusion": {
+    "answer_chars_mean": 125.8,
+    "values_stated_mean": 2.486,
+    "gold_parts_mean": 1.177,
+    "cited_paths_mean": 2.044,
+    "gold_paths_mean": 2.003
+   },
+   "cost_per_question": {
+    "population": "every question the arm ran (all 136, or the 34 multi-step under the reasoning-on branch)",
+    "episodes": 680,
+    "llm_calls": 1.0,
+    "searches": 1.074,
+    "prompt_tokens": 910.1,
+    "output_tokens": 70.3,
+    "cached_tokens": 35.6,
+    "llm_seconds": 4.478,
+    "answer_prompt_tokens": 910.1,
+    "shown_chunks": 7.58
+   },
+   "cost_per_question_multi_step": {
+    "population": "the 34 multi-step questions",
+    "episodes": 170,
+    "llm_calls": 1.0,
+    "searches": 1.0,
+    "prompt_tokens": 841.5,
+    "output_tokens": 86.1,
+    "cached_tokens": 110.5,
+    "llm_seconds": 5.035,
+    "answer_prompt_tokens": 841.5,
+    "shown_chunks": 6.93
+   },
+   "loop": {
+    "iterations": {
+     "1": 655,
+     "3": 25
+    },
+    "stop": {
+     "enough": 655,
+     "max_iters": 25
+    },
+    "authors": {},
+    "distinct_queries_mean": 1.074,
+    "grader_calls": 0,
+    "grader_unparsed": 0,
+    "grader_out_of_range": 0,
+    "rewriter_calls": 0,
+    "rewrite_empty": 0,
+    "node_capped": 0,
+    "node_context_filled": 0,
+    "truncated_calls": 0,
+    "truncation_readings_differ": 0,
+    "truncation_kinds": {},
+    "infrastructure_reruns": 0
+   }
+  },
+  "retrieval-loop+llm@qwen3.5:27b": {
+   "stage": "P0",
+   "model": "qwen3.5:27b",
+   "arm": "retrieval-loop+llm",
+   "multi_step": {
+    "success_pass1": {
+     "mean": 0.6059,
+     "lo": 0.4588,
+     "hi": 0.7471,
+     "n": 34
+    },
+    "score_1_05_0": {
+     "mean": 0.6559,
+     "lo": 0.5176,
+     "hi": 0.7882,
+     "n": 34
+    },
+    "pass^2": 0.5618,
+    "pass^3": 0.5353,
+    "pass^4": 0.5176,
+    "pass^5": 0.5,
+    "trial0_success": 0.5882
+   },
+   "multi_step_held_out": {
+    "success_pass1": {
+     "mean": 0.5412,
+     "lo": 0.3174,
+     "hi": 0.7647,
+     "n": 17
+    },
+    "score_1_05_0": {
+     "mean": 0.5824,
+     "lo": 0.3647,
+     "hi": 0.7941,
+     "n": 17
+    },
+    "pass^2": 0.5118,
+    "pass^3": 0.4941,
+    "pass^4": 0.4824,
+    "pass^5": 0.4706,
+    "trial0_success": 0.5294
+   },
+   "simple_factual": {
+    "success_pass1": {
+     "mean": 1.0,
+     "lo": 1.0,
+     "hi": 1.0,
+     "n": 80
+    },
+    "score_1_05_0": {
+     "mean": 1.0,
+     "lo": 1.0,
+     "hi": 1.0,
+     "n": 80
+    },
+    "pass^2": 1.0,
+    "pass^3": 1.0,
+    "pass^4": 1.0,
+    "pass^5": 1.0,
+    "trial0_success": 1.0
+   },
+   "all": {
+    "success_pass1": {
+     "mean": 0.8735,
+     "lo": 0.8221,
+     "hi": 0.9221,
+     "n": 136
+    },
+    "score_1_05_0": {
+     "mean": 0.8868,
+     "lo": 0.8382,
+     "hi": 0.9302,
+     "n": 136
+    },
+    "pass^2": 0.8529,
+    "pass^3": 0.8426,
+    "pass^4": 0.8368,
+    "pass^5": 0.8309,
+    "trial0_success": 0.8824
+   },
+   "failures": {
+    "loop_refusal": 1,
+    "uncited_answer": 2
+   },
+   "low_confidence_rate": 0.0059,
+   "grounding": {
+    "uncited_rate": 0.0029,
+    "cited_in_retrieved": 0.9985,
+    "values_in_cited_bytes": 0.8771,
+    "abstention_only_rate": 0.0132
+   },
+   "over_inclusion": {
+    "answer_chars_mean": 123.3,
+    "values_stated_mean": 2.415,
+    "gold_parts_mean": 1.177,
+    "cited_paths_mean": 2.244,
+    "gold_paths_mean": 2.004
+   },
+   "cost_per_question": {
+    "population": "every question the arm ran (all 136, or the 34 multi-step under the reasoning-on branch)",
+    "episodes": 680,
+    "llm_calls": 2.14,
+    "searches": 1.071,
+    "prompt_tokens": 1401.2,
+    "output_tokens": 100.2,
+    "cached_tokens": 10.6,
+    "llm_seconds": 6.691,
+    "answer_prompt_tokens": 462.3,
+    "shown_chunks": 3.22
+   },
+   "cost_per_question_multi_step": {
+    "population": "the 34 multi-step questions",
+    "episodes": 170,
+    "llm_calls": 2.271,
+    "searches": 1.135,
+    "prompt_tokens": 1732.6,
+    "output_tokens": 135.4,
+    "cached_tokens": 21.6,
+    "llm_seconds": 8.712,
+    "answer_prompt_tokens": 711.0,
+    "shown_chunks": 5.47
+   },
+   "loop": {
+    "iterations": {
+     "1": 645,
+     "2": 22,
+     "3": 13
+    },
+    "stop": {
+     "enough": 668,
+     "max_iters": 12
+    },
+    "authors": {},
+    "distinct_queries_mean": 1.068,
+    "grader_calls": 728,
+    "grader_unparsed": 0,
+    "grader_out_of_range": 0,
+    "rewriter_calls": 48,
+    "rewrite_empty": 0,
+    "node_capped": 0,
+    "node_context_filled": 0,
+    "truncated_calls": 0,
+    "truncation_readings_differ": 0,
+    "truncation_kinds": {},
+    "infrastructure_reruns": 0
+   }
+  },
+  "deep-research@qwen3.5:27b": {
+   "stage": "P0",
+   "model": "qwen3.5:27b",
+   "arm": "deep-research",
+   "multi_step": {
+    "success_pass1": {
+     "mean": 0.7059,
+     "lo": 0.5706,
+     "hi": 0.8235,
+     "n": 34
+    },
+    "score_1_05_0": {
+     "mean": 0.7412,
+     "lo": 0.6088,
+     "hi": 0.85,
+     "n": 34
+    },
+    "pass^2": 0.6353,
+    "pass^3": 0.5941,
+    "pass^4": 0.5706,
+    "pass^5": 0.5588,
+    "trial0_success": 0.7059
+   },
+   "multi_step_held_out": {
+    "success_pass1": {
+     "mean": 0.6,
+     "lo": 0.3765,
+     "hi": 0.8,
+     "n": 17
+    },
+    "score_1_05_0": {
+     "mean": 0.6471,
+     "lo": 0.4412,
+     "hi": 0.8294,
+     "n": 17
+    },
+    "pass^2": 0.5235,
+    "pass^3": 0.4706,
+    "pass^4": 0.4353,
+    "pass^5": 0.4118,
+    "trial0_success": 0.6471
+   },
+   "simple_factual": {
+    "success_pass1": {
+     "mean": 1.0,
+     "lo": 1.0,
+     "hi": 1.0,
+     "n": 80
+    },
+    "score_1_05_0": {
+     "mean": 1.0,
+     "lo": 1.0,
+     "hi": 1.0,
+     "n": 80
+    },
+    "pass^2": 1.0,
+    "pass^3": 1.0,
+    "pass^4": 1.0,
+    "pass^5": 1.0,
+    "trial0_success": 1.0
+   },
+   "all": {
+    "success_pass1": {
+     "mean": 0.8941,
+     "lo": 0.8471,
+     "hi": 0.9382,
+     "n": 136
+    },
+    "score_1_05_0": {
+     "mean": 0.9029,
+     "lo": 0.8581,
+     "hi": 0.9434,
+     "n": 136
+    },
+    "pass^2": 0.8691,
+    "pass^3": 0.8537,
+    "pass^4": 0.8441,
+    "pass^5": 0.8382,
+    "trial0_success": 0.8897
+   },
+   "failures": {
+    "uncited_answer": 2
+   },
+   "low_confidence_rate": 0.0,
+   "grounding": {
+    "uncited_rate": 0.0029,
+    "cited_in_retrieved": 0.9985,
+    "values_in_cited_bytes": 0.9126,
+    "abstention_only_rate": 0.0412
+   },
+   "over_inclusion": {
+    "answer_chars_mean": 136.4,
+    "values_stated_mean": 2.755,
+    "gold_parts_mean": 1.176,
+    "cited_paths_mean": 2.195,
+    "gold_paths_mean": 1.981
+   },
+   "cost_per_question": {
+    "population": "every question the arm ran (all 136, or the 34 multi-step under the reasoning-on branch)",
+    "episodes": 680,
+    "llm_calls": 1.0,
+    "searches": 3.0,
+    "prompt_tokens": 3445.4,
+    "output_tokens": 76.2,
+    "cached_tokens": 8.1,
+    "llm_seconds": 8.282,
+    "answer_prompt_tokens": 3445.4,
+    "shown_chunks": 33.04
+   },
+   "cost_per_question_multi_step": {
+    "population": "the 34 multi-step questions",
+    "episodes": 170,
+    "llm_calls": 1.0,
+    "searches": 3.0,
+    "prompt_tokens": 2435.2,
+    "output_tokens": 102.7,
+    "cached_tokens": 20.3,
+    "llm_seconds": 8.074,
+    "answer_prompt_tokens": 2435.2,
+    "shown_chunks": 23.32
+   },
+   "loop": {
+    "iterations": {
+     "3": 680
+    },
+    "stop": {},
+    "authors": {
+     "question": 680,
+     "rule-id": 590,
+     "rule-current": 130,
+     "question-pad": 640
+    },
+    "distinct_queries_mean": 2.059,
+    "grader_calls": 0,
+    "grader_unparsed": 0,
+    "grader_out_of_range": 0,
+    "rewriter_calls": 0,
+    "rewrite_empty": 0,
+    "node_capped": 0,
+    "node_context_filled": 0,
+    "truncated_calls": 0,
+    "truncation_readings_differ": 0,
+    "truncation_kinds": {},
+    "infrastructure_reruns": 0
+   }
+  },
+  "deep-research+llm@qwen3.5:27b": {
+   "stage": "P0",
+   "model": "qwen3.5:27b",
+   "arm": "deep-research+llm",
+   "multi_step": {
+    "success_pass1": {
+     "mean": 0.7059,
+     "lo": 0.5647,
+     "hi": 0.8294,
+     "n": 34
+    },
+    "score_1_05_0": {
+     "mean": 0.7441,
+     "lo": 0.6118,
+     "hi": 0.8588,
+     "n": 34
+    },
+    "pass^2": 0.6441,
+    "pass^3": 0.6088,
+    "pass^4": 0.5824,
+    "pass^5": 0.5588,
+    "trial0_success": 0.6765
+   },
+   "multi_step_held_out": {
+    "success_pass1": {
+     "mean": 0.6471,
+     "lo": 0.4235,
+     "hi": 0.8471,
+     "n": 17
+    },
+    "score_1_05_0": {
+     "mean": 0.7,
+     "lo": 0.4882,
+     "hi": 0.8882,
+     "n": 17
+    },
+    "pass^2": 0.6059,
+    "pass^3": 0.5765,
+    "pass^4": 0.5529,
+    "pass^5": 0.5294,
+    "trial0_success": 0.6471
+   },
+   "simple_factual": {
+    "success_pass1": {
+     "mean": 1.0,
+     "lo": 1.0,
+     "hi": 1.0,
+     "n": 80
+    },
+    "score_1_05_0": {
+     "mean": 1.0,
+     "lo": 1.0,
+     "hi": 1.0,
+     "n": 80
+    },
+    "pass^2": 1.0,
+    "pass^3": 1.0,
+    "pass^4": 1.0,
+    "pass^5": 1.0,
+    "trial0_success": 1.0
+   },
+   "all": {
+    "success_pass1": {
+     "mean": 0.8912,
+     "lo": 0.8426,
+     "hi": 0.9353,
+     "n": 136
+    },
+    "score_1_05_0": {
+     "mean": 0.9007,
+     "lo": 0.8551,
+     "hi": 0.9412,
+     "n": 136
+    },
+    "pass^2": 0.8662,
+    "pass^3": 0.8507,
+    "pass^4": 0.8397,
+    "pass^5": 0.8309,
+    "trial0_success": 0.8897
+   },
+   "failures": {
+    "uncited_answer": 3
+   },
+   "low_confidence_rate": 0.0,
+   "grounding": {
+    "uncited_rate": 0.0044,
+    "cited_in_retrieved": 0.9954,
+    "values_in_cited_bytes": 0.9114,
+    "abstention_only_rate": 0.0412
+   },
+   "over_inclusion": {
+    "answer_chars_mean": 137.8,
+    "values_stated_mean": 2.79,
+    "gold_parts_mean": 1.176,
+    "cited_paths_mean": 2.216,
+    "gold_paths_mean": 2.004
+   },
+   "cost_per_question": {
+    "population": "every question the arm ran (all 136, or the 34 multi-step under the reasoning-on branch)",
+    "episodes": 680,
+    "llm_calls": 2.0,
+    "searches": 3.0,
+    "prompt_tokens": 3491.1,
+    "output_tokens": 95.9,
+    "cached_tokens": 0.5,
+    "llm_seconds": 9.381,
+    "answer_prompt_tokens": 3451.9,
+    "shown_chunks": 33.27
+   },
+   "cost_per_question_multi_step": {
+    "population": "the 34 multi-step questions",
+    "episodes": 170,
+    "llm_calls": 2.0,
+    "searches": 3.0,
+    "prompt_tokens": 2475.5,
+    "output_tokens": 125.5,
+    "cached_tokens": 1.6,
+    "llm_seconds": 9.304,
+    "answer_prompt_tokens": 2433.8,
+    "shown_chunks": 23.57
+   },
+   "loop": {
+    "iterations": {
+     "3": 680
+    },
+    "stop": {},
+    "authors": {
+     "question": 680,
+     "llm": 1360
+    },
+    "distinct_queries_mean": 3.0,
+    "grader_calls": 0,
+    "grader_unparsed": 0,
+    "grader_out_of_range": 0,
+    "rewriter_calls": 0,
+    "rewrite_empty": 0,
+    "node_capped": 0,
+    "node_context_filled": 0,
+    "truncated_calls": 0,
+    "truncation_readings_differ": 0,
+    "truncation_kinds": {},
+    "infrastructure_reruns": 0
+   }
+  },
+  "single-shot@gemma4:26b-think": {
+   "stage": "P0",
+   "model": "gemma4:26b",
+   "arm": "single-shot",
+   "multi_step": {
+    "success_pass1": {
+     "mean": 0.6235,
+     "lo": 0.4588,
+     "hi": 0.7647,
+     "n": 34
+    },
+    "score_1_05_0": {
+     "mean": 0.6853,
+     "lo": 0.5441,
+     "hi": 0.8147,
+     "n": 34
+    },
+    "pass^2": 0.6,
+    "pass^3": 0.5765,
+    "pass^4": 0.5529,
+    "pass^5": 0.5294
+   },
+   "multi_step_held_out": {
+    "success_pass1": {
+     "mean": 0.5647,
+     "lo": 0.3412,
+     "hi": 0.8,
+     "n": 17
+    },
+    "score_1_05_0": {
+     "mean": 0.6529,
+     "lo": 0.4471,
+     "hi": 0.8471,
+     "n": 17
+    },
+    "pass^2": 0.5412,
+    "pass^3": 0.5176,
+    "pass^4": 0.4941,
+    "pass^5": 0.4706
+   },
+   "simple_factual": {
+    "status": "not run",
+    "reason": "not run: under gemma's reasoning-on branch it runs four arms on the multi-step questions only, so S4 and S5 for gemma are not run (declared)"
+   },
+   "all": {
+    "status": "not run",
+    "reason": "not run: under gemma's reasoning-on branch it runs four arms on the multi-step questions only, so S4 and S5 for gemma are not run (declared)"
+   },
+   "failures": {
+    "uncited_answer": 4
+   },
+   "low_confidence_rate": 0.0,
+   "grounding": {
+    "uncited_rate": 0.0235,
+    "cited_in_retrieved": 1.0,
+    "values_in_cited_bytes": 0.6522,
+    "abstention_only_rate": 0.0588
+   },
+   "over_inclusion": {
+    "answer_chars_mean": 78.3,
+    "values_stated_mean": 2.482,
+    "gold_parts_mean": 1.663,
+    "cited_paths_mean": 2.223,
+    "gold_paths_mean": 3.952
+   },
+   "cost_per_question": {
+    "population": "every question the arm ran (all 136, or the 34 multi-step under the reasoning-on branch)",
+    "episodes": 170,
+    "llm_calls": 1.0,
+    "searches": 1.0,
+    "prompt_tokens": 991.7,
+    "output_tokens": 3075.3,
+    "cached_tokens": 69.8,
+    "llm_seconds": 24.226,
+    "answer_prompt_tokens": 991.7,
+    "shown_chunks": 8.0
+   },
+   "cost_per_question_multi_step": {
+    "population": "the 34 multi-step questions",
+    "episodes": 170,
+    "llm_calls": 1.0,
+    "searches": 1.0,
+    "prompt_tokens": 991.7,
+    "output_tokens": 3075.3,
+    "cached_tokens": 69.8,
+    "llm_seconds": 24.226,
+    "answer_prompt_tokens": 991.7,
+    "shown_chunks": 8.0
+   },
+   "loop": {
+    "iterations": {
+     "1": 170
+    },
+    "stop": {},
+    "authors": {},
+    "distinct_queries_mean": 1.0,
+    "grader_calls": 0,
+    "grader_unparsed": 0,
+    "grader_out_of_range": 0,
+    "rewriter_calls": 0,
+    "rewrite_empty": 0,
+    "node_capped": 0,
+    "node_context_filled": 0,
+    "truncated_calls": 0,
+    "truncation_readings_differ": 0,
+    "truncation_kinds": {},
+    "infrastructure_reruns": 0
+   },
+   "label": "reasoning on"
+  },
+  "single-shot-wide@gemma4:26b-think": {
+   "stage": "P0",
+   "model": "gemma4:26b",
+   "arm": "single-shot-wide",
+   "multi_step": {
+    "success_pass1": {
+     "mean": 0.7059,
+     "lo": 0.5588,
+     "hi": 0.8353,
+     "n": 34
+    },
+    "score_1_05_0": {
+     "mean": 0.7324,
+     "lo": 0.597,
+     "hi": 0.8559,
+     "n": 34
+    },
+    "pass^2": 0.6559,
+    "pass^3": 0.6118,
+    "pass^4": 0.5706,
+    "pass^5": 0.5294
+   },
+   "multi_step_held_out": {
+    "success_pass1": {
+     "mean": 0.6235,
+     "lo": 0.3882,
+     "hi": 0.8353,
+     "n": 17
+    },
+    "score_1_05_0": {
+     "mean": 0.6647,
+     "lo": 0.4471,
+     "hi": 0.8588,
+     "n": 17
+    },
+    "pass^2": 0.6,
+    "pass^3": 0.5765,
+    "pass^4": 0.5529,
+    "pass^5": 0.5294
+   },
+   "simple_factual": {
+    "status": "not run",
+    "reason": "not run: under gemma's reasoning-on branch it runs four arms on the multi-step questions only, so S4 and S5 for gemma are not run (declared)"
+   },
+   "all": {
+    "status": "not run",
+    "reason": "not run: under gemma's reasoning-on branch it runs four arms on the multi-step questions only, so S4 and S5 for gemma are not run (declared)"
+   },
+   "failures": {
+    "uncited_answer": 5
+   },
+   "low_confidence_rate": 0.0,
+   "grounding": {
+    "uncited_rate": 0.0294,
+    "cited_in_retrieved": 1.0,
+    "values_in_cited_bytes": 0.7083,
+    "abstention_only_rate": 0.1412
+   },
+   "over_inclusion": {
+    "answer_chars_mean": 73.7,
+    "values_stated_mean": 1.885,
+    "gold_parts_mean": 1.667,
+    "cited_paths_mean": 2.097,
+    "gold_paths_mean": 3.927
+   },
+   "cost_per_question": {
+    "population": "every question the arm ran (all 136, or the 34 multi-step under the reasoning-on branch)",
+    "episodes": 170,
+    "llm_calls": 1.0,
+    "searches": 1.0,
+    "prompt_tokens": 2576.4,
+    "output_tokens": 2869.4,
+    "cached_tokens": 86.8,
+    "llm_seconds": 23.259,
+    "answer_prompt_tokens": 2576.4,
+    "shown_chunks": 22.8
+   },
+   "cost_per_question_multi_step": {
+    "population": "the 34 multi-step questions",
+    "episodes": 170,
+    "llm_calls": 1.0,
+    "searches": 1.0,
+    "prompt_tokens": 2576.4,
+    "output_tokens": 2869.4,
+    "cached_tokens": 86.8,
+    "llm_seconds": 23.259,
+    "answer_prompt_tokens": 2576.4,
+    "shown_chunks": 22.8
+   },
+   "loop": {
+    "iterations": {
+     "1": 170
+    },
+    "stop": {},
+    "authors": {
+     "question": 170
+    },
+    "distinct_queries_mean": 1.0,
+    "grader_calls": 0,
+    "grader_unparsed": 0,
+    "grader_out_of_range": 0,
+    "rewriter_calls": 0,
+    "rewrite_empty": 0,
+    "node_capped": 0,
+    "node_context_filled": 0,
+    "truncated_calls": 0,
+    "truncation_readings_differ": 0,
+    "truncation_kinds": {},
+    "infrastructure_reruns": 0
+   },
+   "label": "reasoning on"
+  },
+  "retrieval-loop+llm@gemma4:26b-think": {
+   "stage": "P0",
+   "model": "gemma4:26b",
+   "arm": "retrieval-loop+llm",
+   "multi_step": {
+    "success_pass1": {
+     "mean": 0.6353,
+     "lo": 0.4765,
+     "hi": 0.7765,
+     "n": 34
+    },
+    "score_1_05_0": {
+     "mean": 0.6853,
+     "lo": 0.5471,
+     "hi": 0.8176,
+     "n": 34
+    },
+    "pass^2": 0.6029,
+    "pass^3": 0.5853,
+    "pass^4": 0.5706,
+    "pass^5": 0.5588
+   },
+   "multi_step_held_out": {
+    "success_pass1": {
+     "mean": 0.5765,
+     "lo": 0.3412,
+     "hi": 0.8118,
+     "n": 17
+    },
+    "score_1_05_0": {
+     "mean": 0.6412,
+     "lo": 0.4294,
+     "hi": 0.8471,
+     "n": 17
+    },
+    "pass^2": 0.5647,
+    "pass^3": 0.5529,
+    "pass^4": 0.5412,
+    "pass^5": 0.5294
+   },
+   "simple_factual": {
+    "status": "not run",
+    "reason": "not run: under gemma's reasoning-on branch it runs four arms on the multi-step questions only, so S4 and S5 for gemma are not run (declared)"
+   },
+   "all": {
+    "status": "not run",
+    "reason": "not run: under gemma's reasoning-on branch it runs four arms on the multi-step questions only, so S4 and S5 for gemma are not run (declared)"
+   },
+   "failures": {
+    "uncited_answer": 9
+   },
+   "low_confidence_rate": 0.0,
+   "grounding": {
+    "uncited_rate": 0.0529,
+    "cited_in_retrieved": 1.0,
+    "values_in_cited_bytes": 0.6015,
+    "abstention_only_rate": 0.0647
+   },
+   "over_inclusion": {
+    "answer_chars_mean": 76.3,
+    "values_stated_mean": 2.23,
+    "gold_parts_mean": 1.658,
+    "cited_paths_mean": 2.006,
+    "gold_paths_mean": 3.776
+   },
+   "cost_per_question": {
+    "population": "every question the arm ran (all 136, or the 34 multi-step under the reasoning-on branch)",
+    "episodes": 170,
+    "llm_calls": 2.306,
+    "searches": 1.153,
+    "prompt_tokens": 1778.0,
+    "output_tokens": 5282.0,
+    "cached_tokens": 2.9,
+    "llm_seconds": 42.918,
+    "answer_prompt_tokens": 681.7,
+    "shown_chunks": 4.92
+   },
+   "cost_per_question_multi_step": {
+    "population": "the 34 multi-step questions",
+    "episodes": 170,
+    "llm_calls": 2.306,
+    "searches": 1.153,
+    "prompt_tokens": 1778.0,
+    "output_tokens": 5282.0,
+    "cached_tokens": 2.9,
+    "llm_seconds": 42.918,
+    "answer_prompt_tokens": 681.7,
+    "shown_chunks": 4.92
+   },
+   "loop": {
+    "iterations": {
+     "1": 152,
+     "2": 10,
+     "3": 8
+    },
+    "stop": {
+     "enough": 166,
+     "max_iters": 4
+    },
+    "authors": {},
+    "distinct_queries_mean": 1.153,
+    "grader_calls": 196,
+    "grader_unparsed": 0,
+    "grader_out_of_range": 0,
+    "rewriter_calls": 26,
+    "rewrite_empty": 0,
+    "node_capped": 0,
+    "node_context_filled": 0,
+    "truncated_calls": 0,
+    "truncation_readings_differ": 0,
+    "truncation_kinds": {},
+    "infrastructure_reruns": 0
+   },
+   "label": "reasoning on"
+  },
+  "deep-research+llm@gemma4:26b-think": {
+   "stage": "P0",
+   "model": "gemma4:26b",
+   "arm": "deep-research+llm",
+   "multi_step": {
+    "success_pass1": {
+     "mean": 0.6529,
+     "lo": 0.5059,
+     "hi": 0.7825,
+     "n": 34
+    },
+    "score_1_05_0": {
+     "mean": 0.6735,
+     "lo": 0.5294,
+     "hi": 0.8059,
+     "n": 34
+    },
+    "pass^2": 0.5941,
+    "pass^3": 0.5618,
+    "pass^4": 0.5412,
+    "pass^5": 0.5294
+   },
+   "multi_step_held_out": {
+    "success_pass1": {
+     "mean": 0.6,
+     "lo": 0.3647,
+     "hi": 0.8118,
+     "n": 17
+    },
+    "score_1_05_0": {
+     "mean": 0.6353,
+     "lo": 0.4118,
+     "hi": 0.8354,
+     "n": 17
+    },
+    "pass^2": 0.5706,
+    "pass^3": 0.5529,
+    "pass^4": 0.5412,
+    "pass^5": 0.5294
+   },
+   "simple_factual": {
+    "status": "not run",
+    "reason": "not run: under gemma's reasoning-on branch it runs four arms on the multi-step questions only, so S4 and S5 for gemma are not run (declared)"
+   },
+   "all": {
+    "status": "not run",
+    "reason": "not run: under gemma's reasoning-on branch it runs four arms on the multi-step questions only, so S4 and S5 for gemma are not run (declared)"
+   },
+   "failures": {
+    "empty_reply": 1,
+    "uncited_answer": 15
+   },
+   "low_confidence_rate": 0.0,
+   "grounding": {
+    "uncited_rate": 0.0882,
+    "cited_in_retrieved": 1.0,
+    "values_in_cited_bytes": 0.6842,
+    "abstention_only_rate": 0.1353
+   },
+   "over_inclusion": {
+    "answer_chars_mean": 78.7,
+    "values_stated_mean": 2.071,
+    "gold_parts_mean": 1.714,
+    "cited_paths_mean": 1.974,
+    "gold_paths_mean": 3.877
+   },
+   "cost_per_question": {
+    "population": "every question the arm ran (all 136, or the 34 multi-step under the reasoning-on branch)",
+    "episodes": 170,
+    "llm_calls": 2.0,
+    "searches": 3.0,
+    "prompt_tokens": 2640.1,
+    "output_tokens": 3506.1,
+    "cached_tokens": 1.0,
+    "llm_seconds": 28.509,
+    "answer_prompt_tokens": 2594.7,
+    "shown_chunks": 21.56
+   },
+   "cost_per_question_multi_step": {
+    "population": "the 34 multi-step questions",
+    "episodes": 170,
+    "llm_calls": 2.0,
+    "searches": 3.0,
+    "prompt_tokens": 2640.1,
+    "output_tokens": 3506.1,
+    "cached_tokens": 1.0,
+    "llm_seconds": 28.509,
+    "answer_prompt_tokens": 2594.7,
+    "shown_chunks": 21.56
+   },
+   "loop": {
+    "iterations": {
+     "3": 170
+    },
+    "stop": {},
+    "authors": {
+     "question": 170,
+     "llm": 340
+    },
+    "distinct_queries_mean": 3.0,
+    "grader_calls": 0,
+    "grader_unparsed": 0,
+    "grader_out_of_range": 0,
+    "rewriter_calls": 0,
+    "rewrite_empty": 0,
+    "node_capped": 0,
+    "node_context_filled": 0,
+    "truncated_calls": 0,
+    "truncation_readings_differ": 0,
+    "truncation_kinds": {
+     "answer:log_only": 1
+    },
+    "infrastructure_reruns": 0
+   },
+   "label": "reasoning on"
+  },
+  "single-shot@qwen3.5:122b": {
+   "stage": "P2",
+   "model": "qwen3.5:122b",
+   "arm": "single-shot",
+   "multi_step": {
+    "status": "incomplete"
+   },
+   "multi_step_held_out": {
+    "status": "incomplete"
+   },
+   "simple_factual": {
+    "success_pass1": {
+     "mean": 1.0,
+     "lo": 1.0,
+     "hi": 1.0,
+     "n": 80
+    },
+    "score_1_05_0": {
+     "mean": 1.0,
+     "lo": 1.0,
+     "hi": 1.0,
+     "n": 80
+    },
+    "pass^2": 1.0,
+    "pass^3": 1.0,
+    "pass^4": 1.0,
+    "pass^5": 1.0,
+    "trial0_success": 1.0
+   },
+   "all": {
+    "status": "incomplete"
+   },
+   "failures": {
+    "uncited_answer": 4
+   },
+   "low_confidence_rate": 0.0,
+   "grounding": {
+    "uncited_rate": 0.0059,
+    "cited_in_retrieved": 0.9985,
+    "values_in_cited_bytes": 0.8596,
+    "abstention_only_rate": 0.0206
+   },
+   "over_inclusion": {
+    "answer_chars_mean": 144.4,
+    "values_stated_mean": 2.92,
+    "gold_parts_mean": 1.176,
+    "cited_paths_mean": 2.206,
+    "gold_paths_mean": 1.988
+   },
+   "cost_per_question": {
+    "population": "every question the arm ran (all 136, or the 34 multi-step under the reasoning-on branch)",
+    "episodes": 680,
+    "llm_calls": 1.0,
+    "searches": 1.0,
+    "prompt_tokens": 925.0,
+    "output_tokens": 78.1,
+    "cached_tokens": 18.0,
+    "llm_seconds": 1.047,
+    "answer_prompt_tokens": 925.0,
+    "shown_chunks": 7.77
+   },
+   "cost_per_question_multi_step": {
+    "population": "the 34 multi-step questions",
+    "episodes": 170,
+    "llm_calls": 1.0,
+    "searches": 1.0,
+    "prompt_tokens": 936.8,
+    "output_tokens": 106.2,
+    "cached_tokens": 47.2,
+    "llm_seconds": 1.318,
+    "answer_prompt_tokens": 936.8,
+    "shown_chunks": 8.0
+   },
+   "loop": {
+    "iterations": {
+     "1": 680
+    },
+    "stop": {},
+    "authors": {},
+    "distinct_queries_mean": 1.0,
+    "grader_calls": 0,
+    "grader_unparsed": 0,
+    "grader_out_of_range": 0,
+    "rewriter_calls": 0,
+    "rewrite_empty": 0,
+    "node_capped": 0,
+    "node_context_filled": 0,
+    "truncated_calls": 0,
+    "truncation_readings_differ": 0,
+    "truncation_kinds": {},
+    "infrastructure_reruns": 0
+   }
+  },
+  "single-shot-wide@qwen3.5:122b": {
+   "stage": "P2",
+   "model": "qwen3.5:122b",
+   "arm": "single-shot-wide",
+   "multi_step": {
+    "status": "incomplete"
+   },
+   "multi_step_held_out": {
+    "status": "incomplete"
+   },
+   "simple_factual": {
+    "success_pass1": {
+     "mean": 1.0,
+     "lo": 1.0,
+     "hi": 1.0,
+     "n": 80
+    },
+    "score_1_05_0": {
+     "mean": 1.0,
+     "lo": 1.0,
+     "hi": 1.0,
+     "n": 80
+    },
+    "pass^2": 1.0,
+    "pass^3": 1.0,
+    "pass^4": 1.0,
+    "pass^5": 1.0,
+    "trial0_success": 1.0
+   },
+   "all": {
+    "status": "incomplete"
+   },
+   "failures": {
+    "truncated_call": 1,
+    "uncited_answer": 5
+   },
+   "low_confidence_rate": 0.0,
+   "grounding": {
+    "uncited_rate": 0.0074,
+    "cited_in_retrieved": 0.9969,
+    "values_in_cited_bytes": 0.8864,
+    "abstention_only_rate": 0.0441
+   },
+   "over_inclusion": {
+    "answer_chars_mean": 144.5,
+    "values_stated_mean": 3.047,
+    "gold_parts_mean": 1.175,
+    "cited_paths_mean": 2.166,
+    "gold_paths_mean": 1.976
+   },
+   "cost_per_question": {
+    "population": "every question the arm ran (all 136, or the 34 multi-step under the reasoning-on branch)",
+    "episodes": 680,
+    "llm_calls": 1.0,
+    "searches": 1.0,
+    "prompt_tokens": 3322.7,
+    "output_tokens": 98.1,
+    "cached_tokens": 21.5,
+    "llm_seconds": 1.86,
+    "answer_prompt_tokens": 3322.7,
+    "shown_chunks": 31.82
+   },
+   "cost_per_question_multi_step": {
+    "population": "the 34 multi-step questions",
+    "episodes": 170,
+    "llm_calls": 1.0,
+    "searches": 1.0,
+    "prompt_tokens": 2420.7,
+    "output_tokens": 194.3,
+    "cached_tokens": 43.1,
+    "llm_seconds": 2.461,
+    "answer_prompt_tokens": 2420.7,
+    "shown_chunks": 23.13
+   },
+   "loop": {
+    "iterations": {
+     "1": 680
+    },
+    "stop": {},
+    "authors": {
+     "question": 680
+    },
+    "distinct_queries_mean": 1.0,
+    "grader_calls": 0,
+    "grader_unparsed": 0,
+    "grader_out_of_range": 0,
+    "rewriter_calls": 0,
+    "rewrite_empty": 0,
+    "node_capped": 0,
+    "node_context_filled": 0,
+    "truncated_calls": 1,
+    "truncation_readings_differ": 0,
+    "truncation_kinds": {
+     "answer:generation_filled": 1
+    },
+    "infrastructure_reruns": 0
+   }
+  },
+  "retrieval-loop@qwen3.5:122b": {
+   "stage": "P2",
+   "model": "qwen3.5:122b",
+   "arm": "retrieval-loop",
+   "multi_step": {
+    "status": "incomplete"
+   },
+   "multi_step_held_out": {
+    "status": "incomplete"
+   },
+   "simple_factual": {
+    "success_pass1": {
+     "mean": 1.0,
+     "lo": 1.0,
+     "hi": 1.0,
+     "n": 80
+    },
+    "score_1_05_0": {
+     "mean": 1.0,
+     "lo": 1.0,
+     "hi": 1.0,
+     "n": 80
+    },
+    "pass^2": 1.0,
+    "pass^3": 1.0,
+    "pass^4": 1.0,
+    "pass^5": 1.0,
+    "trial0_success": 1.0
+   },
+   "all": {
+    "status": "incomplete"
+   },
+   "failures": {
+    "uncited_answer": 5
+   },
+   "low_confidence_rate": 0.0368,
+   "grounding": {
+    "uncited_rate": 0.0074,
+    "cited_in_retrieved": 1.0,
+    "values_in_cited_bytes": 0.879,
+    "abstention_only_rate": 0.0426
+   },
+   "over_inclusion": {
+    "answer_chars_mean": 138.8,
+    "values_stated_mean": 2.853,
+    "gold_parts_mean": 1.178,
+    "cited_paths_mean": 2.093,
+    "gold_paths_mean": 1.994
+   },
+   "cost_per_question": {
+    "population": "every question the arm ran (all 136, or the 34 multi-step under the reasoning-on branch)",
+    "episodes": 680,
+    "llm_calls": 1.0,
+    "searches": 1.074,
+    "prompt_tokens": 910.1,
+    "output_tokens": 74.0,
+    "cached_tokens": 39.4,
+    "llm_seconds": 1.006,
+    "answer_prompt_tokens": 910.1,
+    "shown_chunks": 7.58
+   },
+   "cost_per_question_multi_step": {
+    "population": "the 34 multi-step questions",
+    "episodes": 170,
+    "llm_calls": 1.0,
+    "searches": 1.0,
+    "prompt_tokens": 841.5,
+    "output_tokens": 98.0,
+    "cached_tokens": 113.2,
+    "llm_seconds": 1.21,
+    "answer_prompt_tokens": 841.5,
+    "shown_chunks": 6.93
+   },
+   "loop": {
+    "iterations": {
+     "1": 655,
+     "3": 25
+    },
+    "stop": {
+     "enough": 655,
+     "max_iters": 25
+    },
+    "authors": {},
+    "distinct_queries_mean": 1.074,
+    "grader_calls": 0,
+    "grader_unparsed": 0,
+    "grader_out_of_range": 0,
+    "rewriter_calls": 0,
+    "rewrite_empty": 0,
+    "node_capped": 0,
+    "node_context_filled": 0,
+    "truncated_calls": 0,
+    "truncation_readings_differ": 0,
+    "truncation_kinds": {},
+    "infrastructure_reruns": 0
+   }
+  },
+  "retrieval-loop+llm@qwen3.5:122b": {
+   "stage": "P2",
+   "model": "qwen3.5:122b",
+   "arm": "retrieval-loop+llm",
+   "multi_step": {
+    "status": "incomplete"
+   },
+   "multi_step_held_out": {
+    "status": "incomplete"
+   },
+   "simple_factual": {
+    "success_pass1": {
+     "mean": 1.0,
+     "lo": 1.0,
+     "hi": 1.0,
+     "n": 80
+    },
+    "score_1_05_0": {
+     "mean": 1.0,
+     "lo": 1.0,
+     "hi": 1.0,
+     "n": 80
+    },
+    "pass^2": 1.0,
+    "pass^3": 1.0,
+    "pass^4": 1.0,
+    "pass^5": 1.0,
+    "trial0_success": 1.0
+   },
+   "all": {
+    "status": "incomplete"
+   },
+   "failures": {
+    "uncited_answer": 3
+   },
+   "low_confidence_rate": 0.0059,
+   "grounding": {
+    "uncited_rate": 0.0044,
+    "cited_in_retrieved": 0.9985,
+    "values_in_cited_bytes": 0.8673,
+    "abstention_only_rate": 0.0235
+   },
+   "over_inclusion": {
+    "answer_chars_mean": 139.3,
+    "values_stated_mean": 2.532,
+    "gold_parts_mean": 1.177,
+    "cited_paths_mean": 2.213,
+    "gold_paths_mean": 1.999
+   },
+   "cost_per_question": {
+    "population": "every question the arm ran (all 136, or the 34 multi-step under the reasoning-on branch)",
+    "episodes": 680,
+    "llm_calls": 2.082,
+    "searches": 1.041,
+    "prompt_tokens": 1373.1,
+    "output_tokens": 103.7,
+    "cached_tokens": 18.1,
+    "llm_seconds": 1.531,
+    "answer_prompt_tokens": 459.2,
+    "shown_chunks": 3.22
+   },
+   "cost_per_question_multi_step": {
+    "population": "the 34 multi-step questions",
+    "episodes": 170,
+    "llm_calls": 2.141,
+    "searches": 1.071,
+    "prompt_tokens": 1643.0,
+    "output_tokens": 142.3,
+    "cached_tokens": 45.0,
+    "llm_seconds": 1.929,
+    "answer_prompt_tokens": 687.9,
+    "shown_chunks": 5.38
+   },
+   "loop": {
+    "iterations": {
+     "1": 663,
+     "2": 6,
+     "3": 11
+    },
+    "stop": {
+     "enough": 674,
+     "max_iters": 6
+    },
+    "authors": {},
+    "distinct_queries_mean": 1.038,
+    "grader_calls": 708,
+    "grader_unparsed": 0,
+    "grader_out_of_range": 0,
+    "rewriter_calls": 28,
+    "rewrite_empty": 0,
+    "node_capped": 0,
+    "node_context_filled": 0,
+    "truncated_calls": 0,
+    "truncation_readings_differ": 0,
+    "truncation_kinds": {},
+    "infrastructure_reruns": 0
+   }
+  },
+  "deep-research@qwen3.5:122b": {
+   "stage": "P2",
+   "model": "qwen3.5:122b",
+   "arm": "deep-research",
+   "multi_step": {
+    "status": "incomplete"
+   },
+   "multi_step_held_out": {
+    "status": "incomplete"
+   },
+   "simple_factual": {
+    "success_pass1": {
+     "mean": 1.0,
+     "lo": 1.0,
+     "hi": 1.0,
+     "n": 80
+    },
+    "score_1_05_0": {
+     "mean": 1.0,
+     "lo": 1.0,
+     "hi": 1.0,
+     "n": 80
+    },
+    "pass^2": 1.0,
+    "pass^3": 1.0,
+    "pass^4": 1.0,
+    "pass^5": 1.0,
+    "trial0_success": 1.0
+   },
+   "all": {
+    "status": "incomplete"
+   },
+   "failures": {
+    "uncited_answer": 8
+   },
+   "low_confidence_rate": 0.0,
+   "grounding": {
+    "uncited_rate": 0.0118,
+    "cited_in_retrieved": 0.9969,
+    "values_in_cited_bytes": 0.8935,
+    "abstention_only_rate": 0.0426
+   },
+   "over_inclusion": {
+    "answer_chars_mean": 137.3,
+    "values_stated_mean": 2.874,
+    "gold_parts_mean": 1.171,
+    "cited_paths_mean": 2.15,
+    "gold_paths_mean": 1.997
+   },
+   "cost_per_question": {
+    "population": "every question the arm ran (all 136, or the 34 multi-step under the reasoning-on branch)",
+    "episodes": 680,
+    "llm_calls": 1.0,
+    "searches": 3.0,
+    "prompt_tokens": 3445.4,
+    "output_tokens": 75.6,
+    "cached_tokens": 15.4,
+    "llm_seconds": 1.685,
+    "answer_prompt_tokens": 3445.4,
+    "shown_chunks": 33.15
+   },
+   "cost_per_question_multi_step": {
+    "population": "the 34 multi-step questions",
+    "episodes": 170,
+    "llm_calls": 1.0,
+    "searches": 3.0,
+    "prompt_tokens": 2435.2,
+    "output_tokens": 108.5,
+    "cached_tokens": 45.7,
+    "llm_seconds": 1.711,
+    "answer_prompt_tokens": 2435.2,
+    "shown_chunks": 23.42
+   },
+   "loop": {
+    "iterations": {
+     "3": 680
+    },
+    "stop": {},
+    "authors": {
+     "question": 680,
+     "rule-id": 590,
+     "rule-current": 130,
+     "question-pad": 640
+    },
+    "distinct_queries_mean": 2.059,
+    "grader_calls": 0,
+    "grader_unparsed": 0,
+    "grader_out_of_range": 0,
+    "rewriter_calls": 0,
+    "rewrite_empty": 0,
+    "node_capped": 0,
+    "node_context_filled": 0,
+    "truncated_calls": 0,
+    "truncation_readings_differ": 0,
+    "truncation_kinds": {},
+    "infrastructure_reruns": 0
+   }
+  },
+  "deep-research+llm@qwen3.5:122b": {
+   "stage": "P2",
+   "model": "qwen3.5:122b",
+   "arm": "deep-research+llm",
+   "multi_step": {
+    "status": "incomplete"
+   },
+   "multi_step_held_out": {
+    "status": "incomplete"
+   },
+   "simple_factual": {
+    "success_pass1": {
+     "mean": 1.0,
+     "lo": 1.0,
+     "hi": 1.0,
+     "n": 80
+    },
+    "score_1_05_0": {
+     "mean": 1.0,
+     "lo": 1.0,
+     "hi": 1.0,
+     "n": 80
+    },
+    "pass^2": 1.0,
+    "pass^3": 1.0,
+    "pass^4": 1.0,
+    "pass^5": 1.0,
+    "trial0_success": 1.0
+   },
+   "all": {
+    "status": "incomplete"
+   },
+   "failures": {
+    "uncited_answer": 8
+   },
+   "low_confidence_rate": 0.0,
+   "grounding": {
+    "uncited_rate": 0.0118,
+    "cited_in_retrieved": 0.9953,
+    "values_in_cited_bytes": 0.8976,
+    "abstention_only_rate": 0.0397
+   },
+   "over_inclusion": {
+    "answer_chars_mean": 144.3,
+    "values_stated_mean": 2.964,
+    "gold_parts_mean": 1.173,
+    "cited_paths_mean": 2.118,
+    "gold_paths_mean": 1.997
+   },
+   "cost_per_question": {
+    "population": "every question the arm ran (all 136, or the 34 multi-step under the reasoning-on branch)",
+    "episodes": 680,
+    "llm_calls": 2.0,
+    "searches": 3.0,
+    "prompt_tokens": 3452.5,
+    "output_tokens": 96.8,
+    "cached_tokens": 1.9,
+    "llm_seconds": 1.995,
+    "answer_prompt_tokens": 3413.3,
+    "shown_chunks": 32.92
+   },
+   "cost_per_question_multi_step": {
+    "population": "the 34 multi-step questions",
+    "episodes": 170,
+    "llm_calls": 2.0,
+    "searches": 3.0,
+    "prompt_tokens": 2479.1,
+    "output_tokens": 129.0,
+    "cached_tokens": 6.3,
+    "llm_seconds": 2.027,
+    "answer_prompt_tokens": 2437.4,
+    "shown_chunks": 23.61
+   },
+   "loop": {
+    "iterations": {
+     "3": 680
+    },
+    "stop": {},
+    "authors": {
+     "question": 680,
+     "llm": 1360
+    },
+    "distinct_queries_mean": 3.0,
+    "grader_calls": 0,
+    "grader_unparsed": 0,
+    "grader_out_of_range": 0,
+    "rewriter_calls": 0,
+    "rewrite_empty": 0,
+    "node_capped": 0,
+    "node_context_filled": 0,
+    "truncated_calls": 0,
+    "truncation_readings_differ": 0,
+    "truncation_kinds": {},
+    "infrastructure_reruns": 0
+   }
+  }
+ },
+ "per_category": {
+  "single-shot@qwen3.5:27b": {
+   "aggregation": {
+    "mean": 0.22,
+    "lo": 0.02,
+    "hi": 0.4405,
+    "n": 10
+   },
+   "comparative": {
+    "mean": 0.85,
+    "lo": 0.6,
+    "hi": 1.0,
+    "n": 8
+   },
+   "conditional": {
+    "mean": 0.7,
+    "lo": 0.375,
+    "hi": 0.95,
+    "n": 8
+   },
+   "multi_hop": {
+    "mean": 0.475,
+    "lo": 0.175,
+    "hi": 0.775,
+    "n": 8
+   }
+  },
+  "single-shot-wide@qwen3.5:27b": {
+   "aggregation": {
+    "mean": 0.4,
+    "lo": 0.14,
+    "hi": 0.66,
+    "n": 10
+   },
+   "comparative": {
+    "mean": 0.85,
+    "lo": 0.65,
+    "hi": 1.0,
+    "n": 8
+   },
+   "conditional": {
+    "mean": 0.975,
+    "lo": 0.925,
+    "hi": 1.0,
+    "n": 8
+   },
+   "multi_hop": {
+    "mean": 0.675,
+    "lo": 0.35,
+    "hi": 0.925,
+    "n": 8
+   }
+  },
+  "retrieval-loop@qwen3.5:27b": {
+   "aggregation": {
+    "mean": 0.16,
+    "lo": 0.0,
+    "hi": 0.34,
+    "n": 10
+   },
+   "comparative": {
+    "mean": 0.85,
+    "lo": 0.6,
+    "hi": 1.0,
+    "n": 8
+   },
+   "conditional": {
+    "mean": 0.75,
+    "lo": 0.375,
+    "hi": 1.0,
+    "n": 8
+   },
+   "multi_hop": {
+    "mean": 0.525,
+    "lo": 0.175,
+    "hi": 0.825,
+    "n": 8
+   }
+  },
+  "retrieval-loop+llm@qwen3.5:27b": {
+   "aggregation": {
+    "mean": 0.28,
+    "lo": 0.08,
+    "hi": 0.52,
+    "n": 10
+   },
+   "comparative": {
+    "mean": 0.875,
+    "lo": 0.625,
+    "hi": 1.0,
+    "n": 8
+   },
+   "conditional": {
+    "mean": 0.75,
+    "lo": 0.375,
+    "hi": 1.0,
+    "n": 8
+   },
+   "multi_hop": {
+    "mean": 0.6,
+    "lo": 0.3,
+    "hi": 0.875,
+    "n": 8
+   }
+  },
+  "deep-research@qwen3.5:27b": {
+   "aggregation": {
+    "mean": 0.3,
+    "lo": 0.1,
+    "hi": 0.5005,
+    "n": 10
+   },
+   "comparative": {
+    "mean": 0.95,
+    "lo": 0.85,
+    "hi": 1.0,
+    "n": 8
+   },
+   "conditional": {
+    "mean": 0.975,
+    "lo": 0.925,
+    "hi": 1.0,
+    "n": 8
+   },
+   "multi_hop": {
+    "mean": 0.7,
+    "lo": 0.425,
+    "hi": 0.925,
+    "n": 8
+   }
+  },
+  "deep-research+llm@qwen3.5:27b": {
+   "aggregation": {
+    "mean": 0.3,
+    "lo": 0.1,
+    "hi": 0.54,
+    "n": 10
+   },
+   "comparative": {
+    "mean": 0.975,
+    "lo": 0.925,
+    "hi": 1.0,
+    "n": 8
+   },
+   "conditional": {
+    "mean": 0.975,
+    "lo": 0.925,
+    "hi": 1.0,
+    "n": 8
+   },
+   "multi_hop": {
+    "mean": 0.675,
+    "lo": 0.4,
+    "hi": 0.925,
+    "n": 8
+   }
+  },
+  "single-shot@gemma4:26b-think": {
+   "aggregation": {
+    "mean": 0.38,
+    "lo": 0.1,
+    "hi": 0.68,
+    "n": 10
+   },
+   "comparative": {
+    "mean": 0.85,
+    "lo": 0.6,
+    "hi": 1.0,
+    "n": 8
+   },
+   "conditional": {
+    "mean": 0.75,
+    "lo": 0.375,
+    "hi": 1.0,
+    "n": 8
+   },
+   "multi_hop": {
+    "mean": 0.575,
+    "lo": 0.25,
+    "hi": 0.85,
+    "n": 8
+   }
+  },
+  "single-shot-wide@gemma4:26b-think": {
+   "aggregation": {
+    "mean": 0.44,
+    "lo": 0.16,
+    "hi": 0.72,
+    "n": 10
+   },
+   "comparative": {
+    "mean": 0.775,
+    "lo": 0.5,
+    "hi": 0.975,
+    "n": 8
+   },
+   "conditional": {
+    "mean": 0.975,
+    "lo": 0.925,
+    "hi": 1.0,
+    "n": 8
+   },
+   "multi_hop": {
+    "mean": 0.7,
+    "lo": 0.375,
+    "hi": 0.95,
+    "n": 8
+   }
+  },
+  "retrieval-loop+llm@gemma4:26b-think": {
+   "aggregation": {
+    "mean": 0.36,
+    "lo": 0.1,
+    "hi": 0.66,
+    "n": 10
+   },
+   "comparative": {
+    "mean": 0.875,
+    "lo": 0.625,
+    "hi": 1.0,
+    "n": 8
+   },
+   "conditional": {
+    "mean": 0.75,
+    "lo": 0.375,
+    "hi": 1.0,
+    "n": 8
+   },
+   "multi_hop": {
+    "mean": 0.625,
+    "lo": 0.35,
+    "hi": 0.875,
+    "n": 8
+   }
+  },
+  "deep-research+llm@gemma4:26b-think": {
+   "aggregation": {
+    "mean": 0.38,
+    "lo": 0.12,
+    "hi": 0.66,
+    "n": 10
+   },
+   "comparative": {
+    "mean": 0.7,
+    "lo": 0.425,
+    "hi": 0.925,
+    "n": 8
+   },
+   "conditional": {
+    "mean": 0.9,
+    "lo": 0.7,
+    "hi": 1.0,
+    "n": 8
+   },
+   "multi_hop": {
+    "mean": 0.7,
+    "lo": 0.375,
+    "hi": 0.95,
+    "n": 8
+   }
+  },
+  "single-shot@qwen3.5:122b": {},
+  "single-shot-wide@qwen3.5:122b": {},
+  "retrieval-loop@qwen3.5:122b": {},
+  "retrieval-loop+llm@qwen3.5:122b": {},
+  "deep-research@qwen3.5:122b": {},
+  "deep-research+llm@qwen3.5:122b": {}
+ },
+ "costs": {
+  "population": "the 34 multi-step questions (the bar's), sampled trials: cost_per_question_multi_step",
+  "qwen3.5:27b": {
+   "single-shot": {
+    "tokens_per_question": 1035.4,
+    "tokens_ratio_to_control": 1.0,
+    "tokens_ratio_to_parent": 1.0
+   },
+   "single-shot-wide": {
+    "tokens_per_question": 2527.1,
+    "tokens_ratio_to_control": 2.44,
+    "tokens_ratio_to_parent": 2.44
+   },
+   "retrieval-loop": {
+    "tokens_per_question": 927.6,
+    "tokens_ratio_to_control": 0.9,
+    "tokens_ratio_to_parent": 0.9
+   },
+   "retrieval-loop+llm": {
+    "tokens_per_question": 1868.0,
+    "tokens_ratio_to_control": 1.8,
+    "tokens_ratio_to_parent": 1.8
+   },
+   "deep-research": {
+    "tokens_per_question": 2537.9,
+    "tokens_ratio_to_control": 1.0,
+    "tokens_ratio_to_parent": 2.45
+   },
+   "deep-research+llm": {
+    "tokens_per_question": 2601.0,
+    "tokens_ratio_to_control": 1.03,
+    "tokens_ratio_to_parent": 2.51
+   }
+  },
+  "gemma4:26b-think": {
+   "single-shot": {
+    "tokens_per_question": 4067.0,
+    "tokens_ratio_to_control": 1.0,
+    "tokens_ratio_to_parent": 1.0
+   },
+   "single-shot-wide": {
+    "tokens_per_question": 5445.8,
+    "tokens_ratio_to_control": 1.34,
+    "tokens_ratio_to_parent": 1.34
+   },
+   "retrieval-loop+llm": {
+    "tokens_per_question": 7060.0,
+    "tokens_ratio_to_control": 1.74,
+    "tokens_ratio_to_parent": 1.74
+   },
+   "deep-research+llm": {
+    "tokens_per_question": 6146.2,
+    "tokens_ratio_to_control": 1.13,
+    "tokens_ratio_to_parent": 1.51
+   }
+  },
+  "qwen3.5:122b": {
+   "single-shot": {
+    "tokens_per_question": 1043.0,
+    "tokens_ratio_to_control": 1.0,
+    "tokens_ratio_to_parent": 1.0
+   },
+   "single-shot-wide": {
+    "tokens_per_question": 2615.0,
+    "tokens_ratio_to_control": 2.51,
+    "tokens_ratio_to_parent": 2.51
+   },
+   "retrieval-loop": {
+    "tokens_per_question": 939.5,
+    "tokens_ratio_to_control": 0.9,
+    "tokens_ratio_to_parent": 0.9
+   },
+   "retrieval-loop+llm": {
+    "tokens_per_question": 1785.3,
+    "tokens_ratio_to_control": 1.71,
+    "tokens_ratio_to_parent": 1.71
+   },
+   "deep-research": {
+    "tokens_per_question": 2543.7,
+    "tokens_ratio_to_control": 0.97,
+    "tokens_ratio_to_parent": 2.44
+   },
+   "deep-research+llm": {
+    "tokens_per_question": 2608.1,
+    "tokens_ratio_to_control": 1.0,
+    "tokens_ratio_to_parent": 2.5
+   }
+  }
+ },
+ "truncation": {
+  "readings": {
+   "bar": "the pre-registration's (F1): a truncated call is a prompt the server cut (on any call) or an answer call that ended at its length limit or filled the context; a grader, rewriter or expander call whose generation filled the context is parsed as it is and counted as node_capped, not a failure",
+   "53cb7ff": "sensitivity, the runner commit 53cb7ff's reading: a server-log truncation flag or a filled context on any call of the episode, node calls included, fails it as a truncated call"
+  },
+  "bar_reading": "bar",
+  "episodes_differ_by_arm": {
+   "P0|qwen3.5:27b|single-shot": 0,
+   "P0|qwen3.5:27b|single-shot-wide": 0,
+   "P0|qwen3.5:27b|retrieval-loop": 0,
+   "P0|qwen3.5:27b|retrieval-loop+llm": 0,
+   "P0|qwen3.5:27b|deep-research": 0,
+   "P0|qwen3.5:27b|deep-research+llm": 0,
+   "P0|gemma4:26b-think|single-shot": 0,
+   "P0|gemma4:26b-think|single-shot-wide": 0,
+   "P0|gemma4:26b-think|retrieval-loop+llm": 0,
+   "P0|gemma4:26b-think|deep-research+llm": 0,
+   "P1|qwen3.5:27b|single-shot": 0,
+   "P1|qwen3.5:27b|single-shot-wide": 0,
+   "P1|qwen3.5:27b|retrieval-loop+llm": 0,
+   "P1|qwen3.5:27b|deep-research+llm": 0,
+   "P2|qwen3.5:122b|single-shot": 0,
+   "P2|qwen3.5:122b|single-shot-wide": 0,
+   "P2|qwen3.5:122b|retrieval-loop": 0,
+   "P2|qwen3.5:122b|retrieval-loop+llm": 0,
+   "P2|qwen3.5:122b|deep-research": 0,
+   "P2|qwen3.5:122b|deep-research+llm": 0
+  },
+  "note": "episodes_differ_by_arm counts, over the sampled trials, the episodes that fail under the 53cb7ff reading and not under the bar's: an episode whose only truncation is a grader, rewriter or expander call whose generation filled the context. Every verdict carries truncation_sensitivity, recomputed under the 53cb7ff reading where that count is non-zero. A call the server log flagged whose own counts show neither a cut nor a filled context (log_only) fails under both readings; per_arm.<config>.loop.truncation_kinds counts every kind, by role"
+ },
+ "m42_comparison": {
+  "m42_file": "bench/results/jury_v3_answers_qwen3.5-27b_think-off.json",
+  "m42_card": "Quadro RTX 8000 (its device.device_name)",
+  "trial0_gpus": [
+   "Quadro RTX 8000"
+  ],
+  "same_card": true,
+  "groups": {
+   "top8_coincide": {
+    "n": 77,
+    "byte_identical_answers": 64,
+    "labelled_both": 77,
+    "labels_agree": 75
+   },
+   "top8_differ": {
+    "n": 59,
+    "byte_identical_answers": 8,
+    "labelled_both": 59,
+    "labels_agree": 58
+   }
+  },
+  "note": "M42's labels: bounded exact match on simple_factual, gpt-oss:120b's verdict elsewhere; equal answers are not expected where the top 8 differ, and Ollama on different GPUs is not bitwise deterministic"
+ },
+ "episodes": {
+  "rows": 13032,
+  "last_attempts": 13032,
+  "by_stage_model": {
+   "P0|qwen3.5:27b": 4896,
+   "P0|gemma4:26b": 680,
+   "P1|qwen3.5:27b": 2560,
+   "P2|qwen3.5:122b": 4896
+  }
+ },
+ "reasoning_on": {
+  "models": [
+   "gemma4:26b"
+  ],
+  "think_rule": {
+   "source": "bench/results/agent_loops_pilot.json",
+   "think_false_kept": false,
+   "criteria": {
+    "thinking_empty_on_every_call": {
+     "calls_with_thinking": 0,
+     "calls": 323,
+     "holds": true
+    },
+    "answers_empty_or_uncited_below": {
+     "count": 26,
+     "n": 240,
+     "rate": 0.1083,
+     "threshold": 0.05,
+     "holds": false
+    },
+    "grader_parse_at_least": {
+     "calls": 42,
+     "unparsed": 1,
+     "parse_rate": 0.9762,
+     "threshold": 0.8,
+     "min_calls": 40,
+     "holds": true
+    }
+   },
+   "failed": [
+    "answers_empty_or_uncited_below"
+   ]
+  }
+ },
+ "configuration": {
+  "segments_checked": 29,
+  "segments_differ": [],
+  "calls_checked": 18365,
+  "calls_differ": {},
+  "rows_without_a_segment_by_job": {},
+  "frozen": {
+   "context_length": 16384,
+   "threads": 8,
+   "ollama": "0.40.16",
+   "digest_prefix": {
+    "qwen3.5:27b": "64ae5b1d651f",
+    "gemma4:26b": "001e5dafc3c7",
+    "qwen3.5:122b": "8b9d11d807c5"
+   },
+   "search_cache_sha256": "3b39f69fed7f4c4c6d3d17a7179d0c9e6de7d59ea8a743f696948cc743381017"
+  },
+  "passes": true
+ },
+ "p1": {
+  "seeds": [
+   101,
+   102,
+   103,
+   104
+  ],
+  "corpora": [
+   {
+    "seed": 101,
+    "n_files": 61,
+    "n_gold": 136,
+    "corpus_sha256": "44f6740cb174436f0ce32140d9e01975ce6898ea797b99883fa263221b93a334",
+    "gold_sha256": "65a0f98c7d1f6d5f452987bb79040aacf11b40a6cc167f299808094862176eda"
+   },
+   {
+    "seed": 102,
+    "n_files": 61,
+    "n_gold": 136,
+    "corpus_sha256": "fa2e4774b7ad32c5033f40db7fd896db5ffb12ee9f13838565b463936a8524ca",
+    "gold_sha256": "c119f5e9f73553ec612cf2570fc1e129ba9b1a47e41c589fb7caee73161d2332"
+   },
+   {
+    "seed": 103,
+    "n_files": 61,
+    "n_gold": 136,
+    "corpus_sha256": "b9da04e86e5ee5c46bafcda0701b1b812076c50573e0c8ebd7e2586d3f082f63",
+    "gold_sha256": "bb10f4cdb16da84e02be3821025c456bac47adc4eb18e664756bf42918ad3cd6"
+   },
+   {
+    "seed": 104,
+    "n_files": 61,
+    "n_gold": 136,
+    "corpus_sha256": "b9e1b77d83def2964e202359af3e9db40bc1242f0b970a8a18321b66effafc39",
+    "gold_sha256": "22b13e6fa1034ace38e61c2801501b043d899bca046b328e7f5b9f0de164c8e9"
+   }
+  ],
+  "by_corpus": {
+   "v0101": {
+    "questions_run": 32,
+    "templates_run": 32,
+    "excluded_constant_answer_templates": [
+     "aggregation.ablations_listed",
+     "multi_hop.fusion_module_in_headline_run"
+    ],
+    "same_text_as_a_fixture_question": [
+     "q087",
+     "q089",
+     "q090",
+     "q091",
+     "q093",
+     "q097",
+     "q099",
+     "q101",
+     "q102",
+     "q108",
+     "q109",
+     "q112",
+     "q114"
+    ],
+    "same_text_constant_not_run": [
+     "q104"
+    ]
+   },
+   "v0102": {
+    "questions_run": 32,
+    "templates_run": 32,
+    "excluded_constant_answer_templates": [
+     "aggregation.ablations_listed",
+     "multi_hop.fusion_module_in_headline_run"
+    ],
+    "same_text_as_a_fixture_question": [
+     "q087",
+     "q089",
+     "q090",
+     "q091",
+     "q093",
+     "q097",
+     "q099",
+     "q101",
+     "q102",
+     "q108",
+     "q109",
+     "q112",
+     "q114"
+    ],
+    "same_text_constant_not_run": [
+     "q104"
+    ]
+   },
+   "v0103": {
+    "questions_run": 32,
+    "templates_run": 32,
+    "excluded_constant_answer_templates": [
+     "aggregation.ablations_listed",
+     "multi_hop.fusion_module_in_headline_run"
+    ],
+    "same_text_as_a_fixture_question": [
+     "q087",
+     "q089",
+     "q090",
+     "q091",
+     "q093",
+     "q097",
+     "q099",
+     "q101",
+     "q102",
+     "q108",
+     "q109",
+     "q112",
+     "q114"
+    ],
+    "same_text_constant_not_run": [
+     "q104"
+    ]
+   },
+   "v0104": {
+    "questions_run": 32,
+    "templates_run": 32,
+    "excluded_constant_answer_templates": [
+     "aggregation.ablations_listed",
+     "multi_hop.fusion_module_in_headline_run"
+    ],
+    "same_text_as_a_fixture_question": [
+     "q087",
+     "q089",
+     "q090",
+     "q091",
+     "q093",
+     "q097",
+     "q099",
+     "q101",
+     "q102",
+     "q108",
+     "q109",
+     "q112",
+     "q114"
+    ],
+    "same_text_constant_not_run": [
+     "q104"
+    ]
+   }
+  },
+  "excluded_reason": "app/rl/corpora.py rule (b): the answer is a constant of the builder, the same string for every corpus, so it repeats a fixture gold; not run",
+  "same_text_note": "listed, not removed: harmless for evaluation since nothing is trained (leakage risk 7); these questions keep the fixture's wording over other run ids, names and values"
+ },
+ "does_not_show": [
+  "agents in general: the two loops as built with an LLM at the named nodes; the retrieval loop replaces evidence instead of accumulating it, neither loop has an LLM verifier or critic, and no ReAct or Search-R1 tool loop ran; a loss is a loss of these loops",
+  "a treatment free of fixture rules: deep-research+llm keeps the as-built expander's identifier and 'current' additions whenever the LLM yields too few lines; the N rows bound their effect and do not remove it from the main rows",
+  "prompt sensitivity: one frozen prompt per node",
+  "template-level generalisation: the dev and replication corpora share the fixture's multi-step templates; development was not template-blind and P1 replicates across corpora, not templates",
+  "any corpus but a synthetic one: fixture v1 has 61 files and 34 multi-step questions, 8 to 10 per category",
+  "small-n error control: at n = 34 with mostly-zero deltas the percentile bootstrap is anti-conservative; the committed simulation's false-verdict rates under the declared nulls are 6.7% (s = 14), 7.7% (s = 20), 8.5% (s = 26) against a nominal 5%, and 4 questions at +1 (the rest 0) read 'above zero' while the exact sign-flip p is 0.125; 42 comparisons are declared and the secondaries are not corrected for multiplicity",
+  "another retrieval stack: one, the jury configuration with bge-small and bge-reranker-v2-m3",
+  "other models or settings: open models at Q4_K_M through Ollama, one sampling setting each; qwen3.5:27b, qwen3.5:122b with reasoning off; gemma4:26b under the declared reasoning-on branch (single-shot, single-shot-wide, retrieval-loop+llm, deep-research+llm; the 34 multi-step questions; sampled trials only; no output cap), because on the pilot's development sample its think-false answers were empty or uncited in 26 of 240 (the rule keeps think false below 0.05), while thinking was empty on 323 of 323 think-false calls, so it did not ignore think false. Reasoning-on loops for the other models, the as-built loops and simple lookups with reasoning on, larger contexts and other quantisations are not measured",
+  "judge correctness beyond its gates: the judge is gated on single values (calibration) and constructed composite strings (the sanity sets), not on paraphrased real composite answers; it and bounded matching can credit an answer that lists the gold among extra values (over-inclusion is measured, not removed)",
+  "production cost: server token counts and LLM wall time on one GPU per job, one request at a time, searches charged at the preflight median; not production latency, dollar cost or the served Claude path",
+  "semantic support: grounding is literal (paths in the shown context, values in the cited bytes), not entailment",
+  "long-run reliability: pass^k from five trials per question",
+  "a fully neutral answer prompt: the committed answer prompt's example citation names configs/run_047.yaml, behind several multi-step golds (q091, q107, q109, q111); it is the same in every arm and absent from the replication corpora",
+  "the committed jury rows: the single-shot rows here show post-staleness chunks; M42's answers were generated from pre-staleness chunks (harness._retrieve), so the two are not the same measurement",
+  "a comparison with M44: a 1.5B model under strict exact match; its numbers are not placed beside these",
+  "memorisation: whether a policy model saw the synthetic corpus in training cannot be checked; the replication corpora are generated fresh from unused seeds",
+  "cited_in_corpus for P1 rows: judge_stored computes it against fixture v1's MANIFEST, so it is meaningless there and not published"
+ ]
+}
