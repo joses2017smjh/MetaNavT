@@ -458,8 +458,8 @@ llm-query-arms-bar: ## the declared bar, the replication labels and the placemen
 	$(PYTHON) -m app.eval.llm_query_bar --bar
 
 .PHONY: llm-query-audit
-llm-query-audit: ## the memorisation and grader audit from the cached outputs: gold answers and paths in the outputs (fixture), verbatim runs shared with relevant documents (BEIR), the grader against qrels; descriptive (CPU; reads the BEIR qrels) -> bench/results/llm_query_audit.json
-	$(PYTHON) -m app.eval.llm_query_audit --data-dir $(BEIR_DATA_DIR) $(if $(MODELS),--models $(MODELS))
+llm-query-audit: ## the memorisation and grader audit from the cached outputs: gold answers and paths in the outputs (fixture), verbatim runs shared with relevant documents (BEIR), the grader against qrels; descriptive (CPU; reads the BEIR qrels) -> bench/results/llm_query_audit$(LLM_QUERY_STRETCH).json (MODEL=qwen3.5-122b: the stretch's outputs alone, in their own file)
+	$(PYTHON) -m app.eval.llm_query_audit --data-dir $(BEIR_DATA_DIR) $(if $(MODEL),--models $(MODEL),$(if $(MODELS),--models $(MODELS))) $(if $(LLM_QUERY_STRETCH),--out bench/results/llm_query_audit$(LLM_QUERY_STRETCH).json)
 
 .PHONY: llm-query-arms-check
 llm-query-arms-check: ## every test generation shard and scoring run is at D1 or a descendant with parts (a)-(d) byte-identical to D1; D1 descends from D0; D0..D1 changed (a) only in NUM_PREDICT and (c) not at all (bench/llm_query/declaration.json)
