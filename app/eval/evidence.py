@@ -523,7 +523,15 @@ def _jury_v2_claims(blob: dict, file: str) -> list[dict]:
     for name, p in (s.get("pairwise_llm_vs_extractive") or {}).items():
         out.append({"claim": f"Judge {name}: position gap in AB/BA pairwise comparison (LLM answer vs extractive)", "value": f"{p['position_gap_mean']}", "ci": "—", "n": p["n"],
                     "command": cmd, "source": src, "not_shown": "a measure of order bias, not of answer quality"})
-    return out
+    return [_staleness_paths_only(row, file) for row in out]
+
+
+def _staleness_paths_only(row: dict, file: str | None) -> dict:
+    """An evidence row built from answers stored in `file`: when report.STALENESS_PATHS_ONLY names it (generated before the
+    harness._retrieve fix, staleness Tier 1 on the paths only), what the row does not show says so."""
+    from app.eval.report import STALENESS_PATHS_ONLY, STALENESS_PATHS_ONLY_CLAUSE
+
+    return {**row, "not_shown": f"{row['not_shown']}; {STALENESS_PATHS_ONLY_CLAUSE}"} if file in STALENESS_PATHS_ONLY else row
 
 
 def _jury_v3_claims(root: Path = ROOT) -> list[dict]:
@@ -557,7 +565,7 @@ def _jury_v3_claims(root: Path = ROOT) -> list[dict]:
         def interval(key: str) -> str:
             return f"[{ci[key]['lo']}, {ci[key]['hi']}]" if ci.get(key) else "—"
 
-        out += [
+        out += [_staleness_paths_only(row, file) for row in [
             {"claim": f"Generated answers ({model} via Ollama, fixture v1): answers with no valid citation (failed loud)", "value": f"{c['uncited_answers']['count']} of {c['uncited_answers']['n']}",
              "ci": "—", "n": c["uncited_answers"]["n"], "command": cmd, "source": src,
              "not_shown": f"a deterministic check of the citation contract, not answer quality; {_count(len(blob.get('generation_errors') or []), 'generation call')} failed and "
@@ -572,7 +580,7 @@ def _jury_v3_claims(root: Path = ROOT) -> list[dict]:
             {"claim": f"Generated answers ({model}): exact match vs gold (bounded, numeric-equivalent), simple_factual", "value": f"{c['exact_match_simple_factual']['rate']}",
              "ci": interval("exact_match_simple_factual"), "n": c["exact_match_simple_factual"]["n"], "command": cmd, "source": src,
              "not_shown": f"string / numeric match on single-value questions; paraphrased correct answers count as non-matches; {one_run}"},
-        ]
+        ]]
     for model in JURY_V3_JUDGES:
         file = jury_v3_judge_file(model)
         blob = _load(file, root)
@@ -597,12 +605,13 @@ def _jury_v3_claims(root: Path = ROOT) -> list[dict]:
             status = (f"passes the {gate['threshold']} gate; its correctness scores of the stored answers are published" if gate["passes"] else
                       f"below the {gate['threshold']} gate; this judge's scores are not published")
         r = gate["replies"]
-        out.append({"claim": f"Judge {model}: Cohen's kappa of its correctness verdicts vs exact-match labels, the calibration answers stored in {cal['file'].rsplit('/', 1)[-1]}",
+        out.append(_staleness_paths_only({"claim": f"Judge {model}: Cohen's kappa of its correctness verdicts vs exact-match labels, the calibration answers stored in {cal['file'].rsplit('/', 1)[-1]}",
                     "value": f"{gate['kappa']}", "ci": f"[{gate['interval']['lo']}, {gate['interval']['hi']}]" if gate.get("interval") else "—", "n": gate["n"],
                     "command": cmd, "source": src,
                     "not_shown": f"{status}; the reference is {(cal.get('generator') or {}).get('model')}'s stored answers to the simple-factual questions from retrieved and from planted "
                                  "contexts, so a pass shows gold comparison on single-value answers, not general correctness; "
-                                 f"{r['empty']} empty, {r['unparsed']} unreadable and {r['errors']} failed replies of {r['n']}; one run on {devices}; {gate['interval_method']}"})
+                                 f"{r['empty']} empty, {r['unparsed']} unreadable and {r['errors']} failed replies of {r['n']}; one run on {devices}; {gate['interval_method']}"},
+                                         cal["file"]))
         for answers in blob.get("answer_sets") or []:
             block = answers.get("generator") or {}
             s_, gen = answers.get("summary") or {}, (block.get("model") or "the stored answers") + (" with reasoning off" if block.get("think") == "off" else "")
@@ -613,11 +622,12 @@ def _jury_v3_claims(root: Path = ROOT) -> list[dict]:
                      "the judge is another model than the generator")
             agree = "; ".join(f"same verdict as {other} (stored in that file) on {a['agree']} of {a['n']} answers both were asked about, kappa {a['kappa']}"
                               for other, a in (s_.get("agreement_with_stored_judges") or {}).items())
-            out.append({"claim": f"Judge {model} (passed the gate): mean correctness of the answers of {gen} in {answers['file'].rsplit('/', 1)[-1]} (correct 1, partial 0.5, wrong 0)",
+            out.append(_staleness_paths_only({"claim": f"Judge {model} (passed the gate): mean correctness of the answers of {gen} in {answers['file'].rsplit('/', 1)[-1]} (correct 1, partial 0.5, wrong 0)",
                         "value": f"{m['mean']}", "ci": f"[{m['interval']['lo']}, {m['interval']['hi']}]", "n": m["n"], "command": cmd, "source": src,
                         "not_shown": f"{s_['abstention_only']['count']} of the {m['n']} labels come from the abstention rule (wrong), not from the judge; an LLM judge validated only on "
                                      f"single-value answers, while these answers also include multi-part, comparative, aggregate and path answers; {whose}"
-                                     + (f"; {agree}" if agree else "") + "; the interval is a bootstrap over this set's answers, not a paired test against another generator or judge"})
+                                     + (f"; {agree}" if agree else "") + "; the interval is a bootstrap over this set's answers, not a paired test against another generator or judge"},
+                                             answers["file"]))
     out += _self_preference_claims(root)
     return out
 
@@ -647,7 +657,7 @@ def _self_preference_claims(root: Path = ROOT) -> list[dict]:
                     "not_shown": f"reading: {r['reading']}; lead (its score minus {name}'s on the same answers) {o['mean']} on its own answers and {x['mean']} on the "
                                  "other generators' answers; both judges validated on single-value answers only; the gaps sit in multi-part, comparative, "
                                  "aggregate and path answers; an interval over questions, one run per judge"})
-    return out
+    return [_staleness_paths_only(row, JURY_FILE) for row in out]  # its own answers are the committed run's
 
 
 def _served_scale_claims(root: Path = ROOT) -> list[dict]:

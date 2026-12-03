@@ -527,20 +527,23 @@ def test_the_readme_block_prints_every_model_and_only_the_scores_the_gate_allows
     assert text == report.jury_v3_table(None, configs, {**judges, "other:9b": None})  # no jury_v2.json under this root
     text = report.jury_v3_table(committed, configs, {**judges, "other:9b": None})
     # generators: the committed run as the parent, the new one with intervals, the one without a file named
-    assert "| qwen2.5:7b (7.6B, Q4_K_M) (committed run) | [bench/results/jury_v2.json](bench/results/jury_v2.json) @ 3601901 (answers generated at 01b70f7) |" in text  # a rescored file names both commits
+    tag = report.staleness_tag("bench/results/jury_v2.json")  # harnessfix: its answers saw the chunks before staleness Tier 1
+    assert tag == " (staleness Tier 1 on the paths only, not the chunks; not re-run)" and not report.staleness_tag("bench/results/jury_v3_answers_gen-27b.json")
+    assert f"| qwen2.5:7b (7.6B, Q4_K_M) (committed run){tag} | [bench/results/jury_v2.json](bench/results/jury_v2.json) @ 3601901 (answers generated at 01b70f7) |" in text  # a rescored file names both commits
     assert "| gen:27b (first 7 questions only) | [bench/results/jury_v3_answers_gen-27b.json](bench/results/jury_v3_answers_gen-27b.json) @ " in text and "| 2 of 7 | 0 / 0 |" in text
     assert "| 1.0 [1.0, 1.0] (5) |" in text and "| gen:122b, reasoning off | no results file | not run |" in text
     assert "Answers that came back empty" not in text and "Generation calls that failed" not in text
     assert "Generation times depend on the GPU named in each row" in text and "they do not compare the models" in text
     # the gate: committed judges, the judge that passed, the one that failed, the one that could not load, the one with no file
-    assert "| qwen2.5:7b (7.6B, Q4_K_M) (committed run) | [bench/results/jury_v2.json](bench/results/jury_v2.json) @ 3601901 | Tesla V100-SXM3-32GB | 0.9509 | [0.9036, 0.9876] | 160 | yes |" in text
+    cal_tag = report.staleness_tag("bench/results/jury_v2.json", "calibration answers: ")  # the gate reads the calibration answers stored there
+    assert f"| qwen2.5:7b (7.6B, Q4_K_M) (committed run){cal_tag} | [bench/results/jury_v2.json](bench/results/jury_v2.json) @ 3601901 | Tesla V100-SXM3-32GB | 0.9509 | [0.9036, 0.9876] | 160 | yes |" in text
     assert "| 1.0 | [1.0, 1.0] | 160 | yes | 79 / 0 / 81 | 0 / 0 / 0 of 160 |" in text and "| 0.0 | [0.0, 0.0] | 160 | no | 160 / 0 / 0 |" in text
     assert "| — | — | — | could not load | — | — |" in text and "big:1t could not load (the Ollama server does not list big:1t" in text
     assert "| other:9b | no results file | not run |" in text and "gen:27b labelled all 160 calibration answers correct" in text
     # scores: the committed judge's row and the passed judge's two answer sets; nothing of the failed judge
     scores = text.split("Judge scores of the stored answers")[1].split("Position bias")[0]
     assert scores.count("| judge:120b |") == 2 and "| gen:27b | " not in scores.split("did not pass")[0].replace("| gen:27b (", "(")
-    assert "| qwen2.5:7b ([bench/results/jury_v2.json](bench/results/jury_v2.json)) | qwen2.5:7b (committed run) | 0.8881 | — | 134 | 7 |" in scores
+    assert f"| qwen2.5:7b ([bench/results/jury_v2.json](bench/results/jury_v2.json)){tag} | qwen2.5:7b (committed run) | 0.8881 | — | 134 | 7 |" in scores
     assert "another model than the generator |" in scores and "gen:27b did not pass the gate: its scores of the answers are in its results file and are not printed here." in scores
     assert "judge:120b and qwen2.5:7b (stored in that file) gave the same verdict on" in scores and "not agreement with the truth" in scores
     assert f"| {judges['gen:27b']['answer_sets'][1]['summary']['mean_correctness']['mean']} | [" not in scores  # the failed judge's mean stays in its file
