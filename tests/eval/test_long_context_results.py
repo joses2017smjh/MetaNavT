@@ -382,7 +382,8 @@ def test_pack_reads_gemmas_draft_settings_and_acceptance_from_the_kept_log(tmp_p
         '--spec-draft-model /models/blobs/sha256-491f38afe0eb --flash-attn auto -b 2048 -ub 2048 --context-shift --keep 4"\n'
         "slot print_timing: id  0 | task 0 | draft acceptance = 0.00000 (    0 accepted /     2 generated), mean len =  1.00\n"
         "slot print_timing: id  0 | task 4 | draft acceptance = 0.90476 (   38 accepted /    42 generated), mean len =  3.71\n"
-        "load_tensors: offloaded 31/31 layers to GPU\n")
+        "load_tensors: offloaded 31/31 layers to GPU\n"
+        + "".join(f"slot create_check: id  0 | task {i} | created context checkpoint 1 of 32 (n_tokens = {i})\n" for i in range(7)))
     (root / "bench" / "results").mkdir(parents=True)
     res.pack(root, work, logs)
     [seg] = json.loads((root / res.SEGMENTS_FILE).read_text())
@@ -391,3 +392,6 @@ def test_pack_reads_gemmas_draft_settings_and_acceptance_from_the_kept_log(tmp_p
                             "acceptance": {"accepted": 38, "generated": 44, "requests": 2}}
     assert not any("draft acceptance" in x for x in seg["server_log_lines"]) and any("offloaded 31/31" in x for x in seg["server_log_lines"])
     assert res.segment_entry(seg)["draft"] == seg["draft"]
+    checkpoints = [x for x in seg["server_log_lines"] if "created context checkpoint" in x]  # one per request: counted, four kept
+    assert seg["server_log_counts"] == {"created context checkpoint": 7, "draft-mtp: #calls": 0} and len(checkpoints) == 4
+    assert checkpoints[0].endswith("(n_tokens = 0)")

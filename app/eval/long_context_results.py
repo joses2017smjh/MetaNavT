@@ -44,12 +44,17 @@ SF_GUARD_CELLS = ("rag", "full", "pad-128k-start", "pad-128k-mid", "pad-128k-end
 
 
 # ---- pack ------------------------------------------------------------------------------------------------------------
+REPEATED_LOG_LINES = ("created context checkpoint", "draft-mtp: #calls")  # one per request: counted, first few kept
+REPEATED_LOG_EXAMPLES = 4
+
+
 def pack(root: Path, work: Path, logs: Path | None = None) -> dict[str, Any]:
     """Every fixture row (flushes, re-issues and every attempt included), the chunk table and the job segments from
     WORK/fixture into the sidecars, gzip mtime 0. Refuses to drop a row an earlier pack holds. With `logs` (the kept
     server logs, outside the repository), each segment also carries its server-log lines the results rely on (offload,
-    cache-RAM, checkpoints, fit, n_ubatch), the draft model's settings (the server command line's --spec-* options) and
-    its acceptance counts summed over the job (gemma), and its nvidia-smi peak."""
+    cache-RAM, checkpoints, fit, n_ubatch; a line logged once per request, a context checkpoint or the draft's call
+    counters, is counted in `server_log_counts` and its first four kept), the draft model's settings (the server
+    command line's --spec-* options) and its acceptance counts summed over the job (gemma), and its nvidia-smi peak."""
     from app.eval.agent_loops_run import read_rows
 
     d = Path(work) / "fixture"
@@ -75,7 +80,17 @@ def pack(root: Path, work: Path, logs: Path | None = None) -> dict[str, Any]:
         lp, sp = Path(logs) / f"ollama-{tag}.log", Path(logs) / f"smi-{tag}.csv"
         if lp.exists():
             lines = lp.read_text(errors="replace").splitlines()
-            seg["server_log_lines"] = [x[-300:] for x in lines if lc.PILOT_LOG_RE.search(x) and "draft acceptance" not in x]
+            kept, seen = [], dict.fromkeys(REPEATED_LOG_LINES, 0)
+            for x in lines:
+                if not lc.PILOT_LOG_RE.search(x) or "draft acceptance" in x:
+                    continue
+                rep = next((r for r in REPEATED_LOG_LINES if r in x), None)
+                if rep:
+                    seen[rep] += 1
+                    if seen[rep] > REPEATED_LOG_EXAMPLES:
+                        continue
+                kept.append(x[-300:])
+            seg["server_log_lines"], seg["server_log_counts"] = kept, seen
             acc = [(int(m.group(1)), int(m.group(2))) for x in lines for m in [re.search(ACCEPT_RE, x)] if m]
             spec = sorted({t for x in lines if "--spec-" in x for t in re.findall(SPEC_RE, x)})
             seg["draft"] = ({"settings": spec, "acceptance": {"accepted": sum(a for a, _ in acc), "generated": sum(g for _, g in acc),
