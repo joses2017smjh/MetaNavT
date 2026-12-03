@@ -864,14 +864,98 @@ def test_the_cost_is_in_the_readme_block_and_in_every_evidence_row(pipeline, mon
                     show = lambda v: "—" if v is None else f"{v}x"  # noqa: E731
                     assert line.endswith(f" | {show(r['llm_over_x1'])} | {show(r['llm_over_x2'])} |")  # within the same GPU type
     timing = json.loads((root / core.CE_TIMING).read_text())
+    used = {(d, g, (r.get("ce_timing") or {}).get("job"), (r.get("ce_timing") or {}).get("step"))
+            for by_d in bar.load_blobs(root).values() for d, blob in by_d.items() for row in blob["rows"]
+            for g, r in ((row.get("cost") or {}).get("vs_rerankers") or {}).items()}
+    assert used
     for e in timing:
         for ref in ("X1", "X2"):
-            assert any(x.startswith(f"| {ref} | {rep.EVERY[e['dataset']]} ({e['step']}, {e['n_lists']} lists) | {e['gpu']} | ") for x in table)
+            line = next(x for x in table if x.startswith(f"| {ref} | {rep.timing_label(e, used)} | {e['gpu']} | "))
+            assert (rep.RATIO_MARK in line) == ((e["dataset"], e["gpu"], e.get("job"), e["step"]) in used)
     assert bar.banned(text) == []
     _p27_better_vs_x1(monkeypatch)
     claims = rep.claims(root)
     assert claims and all("cost: " in c["not_shown"] and "on Fake GPU" in c["not_shown"] for c in claims)
     assert all(all(f"{rep.EVERY[d]} on Fake GPU: " in c["not_shown"].split("cost: ", 1)[1] for d in spec.DATASETS) for c in claims)
+
+
+def test_the_reranker_timing_rows_say_which_lists_and_job_and_mark_the_entry_the_ratios_use():
+    """The parents job times X1 and X2 on every test list; a probe or generation job on this dataset's twenty development
+    lists, which are not the test queries (the fixture's are synthetic). Each row names its job, and the entry a cost
+    block's ratio was computed from is marked, so a reader can tell the rows apart."""
+    from app.eval import llm_rerank_report as rep
+
+    parents = {"gpu": "G", "step": "parents", "dataset": "scifact", "n_lists": 300, "warmup": 1, "job": "11"}
+    dev = {"gpu": "G", "step": "generate", "dataset": "fixture", "n_lists": 20, "warmup": 1, "job": "12"}
+    assert rep.timing_label(parents, set()) == "SciFact, test lists (parents, 300 lists, job 11)"
+    label = rep.timing_label(dev, {("fixture", "G", "12", "generate")})
+    assert label.startswith("fixture v1, synthetic development queries (generate, 20 lists, job 12")
+    assert rep.RATIO_MARK in label and rep.EVERY["fixture"] not in label
+    assert rep.RATIO_MARK not in rep.timing_label(dev, {("fixture", "G", "13", "generate")})
+    assert "job not recorded" in rep.timing_label({**dev, "job": None}, set())
+
+
+def test_answer_evidence_rows_give_the_cells_vs_x2_and_x1_and_each_file_with_its_commit(pipeline, monkeypatch):
+    """An answer reads the outcome vs X2 first and vs X1 second, so its row gives those cells per dataset (delta, word
+    and BH q), not only the outcome words, and its source names each results file with the commit that scored it."""
+    from app.eval import llm_rerank_report as rep
+
+    _p27_better_vs_x1(monkeypatch)
+    root = pipeline["root"]
+    blobs = bar.load_blobs(root)
+    rows = [r for r in rep.claims(root) if r["value"] in spec.EVIDENCE_ANSWERS]
+    assert rows
+    for r in rows:
+        assert "|" not in r["ci"]
+        for ref in ("X2", "X1"):
+            part = r["ci"].split(f"vs {ref} (", 1)[1].split("vs X1 (")[0] if ref == "X2" else r["ci"].split("vs X1 (", 1)[1]
+            assert all(f"{rep.SHORT[d]}: " in part for d in spec.DATASETS), (ref, r["ci"])
+        assert r["source"] == "; ".join(f"{spec.RESULTS['main'][d]} @ {blobs['main'][d].get('git_sha')}" for d in spec.DATASETS)
+
+
+def test_the_fixture_counts_over_all_questions_are_labelled_so_beside_the_held_out_cells(pipeline):
+    """The LLM block counts every generated fixture question, not the held-out half the bar cells read: wherever its
+    counts sit beside a held-out cell (the answer bullets, the held-out table's notes), they say so."""
+    from app.eval import llm_rerank_report as rep
+
+    text = rep.table(pipeline["root"])
+    bullets = [x for x in text.splitlines() if x.startswith(f"- {rep.SHORT['fixture']}: ") and "fused order kept on" in x]
+    assert bullets and all(f"{rep.EVERY['fixture']}): fused order kept on" in x for x in bullets)
+    held = text.split(f"**{rep.NAMES['fixture']}**", 1)[1].split("\n**", 1)[0]
+    notes = [x for x in held.splitlines() if x.startswith("| `") and "fused order kept on" in x]
+    assert notes and all(f"over {rep.EVERY['fixture']}: fused order kept on" in x for x in notes)
+    assert "{'" not in text  # no raw dict printed
+
+
+def test_the_block_reports_the_repeat_calls_from_determinism_json(pipeline, monkeypatch):
+    """The byte-identical counts of the calls re-issued at the end of each generation job are in the block; a model whose
+    replies differed is named, with every worklist's count, and its rows are called one sample each."""
+    from app.eval import llm_rerank_report as rep
+
+    root = pipeline["root"]
+    text = rep.table(root)
+    line = next(x for x in text.splitlines() if x.startswith("- Repeat calls"))
+    assert "one sample" not in line and bar.banned(line) == []
+    det = json.loads((root / core.DETERMINISM).read_text())
+    changed = [{**e, "n_reissued": 20, "n_byte_identical": 14 if i == 0 else 20} for i, e in enumerate(det)]
+    real = rep._load
+    monkeypatch.setattr(rep, "_load", lambda r, rel: changed if rel == core.DETERMINISM else real(r, rel))
+    line = next(x for x in rep.table(root).splitlines() if x.startswith("- Repeat calls"))
+    name = spec.MODELS[changed[0]["model"]]["name"]
+    assert f"`{changed[0]['worklist']}` 14 of 20" in line and f"replies differed for {name}" in line and "one sample" in line
+
+
+def test_the_block_points_from_the_check_to_why_it_reports_a_merged_module():
+    """`make llm-rerank-check` reports the pinned M46 module a later merge changed; the block says so where it names the
+    command and links the reference paragraph that explains it."""
+    from app.eval import llm_rerank_report as rep
+
+    if not bar.load_blobs(ROOT):
+        pytest.skip("no M52 results file yet")
+    text = rep.table(ROOT)
+    after = text.split("`make llm-rerank-check`", 1)[1].split(". ", 1)[0]
+    assert "(doc/engineering-reference.md#prompted-open-llms-as-rerankers)" in after and "`app/eval/llm_query_gen.py`" in after
+    assert "## Prompted open LLMs as rerankers" in (ROOT / "doc" / "engineering-reference.md").read_text()
 
 
 def test_the_chart_draws_each_llm_row_against_x2_by_gpu_time_and_names_what_it_cannot_draw(pipeline, tmp_path):

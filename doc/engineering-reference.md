@@ -1727,7 +1727,9 @@ answer to the question reads the outcome against X2 first and against X1 second.
 After the bar was declared and before any LLM call on a test query, P0, X1 and
 X2 were re-measured once, on a Quadro RTX card (the GPU type the qwen3.5:27b and
 qwen2.5:7b rows generated on; gpt-oss and the larger qwen generated on an H200
-in the dgxh partition, and every arm is compared with this one re-measurement). It was
+in the dgxh partition, and every arm is compared with this one re-measurement;
+the spec block of each results file still names the H100 placement declared for
+those two before the run, while each of their rows' cost block names the H200). It was
 compared with M43's committed per-query scores of all three, with M43's rounded
 means and whole-run ranking hashes for X2 (the hashes exist on BEIR only), and
 with M46's per-query ranking hashes for P0 and X1
@@ -1763,9 +1765,10 @@ against X2 while the strict one covers zero; the repaired reading is a labelled
 secondary and decides nothing. The counts of queries that kept the fused order
 are printed beside each answer. The cost differs: on SciFact, L27 took
 13.66 GPU-seconds per query at the median on the Quadro RTX card,<!-- num: bench/results/beir_scifact_llm_rerank.json#/rows/3/cost/gpu_s_per_query/p50 -->
-where X2 took 2.508 s per list,<!-- num: bench/llm_rerank/ce_timing.json#/10/x2/p50|/1000 -->
+where X2 took 2.508 s per list over twenty development lists timed in the same job<!-- num: bench/llm_rerank/ce_timing.json#/10/x2/p50|/1000 -->
+(the stored ratios use that entry; over every SciFact test list in the parents job, X2 took 2.553 s on the same card),<!-- num: bench/llm_rerank/ce_timing.json#/2/x2/p50|/1000 -->
 and G120 took 2.90 GPU-seconds per query on an H200,<!-- num: bench/results/beir_scifact_llm_rerank_g120.json#/rows/4/cost/gpu_s_per_query/p50 -->
-where X2 took 0.621 s.<!-- num: bench/llm_rerank/ce_timing.json#/22/x2/p50|/1000 -->
+where X2 took 0.621 s per list over twenty development lists in the same job.<!-- num: bench/llm_rerank/ce_timing.json#/22/x2/p50|/1000 -->
 The stretch row (qwen3.5:122b) and the continuity row (qwen2.5:7b at M52's
 prompt) have verdict words only; they are in the block.
 
@@ -1777,9 +1780,30 @@ was scored before that merge, and with the merged code every results file still
 re-derives identically from the caches and the qrels, so the check is left as
 declared and keeps reporting the change. And all but the first results file
 record a working tree with changes: the files were scored one after another into
-the same checkout, so each later run saw the earlier files still untracked; the
-sha256 of every module each run imported is recorded and checked against the
-declaration instead.
+the same checkout, so each later run saw the earlier files still untracked.
+What a file records instead is the sha256 of each module the run had imported
+when its header was written: the spec, the parser and the scoring module
+(`llm_rerank_spec.py`, `llm_rerank_parse.py`, `llm_rerank.py`), `rankgpt.py` and
+the pinned M46 modules loaded by then, which the check compares with the
+declaration. `llm_query_bar.py`, which computes every interval, word and
+permutation p, is imported after that point, so it is in no file's record and
+the check never compares it; that the stored values are what this code computes
+is shown instead by `make llm-rerank-rescore` and by re-deriving every file from
+the caches and the qrels on a clone.
+
+**Repeat calls.** At the end of each generation job, twenty cached calls were
+re-issued on the same node and compared byte for byte with the cached replies
+(`bench/llm_rerank/determinism.json`). Every qwen3.5 reply came back the same.
+gpt-oss:120b returned the cached reply on 14 of 20 fixture calls<!-- num: bench/llm_rerank/determinism.json#/1/n_byte_identical; #/1/n_reissued -->
+and on 12 of 20 calls of its path variant,<!-- num: bench/llm_rerank/determinism.json#/2/n_byte_identical; #/2/n_reissued -->
+and qwen2.5:7b on 12 of 20 fixture calls<!-- num: bench/llm_rerank/determinism.json#/5/n_byte_identical; #/5/n_reissued -->
+and 19 of 20 FiQA calls.<!-- num: bench/llm_rerank/determinism.json#/4/n_byte_identical; #/4/n_reissued -->
+So the rows of those two models are one sample each from a server that did not
+return the same reply to the same request within one job. Among them is G120's
+fixture cell against X2, the cell that makes its outcome against X2 mixed rather
+than not separated. The committed cache is the record, and a new generation run
+may differ. The repeats ran in the same job, so the date gpt-oss writes into its
+system prompt was the same; the cause is not measured.
 
 **What this does not show.** In words, the items of the results files'
 `does_not_show`: ranking quality only (no answer quality, and no latency on the
@@ -1787,8 +1811,11 @@ demo host); intervals that cover query sampling only, with one temperature-zero
 output per prompt on one GPU type; one untuned prompt per method, shared by all
 datasets; prompted, zero-shot models only (a lower bound for prompt-engineered
 or fine-tuned LLM rerankers); X2, itself a small fine-tuned LLM reranker, chosen
-as the best of the rerankers measured on these same test sets, so its lead is
-optimistic and "better than X2" is a conservative bar; depth twenty in one
+as the best of the rerankers measured at `fp32-512/top20` with per-query scores
+on these same test sets, so its lead is optimistic and "better than X2" is a
+conservative bar (Qwen3-Reranker-8B, measured in bf16 with no per-query scores,
+has higher BEIR means; the results files' own sentence, fixed before the run,
+says "the best of the rerankers M41 and M43 measured" and is left as written); depth twenty in one
 window, and P0's input order only; quantised models served one request at a
 time, with cost in tokens and GPU-seconds rather than money; gpt-oss with
 reasoning on and the qwen models with it off; gpt-oss's system prompt carries

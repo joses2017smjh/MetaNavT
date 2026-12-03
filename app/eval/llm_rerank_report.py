@@ -12,7 +12,7 @@ from typing import Any
 from app.eval import llm_query_bar as qb
 from app.eval import llm_rerank_bar as bar
 from app.eval import llm_rerank_spec as spec
-from app.eval.llm_rerank import CE_TIMING, DECLARATION
+from app.eval.llm_rerank import CE_TIMING, DECLARATION, DETERMINISM
 
 ROOT = Path(__file__).resolve().parents[2]
 NAMES = {"fixture": "fixture v1, held-out half", "scifact": "BEIR SciFact test", "fiqa": "BEIR FiQA test"}
@@ -23,6 +23,18 @@ EVERY = {"fixture": "fixture v1, all questions", "scifact": "SciFact", "fiqa": "
 COMMANDS = {(f, d): f"make bench-llm-rerank FAMILY={f} DATASET={d} LLM_RERANK_OUT=bench/external/llm_rerank/{Path(spec.RESULTS[f][d]).name}"
             for f in spec.FAMILIES for d in spec.DATASETS}
 REF_SHORT = {spec.X2: "X2", spec.X1: "X1", spec.P0: "P0"}
+# ce_timing.json: the parents job timed X1 and X2 on every test list; a probe or generation job on this dataset's twenty
+# development lists (time_rerankers), which are not test queries (the fixture's are synthetic)
+TEST_LISTS = {"fixture": "fixture v1, all questions", "scifact": "SciFact, test lists", "fiqa": "FiQA, test lists"}
+DEV_LISTS = {"fixture": "fixture v1, synthetic development queries", "scifact": "SciFact, development queries from train",
+             "fiqa": "FiQA, development queries from dev"}
+RATIO_MARK = "the LLM-over-reranker ratios on this GPU use this entry"
+REFERENCE_SECTION = "doc/engineering-reference.md#prompted-open-llms-as-rerankers"
+# the check is the declared tripwire: since the merge of M46B's stretch it reports that merge's change to a pinned M46
+# module (M52 calls nothing that changed); the reference's "Two things a re-run will show" says why it is left failing
+CHECK_NOTE = ("`make llm-rerank-check` checks the declaration and reports every pinned module a later merge changed (since the "
+              "merge that brought M46B's stretch it reports one, `app/eval/llm_query_gen.py`, whose changed functions M52 does not "
+              f"call; [the reference]({REFERENCE_SECTION}) explains why it is left reporting it, under \"Two things a re-run will show\")")
 
 
 def _load(root: Path, rel: str) -> Any:
@@ -87,18 +99,29 @@ def cost_text(c: dict | None) -> str | None:
             f"{c['gpu_s_per_query']['p50']:.2f} GPU-s per query (p50)" + (f", {ratios}" if ratios else ", no fine-tuned reranker timed on that GPU"))
 
 
-def _row_note(row: dict, family: str, decl: dict | None = None) -> str:
+def _counts(d: Any) -> str:
+    """{'logprob': 2720} as 'logprob 2720'."""
+    return ", ".join(f"{k} {v}" for k, v in d.items()) if isinstance(d, dict) else str(d)
+
+
+def _row_note(row: dict, family: str, decl: dict | None = None, dataset: str | None = None) -> str:
+    """A row's labels, then its LLM block's counts. The LLM block counts every query generated, so on the fixture (whose
+    bar cells read the held-out half) the counts are introduced as over all questions."""
     llm = row.get("llm") or {}
     bits = [x for x in (llm.get("label"), row.get("label"), row.get("pairing_only") and "for pairing only", probe_label(decl, llm.get("model"))) if x]
+    stats = []
     if llm.get("fallback_label"):
-        bits.append(llm["fallback_label"])
+        stats.append(llm["fallback_label"])
     if llm.get("reading") == "strict" and llm.get("identity_permutations") is not None:
-        bits.append(f"identity permutations {llm['identity_permutations']}")
+        stats.append(f"identity permutations {llm['identity_permutations']}")
     if llm.get("pointwise_mode"):
-        bits.append(f"pointwise mode {llm['pointwise_mode']}; units {llm.get('unit_statuses')}")
+        stats.append(f"pointwise mode {llm['pointwise_mode']}; units {_counts(llm.get('unit_statuses'))}")
     if llm.get("m46_agreement"):
         a = llm["m46_agreement"]
-        bits.append(f"first word agrees with M46 on {a['first_word_agrees']} of {a['prompts_also_in_m46']} identical prompts")
+        stats.append(f"first word agrees with M46 on {a['first_word_agrees']} of {a['prompts_also_in_m46']} identical prompts")
+    if stats and dataset is not None and EVERY.get(dataset) != SHORT.get(dataset):
+        stats[0] = f"over {EVERY[dataset]}: {stats[0]}"
+    bits += stats
     if llm.get("effort"):
         bits.append(f"reasoning effort {llm['effort']}")
     return "; ".join(str(b) for b in bits)
@@ -151,7 +174,7 @@ def table(root: Path | None = None) -> str:
             rep = side["repaired_vs_x2"].get(d)
             c = cost_text(side["cost"].get(d))
             cost = f"; cost ({EVERY[d]}) {c}" if c else ""
-            lines.append(f"- {SHORT[d]}: {fb or 'not run'}; {spec.REPAIRED_LABEL} vs X2: {rep or '—'}{cost}"
+            lines.append(f"- {SHORT[d]}: {spec.REPAIRED_LABEL} vs X2: {rep or '—'}; strict reader ({EVERY[d]}): {fb or 'not run'}{cost}"
                          + (f"; {side['x2_label'][d]}" if d in side["x2_label"] else ""))
         for d, means in m41.items():
             lines.append(f"- {SHORT[d]}, {spec.M41_LABEL}: `{spec.QWEN3_RERANK_8B}` {means.get(spec.QWEN3_RERANK_8B)}, "
@@ -182,7 +205,7 @@ def table(root: Path | None = None) -> str:
                     continue
                 seen.add(name)
                 cells = [_cell(blobs, repro, qidx, family, d, name, ref) if name not in spec.REFS else "—" for ref in (spec.X2, spec.X1, spec.P0)]
-                lines.append(f"| `{name}` | {_mean(cis.get(name))} | " + " | ".join(cells) + f" | {_row_note(row, family, decl)} |")
+                lines.append(f"| `{name}` | {_mean(cis.get(name))} | " + " | ".join(cells) + f" | {_row_note(row, family, decl, d)} |")
             for name, why in (blob.get("not_run") or {}).items():
                 if name not in seen:
                     seen.add(name)
@@ -202,11 +225,12 @@ def table(root: Path | None = None) -> str:
             lines += ["", "Secondary, verdict words only: " + "; ".join(others) + "."]
         lines.append("")
     lines += cost_table(blobs, _load(root, CE_TIMING) or [], decl)
+    lines += determinism_lines(_load(root, DETERMINISM) or [])
     files = [rel for f in spec.FAMILIES for d, rel in spec.RESULTS[f].items() if (root / rel).exists()]
     lines.append("Results: " + " · ".join(f"[{rel}]({rel})" for rel in files) + " (each with its per-query sidecar). "
                  "`make llm-rerank-rescore` recomputes every interval, word, changed count, permutation p, LLM and cost block on a CPU with "
-                 "no model and no dataset; `make llm-rerank-bar` prints the outcomes, answers and q-values; `make llm-rerank-check` checks "
-                 "the declaration. What the rows do not show: " + " ".join(spec.DOES_NOT_SHOW))
+                 f"no model and no dataset; `make llm-rerank-bar` prints the outcomes, answers and q-values; {CHECK_NOTE}. "
+                 "What the rows do not show: " + " ".join(spec.DOES_NOT_SHOW))
     return "\n".join(lines)
 
 
@@ -242,12 +266,61 @@ def cost_table(blobs: dict, timing: list[dict], decl: dict | None = None) -> lis
                 out.append(f"| `{row['config']}`{f' ({label})' if label else ''} | {EVERY[d]} | {', '.join(gpus) or '?'} | {c['calls_per_query']['mean']:.2f} | "
                            f"{c['prompt_tokens_per_query']['mean']:.0f} | {c['generated_tokens_per_query']['mean']:.0f} | {s['p50']:.2f}, {s['p95']:.2f} | "
                            f"{gs['p50']:.2f} | {_ratios(c, 'llm_over_x1')} | {_ratios(c, 'llm_over_x2')} |")
+    used = ratio_entries(blobs)
     for e in timing:
         for key, ref in (("x1", "X1"), ("x2", "X2")):
             t = e[key]
-            out.append(f"| {ref} | {EVERY.get(e['dataset'], e['dataset'])} ({e['step']}, {e['n_lists']} lists) | {e['gpu']} | — | — | — | "
+            out.append(f"| {ref} | {timing_label(e, used)} | {e['gpu']} | — | — | — | "
                        f"{t['p50'] / 1000:.3f}, {t['p95'] / 1000:.3f} | {t['p50'] / 1000:.3f} | — | — |")
     return out + [""]
+
+
+def ratio_entries(blobs: dict) -> set[tuple]:
+    """(dataset, GPU, job, step) of every ce_timing.json entry a row's stored ratio was computed from (cost block
+    vs_rerankers.<gpu>.ce_timing)."""
+    return {(d, g, ((r or {}).get("ce_timing") or {}).get("job"), ((r or {}).get("ce_timing") or {}).get("step"))
+            for by_d in blobs.values() for d, blob in (by_d or {}).items() for row in blob.get("rows") or []
+            for g, r in ((row.get("cost") or {}).get("vs_rerankers") or {}).items()}
+
+
+def timing_label(e: dict, used: set[tuple]) -> str:
+    """Which lists a ce_timing.json entry timed X1 and X2 on (the parents job: every test list; a probe or generation
+    job: this dataset's development lists), its step, list count and job, and whether the stored ratios use it."""
+    d = e["dataset"]
+    lists = (TEST_LISTS if e["step"] == "parents" else DEV_LISTS).get(d, d)
+    job = f"job {e['job']}" if e.get("job") else "job not recorded"
+    mark = f"; {RATIO_MARK}" if (d, e["gpu"], e.get("job"), e["step"]) in used else ""
+    return f"{lists} ({e['step']}, {e['n_lists']} lists, {job}{mark})"
+
+
+def determinism_lines(det: list[dict]) -> list[str]:
+    """determinism.json in words: per model, the byte-identical count of the calls re-issued at the end of each
+    generation job on the same node; a model whose replies differed gets every worklist's count, and its rows are said
+    to be one sample each (the first completed reply per key is the cached record)."""
+    if not det:
+        return []
+    by_model: dict[str, list[dict]] = {}
+    for e in det:
+        by_model.setdefault(e["model"], []).append(e)
+    parts, differed = [], []
+    for tag in [m for m in spec.MODELS if m in by_model] + [m for m in by_model if m not in spec.MODELS]:
+        es = by_model[tag]
+        name = spec.MODELS.get(tag, {}).get("name", tag)
+        same, n = sum(e["n_byte_identical"] for e in es), sum(e["n_reissued"] for e in es)
+        if same == n:
+            parts.append(f"{name} {same} of {n} (every worklist of every job)")
+        else:
+            differed.append(name)
+            parts.append(f"{name} " + ", ".join(f"`{e['worklist']}` {e['n_byte_identical']} of {e['n_reissued']}"
+                                                + (f" (shard {e['shard']})" if e.get("shard") not in (None, "1/1") else "") for e in es))
+    text = ("- Repeat calls (`bench/llm_rerank/determinism.json`): at the end of each generation job, cached calls were re-issued "
+            "on the same node, and the replies byte-identical to the cached ones were counted: " + "; ".join(parts) + ".")
+    if differed:
+        text += (f" So replies differed for {' and '.join(differed)} within one job: each of their rows is one sample from a server "
+                 "that did not return the same reply to the same request, and the committed cache is the record.")
+    else:
+        text += " Every re-issued call returned the cached reply."
+    return [text, ""]
 
 
 def claims(root: Path | None = None) -> list[dict]:
@@ -289,10 +362,14 @@ def claims(root: Path | None = None) -> list[dict]:
         if arm in spec.HEADLINE_ARMS:
             h = bar.headline(blobs, repro, arm)
             if h["answer"] in spec.EVIDENCE_ANSWERS:
+                cells = "; ".join(f"vs {r} ({oc[r]['outcome']}): " + "; ".join(
+                    f"{SHORT[d]}: {_cell(blobs, repro, qidx, family, d, spec.ARMS[arm], spec.REFERENCES[r])}" for d in spec.DATASETS)
+                    for r in ("X2", "X1"))
                 out.append({"claim": h["sentence"], "value": h["answer"],
-                            "ci": "; ".join(f"vs {r}: {oc[r]['outcome']}" for r in spec.REFERENCE_KEYS),
+                            "ci": f"{cells}; vs P0: {oc['P0']['outcome']}",
                             "n": " / ".join(str(blobs[family][d]["scopes"][spec.BAR_SCOPE[d]]["n"]) for d in spec.DATASETS),
-                            "command": "make llm-rerank-bar", "source": ", ".join(spec.RESULTS[family].values()),
+                            "command": "make llm-rerank-bar",
+                            "source": "; ".join(f"{spec.RESULTS[family][d]} @ {blobs[family][d].get('git_sha')}" for d in spec.DATASETS),
                             "not_shown": ("one of 27 bar intervals per cell, uncorrected; fallbacks: "
                                           + "; ".join(f"{EVERY[d]} {side['fallback'].get(d)}" for d in spec.DATASETS)
                                           + "".join(f"; {v}" for v in side["x2_label"].values()) + cost + "; " + " ".join(spec.DOES_NOT_SHOW[:4]))})

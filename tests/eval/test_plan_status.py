@@ -444,3 +444,7 @@ def test_the_m52_answers_in_row_7_are_the_ones_the_bar_computes():
     status = status_rows((ROOT / "PLAN.md").read_text())["7"][1]
     for model, word in answers.items():
         assert f"`{model}` listwise answer: {word}" in status
+    # X2 is the strongest only among the rows with per-query sidecars at its shape: M41's Qwen3-Reranker-8B (bf16, top
+    # twenty, no sidecar) has higher BEIR means, so the row qualifies it as the brief does; M52's text is its own sentence
+    assert "(the strongest committed fine-tuned reranker at `fp32-512/top20` with per-query sidecars)" in status
+    assert "row `1.2b`. M52 (" in status
