@@ -1,0 +1,3833 @@
+{
+  "schema": "llm-query-arms-v1",
+  "dataset": "fiqa",
+  "git_sha": "cd787cb",
+  "git_head": "cd787cbda4fb4146a53d60547e1586fa4eb97a4c",
+  "working_tree_dirty": false,
+  "source_sha256": {
+    "app/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "app/agent/__init__.py": "b0d3045af83a80e8fa46c8fde1dcc3744d8a9f244c66d7d2ea1e20e70743a998",
+    "app/agent/decompose.py": "d77de10ec9b533b2f6724c38c6a008f1d40374687ad7a539f68bb3c0eeb73914",
+    "app/agent/deep_research.py": "58068ab6fadb1954d5d298990ae7923b671d37f17faa35104eeb45482d022191",
+    "app/agent/retrieval_loop.py": "b5af513800fa0ab9df52e49fab40930356d09767495741b0627214eb9be19f1d",
+    "app/eval/__init__.py": "3332aa654e6befa8981b54ec9cb808d9b6803682c6f9c1c3409e82b5ce571ed1",
+    "app/eval/beir.py": "95808a46f572568c7f782231afbc927c349a2953b93ef1c66674b212fa0af346",
+    "app/eval/hashing.py": "ab8a37c77121bb22a72ec736688e3ee4fbeac47806316381ad7e3520c428cc61",
+    "app/eval/late_interaction.py": "df9c4093956bcb972d19b5803483bd0b4fbed7b3e794960f34f34666b61bb73f",
+    "app/eval/latency.py": "43c812e9be95a384a420af42f98b3995a1f7c15705d273cf7e4e4dc2dd709f7d",
+    "app/eval/llm_query_arms.py": "c7c7e348f03e1b401c3c5338f3cec69c1f2d30ce10f221d1225857c8c1be40ff",
+    "app/eval/llm_query_bar.py": "d1598949a2e1bc5c89e2c666c570e465539dcf3cd3f3e57eae77c2fd365d3800",
+    "app/eval/llm_query_gen.py": "8ad129fd9a7188042dee1700711a891e3fa0adc8ef6e56f4777d3b741a8f1d3f",
+    "app/eval/llm_query_parse.py": "3159e5b3ad17b0ff169800ec6b91e168c464c9aa741811382f47ac11b2300b58",
+    "app/eval/llm_query_spec.py": "8b0ed6a75a0430401c8070d8607851da9808ad5537be3229c261c2e0558b9b4f",
+    "app/eval/metrics.py": "e7b028d54a4ae05785d4a82de39377b652d9ce51361dffe59f06a65fb32e80d6",
+    "app/eval/models_2026.py": "233e90f1d4d0ee65b0ff875cd3228f0246a64cde52cec7d49dca56b1bc8e269e",
+    "app/eval/per_question.py": "570667d69d81a37d48837d5297db2ea7c81c18bef181bd87cecf67a9f0fded08",
+    "app/eval/provenance.py": "56963010d9392e9c77410276c44c64d3181052b5317948183173177b290f47dd",
+    "app/eval/small_rerankers.py": "723f7f81c64d37bb77ff7a44bea32ce4e4364efbb1624ada88479165d206bc79",
+    "app/eval/small_rerankers_shapes.py": "c03c07df0fe0529b1e05e4e1d2b58dc2cbd7769db7fe5da74d6580fedc89ab4f",
+    "app/eval/stats.py": "694a4d97d5f60507603c6fa6a23721793873a38b96e20244f17372f70de0fba2",
+    "app/graph/__init__.py": "65052777718d171f92bd51f5773712749c5f62983120169036aeb1ada05ac12b",
+    "app/graph/conflicts.py": "8e5053d77aabb1f5715bb9a52ccc234cfbaf48f3e0571ebd5a7b1b30df12705d",
+    "app/graph/file_graph.py": "fcfbb24a2089194d7e902a9bdf03615d1105dacfc8b62635c869507511982dd4",
+    "app/graph/graphrag.py": "8d042c623a77b0a54aac472f8adfc1c9dfb38c9976d6a297d4864d17fdbe2c8f",
+    "app/graph/hipporag.py": "56b1c37b3837270654cd2712af295ff81bd83b0b37a69e966632096cc5519e18",
+    "app/graph/staleness.py": "e05adb3f012a7d1403f5cee77837147bf136c0a854419d24c410056ce958ae53",
+    "app/retrieval/__init__.py": "0d478e504a3325d2c818b264fd28073be758b8fd9d54c204f968a6a141e661fc",
+    "app/retrieval/bm25.py": "0afeb3ca3cace94ca657c51f7bc6077b2e544010d42e9f323433c0c7a66c08bd",
+    "app/retrieval/embedders.py": "46a9380028dc70610c21d25ddbea2b8db39e59bd0e09042f679f8fa5d59994e8",
+    "app/retrieval/fuse.py": "53477c3526982fafc0c928f66655ff7be9e212719356db9cc05b062cb6b300f0",
+    "app/retrieval/hybrid.py": "c44c759dd9f12f025aeacf8287728a8c1c6731ee47de69bbae86f0b4a462d386",
+    "app/retrieval/hyde.py": "e0f81e2283a3411317e692531bb6bdd49db4f40468d378ed63fec0266b62db4b",
+    "app/retrieval/rerank.py": "e9e277fa7ee78271d1958e42915ecb78b9c0c669a87a78ab0b30424220d93c67",
+    "app/retrieval/router.py": "66eaf42eaa501558622f5e08d687f9792cb46d428172257f3c1ba854c3a8a2d1",
+    "app/retrieval/types.py": "1a6fffe1539e3b303841ed7c8924803f959d7d5486d7482b43c0a10f403e91a2"
+  },
+  "timestamp": "2026-11-26T12:35:51.981028+00:00",
+  "command": "BGE_ALLOW_DOWNLOAD=1 HF_HOME=<path>/hf_cache CUDA_VISIBLE_DEVICES=0 python -m app.eval.llm_query_arms --dataset fiqa --data-dir <path>/data --models qwen3.5-122b --rerank-cache <path>/fiqa.jsonl --out bench/results/beir_fiqa_llm_query_arms_122b.json",
+  "device": {
+    "requested": "auto",
+    "python": "3.11.16",
+    "platform": "Linux-5.14.0-687.66.1.el9_8.x86_64-x86_64-with-glibc2.34",
+    "cpu_count": 48,
+    "cpu_model": "Intel(R) Xeon(R) Gold 6248R CPU @ 3.00GHz",
+    "torch": "2.5.1+cu121",
+    "cuda_available": true,
+    "device": "cuda",
+    "device_name": "Quadro RTX 8000",
+    "threads": 1,
+    "sentence_transformers": "6.1.0"
+  },
+  "corpus_sha256": "f66ef26f25dae42254b1494d4672e6b0118709ee62cee13b763d99d25066356a",
+  "n_queries": 648,
+  "n_docs": 57638,
+  "split": "test",
+  "document_text": "title + ' ' + text",
+  "embedder": {
+    "role": "embedder",
+    "model": "BAAI/bge-small-en-v1.5",
+    "revision": "5c38ec7c405ec4b44b94cc5a9bb96e735b38267a",
+    "neural": true,
+    "dim": 384,
+    "device": "cuda:0",
+    "query_instruction": null,
+    "query_prompt_name": null,
+    "query_prompt": null,
+    "dtype_requested": null,
+    "dtype": "torch.float32",
+    "batch_size": null,
+    "max_seq_length": 512,
+    "snapshot_view": null,
+    "doc_embeddings": "read from the on-disk cache (an earlier run computed them)"
+  },
+  "llm_query": {
+    "spec": {
+      "bar": {
+        "name": "M46's declared bar",
+        "metric": "nDCG@10 (BEIR: graded qrels, beir.graded_ndcg_at_k; fixture: file-level gold paths, aggregate_retrieval)",
+        "comparison": "each arm minus its exact parent (same run, same queries, same first stage, same reranker shape; the LLM step is the only switch)",
+        "parents": {
+          "P0": "hybrid@bge-small",
+          "P1": "hybrid+bge-rerank@bge-small/fp32-512/top20: bge-reranker-v2-m3 over the fused top 20 against the ORIGINAL query, max_length 512, fp32, tail in fused order"
+        },
+        "interval": "paired percentile bootstrap over queries: 2000 resamples, seed 0, 95%, one index matrix per dataset scope (app/eval/stats.py); each interval computed once and stored rounded to 4 decimals (delta, lo, hi) and raw (delta_raw, lo_raw, hi_raw)",
+        "verdict": "from the RAW bounds: 'above zero' when lo_raw > 0, 'below zero' when hi_raw < 0, 'covers zero' otherwise (a bound exactly 0.0 covers zero); stored in the comparison block, and every reader uses the stored word",
+        "passes": "'above zero' on SciFact AND 'above zero' on FiQA AND not 'below zero' on the fixture's held-out half; 'open' when a cell is missing; 'withheld' when a dataset's parents did not reproduce",
+        "why_the_fixture_needs_only_not_a_loss": "the held-out half has 68 questions and P1 is near the fixture's ceiling there (--bar prints P1's held-out nDCG@10 and Recall@50 from small_rerankers.json)",
+        "also_reported": "M43's stricter reading, above zero on all three, as a column; not a decision",
+        "applies_to": "every LLM arm of qwen3.5:27b and gemma4:26b; the placement decision uses qwen3.5:27b, gemma4:26b replicates",
+        "verdict_words_only": "the qwen3.5:122b stretch rows, the heuristic stand-in rows, the qwen2.5:7b rows and every secondary comparison",
+        "datasets": {
+          "fixture": "fixture v1, held-out half: the test half of rerank_arms.split_questions (68); the tune half and all 136 reported beside it, no choice made on either",
+          "scifact": "BEIR SciFact test: 300 queries, corpus 5,183",
+          "fiqa": "BEIR FiQA test: 648 queries, corpus 57,638",
+          "never_scored": "no BEIR train or dev query is scored for the record"
+        },
+        "multiplicity": "no correction, as elsewhere in the repository; each results file stores n_intervals by kind"
+      },
+      "arms": [
+        [
+          "hyde",
+          "none",
+          "P0",
+          "hybrid+hyde[{m}]@bge-small"
+        ],
+        [
+          "hyde",
+          "pre",
+          "P1",
+          "hybrid+hyde[{m}]+bge-rerank@bge-small/fp32-512/top20"
+        ],
+        [
+          "hyde",
+          "post",
+          "P1",
+          "hybrid+bge-rerank+hyde[{m}]@bge-small/fp32-512/top20"
+        ],
+        [
+          "multiquery",
+          "none",
+          "P0",
+          "hybrid+multiquery[{m}]@bge-small"
+        ],
+        [
+          "multiquery",
+          "pre",
+          "P1",
+          "hybrid+multiquery[{m}]+bge-rerank@bge-small/fp32-512/top20"
+        ],
+        [
+          "decompose",
+          "none",
+          "P0",
+          "hybrid+decompose[{m}]@bge-small"
+        ],
+        [
+          "decompose",
+          "union",
+          "P1",
+          "hybrid+decompose[{m}]+bge-rerank@bge-small/fp32-512/top20"
+        ],
+        [
+          "decompose",
+          "per-sub",
+          "P1",
+          "hybrid+decompose[{m}]+bge-rerank-per-sub@bge-small/fp32-512/top20"
+        ],
+        [
+          "corrective",
+          "none",
+          "P0",
+          "hybrid+corrective[{m}]@bge-small"
+        ],
+        [
+          "corrective",
+          "post",
+          "P1",
+          "hybrid+bge-rerank+corrective[{m}]@bge-small/fp32-512/top20"
+        ]
+      ],
+      "not_measured": {
+        "multiquery post": "an RRF re-sort after the reranker overrides it, which HyDE's post-rerank arm already shows",
+        "corrective pre": "the reranker re-sorts the head and undoes a demotion"
+      },
+      "request": {
+        "endpoint": "/api/generate",
+        "stream": false,
+        "think": false,
+        "keep_alive": "60m",
+        "options": "OPTIONS_BASE plus num_predict = NUM_PREDICT[kind]",
+        "num_ctx": "not sent (the server's OLLAMA_CONTEXT_LENGTH)",
+        "server": {
+          "OLLAMA_CONTEXT_LENGTH": 8192,
+          "OLLAMA_NUM_PARALLEL": 1,
+          "OLLAMA_NOPRUNE": 1,
+          "OLLAMA_NO_CLOUD": 1,
+          "LLAMA_ARG_THREADS": 4,
+          "LLAMA_ARG_THREADS_BATCH": 4,
+          "cpus": 4,
+          "stretch": {
+            "LLAMA_ARG_THREADS": 16,
+            "LLAMA_ARG_THREADS_BATCH": 16,
+            "cpus": 16
+          }
+        },
+        "overflow_guard": "a call is prompt-overflowed when prompt_eval_count + num_predict > OLLAMA_CONTEXT_LENGTH, or the shard's server log reports a truncated prompt; it is counted and treated as failed",
+        "retries": "a transport error is retried at most twice; there is no retry for content (temperature 0 repeats itself)",
+        "load_check": "the job exits 5 unless /api/ps reports size == size_vram and the server log reports every layer offloaded"
+      },
+      "num_predict": {
+        "hyde": 256,
+        "multiquery": 256,
+        "decompose": 256,
+        "rewrite": 256,
+        "grade": 16
+      },
+      "truncation": {
+        "hyde": "used as written: it is still a passage",
+        "multiquery": "the lines completed before the cut are used; the cut line is dropped",
+        "decompose": "the lines completed before the cut are used; the cut line is dropped",
+        "rewrite": "used only if its first line ended before the cut; otherwise there is no rewrite",
+        "grade": "parsed from its first word as usual"
+      },
+      "g": 5,
+      "prompts_sha256": {
+        "hyde": "a36945663af31bfac16870150c10763436a8b45ed9ea6cd7ab837b330894d7f5",
+        "multiquery": "5dd70e6b8c91952ddf946fa28979c11094ffc56e5bf13e212142981c5fe41de4",
+        "decompose": "38ac293964f0c0110898a506bb3cbd2efadad064c4fcc7e7b4ed6d542f90a191",
+        "rewrite": "a41d2f5c1d9a2371c37abb3a240567ded3ac50078059fbabb52b63b22298188e",
+        "grade": "3d402010462a920d444bbd7e566992d5c79adcf0a10fefd3d826c936f633f7c4"
+      },
+      "rerank": {
+        "model": "BAAI/bge-reranker-v2-m3",
+        "top": 20,
+        "max_length": 512,
+        "precision": "fp32"
+      },
+      "k": {
+        "fixture": 50,
+        "beir": 100
+      }
+    },
+    "declaration": {
+      "D0": "7d39a29a56552083e61aa477b50165abbccef259",
+      "D1": "5d895f1fed71afb11bbedd3af704721e16154945",
+      "D0_time": "2026-11-25T10:54:24-08:00",
+      "D1_time": "2026-11-25T13:07:48-08:00",
+      "d0_to_d1": {
+        "files": [
+          "Makefile",
+          "README.md",
+          "app/eval/evidence.py",
+          "app/eval/llm_query_audit.py",
+          "app/eval/llm_query_gen.py",
+          "app/eval/report.py",
+          "doc/engineering-reference.md",
+          "tests/eval/test_llm_query_arms.py",
+          "tests/eval/test_plan_status.py"
+        ],
+        "changed_functions": {
+          "b": [],
+          "d": []
+        },
+        "num_predict": {
+          "D0": {
+            "hyde": 256,
+            "multiquery": 256,
+            "decompose": 256,
+            "rewrite": 256,
+            "grade": 16
+          },
+          "D1": {
+            "hyde": 256,
+            "multiquery": 256,
+            "decompose": 256,
+            "rewrite": 256,
+            "grade": 16
+          }
+        }
+      },
+      "rule": "between D0 and D1: (a) only NUM_PREDICT (syntax tree), (b) parser fixes the probe showed, (c) byte-identical, (d) only a wiring bug the probe exposed with a failing test first, (e) plumbing; after D1 parts (a)-(d) are frozen",
+      "attempt": 1
+    },
+    "models": {
+      "qwen3.5-27b": {
+        "model": "qwen3.5:27b",
+        "digest": "64ae5b1d651fb2709d5928ccb8dcfb4bb2cc9c2c8001ac34497e36a6cf905b59"
+      },
+      "qwen3.5-122b": {
+        "model": "qwen3.5:122b",
+        "digest": "8b9d11d807c57feb1e2ecb0d6cbf40334c37dcc3523bed5540af4f927f112a37"
+      }
+    },
+    "manifest_sha256": "85859c358a831386fa532026fc69c47fdf0aa24a180cd7251bac9d02189abb03",
+    "cache_files": {
+      "fiqa.qwen3.5-122b": {
+        "counts": {
+          "decompose": {
+            "calls": 648,
+            "empty": 0,
+            "failed": 0,
+            "ok": 645,
+            "overflowed": 0,
+            "thinking": 0,
+            "truncated": 0,
+            "unchanged": 3,
+            "unparseable": 0
+          },
+          "grade": {
+            "calls": 4814,
+            "empty": 0,
+            "failed": 0,
+            "ok": 4814,
+            "overflowed": 0,
+            "thinking": 0,
+            "truncated": 0,
+            "unchanged": 0,
+            "unparseable": 0
+          },
+          "hyde": {
+            "calls": 648,
+            "empty": 0,
+            "failed": 0,
+            "ok": 648,
+            "overflowed": 0,
+            "thinking": 0,
+            "truncated": 0,
+            "unchanged": 0,
+            "unparseable": 0
+          },
+          "multiquery": {
+            "calls": 648,
+            "empty": 0,
+            "failed": 0,
+            "ok": 648,
+            "overflowed": 0,
+            "thinking": 0,
+            "truncated": 0,
+            "unchanged": 0,
+            "unparseable": 0
+          },
+          "rewrite": {
+            "calls": 648,
+            "empty": 0,
+            "failed": 0,
+            "ok": 648,
+            "overflowed": 0,
+            "thinking": 0,
+            "truncated": 0,
+            "unchanged": 0,
+            "unparseable": 0
+          }
+        },
+        "duplicate_prompt_lines": [
+          {
+            "kind": "grade",
+            "qid": "3694",
+            "same_prompt_as": {
+              "qid": "3694",
+              "unit": "207813"
+            },
+            "unit": "217427"
+          }
+        ],
+        "file": "bench/llm_query/fiqa.qwen3.5-122b.jsonl.gz",
+        "model": {
+          "digest": "8b9d11d807c57feb1e2ecb0d6cbf40334c37dcc3523bed5540af4f927f112a37",
+          "family": "qwen35",
+          "licence": "apache-2.0",
+          "name": "qwen3.5:122b",
+          "parameters": "125.1B",
+          "quantization": "Q4_K_M",
+          "role": "stretch"
+        },
+        "n_calls": 7406,
+        "n_rows": 7407,
+        "sha256": "be7b5647cebb1bb564d42734b182ecf571761fe30b69e1c64a40121b917d68c1",
+        "shards": [
+          {
+            "calls_logged": 3693,
+            "code_sha": [
+              "6553d94581fb2fc1b604a38342706aa0c4f9c9f1"
+            ],
+            "determinism": {
+              "byte_identical": 20,
+              "n": 20
+            },
+            "earliest": "2026-11-26T06:50:42.944086+00:00",
+            "gpu": [
+              "NVIDIA H100 80GB HBM3"
+            ],
+            "jobs": [
+              "22153585"
+            ],
+            "latest": "2026-11-26T07:10:34.770263+00:00",
+            "server": [
+              {
+                "context_length": 8192,
+                "cpus": 16,
+                "digest": "8b9d11d807c57feb1e2ecb0d6cbf40334c37dcc3523bed5540af4f927f112a37",
+                "generate_exit": 0,
+                "gpu": "NVIDIA H100 80GB HBM3",
+                "job": "22153585",
+                "load_check": "passed",
+                "load_seconds": 34,
+                "memory_used_mib": 77337,
+                "model": "qwen3.5:122b",
+                "offloaded": "offloaded 50/50 layers",
+                "server_log_truncated": 0,
+                "size": 79404245973,
+                "size_vram": 79404245973,
+                "threads": 16
+              }
+            ],
+            "shard": "1/2"
+          },
+          {
+            "calls_logged": 3713,
+            "code_sha": [
+              "6553d94581fb2fc1b604a38342706aa0c4f9c9f1"
+            ],
+            "determinism": {
+              "byte_identical": 20,
+              "n": 20
+            },
+            "earliest": "2026-11-26T07:10:41.760711+00:00",
+            "gpu": [
+              "NVIDIA H100 80GB HBM3"
+            ],
+            "jobs": [
+              "22153585"
+            ],
+            "latest": "2026-11-26T07:30:26.981242+00:00",
+            "server": [
+              {
+                "context_length": 8192,
+                "cpus": 16,
+                "digest": "8b9d11d807c57feb1e2ecb0d6cbf40334c37dcc3523bed5540af4f927f112a37",
+                "generate_exit": 0,
+                "gpu": "NVIDIA H100 80GB HBM3",
+                "job": "22153585",
+                "load_check": "passed",
+                "load_seconds": 34,
+                "memory_used_mib": 77337,
+                "model": "qwen3.5:122b",
+                "offloaded": "offloaded 50/50 layers",
+                "server_log_truncated": 0,
+                "size": 79404245973,
+                "size_vram": 79404245973,
+                "threads": 16
+              }
+            ],
+            "shard": "2/2"
+          }
+        ],
+        "worklist_sha256": "5640a3d454e000a92cffcf7d321d733089d6e2fd39f0e74143da6eb3f179c777"
+      },
+      "fixture.qwen3.5-122b": {
+        "counts": {
+          "decompose": {
+            "calls": 136,
+            "empty": 0,
+            "failed": 0,
+            "ok": 88,
+            "overflowed": 0,
+            "thinking": 0,
+            "truncated": 0,
+            "unchanged": 48,
+            "unparseable": 0
+          },
+          "grade": {
+            "calls": 986,
+            "empty": 0,
+            "failed": 0,
+            "ok": 986,
+            "overflowed": 0,
+            "thinking": 0,
+            "truncated": 0,
+            "unchanged": 0,
+            "unparseable": 0
+          },
+          "hyde": {
+            "calls": 136,
+            "empty": 0,
+            "failed": 0,
+            "ok": 136,
+            "overflowed": 0,
+            "thinking": 0,
+            "truncated": 0,
+            "unchanged": 0,
+            "unparseable": 0
+          },
+          "multiquery": {
+            "calls": 136,
+            "empty": 0,
+            "failed": 0,
+            "ok": 136,
+            "overflowed": 0,
+            "thinking": 0,
+            "truncated": 0,
+            "unchanged": 0,
+            "unparseable": 0
+          },
+          "rewrite": {
+            "calls": 136,
+            "empty": 0,
+            "failed": 0,
+            "ok": 136,
+            "overflowed": 0,
+            "thinking": 0,
+            "truncated": 0,
+            "unchanged": 0,
+            "unparseable": 0
+          }
+        },
+        "duplicate_prompt_lines": [],
+        "file": "bench/llm_query/fixture.qwen3.5-122b.jsonl.gz",
+        "model": {
+          "digest": "8b9d11d807c57feb1e2ecb0d6cbf40334c37dcc3523bed5540af4f927f112a37",
+          "family": "qwen35",
+          "licence": "apache-2.0",
+          "name": "qwen3.5:122b",
+          "parameters": "125.1B",
+          "quantization": "Q4_K_M",
+          "role": "stretch"
+        },
+        "n_calls": 1530,
+        "n_rows": 1530,
+        "sha256": "ee373cec36dc92bc94234db691c044718952cc8983af6f33edb8769553517d79",
+        "shards": [
+          {
+            "calls_logged": 1530,
+            "code_sha": [
+              "6553d94581fb2fc1b604a38342706aa0c4f9c9f1"
+            ],
+            "determinism": {
+              "byte_identical": 20,
+              "n": 20
+            },
+            "earliest": "2026-11-26T02:00:04.376580+00:00",
+            "gpu": [
+              "NVIDIA H100 80GB HBM3"
+            ],
+            "jobs": [
+              "22152502"
+            ],
+            "latest": "2026-11-26T02:06:13.417579+00:00",
+            "server": [
+              {
+                "context_length": 8192,
+                "cpus": 16,
+                "digest": "8b9d11d807c57feb1e2ecb0d6cbf40334c37dcc3523bed5540af4f927f112a37",
+                "generate_exit": 0,
+                "gpu": "NVIDIA H100 80GB HBM3",
+                "job": "22152502",
+                "load_check": "passed",
+                "load_seconds": 34,
+                "memory_used_mib": 77337,
+                "model": "qwen3.5:122b",
+                "offloaded": "offloaded 50/50 layers",
+                "server_log_truncated": 0,
+                "size": 79404245973,
+                "size_vram": 79404245973,
+                "threads": 16
+              }
+            ],
+            "shard": "1/1"
+          }
+        ],
+        "worklist_sha256": "0446a12c8be7fbdd4aaf284cea6049967659cd08dda9f2f7e31fef143ceedf94"
+      },
+      "scifact.qwen3.5-122b": {
+        "counts": {
+          "decompose": {
+            "calls": 300,
+            "empty": 0,
+            "failed": 0,
+            "ok": 300,
+            "overflowed": 0,
+            "thinking": 0,
+            "truncated": 0,
+            "unchanged": 0,
+            "unparseable": 0
+          },
+          "grade": {
+            "calls": 2080,
+            "empty": 0,
+            "failed": 0,
+            "ok": 2080,
+            "overflowed": 0,
+            "thinking": 0,
+            "truncated": 0,
+            "unchanged": 0,
+            "unparseable": 0
+          },
+          "hyde": {
+            "calls": 300,
+            "empty": 0,
+            "failed": 0,
+            "ok": 300,
+            "overflowed": 0,
+            "thinking": 0,
+            "truncated": 0,
+            "unchanged": 0,
+            "unparseable": 0
+          },
+          "multiquery": {
+            "calls": 300,
+            "empty": 0,
+            "failed": 0,
+            "ok": 300,
+            "overflowed": 0,
+            "thinking": 0,
+            "truncated": 0,
+            "unchanged": 0,
+            "unparseable": 0
+          },
+          "rewrite": {
+            "calls": 300,
+            "empty": 0,
+            "failed": 0,
+            "ok": 300,
+            "overflowed": 0,
+            "thinking": 0,
+            "truncated": 0,
+            "unchanged": 0,
+            "unparseable": 0
+          }
+        },
+        "duplicate_prompt_lines": [],
+        "file": "bench/llm_query/scifact.qwen3.5-122b.jsonl.gz",
+        "model": {
+          "digest": "8b9d11d807c57feb1e2ecb0d6cbf40334c37dcc3523bed5540af4f927f112a37",
+          "family": "qwen35",
+          "licence": "apache-2.0",
+          "name": "qwen3.5:122b",
+          "parameters": "125.1B",
+          "quantization": "Q4_K_M",
+          "role": "stretch"
+        },
+        "n_calls": 3280,
+        "n_rows": 3280,
+        "sha256": "a8d33d37775751bc36aa0dd825e77f6978defb4cedf0a7c7459d9c9a415b7d16",
+        "shards": [
+          {
+            "calls_logged": 3280,
+            "code_sha": [
+              "6553d94581fb2fc1b604a38342706aa0c4f9c9f1"
+            ],
+            "determinism": {
+              "byte_identical": 19,
+              "n": 20
+            },
+            "earliest": "2026-11-26T02:06:19.833870+00:00",
+            "gpu": [
+              "NVIDIA H100 80GB HBM3"
+            ],
+            "jobs": [
+              "22152502"
+            ],
+            "latest": "2026-11-26T02:25:12.083728+00:00",
+            "server": [
+              {
+                "context_length": 8192,
+                "cpus": 16,
+                "digest": "8b9d11d807c57feb1e2ecb0d6cbf40334c37dcc3523bed5540af4f927f112a37",
+                "generate_exit": 0,
+                "gpu": "NVIDIA H100 80GB HBM3",
+                "job": "22152502",
+                "load_check": "passed",
+                "load_seconds": 34,
+                "memory_used_mib": 77337,
+                "model": "qwen3.5:122b",
+                "offloaded": "offloaded 50/50 layers",
+                "server_log_truncated": 0,
+                "size": 79404245973,
+                "size_vram": 79404245973,
+                "threads": 16
+              }
+            ],
+            "shard": "1/1"
+          }
+        ],
+        "worklist_sha256": "6d2ef7c4aca3aa1c88e002ca76fbb371980a6e5bda6538743826f117f4afeff9"
+      }
+    },
+    "stretch": true
+  },
+  "reranker": {
+    "model": "BAAI/bge-reranker-v2-m3",
+    "revision": "953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e",
+    "device": "cuda:0",
+    "dtype": "torch.float32",
+    "loaded_max_length": 512,
+    "default_prompt_name": null,
+    "default_prompt": null,
+    "load_and_score": {
+      "query": "What is the capital of China?",
+      "score_answer": 0.999968,
+      "score_other": 1.6e-05,
+      "score_answer_long": 0.968841,
+      "passed": true
+    },
+    "shape": {
+      "model": "BAAI/bge-reranker-v2-m3",
+      "top": 20,
+      "max_length": 512,
+      "precision": "fp32"
+    }
+  },
+  "rerank_cache": {
+    "entries_reused": 170895,
+    "computed": 49505,
+    "gpu": "Quadro RTX 8000",
+    "note": "reranker scores cached by (sha256 of the query text, unit, reranker revision, GPU name); an entry is reused only on the same GPU type"
+  },
+  "reproduction": {
+    "status": "reproduces",
+    "checks": [
+      {
+        "row": "hybrid@bge-small",
+        "file": "bench/results/beir_fiqa.json",
+        "means_equal": true,
+        "ranking_equal": true
+      },
+      {
+        "row": "hybrid@bge-small",
+        "file": "bench/results/beir_fiqa_small_rerankers.json",
+        "ranking_equal": true,
+        "compared_as": "hybrid@bge-small",
+        "scores_equal": true
+      },
+      {
+        "row": "hybrid+bge-rerank@bge-small/fp32-512/top20",
+        "file": "bench/results/beir_fiqa.json",
+        "means_equal": true,
+        "ranking_equal": true
+      },
+      {
+        "row": "hybrid+bge-rerank@bge-small/fp32-512/top20",
+        "file": "bench/results/beir_fiqa_small_rerankers.json",
+        "ranking_equal": true,
+        "compared_as": "hybrid+bge-rerank@bge-small/fp32-512/top20",
+        "scores_equal": true
+      },
+      {
+        "row": "dense@bge-small",
+        "file": "bench/results/beir_fiqa.json",
+        "means_equal": true,
+        "ranking_equal": true
+      }
+    ]
+  },
+  "rows": [
+    {
+      "config": "hybrid@bge-small",
+      "kind": "parent",
+      "ranking_sha256": "9bd457adaef231454eec743bbf94df0c5736a2b347da96e38ca739c7725ca115",
+      "fallbacks": []
+    },
+    {
+      "config": "hybrid+bge-rerank@bge-small/fp32-512/top20",
+      "kind": "parent",
+      "parent": "hybrid@bge-small",
+      "ranking_sha256": "776398a4e999726e636196959a670d1b1a66db87f2f6e996cae0b9980716ddef",
+      "fallbacks": []
+    },
+    {
+      "config": "dense@bge-small",
+      "kind": "reference",
+      "ranking_sha256": "b640892ae86307a5f971f25d13a6f29a3998f69929d263413ff0f55564aa1569",
+      "fallbacks": []
+    },
+    {
+      "config": "hybrid+hyde[qwen3.5-27b]@bge-small",
+      "kind": "stretch-reference",
+      "model": "qwen3.5-27b",
+      "technique": "hyde",
+      "placement": "none",
+      "parent": "hybrid@bge-small",
+      "ranking_sha256": "31b746bfbb77a9173af979afdc45805447238deca903defdc4fb52f142e86426",
+      "fired": {
+        "n_queries": 648,
+        "lists_changed": 648,
+        "top10_differs": 647,
+        "queries_with_hypothesis": 648,
+        "work": {
+          "first_stage_searches_per_query": 1.0,
+          "reranked_pairs_per_query": 0.0,
+          "added_vs_parent": {
+            "first_stage_searches_per_query": 0.0,
+            "reranked_pairs_per_query": 0.0
+          },
+          "note": "the arm's whole pipeline per query (a dense-only search counts as a search); P0 is one search, P1 adds its reranked top 20"
+        },
+        "ranking_ms": {
+          "p50": 39.55,
+          "p95": 48.58,
+          "note": "indicative: the source's arms per query divided evenly, LLM output from the cache, reranker scores partly from the on-disk score cache"
+        }
+      },
+      "llm_counts": {
+        "calls": 648,
+        "failed": 0,
+        "empty": 0,
+        "unparseable": 0,
+        "unchanged": 0,
+        "truncated": 0,
+        "overflowed": 0,
+        "thinking": 0
+      },
+      "cost": {
+        "llm_calls": 648,
+        "llm_calls_per_query": 1.0,
+        "prompt_tokens_per_query": 74.39,
+        "generated_tokens_per_query": 79.44,
+        "llm_ms_per_query": {
+          "p50": 3628.5,
+          "p95": 5110.7,
+          "mean": 3769.8
+        },
+        "gpu": [
+          "Quadro RTX 8000"
+        ],
+        "note": "the sum of the cached calls the arm reads per query, sequential, client wall time on the GPU named"
+      },
+      "llm_fallbacks": [],
+      "fallbacks": []
+    },
+    {
+      "config": "hybrid+hyde[qwen3.5-27b]+bge-rerank@bge-small/fp32-512/top20",
+      "kind": "stretch-reference",
+      "model": "qwen3.5-27b",
+      "technique": "hyde",
+      "placement": "pre",
+      "parent": "hybrid+bge-rerank@bge-small/fp32-512/top20",
+      "ranking_sha256": "ce6f16916697ac0def0f11275248bb4d7e72519bdfab91fb61ef2f6a41fe1b63",
+      "fired": {
+        "n_queries": 648,
+        "lists_changed": 648,
+        "top10_differs": 556,
+        "queries_with_hypothesis": 648,
+        "work": {
+          "first_stage_searches_per_query": 1.0,
+          "reranked_pairs_per_query": 20.0,
+          "added_vs_parent": {
+            "first_stage_searches_per_query": 0.0,
+            "reranked_pairs_per_query": 0.0
+          },
+          "note": "the arm's whole pipeline per query (a dense-only search counts as a search); P0 is one search, P1 adds its reranked top 20"
+        },
+        "ranking_ms": {
+          "p50": 39.55,
+          "p95": 48.58,
+          "note": "indicative: the source's arms per query divided evenly, LLM output from the cache, reranker scores partly from the on-disk score cache"
+        }
+      },
+      "llm_counts": {
+        "calls": 648,
+        "failed": 0,
+        "empty": 0,
+        "unparseable": 0,
+        "unchanged": 0,
+        "truncated": 0,
+        "overflowed": 0,
+        "thinking": 0
+      },
+      "cost": {
+        "llm_calls": 648,
+        "llm_calls_per_query": 1.0,
+        "prompt_tokens_per_query": 74.39,
+        "generated_tokens_per_query": 79.44,
+        "llm_ms_per_query": {
+          "p50": 3628.5,
+          "p95": 5110.7,
+          "mean": 3769.8
+        },
+        "gpu": [
+          "Quadro RTX 8000"
+        ],
+        "note": "the sum of the cached calls the arm reads per query, sequential, client wall time on the GPU named"
+      },
+      "llm_fallbacks": [],
+      "fallbacks": []
+    },
+    {
+      "config": "hybrid+bge-rerank+hyde[qwen3.5-27b]@bge-small/fp32-512/top20",
+      "kind": "stretch-reference",
+      "model": "qwen3.5-27b",
+      "technique": "hyde",
+      "placement": "post",
+      "parent": "hybrid+bge-rerank@bge-small/fp32-512/top20",
+      "ranking_sha256": "070469d0f29e7b3cef5c4b58b602b0f2b78e3005645f6a9623c31e2e725d9a1d",
+      "fired": {
+        "n_queries": 648,
+        "lists_changed": 648,
+        "top10_differs": 648,
+        "queries_with_hypothesis": 648,
+        "work": {
+          "first_stage_searches_per_query": 2.0,
+          "reranked_pairs_per_query": 20.0,
+          "added_vs_parent": {
+            "first_stage_searches_per_query": 1.0,
+            "reranked_pairs_per_query": 0.0
+          },
+          "note": "the arm's whole pipeline per query (a dense-only search counts as a search); P0 is one search, P1 adds its reranked top 20"
+        },
+        "ranking_ms": {
+          "p50": 39.55,
+          "p95": 48.58,
+          "note": "indicative: the source's arms per query divided evenly, LLM output from the cache, reranker scores partly from the on-disk score cache"
+        }
+      },
+      "llm_counts": {
+        "calls": 648,
+        "failed": 0,
+        "empty": 0,
+        "unparseable": 0,
+        "unchanged": 0,
+        "truncated": 0,
+        "overflowed": 0,
+        "thinking": 0
+      },
+      "cost": {
+        "llm_calls": 648,
+        "llm_calls_per_query": 1.0,
+        "prompt_tokens_per_query": 74.39,
+        "generated_tokens_per_query": 79.44,
+        "llm_ms_per_query": {
+          "p50": 3628.5,
+          "p95": 5110.7,
+          "mean": 3769.8
+        },
+        "gpu": [
+          "Quadro RTX 8000"
+        ],
+        "note": "the sum of the cached calls the arm reads per query, sequential, client wall time on the GPU named"
+      },
+      "llm_fallbacks": [],
+      "fallbacks": []
+    },
+    {
+      "config": "hybrid+multiquery[qwen3.5-27b]@bge-small",
+      "kind": "stretch-reference",
+      "model": "qwen3.5-27b",
+      "technique": "multiquery",
+      "placement": "none",
+      "parent": "hybrid@bge-small",
+      "ranking_sha256": "c414274dc2067250083d774185390e852eab84d222bb9bb82dee32e26b765ce4",
+      "fired": {
+        "n_queries": 648,
+        "lists_changed": 648,
+        "top10_differs": 648,
+        "queries_with_extra_lists": 648,
+        "work": {
+          "first_stage_searches_per_query": 3.0,
+          "reranked_pairs_per_query": 0.0,
+          "added_vs_parent": {
+            "first_stage_searches_per_query": 2.0,
+            "reranked_pairs_per_query": 0.0
+          },
+          "note": "the arm's whole pipeline per query (a dense-only search counts as a search); P0 is one search, P1 adds its reranked top 20"
+        },
+        "ranking_ms": {
+          "p50": 39.55,
+          "p95": 48.58,
+          "note": "indicative: the source's arms per query divided evenly, LLM output from the cache, reranker scores partly from the on-disk score cache"
+        }
+      },
+      "llm_counts": {
+        "calls": 648,
+        "failed": 0,
+        "empty": 0,
+        "unparseable": 0,
+        "unchanged": 0,
+        "truncated": 0,
+        "overflowed": 0,
+        "thinking": 0
+      },
+      "cost": {
+        "llm_calls": 648,
+        "llm_calls_per_query": 1.0,
+        "prompt_tokens_per_query": 42.39,
+        "generated_tokens_per_query": 21.17,
+        "llm_ms_per_query": {
+          "p50": 1097.4,
+          "p95": 1595.8,
+          "mean": 1134.3
+        },
+        "gpu": [
+          "Quadro RTX 8000"
+        ],
+        "note": "the sum of the cached calls the arm reads per query, sequential, client wall time on the GPU named"
+      },
+      "llm_fallbacks": [],
+      "fallbacks": []
+    },
+    {
+      "config": "hybrid+multiquery[qwen3.5-27b]+bge-rerank@bge-small/fp32-512/top20",
+      "kind": "stretch-reference",
+      "model": "qwen3.5-27b",
+      "technique": "multiquery",
+      "placement": "pre",
+      "parent": "hybrid+bge-rerank@bge-small/fp32-512/top20",
+      "ranking_sha256": "c800233b24170840c102993114eb9c923742bb3f9f76ff0b8b9997d526801385",
+      "fired": {
+        "n_queries": 648,
+        "lists_changed": 648,
+        "top10_differs": 625,
+        "queries_with_extra_lists": 648,
+        "work": {
+          "first_stage_searches_per_query": 3.0,
+          "reranked_pairs_per_query": 20.0,
+          "added_vs_parent": {
+            "first_stage_searches_per_query": 2.0,
+            "reranked_pairs_per_query": 0.0
+          },
+          "note": "the arm's whole pipeline per query (a dense-only search counts as a search); P0 is one search, P1 adds its reranked top 20"
+        },
+        "ranking_ms": {
+          "p50": 39.55,
+          "p95": 48.58,
+          "note": "indicative: the source's arms per query divided evenly, LLM output from the cache, reranker scores partly from the on-disk score cache"
+        }
+      },
+      "llm_counts": {
+        "calls": 648,
+        "failed": 0,
+        "empty": 0,
+        "unparseable": 0,
+        "unchanged": 0,
+        "truncated": 0,
+        "overflowed": 0,
+        "thinking": 0
+      },
+      "cost": {
+        "llm_calls": 648,
+        "llm_calls_per_query": 1.0,
+        "prompt_tokens_per_query": 42.39,
+        "generated_tokens_per_query": 21.17,
+        "llm_ms_per_query": {
+          "p50": 1097.4,
+          "p95": 1595.8,
+          "mean": 1134.3
+        },
+        "gpu": [
+          "Quadro RTX 8000"
+        ],
+        "note": "the sum of the cached calls the arm reads per query, sequential, client wall time on the GPU named"
+      },
+      "llm_fallbacks": [],
+      "fallbacks": []
+    },
+    {
+      "config": "hybrid+decompose[qwen3.5-27b]@bge-small",
+      "kind": "stretch-reference",
+      "model": "qwen3.5-27b",
+      "technique": "decompose",
+      "placement": "none",
+      "parent": "hybrid@bge-small",
+      "ranking_sha256": "87670a099c3d0632b1a572d95fd9f0b09d66e63f3952cb220ea501276a3cf56e",
+      "fired": {
+        "n_queries": 648,
+        "lists_changed": 648,
+        "top10_differs": 647,
+        "more_than_one_sub": 647,
+        "queries_with_extra_lists": 648,
+        "work": {
+          "first_stage_searches_per_query": 4.968,
+          "reranked_pairs_per_query": 0.0,
+          "added_vs_parent": {
+            "first_stage_searches_per_query": 3.968,
+            "reranked_pairs_per_query": 0.0
+          },
+          "note": "the arm's whole pipeline per query (a dense-only search counts as a search); P0 is one search, P1 adds its reranked top 20"
+        },
+        "ranking_ms": {
+          "p50": 39.55,
+          "p95": 48.58,
+          "note": "indicative: the source's arms per query divided evenly, LLM output from the cache, reranker scores partly from the on-disk score cache"
+        }
+      },
+      "llm_counts": {
+        "calls": 648,
+        "failed": 0,
+        "empty": 0,
+        "unparseable": 0,
+        "unchanged": 0,
+        "truncated": 0,
+        "overflowed": 0,
+        "thinking": 0
+      },
+      "cost": {
+        "llm_calls": 648,
+        "llm_calls_per_query": 1.0,
+        "prompt_tokens_per_query": 88.39,
+        "generated_tokens_per_query": 62.27,
+        "llm_ms_per_query": {
+          "p50": 2986.2,
+          "p95": 3980.7,
+          "mean": 3027.9
+        },
+        "gpu": [
+          "Quadro RTX 8000"
+        ],
+        "note": "the sum of the cached calls the arm reads per query, sequential, client wall time on the GPU named"
+      },
+      "llm_fallbacks": [],
+      "fallbacks": []
+    },
+    {
+      "config": "hybrid+decompose[qwen3.5-27b]+bge-rerank@bge-small/fp32-512/top20",
+      "kind": "stretch-reference",
+      "model": "qwen3.5-27b",
+      "technique": "decompose",
+      "placement": "union",
+      "parent": "hybrid+bge-rerank@bge-small/fp32-512/top20",
+      "ranking_sha256": "e2c454992d9312d830aeef153c4bde47fbbc0a5aeb691b0e8a29ffaafcdfcb8e",
+      "fired": {
+        "n_queries": 648,
+        "lists_changed": 648,
+        "top10_differs": 628,
+        "more_than_one_sub": 647,
+        "queries_with_extra_lists": 648,
+        "work": {
+          "first_stage_searches_per_query": 4.968,
+          "reranked_pairs_per_query": 20.0,
+          "added_vs_parent": {
+            "first_stage_searches_per_query": 3.968,
+            "reranked_pairs_per_query": 0.0
+          },
+          "note": "the arm's whole pipeline per query (a dense-only search counts as a search); P0 is one search, P1 adds its reranked top 20"
+        },
+        "ranking_ms": {
+          "p50": 39.55,
+          "p95": 48.58,
+          "note": "indicative: the source's arms per query divided evenly, LLM output from the cache, reranker scores partly from the on-disk score cache"
+        }
+      },
+      "llm_counts": {
+        "calls": 648,
+        "failed": 0,
+        "empty": 0,
+        "unparseable": 0,
+        "unchanged": 0,
+        "truncated": 0,
+        "overflowed": 0,
+        "thinking": 0
+      },
+      "cost": {
+        "llm_calls": 648,
+        "llm_calls_per_query": 1.0,
+        "prompt_tokens_per_query": 88.39,
+        "generated_tokens_per_query": 62.27,
+        "llm_ms_per_query": {
+          "p50": 2986.2,
+          "p95": 3980.7,
+          "mean": 3027.9
+        },
+        "gpu": [
+          "Quadro RTX 8000"
+        ],
+        "note": "the sum of the cached calls the arm reads per query, sequential, client wall time on the GPU named"
+      },
+      "llm_fallbacks": [],
+      "fallbacks": []
+    },
+    {
+      "config": "hybrid+decompose[qwen3.5-27b]+bge-rerank-per-sub@bge-small/fp32-512/top20",
+      "kind": "stretch-reference",
+      "model": "qwen3.5-27b",
+      "technique": "decompose",
+      "placement": "per-sub",
+      "parent": "hybrid+bge-rerank@bge-small/fp32-512/top20",
+      "ranking_sha256": "eba952bb9b9a2c4977c3810f8d89eb6708d5736260dc580e248acf8f5567ed87",
+      "fired": {
+        "n_queries": 648,
+        "lists_changed": 648,
+        "top10_differs": 640,
+        "more_than_one_sub": 647,
+        "queries_with_extra_lists": 648,
+        "work": {
+          "first_stage_searches_per_query": 4.968,
+          "reranked_pairs_per_query": 99.352,
+          "added_vs_parent": {
+            "first_stage_searches_per_query": 3.968,
+            "reranked_pairs_per_query": 79.352
+          },
+          "note": "the arm's whole pipeline per query (a dense-only search counts as a search); P0 is one search, P1 adds its reranked top 20"
+        },
+        "ranking_ms": {
+          "p50": 39.55,
+          "p95": 48.58,
+          "note": "indicative: the source's arms per query divided evenly, LLM output from the cache, reranker scores partly from the on-disk score cache"
+        }
+      },
+      "llm_counts": {
+        "calls": 648,
+        "failed": 0,
+        "empty": 0,
+        "unparseable": 0,
+        "unchanged": 0,
+        "truncated": 0,
+        "overflowed": 0,
+        "thinking": 0
+      },
+      "cost": {
+        "llm_calls": 648,
+        "llm_calls_per_query": 1.0,
+        "prompt_tokens_per_query": 88.39,
+        "generated_tokens_per_query": 62.27,
+        "llm_ms_per_query": {
+          "p50": 2986.2,
+          "p95": 3980.7,
+          "mean": 3027.9
+        },
+        "gpu": [
+          "Quadro RTX 8000"
+        ],
+        "note": "the sum of the cached calls the arm reads per query, sequential, client wall time on the GPU named"
+      },
+      "llm_fallbacks": [],
+      "fallbacks": []
+    },
+    {
+      "config": "hybrid+corrective[qwen3.5-27b]@bge-small",
+      "kind": "stretch-reference",
+      "model": "qwen3.5-27b",
+      "technique": "corrective",
+      "placement": "none",
+      "parent": "hybrid@bge-small",
+      "ranking_sha256": "5d799beb0e09e2d80807b0be642f73b44315b0eeec754917a2e2f867fb486afd",
+      "fired": {
+        "n_queries": 648,
+        "lists_changed": 556,
+        "top10_differs": 556,
+        "queries_with_demotions": 556,
+        "units_demoted": 1659,
+        "rewrites": 85,
+        "work": {
+          "first_stage_searches_per_query": 1.131,
+          "reranked_pairs_per_query": 0.0,
+          "added_vs_parent": {
+            "first_stage_searches_per_query": 0.131,
+            "reranked_pairs_per_query": 0.0
+          },
+          "note": "the arm's whole pipeline per query (a dense-only search counts as a search); P0 is one search, P1 adds its reranked top 20"
+        },
+        "ranking_ms": {
+          "p50": 39.55,
+          "p95": 48.58,
+          "note": "indicative: the source's arms per query divided evenly, LLM output from the cache, reranker scores partly from the on-disk score cache"
+        }
+      },
+      "llm_counts": {
+        "calls": 3325,
+        "failed": 0,
+        "empty": 0,
+        "unparseable": 0,
+        "unchanged": 0,
+        "truncated": 0,
+        "overflowed": 0,
+        "thinking": 0
+      },
+      "cost": {
+        "llm_calls": 3325,
+        "llm_calls_per_query": 5.1312,
+        "prompt_tokens_per_query": 1610.47,
+        "generated_tokens_per_query": 11.79,
+        "llm_ms_per_query": {
+          "p50": 3465.4,
+          "p95": 4453.3,
+          "mean": 3510.2
+        },
+        "gpu": [
+          "Quadro RTX 8000"
+        ],
+        "note": "the sum of the cached calls the arm reads per query, sequential, client wall time on the GPU named"
+      },
+      "llm_fallbacks": [],
+      "fallbacks": []
+    },
+    {
+      "config": "hybrid+bge-rerank+corrective[qwen3.5-27b]@bge-small/fp32-512/top20",
+      "kind": "stretch-reference",
+      "model": "qwen3.5-27b",
+      "technique": "corrective",
+      "placement": "post",
+      "parent": "hybrid+bge-rerank@bge-small/fp32-512/top20",
+      "ranking_sha256": "2acf3498f5294b605dd41180e76d198425959982d6bc40be37f9c237953c35f4",
+      "fired": {
+        "n_queries": 648,
+        "lists_changed": 493,
+        "top10_differs": 493,
+        "queries_with_demotions": 493,
+        "units_demoted": 1359,
+        "rewrites": 55,
+        "work": {
+          "first_stage_searches_per_query": 1.085,
+          "reranked_pairs_per_query": 21.698,
+          "added_vs_parent": {
+            "first_stage_searches_per_query": 0.085,
+            "reranked_pairs_per_query": 1.698
+          },
+          "note": "the arm's whole pipeline per query (a dense-only search counts as a search); P0 is one search, P1 adds its reranked top 20"
+        },
+        "ranking_ms": {
+          "p50": 39.55,
+          "p95": 48.58,
+          "note": "indicative: the source's arms per query divided evenly, LLM output from the cache, reranker scores partly from the on-disk score cache"
+        }
+      },
+      "llm_counts": {
+        "calls": 3295,
+        "failed": 0,
+        "empty": 0,
+        "unparseable": 0,
+        "unchanged": 0,
+        "truncated": 0,
+        "overflowed": 0,
+        "thinking": 0
+      },
+      "cost": {
+        "llm_calls": 3295,
+        "llm_calls_per_query": 5.0849,
+        "prompt_tokens_per_query": 1584.54,
+        "generated_tokens_per_query": 11.1,
+        "llm_ms_per_query": {
+          "p50": 3409.6,
+          "p95": 4340.2,
+          "mean": 3441.2
+        },
+        "gpu": [
+          "Quadro RTX 8000"
+        ],
+        "note": "the sum of the cached calls the arm reads per query, sequential, client wall time on the GPU named"
+      },
+      "llm_fallbacks": [],
+      "fallbacks": []
+    },
+    {
+      "config": "hybrid+hyde[qwen3.5-122b]@bge-small",
+      "kind": "stretch",
+      "model": "qwen3.5-122b",
+      "technique": "hyde",
+      "placement": "none",
+      "parent": "hybrid@bge-small",
+      "ranking_sha256": "5a9df4d977574611e13f74745ad04ba3e63d2b22bd58772a0e52942e57a9f99b",
+      "fired": {
+        "n_queries": 648,
+        "lists_changed": 648,
+        "top10_differs": 648,
+        "queries_with_hypothesis": 648,
+        "work": {
+          "first_stage_searches_per_query": 1.0,
+          "reranked_pairs_per_query": 0.0,
+          "added_vs_parent": {
+            "first_stage_searches_per_query": 0.0,
+            "reranked_pairs_per_query": 0.0
+          },
+          "note": "the arm's whole pipeline per query (a dense-only search counts as a search); P0 is one search, P1 adds its reranked top 20"
+        },
+        "ranking_ms": {
+          "p50": 295.52,
+          "p95": 326.12,
+          "note": "indicative: the source's arms per query divided evenly, LLM output from the cache, reranker scores partly from the on-disk score cache"
+        }
+      },
+      "llm_counts": {
+        "calls": 648,
+        "failed": 0,
+        "empty": 0,
+        "unparseable": 0,
+        "unchanged": 0,
+        "truncated": 0,
+        "overflowed": 0,
+        "thinking": 0
+      },
+      "cost": {
+        "llm_calls": 648,
+        "llm_calls_per_query": 1.0,
+        "prompt_tokens_per_query": 74.39,
+        "generated_tokens_per_query": 82.67,
+        "llm_ms_per_query": {
+          "p50": 796.3,
+          "p95": 1029.3,
+          "mean": 800.4
+        },
+        "gpu": [
+          "NVIDIA H100 80GB HBM3"
+        ],
+        "note": "the sum of the cached calls the arm reads per query, sequential, client wall time on the GPU named"
+      },
+      "llm_fallbacks": [],
+      "fallbacks": []
+    },
+    {
+      "config": "hybrid+hyde[qwen3.5-122b]+bge-rerank@bge-small/fp32-512/top20",
+      "kind": "stretch",
+      "model": "qwen3.5-122b",
+      "technique": "hyde",
+      "placement": "pre",
+      "parent": "hybrid+bge-rerank@bge-small/fp32-512/top20",
+      "ranking_sha256": "e3137fd688ed8c1f71cfd14c3cc556f40352b850cd8765bad368af97dea25fb2",
+      "fired": {
+        "n_queries": 648,
+        "lists_changed": 648,
+        "top10_differs": 550,
+        "queries_with_hypothesis": 648,
+        "work": {
+          "first_stage_searches_per_query": 1.0,
+          "reranked_pairs_per_query": 20.0,
+          "added_vs_parent": {
+            "first_stage_searches_per_query": 0.0,
+            "reranked_pairs_per_query": 0.0
+          },
+          "note": "the arm's whole pipeline per query (a dense-only search counts as a search); P0 is one search, P1 adds its reranked top 20"
+        },
+        "ranking_ms": {
+          "p50": 295.52,
+          "p95": 326.12,
+          "note": "indicative: the source's arms per query divided evenly, LLM output from the cache, reranker scores partly from the on-disk score cache"
+        }
+      },
+      "llm_counts": {
+        "calls": 648,
+        "failed": 0,
+        "empty": 0,
+        "unparseable": 0,
+        "unchanged": 0,
+        "truncated": 0,
+        "overflowed": 0,
+        "thinking": 0
+      },
+      "cost": {
+        "llm_calls": 648,
+        "llm_calls_per_query": 1.0,
+        "prompt_tokens_per_query": 74.39,
+        "generated_tokens_per_query": 82.67,
+        "llm_ms_per_query": {
+          "p50": 796.3,
+          "p95": 1029.3,
+          "mean": 800.4
+        },
+        "gpu": [
+          "NVIDIA H100 80GB HBM3"
+        ],
+        "note": "the sum of the cached calls the arm reads per query, sequential, client wall time on the GPU named"
+      },
+      "llm_fallbacks": [],
+      "fallbacks": []
+    },
+    {
+      "config": "hybrid+bge-rerank+hyde[qwen3.5-122b]@bge-small/fp32-512/top20",
+      "kind": "stretch",
+      "model": "qwen3.5-122b",
+      "technique": "hyde",
+      "placement": "post",
+      "parent": "hybrid+bge-rerank@bge-small/fp32-512/top20",
+      "ranking_sha256": "a35fa9b6337ff5d0b3b2120206903862cb0e957de63ed581af36682c780d80ec",
+      "fired": {
+        "n_queries": 648,
+        "lists_changed": 648,
+        "top10_differs": 648,
+        "queries_with_hypothesis": 648,
+        "work": {
+          "first_stage_searches_per_query": 2.0,
+          "reranked_pairs_per_query": 20.0,
+          "added_vs_parent": {
+            "first_stage_searches_per_query": 1.0,
+            "reranked_pairs_per_query": 0.0
+          },
+          "note": "the arm's whole pipeline per query (a dense-only search counts as a search); P0 is one search, P1 adds its reranked top 20"
+        },
+        "ranking_ms": {
+          "p50": 295.52,
+          "p95": 326.12,
+          "note": "indicative: the source's arms per query divided evenly, LLM output from the cache, reranker scores partly from the on-disk score cache"
+        }
+      },
+      "llm_counts": {
+        "calls": 648,
+        "failed": 0,
+        "empty": 0,
+        "unparseable": 0,
+        "unchanged": 0,
+        "truncated": 0,
+        "overflowed": 0,
+        "thinking": 0
+      },
+      "cost": {
+        "llm_calls": 648,
+        "llm_calls_per_query": 1.0,
+        "prompt_tokens_per_query": 74.39,
+        "generated_tokens_per_query": 82.67,
+        "llm_ms_per_query": {
+          "p50": 796.3,
+          "p95": 1029.3,
+          "mean": 800.4
+        },
+        "gpu": [
+          "NVIDIA H100 80GB HBM3"
+        ],
+        "note": "the sum of the cached calls the arm reads per query, sequential, client wall time on the GPU named"
+      },
+      "llm_fallbacks": [],
+      "fallbacks": []
+    },
+    {
+      "config": "hybrid+multiquery[qwen3.5-122b]@bge-small",
+      "kind": "stretch",
+      "model": "qwen3.5-122b",
+      "technique": "multiquery",
+      "placement": "none",
+      "parent": "hybrid@bge-small",
+      "ranking_sha256": "b67dd34044e9b265547d17f1cfad989499819d3deaca89d132b6fd7a3769dd2e",
+      "fired": {
+        "n_queries": 648,
+        "lists_changed": 648,
+        "top10_differs": 648,
+        "queries_with_extra_lists": 648,
+        "work": {
+          "first_stage_searches_per_query": 3.0,
+          "reranked_pairs_per_query": 0.0,
+          "added_vs_parent": {
+            "first_stage_searches_per_query": 2.0,
+            "reranked_pairs_per_query": 0.0
+          },
+          "note": "the arm's whole pipeline per query (a dense-only search counts as a search); P0 is one search, P1 adds its reranked top 20"
+        },
+        "ranking_ms": {
+          "p50": 295.52,
+          "p95": 326.12,
+          "note": "indicative: the source's arms per query divided evenly, LLM output from the cache, reranker scores partly from the on-disk score cache"
+        }
+      },
+      "llm_counts": {
+        "calls": 648,
+        "failed": 0,
+        "empty": 0,
+        "unparseable": 0,
+        "unchanged": 0,
+        "truncated": 0,
+        "overflowed": 0,
+        "thinking": 0
+      },
+      "cost": {
+        "llm_calls": 648,
+        "llm_calls_per_query": 1.0,
+        "prompt_tokens_per_query": 42.39,
+        "generated_tokens_per_query": 20.52,
+        "llm_ms_per_query": {
+          "p50": 287.6,
+          "p95": 388.1,
+          "mean": 294.2
+        },
+        "gpu": [
+          "NVIDIA H100 80GB HBM3"
+        ],
+        "note": "the sum of the cached calls the arm reads per query, sequential, client wall time on the GPU named"
+      },
+      "llm_fallbacks": [],
+      "fallbacks": []
+    },
+    {
+      "config": "hybrid+multiquery[qwen3.5-122b]+bge-rerank@bge-small/fp32-512/top20",
+      "kind": "stretch",
+      "model": "qwen3.5-122b",
+      "technique": "multiquery",
+      "placement": "pre",
+      "parent": "hybrid+bge-rerank@bge-small/fp32-512/top20",
+      "ranking_sha256": "714561e0c6c33d927f730bf22148ef867379c0667b732047dd53e92ee9b6e603",
+      "fired": {
+        "n_queries": 648,
+        "lists_changed": 648,
+        "top10_differs": 622,
+        "queries_with_extra_lists": 648,
+        "work": {
+          "first_stage_searches_per_query": 3.0,
+          "reranked_pairs_per_query": 20.0,
+          "added_vs_parent": {
+            "first_stage_searches_per_query": 2.0,
+            "reranked_pairs_per_query": 0.0
+          },
+          "note": "the arm's whole pipeline per query (a dense-only search counts as a search); P0 is one search, P1 adds its reranked top 20"
+        },
+        "ranking_ms": {
+          "p50": 295.52,
+          "p95": 326.12,
+          "note": "indicative: the source's arms per query divided evenly, LLM output from the cache, reranker scores partly from the on-disk score cache"
+        }
+      },
+      "llm_counts": {
+        "calls": 648,
+        "failed": 0,
+        "empty": 0,
+        "unparseable": 0,
+        "unchanged": 0,
+        "truncated": 0,
+        "overflowed": 0,
+        "thinking": 0
+      },
+      "cost": {
+        "llm_calls": 648,
+        "llm_calls_per_query": 1.0,
+        "prompt_tokens_per_query": 42.39,
+        "generated_tokens_per_query": 20.52,
+        "llm_ms_per_query": {
+          "p50": 287.6,
+          "p95": 388.1,
+          "mean": 294.2
+        },
+        "gpu": [
+          "NVIDIA H100 80GB HBM3"
+        ],
+        "note": "the sum of the cached calls the arm reads per query, sequential, client wall time on the GPU named"
+      },
+      "llm_fallbacks": [],
+      "fallbacks": []
+    },
+    {
+      "config": "hybrid+decompose[qwen3.5-122b]@bge-small",
+      "kind": "stretch",
+      "model": "qwen3.5-122b",
+      "technique": "decompose",
+      "placement": "none",
+      "parent": "hybrid@bge-small",
+      "ranking_sha256": "34974d8950ccaa2e08f04cea3e0102c515285684a573ef7a16bb18aab514124f",
+      "fired": {
+        "n_queries": 648,
+        "lists_changed": 645,
+        "top10_differs": 645,
+        "more_than_one_sub": 639,
+        "queries_with_extra_lists": 645,
+        "work": {
+          "first_stage_searches_per_query": 4.898,
+          "reranked_pairs_per_query": 0.0,
+          "added_vs_parent": {
+            "first_stage_searches_per_query": 3.898,
+            "reranked_pairs_per_query": 0.0
+          },
+          "note": "the arm's whole pipeline per query (a dense-only search counts as a search); P0 is one search, P1 adds its reranked top 20"
+        },
+        "ranking_ms": {
+          "p50": 295.52,
+          "p95": 326.12,
+          "note": "indicative: the source's arms per query divided evenly, LLM output from the cache, reranker scores partly from the on-disk score cache"
+        }
+      },
+      "llm_counts": {
+        "calls": 648,
+        "failed": 0,
+        "empty": 0,
+        "unparseable": 0,
+        "unchanged": 3,
+        "truncated": 0,
+        "overflowed": 0,
+        "thinking": 0
+      },
+      "cost": {
+        "llm_calls": 648,
+        "llm_calls_per_query": 1.0,
+        "prompt_tokens_per_query": 88.39,
+        "generated_tokens_per_query": 59.4,
+        "llm_ms_per_query": {
+          "p50": 612.9,
+          "p95": 791.4,
+          "mean": 614.5
+        },
+        "gpu": [
+          "NVIDIA H100 80GB HBM3"
+        ],
+        "note": "the sum of the cached calls the arm reads per query, sequential, client wall time on the GPU named"
+      },
+      "llm_fallbacks": [
+        "parent behaviour on 3 of 648 queries (the decomposition reply repeated the query)"
+      ],
+      "fallbacks": [
+        "parent behaviour on 3 of 648 queries (the decomposition reply repeated the query)"
+      ]
+    },
+    {
+      "config": "hybrid+decompose[qwen3.5-122b]+bge-rerank@bge-small/fp32-512/top20",
+      "kind": "stretch",
+      "model": "qwen3.5-122b",
+      "technique": "decompose",
+      "placement": "union",
+      "parent": "hybrid+bge-rerank@bge-small/fp32-512/top20",
+      "ranking_sha256": "212605e029b03a8341131274f9053730f8e6a1e074a11c2ae4fc49ef6ec6eaec",
+      "fired": {
+        "n_queries": 648,
+        "lists_changed": 645,
+        "top10_differs": 621,
+        "more_than_one_sub": 639,
+        "queries_with_extra_lists": 645,
+        "work": {
+          "first_stage_searches_per_query": 4.898,
+          "reranked_pairs_per_query": 20.0,
+          "added_vs_parent": {
+            "first_stage_searches_per_query": 3.898,
+            "reranked_pairs_per_query": 0.0
+          },
+          "note": "the arm's whole pipeline per query (a dense-only search counts as a search); P0 is one search, P1 adds its reranked top 20"
+        },
+        "ranking_ms": {
+          "p50": 295.52,
+          "p95": 326.12,
+          "note": "indicative: the source's arms per query divided evenly, LLM output from the cache, reranker scores partly from the on-disk score cache"
+        }
+      },
+      "llm_counts": {
+        "calls": 648,
+        "failed": 0,
+        "empty": 0,
+        "unparseable": 0,
+        "unchanged": 3,
+        "truncated": 0,
+        "overflowed": 0,
+        "thinking": 0
+      },
+      "cost": {
+        "llm_calls": 648,
+        "llm_calls_per_query": 1.0,
+        "prompt_tokens_per_query": 88.39,
+        "generated_tokens_per_query": 59.4,
+        "llm_ms_per_query": {
+          "p50": 612.9,
+          "p95": 791.4,
+          "mean": 614.5
+        },
+        "gpu": [
+          "NVIDIA H100 80GB HBM3"
+        ],
+        "note": "the sum of the cached calls the arm reads per query, sequential, client wall time on the GPU named"
+      },
+      "llm_fallbacks": [
+        "parent behaviour on 3 of 648 queries (the decomposition reply repeated the query)"
+      ],
+      "fallbacks": [
+        "parent behaviour on 3 of 648 queries (the decomposition reply repeated the query)"
+      ]
+    },
+    {
+      "config": "hybrid+decompose[qwen3.5-122b]+bge-rerank-per-sub@bge-small/fp32-512/top20",
+      "kind": "stretch",
+      "model": "qwen3.5-122b",
+      "technique": "decompose",
+      "placement": "per-sub",
+      "parent": "hybrid+bge-rerank@bge-small/fp32-512/top20",
+      "ranking_sha256": "877de16050abe1ee2e6b96c346ce3fa71cbdc78730bb5f48cb93c22fc046e6d1",
+      "fired": {
+        "n_queries": 648,
+        "lists_changed": 645,
+        "top10_differs": 641,
+        "more_than_one_sub": 639,
+        "queries_with_extra_lists": 645,
+        "work": {
+          "first_stage_searches_per_query": 4.898,
+          "reranked_pairs_per_query": 97.963,
+          "added_vs_parent": {
+            "first_stage_searches_per_query": 3.898,
+            "reranked_pairs_per_query": 77.963
+          },
+          "note": "the arm's whole pipeline per query (a dense-only search counts as a search); P0 is one search, P1 adds its reranked top 20"
+        },
+        "ranking_ms": {
+          "p50": 295.52,
+          "p95": 326.12,
+          "note": "indicative: the source's arms per query divided evenly, LLM output from the cache, reranker scores partly from the on-disk score cache"
+        }
+      },
+      "llm_counts": {
+        "calls": 648,
+        "failed": 0,
+        "empty": 0,
+        "unparseable": 0,
+        "unchanged": 3,
+        "truncated": 0,
+        "overflowed": 0,
+        "thinking": 0
+      },
+      "cost": {
+        "llm_calls": 648,
+        "llm_calls_per_query": 1.0,
+        "prompt_tokens_per_query": 88.39,
+        "generated_tokens_per_query": 59.4,
+        "llm_ms_per_query": {
+          "p50": 612.9,
+          "p95": 791.4,
+          "mean": 614.5
+        },
+        "gpu": [
+          "NVIDIA H100 80GB HBM3"
+        ],
+        "note": "the sum of the cached calls the arm reads per query, sequential, client wall time on the GPU named"
+      },
+      "llm_fallbacks": [
+        "parent behaviour on 3 of 648 queries (the decomposition reply repeated the query)"
+      ],
+      "fallbacks": [
+        "parent behaviour on 3 of 648 queries (the decomposition reply repeated the query)"
+      ]
+    },
+    {
+      "config": "hybrid+corrective[qwen3.5-122b]@bge-small",
+      "kind": "stretch",
+      "model": "qwen3.5-122b",
+      "technique": "corrective",
+      "placement": "none",
+      "parent": "hybrid@bge-small",
+      "ranking_sha256": "703f84e0dd0ecf01065e76efacf8b4249dfacf2d426bc664aa1256f0edf8dc7f",
+      "fired": {
+        "n_queries": 648,
+        "lists_changed": 544,
+        "top10_differs": 544,
+        "queries_with_demotions": 544,
+        "units_demoted": 1521,
+        "rewrites": 62,
+        "work": {
+          "first_stage_searches_per_query": 1.096,
+          "reranked_pairs_per_query": 0.0,
+          "added_vs_parent": {
+            "first_stage_searches_per_query": 0.096,
+            "reranked_pairs_per_query": 0.0
+          },
+          "note": "the arm's whole pipeline per query (a dense-only search counts as a search); P0 is one search, P1 adds its reranked top 20"
+        },
+        "ranking_ms": {
+          "p50": 295.52,
+          "p95": 326.12,
+          "note": "indicative: the source's arms per query divided evenly, LLM output from the cache, reranker scores partly from the on-disk score cache"
+        }
+      },
+      "llm_counts": {
+        "calls": 3302,
+        "failed": 0,
+        "empty": 0,
+        "unparseable": 0,
+        "unchanged": 0,
+        "truncated": 0,
+        "overflowed": 0,
+        "thinking": 0
+      },
+      "cost": {
+        "llm_calls": 3302,
+        "llm_calls_per_query": 5.0957,
+        "prompt_tokens_per_query": 1608.11,
+        "generated_tokens_per_query": 11.26,
+        "llm_ms_per_query": {
+          "p50": 1133.9,
+          "p95": 1458.0,
+          "mean": 1175.2
+        },
+        "gpu": [
+          "NVIDIA H100 80GB HBM3"
+        ],
+        "note": "the sum of the cached calls the arm reads per query, sequential, client wall time on the GPU named"
+      },
+      "llm_fallbacks": [],
+      "fallbacks": []
+    },
+    {
+      "config": "hybrid+bge-rerank+corrective[qwen3.5-122b]@bge-small/fp32-512/top20",
+      "kind": "stretch",
+      "model": "qwen3.5-122b",
+      "technique": "corrective",
+      "placement": "post",
+      "parent": "hybrid+bge-rerank@bge-small/fp32-512/top20",
+      "ranking_sha256": "3c3c8c42fa54a564382f54d73c6edbd30986620766ceb15cdf2aef26e3d09032",
+      "fired": {
+        "n_queries": 648,
+        "lists_changed": 483,
+        "top10_differs": 483,
+        "queries_with_demotions": 483,
+        "units_demoted": 1232,
+        "rewrites": 36,
+        "work": {
+          "first_stage_searches_per_query": 1.056,
+          "reranked_pairs_per_query": 21.111,
+          "added_vs_parent": {
+            "first_stage_searches_per_query": 0.056,
+            "reranked_pairs_per_query": 1.111
+          },
+          "note": "the arm's whole pipeline per query (a dense-only search counts as a search); P0 is one search, P1 adds its reranked top 20"
+        },
+        "ranking_ms": {
+          "p50": 295.52,
+          "p95": 326.12,
+          "note": "indicative: the source's arms per query divided evenly, LLM output from the cache, reranker scores partly from the on-disk score cache"
+        }
+      },
+      "llm_counts": {
+        "calls": 3276,
+        "failed": 0,
+        "empty": 0,
+        "unparseable": 0,
+        "unchanged": 0,
+        "truncated": 0,
+        "overflowed": 0,
+        "thinking": 0
+      },
+      "cost": {
+        "llm_calls": 3276,
+        "llm_calls_per_query": 5.0556,
+        "prompt_tokens_per_query": 1582.59,
+        "generated_tokens_per_query": 10.72,
+        "llm_ms_per_query": {
+          "p50": 1137.6,
+          "p95": 1415.8,
+          "mean": 1168.7
+        },
+        "gpu": [
+          "NVIDIA H100 80GB HBM3"
+        ],
+        "note": "the sum of the cached calls the arm reads per query, sequential, client wall time on the GPU named"
+      },
+      "llm_fallbacks": [],
+      "fallbacks": []
+    }
+  ],
+  "scopes": {
+    "test": {
+      "n": 648,
+      "bootstrap": {
+        "method": "percentile bootstrap over queries, one index matrix shared by all configs (paired deltas)",
+        "rng": "numpy.random.RandomState.randint",
+        "seed": 0,
+        "n_boot": 2000,
+        "n_queries": 648,
+        "level": 0.95,
+        "permutation": {
+          "n": 10000,
+          "seed": 0,
+          "method": "paired sign-flip of the per-query differences, one sign matrix per scope (numpy RandomState(seed).randint(0, 2)), two-sided, p = (1 + #|mean| >= |observed|) / (1 + n)"
+        }
+      },
+      "rows": [
+        {
+          "config": "hybrid@bge-small",
+          "n": 648,
+          "ci": {
+            "ndcg@10": {
+              "mean": 0.3645,
+              "lo": 0.336,
+              "hi": 0.3895
+            },
+            "recall@10": {
+              "mean": 0.4365,
+              "lo": 0.4052,
+              "hi": 0.4655
+            },
+            "recall@100": {
+              "mean": 0.6911,
+              "lo": 0.662,
+              "hi": 0.7177
+            },
+            "mrr@10": {
+              "mean": 0.438,
+              "lo": 0.4038,
+              "hi": 0.4688
+            },
+            "input_recall@20": {
+              "mean": 0.5225,
+              "lo": 0.4909,
+              "hi": 0.5515
+            }
+          },
+          "retrieval": {
+            "ndcg@10": 0.3645,
+            "recall@10": 0.4365,
+            "recall@100": 0.6911,
+            "mrr@10": 0.438,
+            "input_recall@20": 0.5225
+          }
+        },
+        {
+          "config": "hybrid+bge-rerank@bge-small/fp32-512/top20",
+          "n": 648,
+          "ci": {
+            "ndcg@10": {
+              "mean": 0.4254,
+              "lo": 0.3949,
+              "hi": 0.4517
+            },
+            "recall@10": {
+              "mean": 0.4835,
+              "lo": 0.452,
+              "hi": 0.5127
+            },
+            "recall@100": {
+              "mean": 0.6911,
+              "lo": 0.662,
+              "hi": 0.7177
+            },
+            "mrr@10": {
+              "mean": 0.5184,
+              "lo": 0.4827,
+              "hi": 0.5504
+            },
+            "input_recall@20": {
+              "mean": 0.5225,
+              "lo": 0.4909,
+              "hi": 0.5515
+            }
+          },
+          "retrieval": {
+            "ndcg@10": 0.4254,
+            "recall@10": 0.4835,
+            "recall@100": 0.6911,
+            "mrr@10": 0.5184,
+            "input_recall@20": 0.5225
+          }
+        },
+        {
+          "config": "dense@bge-small",
+          "n": 648,
+          "ci": {
+            "ndcg@10": {
+              "mean": 0.3848,
+              "lo": 0.3559,
+              "hi": 0.4111
+            },
+            "recall@10": {
+              "mean": 0.4396,
+              "lo": 0.4081,
+              "hi": 0.469
+            },
+            "recall@100": {
+              "mean": 0.6866,
+              "lo": 0.6577,
+              "hi": 0.7142
+            },
+            "mrr@10": {
+              "mean": 0.465,
+              "lo": 0.4294,
+              "hi": 0.4974
+            },
+            "input_recall@20": {
+              "mean": 0.5125,
+              "lo": 0.4813,
+              "hi": 0.5425
+            }
+          },
+          "retrieval": {
+            "ndcg@10": 0.3848,
+            "recall@10": 0.4396,
+            "recall@100": 0.6866,
+            "mrr@10": 0.465,
+            "input_recall@20": 0.5125
+          }
+        },
+        {
+          "config": "hybrid+hyde[qwen3.5-27b]@bge-small",
+          "n": 648,
+          "ci": {
+            "ndcg@10": {
+              "mean": 0.374,
+              "lo": 0.3464,
+              "hi": 0.3987
+            },
+            "recall@10": {
+              "mean": 0.4535,
+              "lo": 0.4216,
+              "hi": 0.4812
+            },
+            "recall@100": {
+              "mean": 0.7184,
+              "lo": 0.6898,
+              "hi": 0.7442
+            },
+            "mrr@10": {
+              "mean": 0.4513,
+              "lo": 0.4171,
+              "hi": 0.4822
+            },
+            "input_recall@20": {
+              "mean": 0.5494,
+              "lo": 0.5179,
+              "hi": 0.5782
+            }
+          },
+          "retrieval": {
+            "ndcg@10": 0.374,
+            "recall@10": 0.4535,
+            "recall@100": 0.7184,
+            "mrr@10": 0.4513,
+            "input_recall@20": 0.5494
+          }
+        },
+        {
+          "config": "hybrid+hyde[qwen3.5-27b]+bge-rerank@bge-small/fp32-512/top20",
+          "n": 648,
+          "ci": {
+            "ndcg@10": {
+              "mean": 0.4374,
+              "lo": 0.4079,
+              "hi": 0.4634
+            },
+            "recall@10": {
+              "mean": 0.4961,
+              "lo": 0.4633,
+              "hi": 0.5244
+            },
+            "recall@100": {
+              "mean": 0.7184,
+              "lo": 0.6898,
+              "hi": 0.7442
+            },
+            "mrr@10": {
+              "mean": 0.5345,
+              "lo": 0.499,
+              "hi": 0.5673
+            },
+            "input_recall@20": {
+              "mean": 0.5494,
+              "lo": 0.5179,
+              "hi": 0.5782
+            }
+          },
+          "retrieval": {
+            "ndcg@10": 0.4374,
+            "recall@10": 0.4961,
+            "recall@100": 0.7184,
+            "mrr@10": 0.5345,
+            "input_recall@20": 0.5494
+          }
+        },
+        {
+          "config": "hybrid+bge-rerank+hyde[qwen3.5-27b]@bge-small/fp32-512/top20",
+          "n": 648,
+          "ci": {
+            "ndcg@10": {
+              "mean": 0.4395,
+              "lo": 0.4093,
+              "hi": 0.4649
+            },
+            "recall@10": {
+              "mean": 0.4978,
+              "lo": 0.4656,
+              "hi": 0.5277
+            },
+            "recall@100": {
+              "mean": 0.6911,
+              "lo": 0.662,
+              "hi": 0.7177
+            },
+            "mrr@10": {
+              "mean": 0.5305,
+              "lo": 0.495,
+              "hi": 0.5614
+            },
+            "input_recall@20": {
+              "mean": 0.5225,
+              "lo": 0.4909,
+              "hi": 0.5515
+            }
+          },
+          "retrieval": {
+            "ndcg@10": 0.4395,
+            "recall@10": 0.4978,
+            "recall@100": 0.6911,
+            "mrr@10": 0.5305,
+            "input_recall@20": 0.5225
+          }
+        },
+        {
+          "config": "hybrid+multiquery[qwen3.5-27b]@bge-small",
+          "n": 648,
+          "ci": {
+            "ndcg@10": {
+              "mean": 0.362,
+              "lo": 0.336,
+              "hi": 0.3875
+            },
+            "recall@10": {
+              "mean": 0.459,
+              "lo": 0.4286,
+              "hi": 0.4895
+            },
+            "recall@100": {
+              "mean": 0.721,
+              "lo": 0.6927,
+              "hi": 0.746
+            },
+            "mrr@10": {
+              "mean": 0.4191,
+              "lo": 0.3864,
+              "hi": 0.4509
+            },
+            "input_recall@20": {
+              "mean": 0.5473,
+              "lo": 0.5155,
+              "hi": 0.5779
+            }
+          },
+          "retrieval": {
+            "ndcg@10": 0.362,
+            "recall@10": 0.459,
+            "recall@100": 0.721,
+            "mrr@10": 0.4191,
+            "input_recall@20": 0.5473
+          }
+        },
+        {
+          "config": "hybrid+multiquery[qwen3.5-27b]+bge-rerank@bge-small/fp32-512/top20",
+          "n": 648,
+          "ci": {
+            "ndcg@10": {
+              "mean": 0.4325,
+              "lo": 0.4035,
+              "hi": 0.4598
+            },
+            "recall@10": {
+              "mean": 0.4923,
+              "lo": 0.4599,
+              "hi": 0.5223
+            },
+            "recall@100": {
+              "mean": 0.721,
+              "lo": 0.6927,
+              "hi": 0.746
+            },
+            "mrr@10": {
+              "mean": 0.525,
+              "lo": 0.489,
+              "hi": 0.5577
+            },
+            "input_recall@20": {
+              "mean": 0.5473,
+              "lo": 0.5155,
+              "hi": 0.5779
+            }
+          },
+          "retrieval": {
+            "ndcg@10": 0.4325,
+            "recall@10": 0.4923,
+            "recall@100": 0.721,
+            "mrr@10": 0.525,
+            "input_recall@20": 0.5473
+          }
+        },
+        {
+          "config": "hybrid+decompose[qwen3.5-27b]@bge-small",
+          "n": 648,
+          "ci": {
+            "ndcg@10": {
+              "mean": 0.3639,
+              "lo": 0.336,
+              "hi": 0.3893
+            },
+            "recall@10": {
+              "mean": 0.453,
+              "lo": 0.421,
+              "hi": 0.4832
+            },
+            "recall@100": {
+              "mean": 0.7289,
+              "lo": 0.7012,
+              "hi": 0.7541
+            },
+            "mrr@10": {
+              "mean": 0.4252,
+              "lo": 0.3902,
+              "hi": 0.4561
+            },
+            "input_recall@20": {
+              "mean": 0.5511,
+              "lo": 0.52,
+              "hi": 0.5807
+            }
+          },
+          "retrieval": {
+            "ndcg@10": 0.3639,
+            "recall@10": 0.453,
+            "recall@100": 0.7289,
+            "mrr@10": 0.4252,
+            "input_recall@20": 0.5511
+          }
+        },
+        {
+          "config": "hybrid+decompose[qwen3.5-27b]+bge-rerank@bge-small/fp32-512/top20",
+          "n": 648,
+          "ci": {
+            "ndcg@10": {
+              "mean": 0.4315,
+              "lo": 0.4031,
+              "hi": 0.4574
+            },
+            "recall@10": {
+              "mean": 0.4962,
+              "lo": 0.4636,
+              "hi": 0.5254
+            },
+            "recall@100": {
+              "mean": 0.7289,
+              "lo": 0.7012,
+              "hi": 0.7541
+            },
+            "mrr@10": {
+              "mean": 0.5266,
+              "lo": 0.4913,
+              "hi": 0.5589
+            },
+            "input_recall@20": {
+              "mean": 0.5511,
+              "lo": 0.52,
+              "hi": 0.5807
+            }
+          },
+          "retrieval": {
+            "ndcg@10": 0.4315,
+            "recall@10": 0.4962,
+            "recall@100": 0.7289,
+            "mrr@10": 0.5266,
+            "input_recall@20": 0.5511
+          }
+        },
+        {
+          "config": "hybrid+decompose[qwen3.5-27b]+bge-rerank-per-sub@bge-small/fp32-512/top20",
+          "n": 648,
+          "ci": {
+            "ndcg@10": {
+              "mean": 0.3902,
+              "lo": 0.3628,
+              "hi": 0.4164
+            },
+            "recall@10": {
+              "mean": 0.4735,
+              "lo": 0.4419,
+              "hi": 0.5034
+            },
+            "recall@100": {
+              "mean": 0.7241,
+              "lo": 0.696,
+              "hi": 0.75
+            },
+            "mrr@10": {
+              "mean": 0.4626,
+              "lo": 0.4272,
+              "hi": 0.4972
+            },
+            "input_recall@20": {
+              "mean": 0.663,
+              "lo": 0.6348,
+              "hi": 0.6902
+            }
+          },
+          "retrieval": {
+            "ndcg@10": 0.3902,
+            "recall@10": 0.4735,
+            "recall@100": 0.7241,
+            "mrr@10": 0.4626,
+            "input_recall@20": 0.663
+          }
+        },
+        {
+          "config": "hybrid+corrective[qwen3.5-27b]@bge-small",
+          "n": 648,
+          "ci": {
+            "ndcg@10": {
+              "mean": 0.3856,
+              "lo": 0.3561,
+              "hi": 0.4132
+            },
+            "recall@10": {
+              "mean": 0.4266,
+              "lo": 0.3956,
+              "hi": 0.4563
+            },
+            "recall@100": {
+              "mean": 0.6881,
+              "lo": 0.6596,
+              "hi": 0.7146
+            },
+            "mrr@10": {
+              "mean": 0.4863,
+              "lo": 0.451,
+              "hi": 0.5186
+            },
+            "input_recall@20": {
+              "mean": 0.4961,
+              "lo": 0.464,
+              "hi": 0.5261
+            }
+          },
+          "retrieval": {
+            "ndcg@10": 0.3856,
+            "recall@10": 0.4266,
+            "recall@100": 0.6881,
+            "mrr@10": 0.4863,
+            "input_recall@20": 0.4961
+          }
+        },
+        {
+          "config": "hybrid+bge-rerank+corrective[qwen3.5-27b]@bge-small/fp32-512/top20",
+          "n": 648,
+          "ci": {
+            "ndcg@10": {
+              "mean": 0.4154,
+              "lo": 0.3865,
+              "hi": 0.4418
+            },
+            "recall@10": {
+              "mean": 0.4477,
+              "lo": 0.4159,
+              "hi": 0.4768
+            },
+            "recall@100": {
+              "mean": 0.6874,
+              "lo": 0.658,
+              "hi": 0.7138
+            },
+            "mrr@10": {
+              "mean": 0.5279,
+              "lo": 0.4923,
+              "hi": 0.561
+            },
+            "input_recall@20": {
+              "mean": 0.529,
+              "lo": 0.4976,
+              "hi": 0.5577
+            }
+          },
+          "retrieval": {
+            "ndcg@10": 0.4154,
+            "recall@10": 0.4477,
+            "recall@100": 0.6874,
+            "mrr@10": 0.5279,
+            "input_recall@20": 0.529
+          }
+        },
+        {
+          "config": "hybrid+hyde[qwen3.5-122b]@bge-small",
+          "n": 648,
+          "ci": {
+            "ndcg@10": {
+              "mean": 0.3764,
+              "lo": 0.3486,
+              "hi": 0.4009
+            },
+            "recall@10": {
+              "mean": 0.4644,
+              "lo": 0.4327,
+              "hi": 0.4928
+            },
+            "recall@100": {
+              "mean": 0.7156,
+              "lo": 0.6872,
+              "hi": 0.7421
+            },
+            "mrr@10": {
+              "mean": 0.4508,
+              "lo": 0.417,
+              "hi": 0.481
+            },
+            "input_recall@20": {
+              "mean": 0.5458,
+              "lo": 0.5146,
+              "hi": 0.5738
+            }
+          },
+          "retrieval": {
+            "ndcg@10": 0.3764,
+            "recall@10": 0.4644,
+            "recall@100": 0.7156,
+            "mrr@10": 0.4508,
+            "input_recall@20": 0.5458
+          }
+        },
+        {
+          "config": "hybrid+hyde[qwen3.5-122b]+bge-rerank@bge-small/fp32-512/top20",
+          "n": 648,
+          "ci": {
+            "ndcg@10": {
+              "mean": 0.4329,
+              "lo": 0.4039,
+              "hi": 0.459
+            },
+            "recall@10": {
+              "mean": 0.4936,
+              "lo": 0.4603,
+              "hi": 0.5224
+            },
+            "recall@100": {
+              "mean": 0.7156,
+              "lo": 0.6872,
+              "hi": 0.7421
+            },
+            "mrr@10": {
+              "mean": 0.5277,
+              "lo": 0.492,
+              "hi": 0.5612
+            },
+            "input_recall@20": {
+              "mean": 0.5458,
+              "lo": 0.5146,
+              "hi": 0.5738
+            }
+          },
+          "retrieval": {
+            "ndcg@10": 0.4329,
+            "recall@10": 0.4936,
+            "recall@100": 0.7156,
+            "mrr@10": 0.5277,
+            "input_recall@20": 0.5458
+          }
+        },
+        {
+          "config": "hybrid+bge-rerank+hyde[qwen3.5-122b]@bge-small/fp32-512/top20",
+          "n": 648,
+          "ci": {
+            "ndcg@10": {
+              "mean": 0.4418,
+              "lo": 0.4111,
+              "hi": 0.4685
+            },
+            "recall@10": {
+              "mean": 0.4929,
+              "lo": 0.4605,
+              "hi": 0.5215
+            },
+            "recall@100": {
+              "mean": 0.6911,
+              "lo": 0.662,
+              "hi": 0.7177
+            },
+            "mrr@10": {
+              "mean": 0.5371,
+              "lo": 0.5005,
+              "hi": 0.5686
+            },
+            "input_recall@20": {
+              "mean": 0.5225,
+              "lo": 0.4909,
+              "hi": 0.5515
+            }
+          },
+          "retrieval": {
+            "ndcg@10": 0.4418,
+            "recall@10": 0.4929,
+            "recall@100": 0.6911,
+            "mrr@10": 0.5371,
+            "input_recall@20": 0.5225
+          }
+        },
+        {
+          "config": "hybrid+multiquery[qwen3.5-122b]@bge-small",
+          "n": 648,
+          "ci": {
+            "ndcg@10": {
+              "mean": 0.3697,
+              "lo": 0.3436,
+              "hi": 0.3959
+            },
+            "recall@10": {
+              "mean": 0.4548,
+              "lo": 0.4246,
+              "hi": 0.4851
+            },
+            "recall@100": {
+              "mean": 0.7135,
+              "lo": 0.685,
+              "hi": 0.7396
+            },
+            "mrr@10": {
+              "mean": 0.4401,
+              "lo": 0.4073,
+              "hi": 0.4721
+            },
+            "input_recall@20": {
+              "mean": 0.5507,
+              "lo": 0.5191,
+              "hi": 0.5798
+            }
+          },
+          "retrieval": {
+            "ndcg@10": 0.3697,
+            "recall@10": 0.4548,
+            "recall@100": 0.7135,
+            "mrr@10": 0.4401,
+            "input_recall@20": 0.5507
+          }
+        },
+        {
+          "config": "hybrid+multiquery[qwen3.5-122b]+bge-rerank@bge-small/fp32-512/top20",
+          "n": 648,
+          "ci": {
+            "ndcg@10": {
+              "mean": 0.4347,
+              "lo": 0.4058,
+              "hi": 0.4623
+            },
+            "recall@10": {
+              "mean": 0.4898,
+              "lo": 0.4578,
+              "hi": 0.5189
+            },
+            "recall@100": {
+              "mean": 0.7135,
+              "lo": 0.685,
+              "hi": 0.7396
+            },
+            "mrr@10": {
+              "mean": 0.5332,
+              "lo": 0.4976,
+              "hi": 0.5653
+            },
+            "input_recall@20": {
+              "mean": 0.5507,
+              "lo": 0.5191,
+              "hi": 0.5798
+            }
+          },
+          "retrieval": {
+            "ndcg@10": 0.4347,
+            "recall@10": 0.4898,
+            "recall@100": 0.7135,
+            "mrr@10": 0.5332,
+            "input_recall@20": 0.5507
+          }
+        },
+        {
+          "config": "hybrid+decompose[qwen3.5-122b]@bge-small",
+          "n": 648,
+          "ci": {
+            "ndcg@10": {
+              "mean": 0.3511,
+              "lo": 0.3251,
+              "hi": 0.3767
+            },
+            "recall@10": {
+              "mean": 0.4397,
+              "lo": 0.4092,
+              "hi": 0.4696
+            },
+            "recall@100": {
+              "mean": 0.7155,
+              "lo": 0.6862,
+              "hi": 0.7424
+            },
+            "mrr@10": {
+              "mean": 0.4114,
+              "lo": 0.3787,
+              "hi": 0.4429
+            },
+            "input_recall@20": {
+              "mean": 0.5418,
+              "lo": 0.5102,
+              "hi": 0.5727
+            }
+          },
+          "retrieval": {
+            "ndcg@10": 0.3511,
+            "recall@10": 0.4397,
+            "recall@100": 0.7155,
+            "mrr@10": 0.4114,
+            "input_recall@20": 0.5418
+          }
+        },
+        {
+          "config": "hybrid+decompose[qwen3.5-122b]+bge-rerank@bge-small/fp32-512/top20",
+          "n": 648,
+          "ci": {
+            "ndcg@10": {
+              "mean": 0.4335,
+              "lo": 0.4043,
+              "hi": 0.4598
+            },
+            "recall@10": {
+              "mean": 0.4919,
+              "lo": 0.4604,
+              "hi": 0.5219
+            },
+            "recall@100": {
+              "mean": 0.7155,
+              "lo": 0.6862,
+              "hi": 0.7424
+            },
+            "mrr@10": {
+              "mean": 0.5308,
+              "lo": 0.4949,
+              "hi": 0.5634
+            },
+            "input_recall@20": {
+              "mean": 0.5418,
+              "lo": 0.5102,
+              "hi": 0.5727
+            }
+          },
+          "retrieval": {
+            "ndcg@10": 0.4335,
+            "recall@10": 0.4919,
+            "recall@100": 0.7155,
+            "mrr@10": 0.5308,
+            "input_recall@20": 0.5418
+          }
+        },
+        {
+          "config": "hybrid+decompose[qwen3.5-122b]+bge-rerank-per-sub@bge-small/fp32-512/top20",
+          "n": 648,
+          "ci": {
+            "ndcg@10": {
+              "mean": 0.3861,
+              "lo": 0.3584,
+              "hi": 0.4118
+            },
+            "recall@10": {
+              "mean": 0.4754,
+              "lo": 0.4431,
+              "hi": 0.5038
+            },
+            "recall@100": {
+              "mean": 0.7131,
+              "lo": 0.6834,
+              "hi": 0.7386
+            },
+            "mrr@10": {
+              "mean": 0.4523,
+              "lo": 0.4179,
+              "hi": 0.4833
+            },
+            "input_recall@20": {
+              "mean": 0.6519,
+              "lo": 0.621,
+              "hi": 0.6808
+            }
+          },
+          "retrieval": {
+            "ndcg@10": 0.3861,
+            "recall@10": 0.4754,
+            "recall@100": 0.7131,
+            "mrr@10": 0.4523,
+            "input_recall@20": 0.6519
+          }
+        },
+        {
+          "config": "hybrid+corrective[qwen3.5-122b]@bge-small",
+          "n": 648,
+          "ci": {
+            "ndcg@10": {
+              "mean": 0.3961,
+              "lo": 0.3667,
+              "hi": 0.4218
+            },
+            "recall@10": {
+              "mean": 0.4417,
+              "lo": 0.4106,
+              "hi": 0.4707
+            },
+            "recall@100": {
+              "mean": 0.6955,
+              "lo": 0.6667,
+              "hi": 0.7221
+            },
+            "mrr@10": {
+              "mean": 0.4944,
+              "lo": 0.4584,
+              "hi": 0.526
+            },
+            "input_recall@20": {
+              "mean": 0.5138,
+              "lo": 0.4828,
+              "hi": 0.5432
+            }
+          },
+          "retrieval": {
+            "ndcg@10": 0.3961,
+            "recall@10": 0.4417,
+            "recall@100": 0.6955,
+            "mrr@10": 0.4944,
+            "input_recall@20": 0.5138
+          }
+        },
+        {
+          "config": "hybrid+bge-rerank+corrective[qwen3.5-122b]@bge-small/fp32-512/top20",
+          "n": 648,
+          "ci": {
+            "ndcg@10": {
+              "mean": 0.4297,
+              "lo": 0.4006,
+              "hi": 0.4562
+            },
+            "recall@10": {
+              "mean": 0.4643,
+              "lo": 0.4324,
+              "hi": 0.4929
+            },
+            "recall@100": {
+              "mean": 0.6908,
+              "lo": 0.6622,
+              "hi": 0.7177
+            },
+            "mrr@10": {
+              "mean": 0.5385,
+              "lo": 0.5021,
+              "hi": 0.5716
+            },
+            "input_recall@20": {
+              "mean": 0.5279,
+              "lo": 0.4964,
+              "hi": 0.5569
+            }
+          },
+          "retrieval": {
+            "ndcg@10": 0.4297,
+            "recall@10": 0.4643,
+            "recall@100": 0.6908,
+            "mrr@10": 0.5385,
+            "input_recall@20": 0.5279
+          }
+        }
+      ],
+      "comparisons": [
+        {
+          "row": "hybrid+bge-rerank@bge-small/fp32-512/top20",
+          "other": "hybrid@bge-small",
+          "kind": "reference",
+          "ndcg@10": {
+            "delta": 0.0609,
+            "lo": 0.0453,
+            "hi": 0.0769,
+            "delta_raw": 0.06090553103085863,
+            "lo_raw": 0.04527505804302597,
+            "hi_raw": 0.0768596945690514
+          },
+          "recall@10": {
+            "delta": 0.0471,
+            "lo": 0.032,
+            "hi": 0.0628,
+            "delta_raw": 0.047055002610558165,
+            "lo_raw": 0.03204057773502218,
+            "hi_raw": 0.06282078571719776
+          },
+          "recall@100": {
+            "delta": 0.0,
+            "lo": 0.0,
+            "hi": 0.0,
+            "delta_raw": 0.0,
+            "lo_raw": 0.0,
+            "hi_raw": 0.0
+          },
+          "mrr@10": {
+            "delta": 0.0804,
+            "lo": 0.0562,
+            "hi": 0.1035,
+            "delta_raw": 0.08041470703507742,
+            "lo_raw": 0.056212307711150315,
+            "hi_raw": 0.10352412184009405
+          },
+          "input_recall@20": {
+            "delta": 0.0,
+            "lo": 0.0,
+            "hi": 0.0,
+            "delta_raw": 0.0,
+            "lo_raw": 0.0,
+            "hi_raw": 0.0
+          },
+          "verdict": "above zero",
+          "n_changed": 337,
+          "permutation_p": 9.999000099990002e-05
+        },
+        {
+          "row": "hybrid+hyde[qwen3.5-122b]@bge-small",
+          "other": "hybrid@bge-small",
+          "kind": "stretch",
+          "ndcg@10": {
+            "delta": 0.012,
+            "lo": 0.0033,
+            "hi": 0.0213,
+            "delta_raw": 0.011972733540486212,
+            "lo_raw": 0.003253009115067661,
+            "hi_raw": 0.02131217122781543
+          },
+          "recall@10": {
+            "delta": 0.0279,
+            "lo": 0.0151,
+            "hi": 0.042,
+            "delta_raw": 0.027916789143640996,
+            "lo_raw": 0.01512086946404076,
+            "hi_raw": 0.04195185430139134
+          },
+          "recall@100": {
+            "delta": 0.0246,
+            "lo": 0.0111,
+            "hi": 0.0384,
+            "delta_raw": 0.02456581912600431,
+            "lo_raw": 0.01105253649813835,
+            "hi_raw": 0.03837352109053497
+          },
+          "mrr@10": {
+            "delta": 0.0128,
+            "lo": -0.0,
+            "hi": 0.0259,
+            "delta_raw": 0.01277557319223986,
+            "lo_raw": -2.99609298451893e-05,
+            "hi_raw": 0.025862482853223588
+          },
+          "input_recall@20": {
+            "delta": 0.0234,
+            "lo": 0.008,
+            "hi": 0.039,
+            "delta_raw": 0.02335758377425044,
+            "lo_raw": 0.00795307294728591,
+            "hi_raw": 0.039020061728395054
+          },
+          "verdict": "above zero",
+          "n_changed": 256,
+          "permutation_p": 0.0091990800919908
+        },
+        {
+          "row": "hybrid+hyde[qwen3.5-122b]+bge-rerank@bge-small/fp32-512/top20",
+          "other": "hybrid+bge-rerank@bge-small/fp32-512/top20",
+          "kind": "stretch",
+          "ndcg@10": {
+            "delta": 0.0076,
+            "lo": -0.0001,
+            "hi": 0.016,
+            "delta_raw": 0.007557408810322389,
+            "lo_raw": -7.285829631898911e-05,
+            "hi_raw": 0.016008532085310674
+          },
+          "recall@10": {
+            "delta": 0.0101,
+            "lo": -0.0025,
+            "hi": 0.0239,
+            "delta_raw": 0.010137419165196943,
+            "lo_raw": -0.0024810160689790325,
+            "hi_raw": 0.023930224867724864
+          },
+          "recall@100": {
+            "delta": 0.0246,
+            "lo": 0.0111,
+            "hi": 0.0384,
+            "delta_raw": 0.02456581912600431,
+            "lo_raw": 0.01105253649813835,
+            "hi_raw": 0.03837352109053497
+          },
+          "mrr@10": {
+            "delta": 0.0093,
+            "lo": -0.0004,
+            "hi": 0.0202,
+            "delta_raw": 0.00928008034489516,
+            "lo_raw": -0.00037722908093278394,
+            "hi_raw": 0.020215620713305897
+          },
+          "input_recall@20": {
+            "delta": 0.0234,
+            "lo": 0.008,
+            "hi": 0.039,
+            "delta_raw": 0.02335758377425044,
+            "lo_raw": 0.00795307294728591,
+            "hi_raw": 0.039020061728395054
+          },
+          "verdict": "covers zero",
+          "n_changed": 130,
+          "permutation_p": 0.07799220077992201
+        },
+        {
+          "row": "hybrid+bge-rerank+hyde[qwen3.5-122b]@bge-small/fp32-512/top20",
+          "other": "hybrid+bge-rerank@bge-small/fp32-512/top20",
+          "kind": "stretch",
+          "ndcg@10": {
+            "delta": 0.0164,
+            "lo": 0.0036,
+            "hi": 0.0285,
+            "delta_raw": 0.016381877562998616,
+            "lo_raw": 0.003563207618036172,
+            "hi_raw": 0.02846688743654463
+          },
+          "recall@10": {
+            "delta": 0.0094,
+            "lo": -0.0073,
+            "hi": 0.0253,
+            "delta_raw": 0.009413023533393901,
+            "lo_raw": -0.007325132108118221,
+            "hi_raw": 0.025252658863769963
+          },
+          "recall@100": {
+            "delta": 0.0,
+            "lo": 0.0,
+            "hi": 0.0,
+            "delta_raw": 0.0,
+            "lo_raw": 0.0,
+            "hi_raw": 0.0
+          },
+          "mrr@10": {
+            "delta": 0.0186,
+            "lo": 0.0014,
+            "hi": 0.0365,
+            "delta_raw": 0.01864773172643543,
+            "lo_raw": 0.0014019326866549094,
+            "hi_raw": 0.036546118704683515
+          },
+          "input_recall@20": {
+            "delta": 0.0,
+            "lo": 0.0,
+            "hi": 0.0,
+            "delta_raw": 0.0,
+            "lo_raw": 0.0,
+            "hi_raw": 0.0
+          },
+          "verdict": "above zero",
+          "n_changed": 298,
+          "permutation_p": 0.0093990600939906
+        },
+        {
+          "row": "hybrid+multiquery[qwen3.5-122b]@bge-small",
+          "other": "hybrid@bge-small",
+          "kind": "stretch",
+          "ndcg@10": {
+            "delta": 0.0052,
+            "lo": -0.0111,
+            "hi": 0.0216,
+            "delta_raw": 0.00518562820926036,
+            "lo_raw": -0.011106624660919396,
+            "hi_raw": 0.021596142699830522
+          },
+          "recall@10": {
+            "delta": 0.0184,
+            "lo": -0.0026,
+            "hi": 0.0402,
+            "delta_raw": 0.01835132031891291,
+            "lo_raw": -0.0026170058722142053,
+            "hi_raw": 0.040194676294213326
+          },
+          "recall@100": {
+            "delta": 0.0224,
+            "lo": 0.0068,
+            "hi": 0.0377,
+            "delta_raw": 0.022443198947828577,
+            "lo_raw": 0.006793456243687724,
+            "hi_raw": 0.03767812744953946
+          },
+          "mrr@10": {
+            "delta": 0.0021,
+            "lo": -0.0209,
+            "hi": 0.0254,
+            "delta_raw": 0.0021335488928081506,
+            "lo_raw": -0.02085240912208505,
+            "hi_raw": 0.02535925558495002
+          },
+          "input_recall@20": {
+            "delta": 0.0282,
+            "lo": 0.0084,
+            "hi": 0.0474,
+            "delta_raw": 0.028213089208459576,
+            "lo_raw": 0.008383763227513228,
+            "hi_raw": 0.04741927236429551
+          },
+          "verdict": "covers zero",
+          "n_changed": 367,
+          "permutation_p": 0.5432456754324567
+        },
+        {
+          "row": "hybrid+multiquery[qwen3.5-122b]+bge-rerank@bge-small/fp32-512/top20",
+          "other": "hybrid+bge-rerank@bge-small/fp32-512/top20",
+          "kind": "stretch",
+          "ndcg@10": {
+            "delta": 0.0094,
+            "lo": -0.0015,
+            "hi": 0.0204,
+            "delta_raw": 0.009373902670650932,
+            "lo_raw": -0.0015346538685425944,
+            "hi_raw": 0.02040175661519713
+          },
+          "recall@10": {
+            "delta": 0.0063,
+            "lo": -0.0105,
+            "hi": 0.0229,
+            "delta_raw": 0.006290378859823304,
+            "lo_raw": -0.010500907699981774,
+            "hi_raw": 0.022886711732197782
+          },
+          "recall@100": {
+            "delta": 0.0224,
+            "lo": 0.0068,
+            "hi": 0.0377,
+            "delta_raw": 0.022443198947828577,
+            "lo_raw": 0.006793456243687724,
+            "hi_raw": 0.03767812744953946
+          },
+          "mrr@10": {
+            "delta": 0.0148,
+            "lo": 0.0008,
+            "hi": 0.0283,
+            "delta_raw": 0.014786032725847543,
+            "lo_raw": 0.0008096034195571237,
+            "hi_raw": 0.02825961750440916
+          },
+          "input_recall@20": {
+            "delta": 0.0282,
+            "lo": 0.0084,
+            "hi": 0.0474,
+            "delta_raw": 0.028213089208459576,
+            "lo_raw": 0.008383763227513228,
+            "hi_raw": 0.04741927236429551
+          },
+          "verdict": "covers zero",
+          "n_changed": 208,
+          "permutation_p": 0.09099090090990901
+        },
+        {
+          "row": "hybrid+decompose[qwen3.5-122b]@bge-small",
+          "other": "hybrid@bge-small",
+          "kind": "stretch",
+          "ndcg@10": {
+            "delta": -0.0134,
+            "lo": -0.031,
+            "hi": 0.004,
+            "delta_raw": -0.013374823665154578,
+            "lo_raw": -0.030958114791186275,
+            "hi_raw": 0.004023466463331233
+          },
+          "recall@10": {
+            "delta": 0.0032,
+            "lo": -0.0193,
+            "hi": 0.0252,
+            "delta_raw": 0.00324384120680417,
+            "lo_raw": -0.019332852611209095,
+            "hi_raw": 0.025184248514688323
+          },
+          "recall@100": {
+            "delta": 0.0245,
+            "lo": 0.0066,
+            "hi": 0.0416,
+            "delta_raw": 0.024453658481436255,
+            "lo_raw": 0.006588955026455025,
+            "hi_raw": 0.04164638141779345
+          },
+          "mrr@10": {
+            "delta": -0.0266,
+            "lo": -0.051,
+            "hi": -0.0027,
+            "delta_raw": -0.026567092886537327,
+            "lo_raw": -0.05100382128159906,
+            "hi_raw": -0.002722157921810713
+          },
+          "input_recall@20": {
+            "delta": 0.0194,
+            "lo": -0.0007,
+            "hi": 0.0406,
+            "delta_raw": 0.019371052472904327,
+            "lo_raw": -0.0007399399297547459,
+            "hi_raw": 0.040632060090972116
+          },
+          "verdict": "covers zero",
+          "n_changed": 364,
+          "permutation_p": 0.15208479152084792
+        },
+        {
+          "row": "hybrid+decompose[qwen3.5-122b]+bge-rerank@bge-small/fp32-512/top20",
+          "other": "hybrid+bge-rerank@bge-small/fp32-512/top20",
+          "kind": "stretch",
+          "ndcg@10": {
+            "delta": 0.0081,
+            "lo": -0.0043,
+            "hi": 0.0202,
+            "delta_raw": 0.008118337459319986,
+            "lo_raw": -0.0043027325187117976,
+            "hi_raw": 0.020192043943872723
+          },
+          "recall@10": {
+            "delta": 0.0084,
+            "lo": -0.0093,
+            "hi": 0.0263,
+            "delta_raw": 0.008389154569710126,
+            "lo_raw": -0.009314819054402389,
+            "hi_raw": 0.026289057200515532
+          },
+          "recall@100": {
+            "delta": 0.0245,
+            "lo": 0.0066,
+            "hi": 0.0416,
+            "delta_raw": 0.024453658481436255,
+            "lo_raw": 0.006588955026455025,
+            "hi_raw": 0.04164638141779345
+          },
+          "mrr@10": {
+            "delta": 0.0124,
+            "lo": -0.0015,
+            "hi": 0.0261,
+            "delta_raw": 0.012372011561826378,
+            "lo_raw": -0.001531574563981971,
+            "hi_raw": 0.02611591833235351
+          },
+          "input_recall@20": {
+            "delta": 0.0194,
+            "lo": -0.0007,
+            "hi": 0.0406,
+            "delta_raw": 0.019371052472904327,
+            "lo_raw": -0.0007399399297547459,
+            "hi_raw": 0.040632060090972116
+          },
+          "verdict": "covers zero",
+          "n_changed": 212,
+          "permutation_p": 0.18598140185981402
+        },
+        {
+          "row": "hybrid+decompose[qwen3.5-122b]+bge-rerank-per-sub@bge-small/fp32-512/top20",
+          "other": "hybrid+bge-rerank@bge-small/fp32-512/top20",
+          "kind": "stretch",
+          "ndcg@10": {
+            "delta": -0.0393,
+            "lo": -0.0539,
+            "hi": -0.0248,
+            "delta_raw": -0.03929028388037186,
+            "lo_raw": -0.05386616056340025,
+            "hi_raw": -0.02478172604012262
+          },
+          "recall@10": {
+            "delta": -0.0081,
+            "lo": -0.0283,
+            "hi": 0.0116,
+            "delta_raw": -0.00810186898149861,
+            "lo_raw": -0.028331563412581928,
+            "hi_raw": 0.011561083271152711
+          },
+          "recall@100": {
+            "delta": 0.022,
+            "lo": 0.0045,
+            "hi": 0.0405,
+            "delta_raw": 0.021979011215122326,
+            "lo_raw": 0.004477911277679796,
+            "hi_raw": 0.04050199778787741
+          },
+          "mrr@10": {
+            "delta": -0.0661,
+            "lo": -0.087,
+            "hi": -0.0446,
+            "delta_raw": -0.06613756613756615,
+            "lo_raw": -0.08699606848912404,
+            "hi_raw": -0.04456399728101118
+          },
+          "input_recall@20": {
+            "delta": 0.1294,
+            "lo": 0.1106,
+            "hi": 0.1496,
+            "delta_raw": 0.12941072559128114,
+            "lo_raw": 0.11059252829218108,
+            "hi_raw": 0.14955808070102047
+          },
+          "verdict": "below zero",
+          "n_changed": 333,
+          "permutation_p": 9.999000099990002e-05
+        },
+        {
+          "row": "hybrid+corrective[qwen3.5-122b]@bge-small",
+          "other": "hybrid@bge-small",
+          "kind": "stretch",
+          "ndcg@10": {
+            "delta": 0.0316,
+            "lo": 0.0196,
+            "hi": 0.0435,
+            "delta_raw": 0.031637344631553134,
+            "lo_raw": 0.019627855455310452,
+            "hi_raw": 0.04348773334665585
+          },
+          "recall@10": {
+            "delta": 0.0052,
+            "lo": -0.0087,
+            "hi": 0.0188,
+            "delta_raw": 0.005242626886145404,
+            "lo_raw": -0.008697901357044876,
+            "hi_raw": 0.018774924064275916
+          },
+          "recall@100": {
+            "delta": 0.0044,
+            "lo": -0.0023,
+            "hi": 0.0116,
+            "delta_raw": 0.004423868312757201,
+            "lo_raw": -0.0023148148148148147,
+            "hi_raw": 0.011575360082304519
+          },
+          "mrr@10": {
+            "delta": 0.0564,
+            "lo": 0.0406,
+            "hi": 0.0729,
+            "delta_raw": 0.056434940231236526,
+            "lo_raw": 0.04063424701156182,
+            "hi_raw": 0.07287157983049186
+          },
+          "input_recall@20": {
+            "delta": -0.0087,
+            "lo": -0.0207,
+            "hi": 0.0032,
+            "delta_raw": -0.008659640256862479,
+            "lo_raw": -0.020712907848324514,
+            "hi_raw": 0.0032123743668882533
+          },
+          "verdict": "above zero",
+          "n_changed": 232,
+          "permutation_p": 9.999000099990002e-05
+        },
+        {
+          "row": "hybrid+bge-rerank+corrective[qwen3.5-122b]@bge-small/fp32-512/top20",
+          "other": "hybrid+bge-rerank@bge-small/fp32-512/top20",
+          "kind": "stretch",
+          "ndcg@10": {
+            "delta": 0.0043,
+            "lo": -0.0072,
+            "hi": 0.0144,
+            "delta_raw": 0.0043179503037611274,
+            "lo_raw": -0.007161242342280152,
+            "hi_raw": 0.014426377431540587
+          },
+          "recall@10": {
+            "delta": -0.0192,
+            "lo": -0.0322,
+            "hi": -0.0075,
+            "delta_raw": -0.019166327499660834,
+            "lo_raw": -0.032239445546737217,
+            "hi_raw": -0.007539159657215222
+          },
+          "recall@100": {
+            "delta": -0.0003,
+            "lo": -0.0054,
+            "hi": 0.0054,
+            "delta_raw": -0.000257201646090535,
+            "lo_raw": -0.005401234567901235,
+            "hi_raw": 0.005401234567901234
+          },
+          "mrr@10": {
+            "delta": 0.0201,
+            "lo": 0.0061,
+            "hi": 0.0337,
+            "delta_raw": 0.02009479717813051,
+            "lo_raw": 0.006095755560454636,
+            "hi_raw": 0.03370058054085832
+          },
+          "input_recall@20": {
+            "delta": 0.0054,
+            "lo": 0.0008,
+            "hi": 0.0116,
+            "delta_raw": 0.005401234567901234,
+            "lo_raw": 0.0007716049382716049,
+            "hi_raw": 0.011574074074074073
+          },
+          "verdict": "covers zero",
+          "n_changed": 158,
+          "permutation_p": 0.42625737426257376
+        },
+        {
+          "row": "hybrid+hyde[qwen3.5-122b]@bge-small",
+          "other": "hybrid+hyde[qwen3.5-27b]@bge-small",
+          "kind": "stretch",
+          "ndcg@10": {
+            "delta": 0.0024,
+            "lo": -0.0046,
+            "hi": 0.0093,
+            "delta_raw": 0.0024136142226848815,
+            "lo_raw": -0.004578556968770338,
+            "hi_raw": 0.009345012277505916
+          },
+          "recall@10": {
+            "delta": 0.0109,
+            "lo": 0.0009,
+            "hi": 0.0221,
+            "delta_raw": 0.0109213274722534,
+            "lo_raw": 0.0008518830278089545,
+            "hi_raw": 0.022074911649564412
+          },
+          "recall@100": {
+            "delta": -0.0027,
+            "lo": -0.0122,
+            "hi": 0.0079,
+            "delta_raw": -0.002720307812900406,
+            "lo_raw": -0.01224896813149128,
+            "hi_raw": 0.007882368403201731
+          },
+          "mrr@10": {
+            "delta": -0.0005,
+            "lo": -0.0109,
+            "hi": 0.0097,
+            "delta_raw": -0.0005137909073094262,
+            "lo_raw": -0.010915806265922005,
+            "hi_raw": 0.009722681510875948
+          },
+          "input_recall@20": {
+            "delta": -0.0036,
+            "lo": -0.0154,
+            "hi": 0.009,
+            "delta_raw": -0.003589800117577895,
+            "lo_raw": -0.015379617381932196,
+            "hi_raw": 0.00898794214187728
+          },
+          "verdict": "covers zero",
+          "n_changed": 219,
+          "permutation_p": 0.5022497750224978
+        },
+        {
+          "row": "hybrid+hyde[qwen3.5-122b]+bge-rerank@bge-small/fp32-512/top20",
+          "other": "hybrid+hyde[qwen3.5-27b]+bge-rerank@bge-small/fp32-512/top20",
+          "kind": "stretch",
+          "ndcg@10": {
+            "delta": -0.0044,
+            "lo": -0.0104,
+            "hi": 0.0019,
+            "delta_raw": -0.004427950449440449,
+            "lo_raw": -0.010444134342052012,
+            "hi_raw": 0.0018548753284113905
+          },
+          "recall@10": {
+            "delta": -0.0025,
+            "lo": -0.0119,
+            "hi": 0.0082,
+            "delta_raw": -0.0024911816578483247,
+            "lo_raw": -0.011882287379972564,
+            "hi_raw": 0.00817610351753869
+          },
+          "recall@100": {
+            "delta": -0.0027,
+            "lo": -0.0122,
+            "hi": 0.0079,
+            "delta_raw": -0.002720307812900406,
+            "lo_raw": -0.01224896813149128,
+            "hi_raw": 0.007882368403201731
+          },
+          "mrr@10": {
+            "delta": -0.0068,
+            "lo": -0.0147,
+            "hi": 0.0004,
+            "delta_raw": -0.006770527140897512,
+            "lo_raw": -0.014673001788163822,
+            "hi_raw": 0.0003999179404271995
+          },
+          "input_recall@20": {
+            "delta": -0.0036,
+            "lo": -0.0154,
+            "hi": 0.009,
+            "delta_raw": -0.003589800117577895,
+            "lo_raw": -0.015379617381932196,
+            "hi_raw": 0.00898794214187728
+          },
+          "verdict": "covers zero",
+          "n_changed": 88,
+          "permutation_p": 0.1665833416658334
+        },
+        {
+          "row": "hybrid+bge-rerank+hyde[qwen3.5-122b]@bge-small/fp32-512/top20",
+          "other": "hybrid+bge-rerank+hyde[qwen3.5-27b]@bge-small/fp32-512/top20",
+          "kind": "stretch",
+          "ndcg@10": {
+            "delta": 0.0023,
+            "lo": -0.0044,
+            "hi": 0.0087,
+            "delta_raw": 0.0022682384690636357,
+            "lo_raw": -0.00444626230601233,
+            "hi_raw": 0.008691711285288525
+          },
+          "recall@10": {
+            "delta": -0.0049,
+            "lo": -0.0161,
+            "hi": 0.0056,
+            "delta_raw": -0.004867885886404405,
+            "lo_raw": -0.016102674117720414,
+            "hi_raw": 0.005569785581359642
+          },
+          "recall@100": {
+            "delta": 0.0,
+            "lo": 0.0,
+            "hi": 0.0,
+            "delta_raw": 0.0,
+            "lo_raw": 0.0,
+            "hi_raw": 0.0
+          },
+          "mrr@10": {
+            "delta": 0.0066,
+            "lo": -0.004,
+            "hi": 0.0166,
+            "delta_raw": 0.006551905741720558,
+            "lo_raw": -0.003969815549676661,
+            "hi_raw": 0.016574563981971383
+          },
+          "input_recall@20": {
+            "delta": 0.0,
+            "lo": 0.0,
+            "hi": 0.0,
+            "delta_raw": 0.0,
+            "lo_raw": 0.0,
+            "hi_raw": 0.0
+          },
+          "verdict": "covers zero",
+          "n_changed": 202,
+          "permutation_p": 0.49505049495050496
+        },
+        {
+          "row": "hybrid+multiquery[qwen3.5-122b]@bge-small",
+          "other": "hybrid+multiquery[qwen3.5-27b]@bge-small",
+          "kind": "stretch",
+          "ndcg@10": {
+            "delta": 0.0076,
+            "lo": -0.006,
+            "hi": 0.0217,
+            "delta_raw": 0.007648788328113896,
+            "lo_raw": -0.006041344404151352,
+            "hi_raw": 0.02170044484600632
+          },
+          "recall@10": {
+            "delta": -0.0041,
+            "lo": -0.0213,
+            "hi": 0.0121,
+            "delta_raw": -0.004148462134573246,
+            "lo_raw": -0.021290191932553045,
+            "hi_raw": 0.012129145288867499
+          },
+          "recall@100": {
+            "delta": -0.0075,
+            "lo": -0.0212,
+            "hi": 0.0055,
+            "delta_raw": -0.007475382128159905,
+            "lo_raw": -0.021241595017636686,
+            "hi_raw": 0.005526635679992155
+          },
+          "mrr@10": {
+            "delta": 0.0211,
+            "lo": -0.0002,
+            "hi": 0.0417,
+            "delta_raw": 0.02106542719968646,
+            "lo_raw": -0.00018662428963354816,
+            "hi_raw": 0.04166769241132666
+          },
+          "input_recall@20": {
+            "delta": 0.0034,
+            "lo": -0.0134,
+            "hi": 0.0189,
+            "delta_raw": 0.003387768781287302,
+            "lo_raw": -0.013364296347513937,
+            "hi_raw": 0.018907874211693643
+          },
+          "verdict": "covers zero",
+          "n_changed": 340,
+          "permutation_p": 0.28577142285771423
+        },
+        {
+          "row": "hybrid+multiquery[qwen3.5-122b]+bge-rerank@bge-small/fp32-512/top20",
+          "other": "hybrid+multiquery[qwen3.5-27b]+bge-rerank@bge-small/fp32-512/top20",
+          "kind": "stretch",
+          "ndcg@10": {
+            "delta": 0.0022,
+            "lo": -0.0074,
+            "hi": 0.0117,
+            "delta_raw": 0.0022262549717841163,
+            "lo_raw": -0.007413608006500675,
+            "hi_raw": 0.011661182036486086
+          },
+          "recall@10": {
+            "delta": -0.0025,
+            "lo": -0.0167,
+            "hi": 0.0116,
+            "delta_raw": -0.00248132782855005,
+            "lo_raw": -0.016693025660039548,
+            "hi_raw": 0.011629748209609311
+          },
+          "recall@100": {
+            "delta": -0.0075,
+            "lo": -0.0212,
+            "hi": 0.0055,
+            "delta_raw": -0.007475382128159905,
+            "lo_raw": -0.021241595017636686,
+            "hi_raw": 0.005526635679992155
+          },
+          "mrr@10": {
+            "delta": 0.0082,
+            "lo": -0.0046,
+            "hi": 0.0211,
+            "delta_raw": 0.008228615520282187,
+            "lo_raw": -0.004565099573780128,
+            "hi_raw": 0.021145634308250044
+          },
+          "input_recall@20": {
+            "delta": 0.0034,
+            "lo": -0.0134,
+            "hi": 0.0189,
+            "delta_raw": 0.003387768781287302,
+            "lo_raw": -0.013364296347513937,
+            "hi_raw": 0.018907874211693643
+          },
+          "verdict": "covers zero",
+          "n_changed": 167,
+          "permutation_p": 0.6491350864913509
+        },
+        {
+          "row": "hybrid+decompose[qwen3.5-122b]@bge-small",
+          "other": "hybrid+decompose[qwen3.5-27b]@bge-small",
+          "kind": "stretch",
+          "ndcg@10": {
+            "delta": -0.0128,
+            "lo": -0.0265,
+            "hi": 0.0011,
+            "delta_raw": -0.01280853502508213,
+            "lo_raw": -0.026469062238618273,
+            "hi_raw": 0.0010669707096202957
+          },
+          "recall@10": {
+            "delta": -0.0133,
+            "lo": -0.0333,
+            "hi": 0.0062,
+            "delta_raw": -0.013309110299851042,
+            "lo_raw": -0.03329834806397307,
+            "hi_raw": 0.006160159392219564
+          },
+          "recall@100": {
+            "delta": -0.0134,
+            "lo": -0.0286,
+            "hi": 0.0021,
+            "delta_raw": -0.013388570448755634,
+            "lo_raw": -0.02861022315304723,
+            "hi_raw": 0.002052867185969035
+          },
+          "mrr@10": {
+            "delta": -0.0138,
+            "lo": -0.0339,
+            "hi": 0.0059,
+            "delta_raw": -0.013787845385067608,
+            "lo_raw": -0.03394227354007447,
+            "hi_raw": 0.005914719282774819
+          },
+          "input_recall@20": {
+            "delta": -0.0093,
+            "lo": -0.0281,
+            "hi": 0.0095,
+            "delta_raw": -0.009279262404262405,
+            "lo_raw": -0.02807546780637058,
+            "hi_raw": 0.009462005972422626
+          },
+          "verdict": "covers zero",
+          "n_changed": 338,
+          "permutation_p": 0.0688931106889311
+        },
+        {
+          "row": "hybrid+decompose[qwen3.5-122b]+bge-rerank@bge-small/fp32-512/top20",
+          "other": "hybrid+decompose[qwen3.5-27b]+bge-rerank@bge-small/fp32-512/top20",
+          "kind": "stretch",
+          "ndcg@10": {
+            "delta": 0.002,
+            "lo": -0.0077,
+            "hi": 0.0121,
+            "delta_raw": 0.0019694723306533045,
+            "lo_raw": -0.007676949959108476,
+            "hi_raw": 0.012050971160147127
+          },
+          "recall@10": {
+            "delta": -0.0043,
+            "lo": -0.0216,
+            "hi": 0.0126,
+            "delta_raw": -0.00428966181280996,
+            "lo_raw": -0.02159814079952969,
+            "hi_raw": 0.012577987213403882
+          },
+          "recall@100": {
+            "delta": -0.0134,
+            "lo": -0.0286,
+            "hi": 0.0021,
+            "delta_raw": -0.013388570448755634,
+            "lo_raw": -0.02861022315304723,
+            "hi_raw": 0.002052867185969035
+          },
+          "mrr@10": {
+            "delta": 0.0042,
+            "lo": -0.0084,
+            "hi": 0.0165,
+            "delta_raw": 0.004209533607681756,
+            "lo_raw": -0.008397189765824025,
+            "hi_raw": 0.01650427750832843
+          },
+          "input_recall@20": {
+            "delta": -0.0093,
+            "lo": -0.0281,
+            "hi": 0.0095,
+            "delta_raw": -0.009279262404262405,
+            "lo_raw": -0.02807546780637058,
+            "hi_raw": 0.009462005972422626
+          },
+          "verdict": "covers zero",
+          "n_changed": 197,
+          "permutation_p": 0.7096290370962903
+        },
+        {
+          "row": "hybrid+decompose[qwen3.5-122b]+bge-rerank-per-sub@bge-small/fp32-512/top20",
+          "other": "hybrid+decompose[qwen3.5-27b]+bge-rerank-per-sub@bge-small/fp32-512/top20",
+          "kind": "stretch",
+          "ndcg@10": {
+            "delta": -0.0041,
+            "lo": -0.0169,
+            "hi": 0.0087,
+            "delta_raw": -0.004118346510459047,
+            "lo_raw": -0.016850800328860167,
+            "hi_raw": 0.008680947397857621
+          },
+          "recall@10": {
+            "delta": 0.0019,
+            "lo": -0.0147,
+            "hi": 0.0185,
+            "delta_raw": 0.001948090489757155,
+            "lo_raw": -0.014668393592004702,
+            "hi_raw": 0.01854191162061531
+          },
+          "recall@100": {
+            "delta": -0.0111,
+            "lo": -0.0254,
+            "hi": 0.0031,
+            "delta_raw": -0.01105170977856163,
+            "lo_raw": -0.02543211407505389,
+            "hi_raw": 0.00310743986380559
+          },
+          "mrr@10": {
+            "delta": -0.0104,
+            "lo": -0.0293,
+            "hi": 0.0073,
+            "delta_raw": -0.01036400156770527,
+            "lo_raw": -0.029343033509700172,
+            "hi_raw": 0.0073078948657652075
+          },
+          "input_recall@20": {
+            "delta": -0.0112,
+            "lo": -0.0272,
+            "hi": 0.0058,
+            "delta_raw": -0.011170512443660593,
+            "lo_raw": -0.027188219552224186,
+            "hi_raw": 0.0058437438761512785
+          },
+          "verdict": "covers zero",
+          "n_changed": 318,
+          "permutation_p": 0.5246475352464753
+        },
+        {
+          "row": "hybrid+corrective[qwen3.5-122b]@bge-small",
+          "other": "hybrid+corrective[qwen3.5-27b]@bge-small",
+          "kind": "stretch",
+          "ndcg@10": {
+            "delta": 0.0106,
+            "lo": 0.0002,
+            "hi": 0.0206,
+            "delta_raw": 0.01055503160702781,
+            "lo_raw": 0.00017279690188388722,
+            "hi_raw": 0.020644983110177387
+          },
+          "recall@10": {
+            "delta": 0.0151,
+            "lo": 0.0034,
+            "hi": 0.027,
+            "delta_raw": 0.015134479717813051,
+            "lo_raw": 0.0033534501763668434,
+            "hi_raw": 0.027001212522045837
+          },
+          "recall@100": {
+            "delta": 0.0074,
+            "lo": 0.0,
+            "hi": 0.0158,
+            "delta_raw": 0.007381687242798354,
+            "lo_raw": 0.0,
+            "hi_raw": 0.015792824074074074
+          },
+          "mrr@10": {
+            "delta": 0.0081,
+            "lo": -0.0045,
+            "hi": 0.0205,
+            "delta_raw": 0.008114711934156377,
+            "lo_raw": -0.004524973055065647,
+            "hi_raw": 0.020514188957475987
+          },
+          "input_recall@20": {
+            "delta": 0.0177,
+            "lo": 0.0067,
+            "hi": 0.0297,
+            "delta_raw": 0.017719356261022928,
+            "lo_raw": 0.006722745811287478,
+            "hi_raw": 0.029696593915343884
+          },
+          "verdict": "above zero",
+          "n_changed": 103,
+          "permutation_p": 0.0504949505049495
+        },
+        {
+          "row": "hybrid+bge-rerank+corrective[qwen3.5-122b]@bge-small/fp32-512/top20",
+          "other": "hybrid+bge-rerank+corrective[qwen3.5-27b]@bge-small/fp32-512/top20",
+          "kind": "stretch",
+          "ndcg@10": {
+            "delta": 0.0143,
+            "lo": 0.0046,
+            "hi": 0.0246,
+            "delta_raw": 0.014330761080752583,
+            "lo_raw": 0.0046043171923246745,
+            "hi_raw": 0.024637641240499667
+          },
+          "recall@10": {
+            "delta": 0.0167,
+            "lo": 0.0057,
+            "hi": 0.0279,
+            "delta_raw": 0.01667768959435626,
+            "lo_raw": 0.005741751175778954,
+            "hi_raw": 0.027907297178130504
+          },
+          "recall@100": {
+            "delta": 0.0035,
+            "lo": -0.001,
+            "hi": 0.009,
+            "delta_raw": 0.003472222222222222,
+            "lo_raw": -0.00102880658436214,
+            "hi_raw": 0.009002057613168723
+          },
+          "mrr@10": {
+            "delta": 0.0106,
+            "lo": -0.0015,
+            "hi": 0.0232,
+            "delta_raw": 0.010601606897903196,
+            "lo_raw": -0.0015189594356261019,
+            "hi_raw": 0.023189438198118747
+          },
+          "input_recall@20": {
+            "delta": -0.0012,
+            "lo": -0.0031,
+            "hi": 0.0,
+            "delta_raw": -0.0011574074074074073,
+            "lo_raw": -0.0030864197530864196,
+            "hi_raw": 0.0
+          },
+          "verdict": "above zero",
+          "n_changed": 89,
+          "permutation_p": 0.006299370062993701
+        }
+      ]
+    }
+  },
+  "n_intervals": {
+    "reference": 1,
+    "stretch": 20
+  },
+  "does_not_show": [
+    "Retrieval ranking only: no answer quality (M47), no end-to-end latency on the demo host.",
+    "The intervals cover query sampling only. There is one temperature-0 generation per prompt on one GPU type, so the variability of LLM outputs, prompts and hardware is not in any interval.",
+    "One prompt per technique, untuned and shared by all datasets. The HyDE paper used per-task instructions, so these rows are a lower bound for prompt-engineered variants. SciFact's queries are claims, not questions; the prompts are used as written. Prompt sensitivity is not measured.",
+    "Two Q4_K_M open models served by Ollama, temperature 0, reasoning off. Not API frontier models, not reasoning on.",
+    "Latency on HPC GPUs, one request at a time, Q4 weights, prompt caching as Ollama does it. Five grader calls run in sequence where a server could batch them. Cost is in tokens and GPU seconds, not dollars.",
+    "Pretraining exposure to BEIR or the repository cannot be excluded. The audit bounds verbatim copying and path mentions only.",
+    "Fixture v1 is synthetic and small (61 files, 71 chunks, 68 held-out questions) and near its ceiling. A tie on the 68-question held-out half is not evidence of no effect.",
+    "bge-small as the first stage only. A stronger embedder (M41's Qwen3-Embedding-8B) may leave less room.",
+    "bge-reranker-v2-m3 is the only reranker. M43's hybrid+mxbai-rerank-large-v2@bge-small/fp32-512/top20 row is above P1 on both BEIR sets in the committed files, so a stronger reranker may leave less room.",
+    "On FiQA, P0 (hybrid@bge-small) is below dense@bge-small in beir_fiqa.json. A no-rerank win against P0 there is not a win against the best committed no-LLM first stage (see the secondary column).",
+    "The HyDE post-rerank row is one wiring (an RRF re-sort that overrides the reranker), not post-rerank HyDE in general.",
+    "The corrective grader is an ungated component: it has no calibration, and its quality is seen only through its effect on rankings and the descriptive agreement with qrels.",
+    "One-round corrective, binary grader, no web search, G = 5 only. No combinations of techniques. Multi-query post-rerank and corrective pre-rerank are not measured. No multiplicity correction."
+  ]
+}

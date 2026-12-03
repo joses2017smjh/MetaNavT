@@ -1286,7 +1286,9 @@ def _llm_query_claims(root: Path = ROOT) -> list[dict]:
     names = {"fixture": "fixture v1 held-out", "scifact": "SciFact", "fiqa": "FiQA"}
     every = {"fixture": "fixture v1, all questions", "scifact": "SciFact", "fiqa": "FiQA"}  # cost and fallbacks: every query
     commands = {"fixture": "make bench-llm-query-arms", "scifact": "make bench-beir-llm-query-arms", "fiqa": "make bench-beir-fiqa-llm-query-arms"}
-    total = bar.n_intervals(blobs).get("total", 0)
+    from app.eval.llm_query_gen import milestone_blobs
+
+    total = bar.n_intervals(milestone_blobs(root)).get("total", 0)  # the stretch's intervals count in N; it gives no row
     audit = _load("bench/results/llm_query_audit.json", root)
     phrase = {"none": "with no reranker, against P0 (hybrid@bge-small)", **{k: f"{v}, against P1 (the reranked hybrid)" for k, v in spec.PLACEMENT_PHRASES.items()}}
     out: list[dict] = []
