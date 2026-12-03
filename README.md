@@ -1617,12 +1617,12 @@ The bar and all 42 comparisons were declared in [bench/prereg/agent_loops.md](be
 
 | arm | multi-step success | vs control | vs single-shot | pass^5 | simple-factual vs single-shot | uncited | low-confidence | cited in shown | calls / multi-step q | tokens / multi-step q | LLM s / multi-step q |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| single-shot | — | — | — | — | — | 0.0059 | 0.0 | 0.9985 | 1.0 | 1043 | 1.318 |
-| single-shot-wide | — | — | — | — | — | 0.0074 | 0.0 | 0.9969 | 1.0 | 2615 | 2.461 |
-| retrieval-loop (as built) | — | — | — | — | +0.000 [+0.000, +0.000] covers zero (X5.1) | 0.0074 | 0.0368 | 1.0 | 1.0 | 940 | 1.21 |
-| retrieval-loop+llm | — | — | incomplete | — | +0.000 [+0.000, +0.000] covers zero (X5.2) | 0.0044 | 0.0059 | 0.9985 | 2.141 | 1785 | 1.929 |
-| deep-research (as built) | — | — | — | — | +0.000 [+0.000, +0.000] covers zero (X5.3) | 0.0118 | 0.0 | 0.9969 | 1.0 | 2544 | 1.711 |
-| deep-research+llm | — | incomplete | incomplete | — | +0.000 [+0.000, +0.000] covers zero (X5.4) | 0.0118 | 0.0 | 0.9953 | 2.0 | 2608 | 2.027 |
+| single-shot | 0.588 [0.441, 0.729] | — | — | — | — | 0.0059 | 0.0 | 0.9985 | 1.0 | 1043 | 1.318 |
+| single-shot-wide | 0.659 [0.518, 0.788] | — | — | — | — | 0.0074 | 0.0 | 0.9969 | 1.0 | 2615 | 2.461 |
+| retrieval-loop (as built) | 0.577 [0.418, 0.724] | — | — | — | +0.000 [+0.000, +0.000] covers zero (X5.1) | 0.0074 | 0.0368 | 1.0 | 1.0 | 940 | 1.21 |
+| retrieval-loop+llm | 0.577 [0.429, 0.718] | — | -0.012 [-0.065, +0.035] covers zero (X1.1) | — | +0.000 [+0.000, +0.000] covers zero (X5.2) | 0.0044 | 0.0059 | 0.9985 | 2.141 | 1785 | 1.929 |
+| deep-research (as built) | 0.671 [0.535, 0.800] | — | — | — | +0.000 [+0.000, +0.000] covers zero (X5.3) | 0.0118 | 0.0 | 0.9969 | 1.0 | 2544 | 1.711 |
+| deep-research+llm | 0.671 [0.529, 0.794] | +0.012 [-0.059, +0.100] covers zero (X0) | +0.082 [-0.065, +0.229] covers zero (X1.2) | — | +0.000 [+0.000, +0.000] covers zero (X5.4) | 0.0118 | 0.0 | 0.9953 | 2.0 | 2608 | 2.027 |
 
 Per category (descriptive, intervals only; n = 8 to 10 each):
 
@@ -1638,12 +1638,12 @@ Per category (descriptive, intervals only; n = 8 to 10 each):
 | single-shot-wide@gemma4:26b-think | 0.440 [0.160, 0.720] | 0.775 [0.500, 0.975] | 0.975 [0.925, 1.000] | 0.700 [0.375, 0.950] |
 | retrieval-loop+llm@gemma4:26b-think | 0.360 [0.100, 0.660] | 0.875 [0.625, 1.000] | 0.750 [0.375, 1.000] | 0.625 [0.350, 0.875] |
 | deep-research+llm@gemma4:26b-think | 0.380 [0.120, 0.660] | 0.700 [0.425, 0.925] | 0.900 [0.700, 1.000] | 0.700 [0.375, 0.950] |
-| single-shot@qwen3.5:122b | — | — | — | — |
-| single-shot-wide@qwen3.5:122b | — | — | — | — |
-| retrieval-loop@qwen3.5:122b | — | — | — | — |
-| retrieval-loop+llm@qwen3.5:122b | — | — | — | — |
-| deep-research@qwen3.5:122b | — | — | — | — |
-| deep-research+llm@qwen3.5:122b | — | — | — | — |
+| single-shot@qwen3.5:122b | 0.240 [0.040, 0.480] | 0.900 [0.700, 1.000] | 0.650 [0.325, 0.925] | 0.650 [0.350, 0.901] |
+| single-shot-wide@qwen3.5:122b | 0.340 [0.140, 0.540] | 0.875 [0.625, 1.000] | 0.925 [0.825, 1.000] | 0.575 [0.275, 0.825] |
+| retrieval-loop@qwen3.5:122b | 0.180 [0.000, 0.360] | 0.925 [0.775, 1.000] | 0.675 [0.350, 0.925] | 0.625 [0.250, 0.875] |
+| retrieval-loop+llm@qwen3.5:122b | 0.260 [0.040, 0.520] | 0.875 [0.625, 1.000] | 0.650 [0.350, 0.925] | 0.600 [0.350, 0.850] |
+| deep-research@qwen3.5:122b | 0.360 [0.120, 0.600] | 0.975 [0.925, 1.000] | 0.900 [0.825, 0.975] | 0.525 [0.250, 0.775] |
+| deep-research+llm@qwen3.5:122b | 0.300 [0.080, 0.540] | 1.000 [1.000, 1.000] | 0.875 [0.750, 0.975] | 0.600 [0.300, 0.875] |
 
 Reading (generated from the declared rules; LLM-policy arms only):
 
@@ -1651,12 +1651,16 @@ Reading (generated from the declared rules; LLM-policy arms only):
 - deep-research+llm@qwen3.5:27b: beats single-shot: Δ [+0.012, +0.312]; this design cannot separate searching from context (vs single-shot-wide: Δ [-0.065, +0.071]); no harm to simple lookups beyond -0.05 at 95% (V0: the declared primary; S1.2: exploratory; S3.1: exploratory; S5.4: exploratory)
 - retrieval-loop+llm@gemma4:26b-think: not worth its tokens on these questions: any gain over single-shot is below +0.10 at 95% (Δ [-0.012, +0.035]), at x1.74 the tokens; harm to simple lookups not measured (not run under the reasoning-on branch) (S1.3: exploratory)
 - deep-research+llm@gemma4:26b-think: no difference detected at n = 34: Δ [-0.118, +0.176] vs single-shot; a gain up to +0.176 is not excluded; harm to simple lookups not measured (not run under the reasoning-on branch) (S2: exploratory; S1.4: exploratory; S3.2: exploratory)
+- retrieval-loop+llm@qwen3.5:122b: not worth its tokens on these questions: any gain over single-shot is below +0.10 at 95% (Δ [-0.065, +0.035]), at x1.71 the tokens; no harm to simple lookups beyond -0.05 at 95% (X1.1: exploratory; X5.2: exploratory)
+- deep-research+llm@qwen3.5:122b: no difference detected at n = 34: Δ [-0.065, +0.229] vs single-shot; a gain up to +0.229 is not excluded; no harm to simple lookups beyond -0.05 at 95% (X0: exploratory; X1.2: exploratory; X5.4: exploratory)
+
+Replication of the primary on the variant corpora (R0): -0.013 [-0.042, +0.016] covers zero; consistent: no effect detected in either.
 
 ![success against tokens per question](doc/figures/agent-loops.svg)
 
 What this does not show: agents in general: the two loops as built with an LLM at the named nodes; the retrieval loop replaces evidence instead of accumulating it, neither loop has an LLM verifier or critic, and no ReAct or Search-R1 tool loop ran; a loss is a loss of these loops; a treatment free of fixture rules: deep-research+llm keeps the as-built expander's identifier and 'current' additions whenever the LLM yields too few lines; the N rows bound their effect and do not remove it from the main rows; prompt sensitivity: one frozen prompt per node; template-level generalisation: the dev and replication corpora share the fixture's multi-step templates; development was not template-blind and P1 replicates across corpora, not templates; any corpus but a synthetic one: fixture v1 has 61 files and 34 multi-step questions, 8 to 10 per category; small-n error control: at n = 34 with mostly-zero deltas the percentile bootstrap is anti-conservative; the committed simulation's false-verdict rates under the declared nulls are 6.7% (s = 14), 7.7% (s = 20), 8.5% (s = 26) against a nominal 5%, and 4 questions at +1 (the rest 0) read 'above zero' while the exact sign-flip p is 0.125; 42 comparisons are declared and the secondaries are not corrected for multiplicity; another retrieval stack: one, the jury configuration with bge-small and bge-reranker-v2-m3; other models or settings: open models at Q4_K_M through Ollama, one sampling setting each; qwen3.5:27b, qwen3.5:122b with reasoning off; gemma4:26b under the declared reasoning-on branch (single-shot, single-shot-wide, retrieval-loop+llm, deep-research+llm; the 34 multi-step questions; sampled trials only; no output cap), because on the pilot's development sample its think-false answers were empty or uncited in 26 of 240 (the rule keeps think false below 0.05), while thinking was empty on 323 of 323 think-false calls, so it did not ignore think false. Reasoning-on loops for the other models, the as-built loops and simple lookups with reasoning on, larger contexts and other quantisations are not measured; judge correctness beyond its gates: the judge is gated on single values (calibration) and constructed composite strings (the sanity sets), not on paraphrased real composite answers; it and bounded matching can credit an answer that lists the gold among extra values (over-inclusion is measured, not removed); production cost: server token counts and LLM wall time on one GPU per job, one request at a time, searches charged at the preflight median; not production latency, dollar cost or the served Claude path; semantic support: grounding is literal (paths in the shown context, values in the cited bytes), not entailment; long-run reliability: pass^k from five trials per question; a fully neutral answer prompt: the committed answer prompt's example citation names configs/run_047.yaml, behind several multi-step golds (q091, q107, q109, q111); it is the same in every arm and absent from the replication corpora; the committed jury rows: the single-shot rows here show post-staleness chunks; M42's answers were generated from pre-staleness chunks (harness._retrieve), so the two are not the same measurement; a comparison with M44: a 1.5B model under strict exact match; its numbers are not placed beside these; memorisation: whether a policy model saw the synthetic corpus in training cannot be checked; the replication corpora are generated fresh from unused seeds; cited_in_corpus for P1 rows: judge_stored computes it against fixture v1's MANIFEST, so it is meaningless there and not published.
 
-Results: [bench/results/agent_loops.json](bench/results/agent_loops.json) (commit `41f218c`) · every episode: [agent_loops.trajectories.jsonl.gz](bench/results/agent_loops.trajectories.jsonl.gz) · `make bench-agent-loops-check` re-scores it on a CPU.
+Results: [bench/results/agent_loops.json](bench/results/agent_loops.json) (commit `422a178`) · every episode: [agent_loops.trajectories.jsonl.gz](bench/results/agent_loops.trajectories.jsonl.gz) · `make bench-agent-loops-check` re-scores it on a CPU.
 <!-- bench-agent-loops:end -->
 
 </details>
