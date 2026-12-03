@@ -206,6 +206,159 @@ def memorisation(root: Path, corpora_dir: Path | None, datasets: Sequence[str] =
     return out
 
 
+def gpu_slug(name: str | None) -> str:
+    """A GPU name as a JSON key a prose citation can point at ("Quadro RTX 8000" -> "quadro-rtx-8000")."""
+    import re
+
+    return re.sub(r"[^a-z0-9]+", "-", (name or "unrecorded").lower()).strip("-")
+
+
+def generation_facts(root: Path) -> dict[str, Any]:
+    """Descriptive, from bench/hier alone (no gold, no metric; decides nothing): what generation cost and how often a call
+    stopped at its token cap, with the units named. A summary *node record* is one tree node; a *request* is one call to
+    the server: a corpus's cache holds one call per prompt, so nodes of one corpus with the same prompt (a cluster that is
+    exactly one folder's chunks, say) share a request, and *distinct prompts* counts equal prompts on different corpora once.
+    Per tree and level: nodes, nodes cut at the cap, the requests the tree's nodes used and their server seconds (the
+    server's total_duration, prompt evaluation plus generation, summed). Per reader row: answers, median and p95 client
+    latency and mean prompt tokens per GPU type (a corpus ran on one type; the results files pool the types). On the
+    fixture's simple_factual questions: how many prompts and replies of each arm differ from P0's. The determinism
+    re-issue per dataset (from the manifest). Per role A template unit of the variants, its cells (from the sidecar)."""
+    from app.eval.hier_bar import RESULTS, sidecar_path
+
+    trees, _, answers, summaries = _read(root)
+    manifest = json.loads((root / "bench/hier/manifest.json").read_text())
+    pct = lambda xs, q: round(float(np.percentile(xs, q)), 1)  # noqa: E731
+    out: dict[str, Any] = {
+        "about": generation_facts.__doc__.split("\n\n")[0].replace("\n    ", " ").strip(),
+        "num_predict": dict(spec.NUM_PREDICT),
+        "units": {"node_records": "one per tree node (summaries) or per (row, question) (answers)",
+                  "requests": "calls to the server: distinct (corpus, prompt key) pairs",
+                  "distinct_prompts": "distinct prompt keys over every corpus of the dataset",
+                  "truncated": "done_reason 'length': the reply stopped at num_predict and is used as written",
+                  "server_seconds": "the server's total_duration summed over requests (prompt evaluation and generation)",
+                  "latency_ms": "the client's wall time per answer record (wall_ms); p50 and p95 per GPU type"},
+        "datasets": {}}
+    for dataset in ("fixture", "variants"):
+        ss = [s for s in summaries if s["dataset"] == dataset]
+        aa = [a for a in answers if a["dataset"] == dataset]
+        if not ss and not aa:
+            continue
+
+        def requests(recs):
+            first: dict[tuple[str, str], dict] = {}
+            for r in recs:
+                first.setdefault((r["corpus"], r["key"]), r)
+            return first
+
+        def sumsec(reqs):
+            return round(math.fsum((r.get("total_duration") or 0) / 1e9 for r in reqs.values()), 1)
+
+        req_all = requests(ss)
+        by_tree: dict[str, Any] = {}
+        for tree in sorted({s["tree"] for s in ss}):
+            recs = [s for s in ss if s["tree"] == tree]
+            reqs = requests(recs)
+            others = {(s["corpus"], s["key"]) for s in ss if s["tree"] != tree}
+            levels = {}
+            for level in sorted({s.get("level") for s in recs}, key=str):
+                lv = [s for s in recs if s.get("level") == level]
+                levels[str(level)] = {"nodes": len(lv), "truncated": sum(1 for s in lv if s.get("done_reason") == "length")}
+            by_tree[tree] = {"nodes": len(recs), "truncated": sum(1 for s in recs if s.get("done_reason") == "length"),
+                             "by_level": levels, "requests": len(reqs), "requests_shared_with_another_tree": len(set(reqs) & others),
+                             "server_seconds": sumsec(reqs)}
+        rows: dict[str, Any] = {}
+        for row in [r for r in spec.READER_ROWS if any(a["row"] == r for a in aa)]:
+            recs = [a for a in aa if a["row"] == row]
+            per_gpu = {}
+            for gpu in sorted({a.get("gpu") for a in recs}, key=str):
+                g = [a for a in recs if a.get("gpu") == gpu]
+                ms = [float(a["wall_ms"]) for a in g if a.get("wall_ms") is not None]
+                toks = [int(a["prompt_eval_count"]) for a in g if a.get("prompt_eval_count") is not None]
+                per_gpu[gpu_slug(gpu)] = {"gpu": gpu, "answers": len(g), "corpora": len({a["corpus"] for a in g}),
+                                          "latency_ms_p50": pct(ms, 50) if ms else None, "latency_ms_p95": pct(ms, 95) if ms else None,
+                                          "mean_prompt_tokens": round(math.fsum(toks) / len(toks), 1) if toks else None}
+            rows[row] = {"answers": len(recs), "truncated": sum(1 for a in recs if a.get("done_reason") == "length"), "by_gpu": per_gpu}
+        req_ans = requests(aa)
+        d: dict[str, Any] = {
+            "summaries": {"node_records": len(ss), "distinct_prompts": len({s["key"] for s in ss}), "requests": len(req_all),
+                          "truncated_node_records": sum(1 for s in ss if s.get("done_reason") == "length"),
+                          "truncated_requests": sum(1 for r in req_all.values() if r.get("done_reason") == "length"),
+                          "server_seconds": sumsec(req_all), "by_tree": by_tree},
+            "answers": {"node_records": len(aa), "requests": len(req_ans), "server_seconds": sumsec(req_ans), "by_row": rows},
+            "gpu_per_corpus": {cid.split("/", 1)[1]: m.get("gpu") for cid, m in manifest["corpora"].items() if cid.split("/", 1)[0] == dataset}}
+        dets = [x for cid, m in manifest["corpora"].items() if cid.split("/", 1)[0] == dataset for x in (m.get("determinism") or [])]
+        if dets:
+            same = [int(x["byte_identical"]) for x in dets]
+            d["determinism"] = {"rule": "each corpus re-issues n cached calls once at the end of its job and compares the replies byte for byte",
+                                "corpora": len(dets), "n_per_corpus": sorted({int(x["n"]) for x in dets}),
+                                "byte_identical_min": min(same), "byte_identical_max": max(same), "byte_identical_sum": sum(same),
+                                "reissued_sum": sum(int(x["n"]) for x in dets)}
+        if dataset == "fixture":
+            c = trees["corpora"].get("fixture/fixture") or {}
+            sf = {q for q, cat in zip(c.get("ids") or [], c.get("categories") or []) if cat == spec.SIMPLE_FACTUAL}
+            by = {(a["row"], a["qid"]): a for a in aa if a["qid"] in sf}
+            d["simple_factual_vs_p0"] = {
+                row: {"questions": n, "prompt_differs": sum(1 for q in sf if by[(row, q)]["prompt_sha256"] != by[("P0", q)]["prompt_sha256"]),
+                      "reply_differs": sum(1 for q in sf if by[(row, q)]["reply"] != by[("P0", q)]["reply"])}
+                for row in spec.SIMPLE_FACTUAL_READER_ROWS if row != "P0"
+                for n in [sum(1 for q in sf if (row, q) in by and ("P0", q) in by)] if n == len(sf)}
+        path = root / RESULTS[dataset]
+        if dataset == "variants" and path.exists() and sidecar_path(path).exists():
+            side = json.loads(sidecar_path(path).read_text())
+            idx = ((side.get("scopes") or {}).get("variants") or {}).get("A", {}).get("idx") or []
+            cells = Counter(side["tables"]["A"]["unit"][i] for i in idx)
+            d["role_a_units"] = {"template_units": len(cells), "cells": len(idx), "units_with_fewer_cells_than_corpora": sum(1 for v in cells.values() if v < len(side.get("corpora") or [])),
+                                 "cells_per_unit": dict(sorted(cells.items(), key=lambda kv: (-kv[1], kv[0])))}
+        out["datasets"][dataset] = d
+    return out
+
+
+def load_generation(root: Path) -> dict[str, Any]:
+    """The audit file's generation block ({} before `make hier-audit` wrote one)."""
+    path = root / AUDIT
+    return (json.loads(path.read_text()).get("generation") or {}) if path.exists() else {}
+
+
+def resampling_units_text(blob: dict[str, Any], scope: str, pop: str) -> str | None:
+    """A scope's resampling units as its interval resamples them, from the stored method: the fixture's intervals are a
+    paired bootstrap over questions (n questions); the variants' a two-way bootstrap over template units and corpora."""
+    u = ((blob.get("resampling_units") or {}).get(scope) or {}).get(pop)
+    if not u:
+        return None
+    method = next((c.get("method") for c in (((blob.get("scopes") or {}).get(scope) or {}).get("comparisons") or [])
+                   if c.get("population") == pop and c.get("method")), "") or ""
+    if "over questions" in method:
+        return f"{u['cells']} questions (paired bootstrap over questions)"
+    n = u["corpora"]
+    return f"{u['template_units']} template units x {n} {'corpus' if n == 1 else 'corpora'}, {u['cells']} cells"
+
+
+def build_cost_text(gen: dict[str, Any], arm: str) -> str:
+    """What building an arm's summaries cost, per dataset, from the generation block: none for an extractive or paths
+    body (no LLM call); for an LLM body, the requests its tree's nodes used (with those shared with another tree's nodes),
+    their server seconds and the nodes cut at the summary cap."""
+    row = spec.ROWS[arm]
+    if row.get("body") != "llm":
+        return f"building `{row['name']}`'s summaries: no LLM call ({row.get('body')} bodies written from the leaves)"
+    parts = []
+    for d, g in (gen.get("datasets") or {}).items():
+        t = ((g.get("summaries") or {}).get("by_tree") or {}).get(row["tree"])
+        if t:
+            parts.append(f"{d}: {t['requests']} summary requests ({t['requests_shared_with_another_tree']} shared with another tree's nodes), "
+                         f"{t['server_seconds']:,.1f} s of server time, {t['truncated']} of {t['nodes']} nodes cut at the "
+                         f"{(gen.get('num_predict') or {}).get('summary')}-token cap")
+    return f"building `{row['name']}`'s summaries: " + ("; ".join(parts) if parts else "not recorded (no generation block)")
+
+
+def reader_latency_text(gen: dict[str, Any], dataset: str, row: str) -> str | None:
+    """A reader row's median latency per GPU type (each corpus ran on one type), from the generation block."""
+    r = ((((gen.get("datasets") or {}).get(dataset) or {}).get("answers") or {}).get("by_row") or {}).get(row)
+    if not r:
+        return None
+    return ", ".join(f"p50 {x['latency_ms_p50'] / 1000:.2f} s on {x['gpu']} ({x['answers']} answers)" for x in r["by_gpu"].values()
+                     if x.get("latency_ms_p50") is not None)
+
+
 def regenerate_corpora(root: Path, tmp: Path) -> Path:
     """The variant leaves regenerated from their seeds into `tmp` (outside the repository), checked against
     bench/hier/corpora.json."""
@@ -236,10 +389,14 @@ def audit(root: Path, corpora_dir: Path | None = None) -> int:
             "prompt_binding": {"rule": "every answer's and summary's prompt rebuilt from bench/hier and the leaves; sha256 and cache key equal",
                                "problems": problems[:50], "n_problems": len(problems), "status": "OK" if not problems else "FAILED"},
             "memorisation": memo,
+            "generation": generation_facts(root),
             "does_not_show": ["Descriptive only: no interval, no decision. A count can be correct without the gold string in the "
                               "context because the reader counts; the split by category shows where.",
                               "Pretraining exposure of fixture v1 cannot be excluded; the split by same text and same answer bounds it only "
-                              "on the variants."]}
+                              "on the variants.",
+                              "The generation block counts calls, cuts and time; it scores nothing. Latency is on HPC GPUs, one request at "
+                              "a time, per GPU type (each corpus ran on one type), not on the demo host. A summary cut at its token cap "
+                              "is used as written, and how much a longer cap would change is not measured."]}
     (root / AUDIT).write_text(json.dumps(scrub(blob), indent=1) + "\n")
     print(json.dumps(blob["prompt_binding"], indent=1))
     return 1 if problems else 0
@@ -528,10 +685,10 @@ def print_bar(root: Path) -> int:
 # ---------------------------------------------------------------- design findings (bench/results/hier_design.json)
 
 
-def design_findings(root: Path) -> dict[str, Any]:
+def design_findings(root: Path, beir_dir: Path | None = None) -> dict[str, Any]:
     from app.eval.hier_design import findings
 
-    out = findings(root)
+    out = findings(root, beir_dir)
     from app.eval.provenance import scrub
 
     (root / DESIGN).write_text(json.dumps(scrub(out), indent=1) + "\n")

@@ -472,8 +472,8 @@ llm-query-arms-check: ## every test generation shard and scoring run is at D1 or
 HIER_WORK ?= bench/external/hier
 SEEDS ?=
 .PHONY: hier-design-findings hier-corpora hier-probe hier-build hier-merge bench-hier bench-hier-variants hier-rescore hier-bar hier-audit hier-check hier-probe-report hier-plan-cell hier-rederive
-hier-design-findings: ## M54's design findings recomputed from committed files and pure functions (CPU) -> bench/results/hier_design.json
-	$(PYTHON) -m app.eval.hier_gen design-findings
+hier-design-findings: ## M54's design findings recomputed from committed files and pure functions, the SciFact/FiQA figures from BEIR_DATA_DIR (CPU) -> bench/results/hier_design.json
+	$(PYTHON) -m app.eval.hier_gen design-findings --data-dir $(BEIR_DATA_DIR)
 
 hier-corpora: ## the variant corpora SEEDS (test seeds only at D1 or later), written outside the repository and checked against their MANIFESTs -> $(HIER_WORK)/corpora
 	$(PYTHON) -m app.eval.hier_gen corpora --seeds $(SEEDS) --out $(HIER_WORK)/corpora

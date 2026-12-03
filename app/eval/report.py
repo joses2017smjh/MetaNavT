@@ -128,7 +128,8 @@ SOURCES = {
                                 "bench/results/beir_fiqa_adapted_embedders.json, bench/results/adapted_embedders_cpu.json, the *_adapted_embedders_base.json "
                                 "files and bench/distill/"),
     "bench-llm-query-arms": f"{LLM_QUERY_FILE}, {BEIR_LLM_QUERY_FILE}, {BEIR_FIQA_LLM_QUERY_FILE}, the qwen3.5:122b stretch's *_122b.json files and bench/llm_query/",
-    "bench-hier-summaries": "bench/results/hier_summaries.json, bench/results/hier_summaries_variants.json and bench/hier/",
+    "bench-hier-summaries": ("bench/results/hier_summaries.json, bench/results/hier_summaries_variants.json, bench/results/hier_summaries_audit.json "
+                             "and bench/hier/"),
 }
 NEURAL_REFERENCE = "bm25_only"
 ADDED_COMPONENTS = ("hybrid+rerank", "hybrid+rerank+router", FULL)  # the ablation chain after plain RRF
@@ -4487,8 +4488,11 @@ def hier_summaries_table(root: Path | None) -> str:
     in two roles against plain hybrid@bge-small on the variant corpora (primary) and fixture v1, with every row, the
     declared bar's cells and words (stored, from the raw bounds), the controls, the secondaries, the generated outcome
     sentence and the notes (tree shapes, fallbacks, the presence decision, the reproduction, the resampling units)."""
+    import re
+
     from app.eval import hier_bar as bar
     from app.eval import hier_spec as spec
+    from app.eval import hier_tools as tools
 
     root = Path(root) if root is not None else Path(__file__).resolve().parents[2]
     blobs = bar.load_blobs(root)
@@ -4498,6 +4502,15 @@ def hier_summaries_table(root: Path | None) -> str:
     labels = {"variants": "variants (24 test corpora, 34 target templates)", "fixture": "fixture v1 (34 target questions)",
               "variants-other": "variants, the other 102 templates", "fixture-other": "fixture v1, the other 102 questions",
               "fixture-sf": "fixture v1, 80 simple_factual"}
+    a_labels = {**labels, "variants": "variants (24 test corpora, single-value golds)", "fixture": "fixture v1 (single-value target questions)"}
+    for scope, role, table in (("variants", "A", a_labels), ("fixture", "A", a_labels), ("variants", "R", labels), ("fixture", "R", labels)):
+        u = ((bar.blob_for(scope, blobs) or {}).get("resampling_units") or {}).get(scope, {}).get(role)
+        if u and scope == "variants":
+            table[scope] = (f"variants ({u['corpora']} test corpora, {u['template_units']} target templates)" if role == "R" else
+                            f"variants ({u['corpora']} test corpora, the single-value golds of {u['template_units']} template units)")
+        elif u:
+            table[scope] = f"fixture v1 ({u['cells']} target questions)" if role == "R" else f"fixture v1 ({u['cells']} single-value target questions)"
+    gen = tools.load_generation(root)
     decl = next((b.get("declaration") for b in blobs.values() if b.get("declaration")), {}) or {}
     runs = "; ".join(f"{d}: `{'make bench-hier' if d == 'fixture' else 'make bench-hier-variants'}`, results sha {_sha(b)}, "
                      f"{b.get('n_corpora')} corpora" for d, b in blobs.items())
@@ -4545,7 +4558,7 @@ def hier_summaries_table(root: Path | None) -> str:
         for a, c in (("H1", "K1"), ("H2", "K2"))) + "."]
     a_scopes = [s for s in ("variants", "fixture", "fixture-sf") if bar.blob_for(s, blobs)]
     lines += ["", "**Role A (answer)**: Δ bounded exact match vs `hybrid@bge-small` [95% CI] and the stored word.", "",
-              "| row | " + " | ".join(labels[s] for s in a_scopes) + " | chance (A) |", "|---|" + "---:|" * len(a_scopes) + ":---:|"]
+              "| row | " + " | ".join(a_labels[s] for s in a_scopes) + " | chance (A) |", "|---|" + "---:|" * len(a_scopes) + ":---:|"]
     for r in ("P0", "P0b(H1)", "P0b(H2)", "H0", "H1", "H2", "H3", "H4", "G1", "G2", "S1", "S2", "W"):
         if r not in listed:
             continue
@@ -4573,10 +4586,27 @@ def hier_summaries_table(root: Path | None) -> str:
     for d, b in blobs.items():
         desc = b.get("descriptive") or {}
         h0 = b.get("h0_fired") or {}
+        sc_ = desc.get("summary_counts") or {}
         notes.append(f"{d}: the as-built router (`route_level`) fired on " + ", ".join(f"{v['fired']} of {v['n']} ({s})" for s, v in h0.items())
-                     + f"; single-cluster (k = 1) corpora {desc.get('single_cluster_corpora')} of {b.get('n_corpora')}; summaries: "
-                     + ", ".join(f"{k} {v}" for k, v in (desc.get("summary_counts") or {}).items())
+                     + f"; single-cluster (k = 1) corpora {desc.get('single_cluster_corpora')} of {b.get('n_corpora')}; summaries (the "
+                     f"results file's `summary_counts`, whose `calls` counts distinct prompts and whose other counts are tree-node records): "
+                     f"distinct prompts {sc_.get('calls')}, nodes cut at the token cap {sc_.get('truncated')}, failed {sc_.get('failed')}, "
+                     f"overflowed {sc_.get('overflowed')}, with reasoning {sc_.get('thinking')}, over 1,200 characters {sc_.get('over_1200_chars')}"
                      + f"; LLM path-tree summary nodes missing (H3) {desc.get('path_tree_llm_omitted')}")
+        g = ((gen.get("datasets") or {}).get(d) or {})
+        gs = g.get("summaries") or {}
+        if gs:
+            level_name = {"corpus": "corpus or root"}
+            trees_txt = "; ".join(f"{tree} tree " + ", ".join(f"{level_name.get(lv, lv)} {x['truncated']} of {x['nodes']}" for lv, x in t["by_level"].items())
+                                  for tree, t in gs["by_tree"].items())
+            notes.append(f"{d}: summary calls (`bench/results/hier_summaries_audit.json`, generation): {gs['requests']} requests for "
+                         f"{gs['node_records']} tree nodes ({gs['distinct_prompts']} distinct prompts; nodes of one corpus with the same prompt "
+                         f"share a request), {gs['server_seconds']:,.1f} s of server time; cut at the {(gen.get('num_predict') or {}).get('summary')}-token "
+                         f"cap: {gs['truncated_requests']} requests, {gs['truncated_node_records']} nodes; nodes cut per tree and level: {trees_txt}")
+        lat = [f"`{spec.row_name(r)}` {t}" for r in ("P0", "H1", "H2", "W") for t in [tools.reader_latency_text(gen, d, r)] if t]
+        if lat:
+            notes.append(f"{d}: reader latency per GPU type (the audit's generation block; each corpus ran on one type; the results file's "
+                         f"`llm_ms` pools the types): " + "; ".join(lat))
         dec = desc.get("role_r_decomposition") or {}
         if dec.get("rows"):
             notes.append(f"{d}: role R decomposed (descriptive): " + "; ".join(
@@ -4586,8 +4616,18 @@ def hier_summaries_table(root: Path | None) -> str:
         for caveat in dec.get("caveats") or []:
             notes.append(f"{d}: {caveat}")
         units = b.get("resampling_units") or {}
-        notes.append(f"{d}: resampling units " + "; ".join(f"{s} {p}: {u['template_units']} templates x {u['corpora']} corpora, {u['cells']} cells"
-                                                             for s, pops in units.items() for p, u in pops.items() if p in ("R", "A")))
+        notes.append(f"{d}: resampling units " + "; ".join(f"{s} {p}: {tools.resampling_units_text(b, s, p)}"
+                                                             for s, pops in units.items() for p in pops if p in ("R", "A")))
+        ra = g.get("role_a_units") or {}
+        estimate = re.search(r"about (\d+) \(role A\)", " ".join(b.get("does_not_show") or []))
+        if ra:
+            dev = ((json.loads((root / "bench/results/hier_design.json").read_text()).get("units") or {}).get("variants_A_dev_seeds") or {}
+                   if (root / "bench/results/hier_design.json").exists() else {})
+            notes.append(f"{d}: role A measured {ra['template_units']} template units ({ra['cells']} cells; {ra['units_with_fewer_cells_than_corpora']} "
+                         f"units hold fewer cells than corpora, their gold being single-value on some seeds only)"
+                         + (f"; the frozen \"what these rows do not show\" text below gives the design-time estimate, about {estimate.group(1)}"
+                            + (f" (dev seeds: {', '.join(f'{k} {v}' for k, v in dev.items())} in `bench/results/hier_design.json`)" if dev else "")
+                            if estimate else ""))
     fx = blobs.get("fixture") or {}
     if fx.get("reproduction"):
         notes.append(f"fixture P0 against the committed `hybrid@bge-small` (small_rerankers.per_query.json, neural.json): {fx['reproduction']['status']}")

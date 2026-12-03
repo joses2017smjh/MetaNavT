@@ -5,7 +5,7 @@
     python -m app.eval.hier_gen build --dataset fixture|variants|dev ...  (make hier-build / hier-probe; GPU; Ollama)
     python -m app.eval.hier_gen merge --work DIR                         (make hier-merge; CPU)
     python -m app.eval.hier_gen probe-report --work DIR                  (the probe at D0: dev seeds, no gold metric)
-    python -m app.eval.hier_gen design-findings                          (make hier-design-findings; CPU)
+    python -m app.eval.hier_gen design-findings [--data-dir DIR]         (make hier-design-findings; CPU; DIR: BEIR_DATA_DIR)
     python -m app.eval.hier_gen audit | check | bar | declare            (make hier-audit, hier-check, hier-bar)
 
 The build runs per corpus, in seed order, every row of that corpus in one job: the guarded leaves, P0 for every question
@@ -677,7 +677,14 @@ def scrub_keep_text(rows: Sequence[dict]) -> list[dict]:
     return out
 
 
+MERGE_COUNT_UNITS = {"calls": "requests issued for this corpus: the distinct prompt keys of its cache (one call each)",
+                     "failed, overflowed, truncated, thinking, empty": ("records: one per tree node (summaries) or per (row, question) "
+                                                                        "(answers); records that share a prompt share one request")}
+
+
 def _merge_counts(blob: dict[str, Any]) -> dict[str, Any]:
+    """Per corpus: requests ("calls") and per-record counts, labelled (MERGE_COUNT_UNITS): the two units differ where
+    records share a prompt (a cluster that is exactly one folder's chunks; G1 and G2 reusing an arm's reader prompt)."""
     def count(recs):
         return {"calls": len({r["key"] for r in recs}), "failed": sum(1 for r in recs if r["status"] == "failed"),
                 "overflowed": sum(1 for r in recs if r["status"] == "overflowed"),
@@ -685,7 +692,7 @@ def _merge_counts(blob: dict[str, Any]) -> dict[str, Any]:
                 "thinking": sum(1 for r in recs if (r.get("thinking_chars") or 0) > 0),
                 "empty": sum(1 for r in recs if r["status"] == "ok" and not (r.get("reply") or "").strip())}
 
-    out = {"answers": count(blob["answers"]), "summaries": count(blob["summaries"])}
+    out = {"units": dict(MERGE_COUNT_UNITS), "answers": count(blob["answers"]), "summaries": count(blob["summaries"])}
     out["omitted"] = {name: len(t.get("omitted") or []) for name, t in blob["trees"].items()}
     out["omitted"]["path (H3)"] = sum(1 for s in blob["summaries"] if s["tree"] == "path" and not s.get("body"))
     return out
@@ -713,7 +720,9 @@ def main(argv: list[str] | None = None) -> int:
     s = sub.add_parser("probe-report")
     s.add_argument("--work", type=Path, required=True)
     s.add_argument("--out", type=Path, required=True)
-    sub.add_parser("design-findings")
+    s = sub.add_parser("design-findings")
+    s.add_argument("--data-dir", type=Path, default=Path("bench") / "external",
+                   help="the BEIR data directory (the Makefile's BEIR_DATA_DIR): <dir>/scifact and <dir>/fiqa")
     s = sub.add_parser("audit")
     s.add_argument("--work", type=Path, default=None)
     sub.add_parser("check")
@@ -760,7 +769,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.cmd == "design-findings":
         from app.eval.hier_tools import design_findings
 
-        out = design_findings(ROOT)
+        out = design_findings(ROOT, args.data_dir)
         print(json.dumps(out, indent=1)[:8000])
         return 0
     if args.cmd == "audit":

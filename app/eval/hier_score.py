@@ -83,9 +83,41 @@ def fixture_reference(root: Path) -> dict[str, Any]:
 # ---------------------------------------------------------------- the sidecar from bench/hier
 
 
+def _missing(root: Path, dataset: str, corpora: Sequence[str], rankings: dict, answers: dict) -> list[str]:
+    """What the build writes for each corpus and bench/hier lacks: a ranking of every ranked row of the dataset (one list
+    per gold question) and an answer for every (reader row, question) that hier_gen.reader_questions names. Expected from
+    the dataset and the gold, never from the records present, so a row missing on every corpus is listed too."""
+    from app.eval.hier_gen import reader_questions
+
+    ranked = [r for r in spec.RANKED_ROWS if r in spec.rows_for(dataset)]
+    out = []
+    for corpus in corpora:
+        gold, _ = gold_of(root, dataset, corpus)
+        for row in ranked:
+            rk = rankings.get((corpus, row))
+            if rk is None:
+                out.append(f"{dataset}/{corpus} ranking {row}")
+            elif len(rk["rankings"]) != len(gold):
+                out.append(f"{dataset}/{corpus} ranking {row}: {len(rk['rankings'])} lists for {len(gold)} questions")
+        for row, qids in reader_questions(gold, dataset).items():
+            out += [f"{dataset}/{corpus} answer {row} {qid}" for qid in qids if (corpus, row, qid) not in answers]
+    return out
+
+
+def missing_records(root: Path, dataset: str, seeds: Sequence[str] | None = None) -> list[str]:
+    """The rankings and answers bench/hier lacks for `dataset` (default corpora: every merged one); [] when complete."""
+    trees = read_trees(root)
+    corpora = list(seeds) if seeds is not None else corpora_of(trees, dataset)
+    rankings = {(r["corpus"], r["row"]): r for r in read_gz_lines(root / HIER / "rankings.jsonl.gz") if r["dataset"] == dataset}
+    answers = {(a["corpus"], a["row"], a["qid"]) for a in read_gz_lines(root / HIER / "answers.jsonl.gz") if a["dataset"] == dataset}
+    return _missing(root, dataset, corpora, rankings, answers)
+
+
 def sidecar_from_hier(root: Path, dataset: str, seeds: Sequence[str] | None = None) -> dict[str, Any]:
     """The cell tables and every per-cell value of one dataset, recomputed from bench/hier and the gold. `seeds`: the
-    corpora to include (default: every merged corpus of the dataset)."""
+    corpora to include (default: every merged corpus of the dataset). A missing ranking or answer stops it and lists what
+    is missing (Pipeline, step 3), so no cell becomes None by omission; the only None cells are the structural ones (a
+    reader row with no answer for a question by design, e.g. the fixture's simple_factual questions outside P0, H1, H2)."""
     from app.rl.corpora import normalise_question
     from app.rl.results import gold_form
 
@@ -93,6 +125,10 @@ def sidecar_from_hier(root: Path, dataset: str, seeds: Sequence[str] | None = No
     corpora = list(seeds) if seeds is not None else corpora_of(trees, dataset)
     rankings = {(r["corpus"], r["row"]): r for r in read_gz_lines(root / HIER / "rankings.jsonl.gz") if r["dataset"] == dataset}
     answers = {(a["corpus"], a["row"], a["qid"]): a for a in read_gz_lines(root / HIER / "answers.jsonl.gz") if a["dataset"] == dataset}
+    missing = _missing(root, dataset, corpora, rankings, answers)
+    if missing:
+        raise SystemExit(f"{dataset}: {len(missing)} rankings or answers missing from bench/hier (the run stops):\n  "
+                         + "\n  ".join(missing[:200]))
     ref = fixture_reference(root)
     rcells: dict[str, list] = {k: [] for k in ("id", "unit", "corpus", "category", "form", "same_text", "same_answer")}
     acells: dict[str, list] = {k: [] for k in ("id", "unit", "corpus", "category", "form", "same_text", "same_answer")}

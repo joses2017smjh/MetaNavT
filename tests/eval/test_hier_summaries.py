@@ -693,6 +693,87 @@ def test_rescore_round_trip_and_no_network(toy, monkeypatch):
     sc.write(root, "variants", blob, side)
 
 
+def test_design_findings_read_beir_from_the_data_dir_and_state_what_they_do_not_show(tmp_path):
+    """hier_design.json: the SciFact/FiQA figures come from the BEIR data directory passed in (the Makefile's
+    BEIR_DATA_DIR, default bench/external), never from a path typed into the code; without the files the exclusion is
+    stated without figures; the file states what it does not show."""
+    from app.eval import hier_design as hd
+
+    source = (ROOT / "app" / "eval" / "hier_design.py").read_text()
+    assert "/nfs/" not in source and "mnt_work" not in source
+    assert "--data-dir $(BEIR_DATA_DIR)" in (ROOT / "Makefile").read_text().split("hier-design-findings:", 1)[1].split("\n\n", 1)[0]
+    d = tmp_path / "beir" / "scifact"
+    (d / "qrels").mkdir(parents=True)
+    (d / "corpus.jsonl").write_text("".join(json.dumps({"_id": str(i), "title": "t", "text": "one two three"}) + "\n" for i in range(4)))
+    (d / "qrels" / "test.tsv").write_text("query-id\tcorpus-id\tscore\nq1\t0\t1\nq1\t1\t1\nq2\t2\t1\n")
+    out = hd.beir_exclusion(ROOT, tmp_path / "beir")
+    assert out["scifact"]["documents"] == 4 and out["scifact"]["test_queries"] == 2 and out["scifact"]["relevant_pairs"] == 3
+    assert out["fiqa"] == {"figures": "not on disk; the exclusion is stated without figures"}
+    assert str(tmp_path) not in json.dumps(out)
+    assert hd.beir_exclusion(ROOT, tmp_path / "absent")["scifact"]["figures"].startswith("not on disk")
+    assert hd.DOES_NOT_SHOW and all(isinstance(x, str) and x for x in hd.DOES_NOT_SHOW)
+
+
+def test_generation_facts_count_node_records_requests_and_prompts_apart(toy):
+    """The audit's generation block names its units: tree-node records, requests (distinct (corpus, key) pairs, one call
+    each) and distinct prompts are separate counts, truncation is given per tree and level in node records and in
+    requests, and latency is keyed per GPU type with keys a prose citation can point at."""
+    import gzip
+
+    from app.eval.hier_tools import generation_facts, gpu_slug
+
+    root, _ = toy
+    g = generation_facts(root)["datasets"]["variants"]
+    with gzip.open(root / "bench" / "hier" / "summaries.jsonl.gz", "rt", encoding="utf-8") as fh:
+        ss = [json.loads(x) for x in fh if x.strip()]
+    s = g["summaries"]
+    assert s["node_records"] == len(ss) == sum(t["nodes"] for t in s["by_tree"].values())
+    assert s["requests"] == len({(x["corpus"], x["key"]) for x in ss}) and s["distinct_prompts"] == len({x["key"] for x in ss})
+    for t in s["by_tree"].values():
+        assert t["nodes"] == sum(lv["nodes"] for lv in t["by_level"].values()) and t["requests"] <= t["nodes"]
+    assert set(s["by_tree"]) == {"path", "cluster"}
+    for row in g["answers"]["by_row"].values():
+        assert row["answers"] == sum(x["answers"] for x in row["by_gpu"].values())
+        assert all(re.fullmatch(r"[a-z0-9-]+", k) for k in row["by_gpu"])
+    assert gpu_slug("Quadro RTX 8000") == "quadro-rtx-8000" and gpu_slug("NVIDIA A40") == "nvidia-a40"
+    assert "determinism" not in g or g["determinism"]["corpora"] == len(TOY_SEEDS)  # the fake LLM re-issues nothing
+
+
+def _toy_copy_without(src: Path, dst: Path, *, drop_ranking=lambda r: False, drop_answer=lambda a: False) -> Path:
+    """A copy of a toy root whose bench/hier rankings or answers lack the records the predicates select."""
+    import gzip
+
+    shutil.copytree(src, dst)
+    for name, drop in (("rankings.jsonl.gz", drop_ranking), ("answers.jsonl.gz", drop_answer)):
+        path = dst / "bench" / "hier" / name
+        with gzip.open(path, "rt", encoding="utf-8") as fh:
+            rows = [json.loads(x) for x in fh if x.strip()]
+        with gzip.open(path, "wt", encoding="utf-8") as fh:
+            fh.writelines(json.dumps(r) + "\n" for r in rows if not drop(r))
+    return dst
+
+
+def test_a_missing_ranking_or_answer_stops_the_scoring_run_and_lists_it(toy, tmp_path, monkeypatch):
+    """Pipeline, step 3 (Score): "A missing row or call stops the run and lists it." A ranking missing for one corpus, a row
+    missing on every corpus (which no present-row list would notice) and one missing answer each stop the run, by name,
+    before any value is computed; the complete toy root scores."""
+    from app.eval import hier_score as sc
+
+    root, _ = toy
+    monkeypatch.setattr(spec, "TEST_SEEDS", TOY_SEEDS)
+    assert sc.missing_records(root, "variants") == []
+    one = _toy_copy_without(root, tmp_path / "one", drop_ranking=lambda r: (r["corpus"], r["row"]) == ("9002", "K1"))
+    with pytest.raises(SystemExit, match=r"9002 ranking K1"):
+        sc.score(one, "variants", today=date(2026, 12, 1), log=False)
+    every = _toy_copy_without(root, tmp_path / "every", drop_ranking=lambda r: r["row"] == "G2")
+    with pytest.raises(SystemExit, match=r"9001 ranking G2"):
+        sc.sidecar_from_hier(every, "variants")
+    qid = next(q.id for q in sc.gold_of(root, "variants", "9001")[0] if q.category in spec.TARGET_CATEGORIES)  # a reader question
+    gone = _toy_copy_without(root, tmp_path / "answer", drop_answer=lambda a: (a["corpus"], a["row"], a["qid"]) == ("9001", "W", qid))
+    with pytest.raises(SystemExit, match=rf"9001 answer W {qid}\b"):
+        sc.sidecar_from_hier(gone, "variants")
+
+
 def test_cache_miss_stops_and_entries_do_not_cross(tmp_path):
     cache = gen.Cache(tmp_path / "a.jsonl", dataset="variants", corpus="9001", job="1", gpu="toy", code_sha="x")
     with pytest.raises(RuntimeError):

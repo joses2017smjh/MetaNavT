@@ -6,6 +6,9 @@ written, no test seed is generated, no model is called), the resampling units pe
 {context} length against the cap, the sidecar size estimate, and the SciFact and FiQA exclusion figures from the on-disk
 BEIR files (each labelled; the cost figures are estimates). Finding 8's token counts and finding 10 (the cluster step on
 the dev seeds) are measured by the probe, not here.
+
+The BEIR files are read from the repository's BEIR data directory (`make hier-design-findings BEIR_DATA_DIR=...`, default
+bench/external, the directory every BEIR target downloads into); without them the exclusion is stated without figures.
 """
 
 from __future__ import annotations
@@ -19,7 +22,14 @@ from typing import Any
 
 from app.eval import hier_spec as spec
 
-BEIR_DIR = Path("/nfs/hpc/share/sanchej7/mnt_work/beir_external")
+BEIR_DATA_DIR = Path("bench") / "external"  # the Makefile's BEIR_DATA_DIR default; relative paths are under the repository root
+DOES_NOT_SHOW = (
+    "Design findings only: nothing here is a result of M54's rows. No M54 row is scored, no LLM is called and no test "
+    "seed is generated; the M54 results are bench/results/hier_summaries.json and hier_summaries_variants.json.",
+    "The SciFact and FiQA cost figures are estimates from corpus sizes and M46's committed rates, labelled as such; no "
+    "summary was generated on either corpus, and the rates are not M54's measured ones (the probe measured those later).",
+    "Finding 8's token counts and the cluster step on the dev seeds are the probe's (bench/hier/probe.json), not this file's.",
+)
 M42_RATE = {"file": "bench/results/jury_v3_answers_qwen3.5-27b_think-off.json", "what": "qwen3.5:27b think-off build_prompt readers"}
 
 
@@ -29,7 +39,7 @@ def _sha(path: Path) -> str:
     return sha256_file(path)
 
 
-def findings(root: Path) -> dict[str, Any]:
+def findings(root: Path, beir_dir: Path | None = None) -> dict[str, Any]:
     from app.agent.generate import build_prompt
     from app.eval import hier_arms as arms
     from app.eval.gold import load_gold
@@ -45,7 +55,10 @@ def findings(root: Path) -> dict[str, Any]:
     qs = fixture_questions(root)
     target = [q for q in qs if q.category in spec.TARGET_CATEGORIES]
     gid = {g.id: g for g in gold}
-    out: dict[str, Any] = {"schema": "hier-design-v1", "about": __doc__.strip().splitlines()[0]}
+    from app.eval.provenance import git_sha, working_tree_dirty
+
+    out: dict[str, Any] = {"schema": "hier-design-v1", "about": __doc__.strip().splitlines()[0], "git_sha": git_sha(root),
+                           "working_tree_dirty": working_tree_dirty(root, exclude=[root / "bench/results/hier_design.json"])}
 
     # 1. the as-built gate
     dev = {seed: variant_questions(seed) for seed in spec.DEV_SEEDS}
@@ -155,8 +168,9 @@ def findings(root: Path) -> dict[str, Any]:
     cells = len(qs) * len(spec.TEST_SEEDS)
     out["sidecar_estimate"] = {"cells": cells, "ranked_rows": len([r for r in spec.RANKED_ROWS if r not in spec.FIXTURE_ONLY]),
                                "r_metrics": 5, "bytes_estimate": cells * 10 * 5 * 20, "rule": "over 8 MB for any file: stop and ask"}
-    out["beir_exclusion"] = beir_exclusion(root)
+    out["beir_exclusion"] = beir_exclusion(root, beir_dir)
     out["not_blind"] = "computed from fixture v1's gold (read at design) and the dev seeds' gold (pure functions); no test seed"
+    out["does_not_show"] = list(DOES_NOT_SHOW)
     return out
 
 
@@ -173,16 +187,20 @@ def m46_rates(root: Path) -> dict[str, Any]:
             "gpu": sorted({r.get("gpu") for r in rows if r.get("gpu")})}
 
 
-def beir_exclusion(root: Path | None = None) -> dict[str, Any]:
+def beir_exclusion(root: Path | None = None, beir_dir: Path | None = None) -> dict[str, Any]:
     """SciFact and FiQA: queries, relevant pairs per query, words per document, and the estimated cost of a cluster tree's
-    first layer (labelled estimates, at M46's committed RTX 8000 rates). Without the files the exclusion is stated
-    without figures."""
+    first layer (labelled estimates, at M46's committed RTX 8000 rates), from `beir_dir` (default BEIR_DATA_DIR under the
+    repository root; each dataset at <dir>/<name>/corpus.jsonl and qrels/test.tsv, the layout app/eval/beir.py downloads).
+    Without the files the exclusion is stated without figures. The directory itself is not recorded."""
+    base = Path(beir_dir) if beir_dir is not None else BEIR_DATA_DIR
+    if not base.is_absolute():
+        base = (root or Path(__file__).resolve().parents[2]) / base
     rates = m46_rates(root) if root is not None else {"prefill_tok_s": 400.0, "decode_tok_s": 23.0, "file": None}
     out: dict[str, Any] = {"rates": rates,"reason": ("no aggregation, multi-step or corpus-level question; single-document lookup with few relevant "
                                       "documents per query; a leaf already holds a whole abstract or post; the cost buys the wrong "
                                       "question; the no-harm conditions answer 'do summary nodes hurt ordinary lookups?'")}
     for name in ("scifact", "fiqa"):
-        d = BEIR_DIR / name
+        d = base / name
         if not (d / "corpus.jsonl").exists() or not (d / "qrels" / "test.tsv").exists():
             out[name] = {"figures": "not on disk; the exclusion is stated without figures"}
             continue

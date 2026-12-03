@@ -30,6 +30,10 @@
      "overflowed": 0,
      "thinking": 0,
      "truncated": 35
+    },
+    "units": {
+     "calls": "requests issued for this corpus: the distinct prompt keys of its cache (one call each)",
+     "failed, overflowed, truncated, thinking, empty": "records: one per tree node (summaries) or per (row, question) (answers); records that share a prompt share one request"
     }
    },
    "dataset": "fixture",
@@ -139,6 +143,10 @@
      "overflowed": 0,
      "thinking": 0,
      "truncated": 27
+    },
+    "units": {
+     "calls": "requests issued for this corpus: the distinct prompt keys of its cache (one call each)",
+     "failed, overflowed, truncated, thinking, empty": "records: one per tree node (summaries) or per (row, question) (answers); records that share a prompt share one request"
     }
    },
    "dataset": "variants",
@@ -231,6 +239,10 @@
      "overflowed": 0,
      "thinking": 0,
      "truncated": 23
+    },
+    "units": {
+     "calls": "requests issued for this corpus: the distinct prompt keys of its cache (one call each)",
+     "failed, overflowed, truncated, thinking, empty": "records: one per tree node (summaries) or per (row, question) (answers); records that share a prompt share one request"
     }
    },
    "dataset": "variants",
@@ -323,6 +335,10 @@
      "overflowed": 0,
      "thinking": 0,
      "truncated": 28
+    },
+    "units": {
+     "calls": "requests issued for this corpus: the distinct prompt keys of its cache (one call each)",
+     "failed, overflowed, truncated, thinking, empty": "records: one per tree node (summaries) or per (row, question) (answers); records that share a prompt share one request"
     }
    },
    "dataset": "variants",
@@ -415,6 +431,10 @@
      "overflowed": 0,
      "thinking": 0,
      "truncated": 21
+    },
+    "units": {
+     "calls": "requests issued for this corpus: the distinct prompt keys of its cache (one call each)",
+     "failed, overflowed, truncated, thinking, empty": "records: one per tree node (summaries) or per (row, question) (answers); records that share a prompt share one request"
     }
    },
    "dataset": "variants",
@@ -507,6 +527,10 @@
      "overflowed": 0,
      "thinking": 0,
      "truncated": 24
+    },
+    "units": {
+     "calls": "requests issued for this corpus: the distinct prompt keys of its cache (one call each)",
+     "failed, overflowed, truncated, thinking, empty": "records: one per tree node (summaries) or per (row, question) (answers); records that share a prompt share one request"
     }
    },
    "dataset": "variants",
@@ -599,6 +623,10 @@
      "overflowed": 0,
      "thinking": 0,
      "truncated": 28
+    },
+    "units": {
+     "calls": "requests issued for this corpus: the distinct prompt keys of its cache (one call each)",
+     "failed, overflowed, truncated, thinking, empty": "records: one per tree node (summaries) or per (row, question) (answers); records that share a prompt share one request"
     }
    },
    "dataset": "variants",
@@ -691,6 +719,10 @@
      "overflowed": 0,
      "thinking": 0,
      "truncated": 24
+    },
+    "units": {
+     "calls": "requests issued for this corpus: the distinct prompt keys of its cache (one call each)",
+     "failed, overflowed, truncated, thinking, empty": "records: one per tree node (summaries) or per (row, question) (answers); records that share a prompt share one request"
     }
    },
    "dataset": "variants",
@@ -783,6 +815,10 @@
      "overflowed": 0,
      "thinking": 0,
      "truncated": 26
+    },
+    "units": {
+     "calls": "requests issued for this corpus: the distinct prompt keys of its cache (one call each)",
+     "failed, overflowed, truncated, thinking, empty": "records: one per tree node (summaries) or per (row, question) (answers); records that share a prompt share one request"
     }
    },
    "dataset": "variants",
@@ -875,6 +911,10 @@
      "overflowed": 0,
      "thinking": 0,
      "truncated": 18
+    },
+    "units": {
+     "calls": "requests issued for this corpus: the distinct prompt keys of its cache (one call each)",
+     "failed, overflowed, truncated, thinking, empty": "records: one per tree node (summaries) or per (row, question) (answers); records that share a prompt share one request"
     }
    },
    "dataset": "variants",
@@ -967,6 +1007,10 @@
      "overflowed": 0,
      "thinking": 0,
      "truncated": 24
+    },
+    "units": {
+     "calls": "requests issued for this corpus: the distinct prompt keys of its cache (one call each)",
+     "failed, overflowed, truncated, thinking, empty": "records: one per tree node (summaries) or per (row, question) (answers); records that share a prompt share one request"
     }
    },
    "dataset": "variants",
@@ -1059,6 +1103,10 @@
      "overflowed": 0,
      "thinking": 0,
      "truncated": 26
+    },
+    "units": {
+     "calls": "requests issued for this corpus: the distinct prompt keys of its cache (one call each)",
+     "failed, overflowed, truncated, thinking, empty": "records: one per tree node (summaries) or per (row, question) (answers); records that share a prompt share one request"
     }
    },
    "dataset": "variants",
@@ -1151,6 +1199,10 @@
      "overflowed": 0,
      "thinking": 0,
      "truncated": 22
+    },
+    "units": {
+     "calls": "requests issued for this corpus: the distinct prompt keys of its cache (one call each)",
+     "failed, overflowed, truncated, thinking, empty": "records: one per tree node (summaries) or per (row, question) (answers); records that share a prompt share one request"
     }
    },
    "dataset": "variants",
@@ -1243,6 +1295,10 @@
      "overflowed": 0,
      "thinking": 0,
      "truncated": 24
+    },
+    "units": {
+     "calls": "requests issued for this corpus: the distinct prompt keys of its cache (one call each)",
+     "failed, overflowed, truncated, thinking, empty": "records: one per tree node (summaries) or per (row, question) (answers); records that share a prompt share one request"
     }
    },
    "dataset": "variants",
@@ -1335,6 +1391,10 @@
      "overflowed": 0,
      "thinking": 0,
      "truncated": 22
+    },
+    "units": {
+     "calls": "requests issued for this corpus: the distinct prompt keys of its cache (one call each)",
+     "failed, overflowed, truncated, thinking, empty": "records: one per tree node (summaries) or per (row, question) (answers); records that share a prompt share one request"
     }
    },
    "dataset": "variants",
@@ -1427,6 +1487,10 @@
      "overflowed": 0,
      "thinking": 0,
      "truncated": 29
+    },
+    "units": {
+     "calls": "requests issued for this corpus: the distinct prompt keys of its cache (one call each)",
+     "failed, overflowed, truncated, thinking, empty": "records: one per tree node (summaries) or per (row, question) (answers); records that share a prompt share one request"
     }
    },
    "dataset": "variants",
@@ -1519,6 +1583,10 @@
      "overflowed": 0,
      "thinking": 0,
      "truncated": 24
+    },
+    "units": {
+     "calls": "requests issued for this corpus: the distinct prompt keys of its cache (one call each)",
+     "failed, overflowed, truncated, thinking, empty": "records: one per tree node (summaries) or per (row, question) (answers); records that share a prompt share one request"
     }
    },
    "dataset": "variants",
@@ -1611,6 +1679,10 @@
      "overflowed": 0,
      "thinking": 0,
      "truncated": 24
+    },
+    "units": {
+     "calls": "requests issued for this corpus: the distinct prompt keys of its cache (one call each)",
+     "failed, overflowed, truncated, thinking, empty": "records: one per tree node (summaries) or per (row, question) (answers); records that share a prompt share one request"
     }
    },
    "dataset": "variants",
@@ -1703,6 +1775,10 @@
      "overflowed": 0,
      "thinking": 0,
      "truncated": 26
+    },
+    "units": {
+     "calls": "requests issued for this corpus: the distinct prompt keys of its cache (one call each)",
+     "failed, overflowed, truncated, thinking, empty": "records: one per tree node (summaries) or per (row, question) (answers); records that share a prompt share one request"
     }
    },
    "dataset": "variants",
@@ -1795,6 +1871,10 @@
      "overflowed": 0,
      "thinking": 0,
      "truncated": 26
+    },
+    "units": {
+     "calls": "requests issued for this corpus: the distinct prompt keys of its cache (one call each)",
+     "failed, overflowed, truncated, thinking, empty": "records: one per tree node (summaries) or per (row, question) (answers); records that share a prompt share one request"
     }
    },
    "dataset": "variants",
@@ -1887,6 +1967,10 @@
      "overflowed": 0,
      "thinking": 0,
      "truncated": 32
+    },
+    "units": {
+     "calls": "requests issued for this corpus: the distinct prompt keys of its cache (one call each)",
+     "failed, overflowed, truncated, thinking, empty": "records: one per tree node (summaries) or per (row, question) (answers); records that share a prompt share one request"
     }
    },
    "dataset": "variants",
@@ -1979,6 +2063,10 @@
      "overflowed": 0,
      "thinking": 0,
      "truncated": 27
+    },
+    "units": {
+     "calls": "requests issued for this corpus: the distinct prompt keys of its cache (one call each)",
+     "failed, overflowed, truncated, thinking, empty": "records: one per tree node (summaries) or per (row, question) (answers); records that share a prompt share one request"
     }
    },
    "dataset": "variants",
@@ -2071,6 +2159,10 @@
      "overflowed": 0,
      "thinking": 0,
      "truncated": 28
+    },
+    "units": {
+     "calls": "requests issued for this corpus: the distinct prompt keys of its cache (one call each)",
+     "failed, overflowed, truncated, thinking, empty": "records: one per tree node (summaries) or per (row, question) (answers); records that share a prompt share one request"
     }
    },
    "dataset": "variants",
@@ -2163,6 +2255,10 @@
      "overflowed": 0,
      "thinking": 0,
      "truncated": 20
+    },
+    "units": {
+     "calls": "requests issued for this corpus: the distinct prompt keys of its cache (one call each)",
+     "failed, overflowed, truncated, thinking, empty": "records: one per tree node (summaries) or per (row, question) (answers); records that share a prompt share one request"
     }
    },
    "dataset": "variants",
@@ -2255,6 +2351,10 @@
      "overflowed": 0,
      "thinking": 0,
      "truncated": 25
+    },
+    "units": {
+     "calls": "requests issued for this corpus: the distinct prompt keys of its cache (one call each)",
+     "failed, overflowed, truncated, thinking, empty": "records: one per tree node (summaries) or per (row, question) (answers); records that share a prompt share one request"
     }
    },
    "dataset": "variants",
