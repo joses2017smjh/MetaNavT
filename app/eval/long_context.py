@@ -538,13 +538,16 @@ def reissue_draw(cell: str, gold: Sequence[GoldQuestion]) -> list[str]:
 
 
 # ---- statistics -----------------------------------------------------------------------------------------------------
-SIGN_FLIP_INT64_NONZERO = 62  # M47's int64 counts hold every sign pattern while 2^m < 2^63
+SIGN_FLIP_INT64_NONZERO = 62  # M47's int64 counts (before its overflow fix) held every sign pattern while 2^m < 2^63
 
 
 def sign_flip_p(deltas: Sequence[float], units: int) -> float:
-    """M47's exact two-sided sign-flip p (agent_loops.sign_flip_p, used read-only). Its counts are int64, which overflow
-    once a row has 63 or more non-zero deltas (2^63 sign patterns; found in the first assemble, D24 in the milestone
-    notes); such a row gets the same exact count in Python integers. Equal to M47's wherever M47's cannot overflow."""
+    """M47's exact two-sided sign-flip p (agent_loops.sign_flip_p, used read-only). Its counts were int64 when M53 ran,
+    which overflow once a row has 63 or more non-zero deltas (2^63 sign patterns; found in the first assemble, D24 in
+    the milestone notes); such a row gets the same exact count in Python integers. M47's function has counted in Python
+    integers since (a later fix that moved no committed p) and now returns this float for every m (a test pins it);
+    this branch stays as committed because the results file's header (its deviations, recomputed by --check)
+    describes it."""
     d = np.asarray(deltas, dtype=float) * units
     ints = np.rint(d).astype(np.int64)
     nonzero = [abs(int(x)) for x in ints if x != 0]
