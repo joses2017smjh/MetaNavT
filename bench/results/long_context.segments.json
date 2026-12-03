@@ -1,0 +1,818 @@
+[
+ {
+  "job": "22155621",
+  "array_task": "5",
+  "jobtag": "22155621_5",
+  "model": "gemma4:26b",
+  "commit": "37a2c2232e086833487b96b943e31fb7fff05895",
+  "device": {
+   "requested": "auto",
+   "python": "3.11.16",
+   "platform": "Linux-5.14.0-687.66.1.el9_8.x86_64-x86_64-with-glibc2.34",
+   "cpu_count": 48,
+   "cpu_model": "Intel(R) Xeon(R) Gold 6248R CPU @ 3.00GHz",
+   "torch": "2.5.1+cu121",
+   "cuda_available": true,
+   "device": "cuda",
+   "device_name": "Quadro RTX 8000",
+   "threads": 1,
+   "sentence_transformers": "6.1.0"
+  },
+  "context_length_env": "163840",
+  "threads": "8",
+  "threads_batch": "8",
+  "cache_ram_env": "0",
+  "num_parallel": "1",
+  "started": "2026-11-26T20:14:59-0800",
+  "ollama": {
+   "version": "0.40.16",
+   "digest": "001e5dafc3c77684c2307ebc6ab8e336e10c9b18eca52acf547d72fc83c3ca8c"
+  },
+  "task": "T2",
+  "cells": [
+   "pad-8k-start",
+   "pad-8k-mid",
+   "pad-8k-end",
+   "pad-32k-start",
+   "pad-32k-mid",
+   "pad-32k-end",
+   "pad-64k-start",
+   "pad-64k-mid",
+   "pad-64k-end"
+  ],
+  "server_gates_at_start": {
+   "cache_ram_enabled": false,
+   "offloaded": [
+    [
+     31,
+     31
+    ],
+    [
+     5,
+     5
+    ]
+   ],
+   "full_offload": true,
+   "checkpoint_lines": 0,
+   "fit_lines": [
+    "cmn  common_fit_a: fitting params to device memory ..."
+   ]
+  },
+  "unload_before_cold": false,
+  "server_gates_at_end": {
+   "cache_ram_enabled": false,
+   "offloaded": [
+    [
+     31,
+     31
+    ],
+    [
+     5,
+     5
+    ]
+   ],
+   "full_offload": true,
+   "checkpoint_lines": 2538,
+   "fit_lines": [
+    "cmn  common_fit_a: fitting params to device memory ..."
+   ]
+  },
+  "ended": "2026-11-26T20:51:07-0800",
+  "stopped": null,
+  "server_log_lines": [
+   "83741a8fd10b8556d --spec-type draft-mtp --spec-draft-n-max 3 --spec-draft-backend-sampling --spec-draft-model <path>/sha256-491f38afe0eb215a819c085110255fcebd6c68b4cc8e0f29168324ef3f913e32 --flash-attn auto -b 2048 -ub 2048 --context-shift --keep 4\"",
+   "cmn  common_fit_a: fitting params to device memory ...",
+   "load_tensors: offloaded 31/31 layers to GPU",
+   "llama_context: n_ubatch              = 2048",
+   "common_speculative_init_result: loading draft model '<path>/sha256-491f38afe0eb215a819c085110255fcebd6c68b4cc8e0f29168324ef3f913e32'",
+   "load_tensors: offloaded 5/5 layers to GPU",
+   "llama_context: n_ubatch              = 2048",
+   "spec common_specu: adding speculative implementation 'draft-mtp'",
+   "slot create_check: id  0 | task 0 | created context checkpoint 1 of 32 (pos_min = 0, pos_max = 15, n_tokens = 16, size = 3.137 MiB)",
+   "spec common_specu: statistics        draft-mtp: #calls(b,g,a) =    1      1      1, #gen drafts =      1, #acc drafts =     0, #gen tokens =      2, #acc tokens =     0, #mean acc len = 1.00, #acc rate/pos = (), dur(b,g,a) = 0.013, 71.517, 0.002 ms",
+   "slot create_check: id  0 | task 4 | created context checkpoint 1 of 32 (pos_min = 3723, pos_max = 6794, n_tokens = 6795, size = 200.023 MiB)",
+   "slot create_check: id  0 | task 4 | created context checkpoint 2 of 32 (pos_min = 5767, pos_max = 8838, n_tokens = 8839, size = 200.023 MiB)",
+   "spec common_specu: statistics        draft-mtp: #calls(b,g,a) =    2     15     15, #gen drafts =     15, #acc drafts =    13, #gen tokens =     44, #acc tokens =    36, #mean acc len = 3.40, #acc rate/pos = (0.867, 0.800, 0.733), dur(b,g,a) = 0.024, 149.668, 0.054 ms",
+   "slot create_check: id  0 | task 25 | created context checkpoint 2 of 32 (pos_min = 5824, pos_max = 8821, n_tokens = 8822, size = 200.023 MiB)",
+   "spec common_specu: statistics        draft-mtp: #calls(b,g,a) =    3     32     32, #gen drafts =     32, #acc drafts =    29, #gen tokens =     95, #acc tokens =    81, #mean acc len = 3.53, #acc rate/pos = (0.906, 0.875, 0.750), dur(b,g,a) = 0.032, 243.870, 0.100 ms",
+   "spec common_specu: statistics        draft-mtp: #calls(b,g,a) =    4     44     44, #gen drafts =     44, #acc drafts =    39, #gen tokens =    131, #acc tokens =   109, #mean acc len = 3.48, #acc rate/pos = (0.886, 0.841, 0.750), dur(b,g,a) = 0.040, 310.132, 0.129 ms"
+  ],
+  "server_log_counts": {
+   "created context checkpoint": 2538,
+   "draft-mtp: #calls": 1287
+  },
+  "draft": {
+   "settings": [
+    "--spec-draft-backend-sampling",
+    "--spec-draft-model <path>/sha256-491f38afe0eb215a819c085110255fcebd6c68b4cc8e0f29168324ef3f913e32",
+    "--spec-draft-n-max 3",
+    "--spec-type draft-mtp"
+   ],
+   "acceptance": {
+    "accepted": 59087,
+    "generated": 67878,
+    "requests": 1287
+   }
+  },
+  "smi_peak_mib": 24215
+ },
+ {
+  "job": "22157755",
+  "array_task": "4",
+  "jobtag": "22157755_4",
+  "model": "gemma4:26b",
+  "commit": "37a2c2232e086833487b96b943e31fb7fff05895",
+  "device": {
+   "requested": "auto",
+   "python": "3.11.16",
+   "platform": "Linux-5.14.0-687.66.1.el9_8.x86_64-x86_64-with-glibc2.34",
+   "cpu_count": 40,
+   "cpu_model": "Intel(R) Xeon(R) Gold 6248 CPU @ 2.50GHz",
+   "torch": "2.5.1+cu121",
+   "cuda_available": true,
+   "device": "cuda",
+   "device_name": "Quadro RTX 8000",
+   "threads": 1,
+   "sentence_transformers": "6.1.0"
+  },
+  "context_length_env": "163840",
+  "threads": "8",
+  "threads_batch": "8",
+  "cache_ram_env": "0",
+  "num_parallel": "1",
+  "started": "2026-11-27T04:56:48-0800",
+  "ollama": {
+   "version": "0.40.16",
+   "digest": "001e5dafc3c77684c2307ebc6ab8e336e10c9b18eca52acf547d72fc83c3ca8c"
+  },
+  "task": "T3",
+  "cells": [
+   "pad-128k-start",
+   "pad-128k-mid",
+   "pad-128k-end"
+  ],
+  "server_gates_at_start": {
+   "cache_ram_enabled": false,
+   "offloaded": [
+    [
+     31,
+     31
+    ],
+    [
+     5,
+     5
+    ]
+   ],
+   "full_offload": true,
+   "checkpoint_lines": 0,
+   "fit_lines": [
+    "cmn  common_fit_a: fitting params to device memory ..."
+   ]
+  },
+  "unload_before_cold": false,
+  "server_gates_at_end": {
+   "cache_ram_enabled": false,
+   "offloaded": [
+    [
+     31,
+     31
+    ],
+    [
+     5,
+     5
+    ]
+   ],
+   "full_offload": true,
+   "checkpoint_lines": 846,
+   "fit_lines": [
+    "cmn  common_fit_a: fitting params to device memory ..."
+   ]
+  },
+  "ended": "2026-11-27T05:38:37-0800",
+  "stopped": null,
+  "server_log_lines": [
+   "83741a8fd10b8556d --spec-type draft-mtp --spec-draft-n-max 3 --spec-draft-backend-sampling --spec-draft-model <path>/sha256-491f38afe0eb215a819c085110255fcebd6c68b4cc8e0f29168324ef3f913e32 --flash-attn auto -b 2048 -ub 2048 --context-shift --keep 4\"",
+   "cmn  common_fit_a: fitting params to device memory ...",
+   "load_tensors: offloaded 31/31 layers to GPU",
+   "llama_context: n_ubatch              = 2048",
+   "common_speculative_init_result: loading draft model '<path>/sha256-491f38afe0eb215a819c085110255fcebd6c68b4cc8e0f29168324ef3f913e32'",
+   "load_tensors: offloaded 5/5 layers to GPU",
+   "llama_context: n_ubatch              = 2048",
+   "spec common_specu: adding speculative implementation 'draft-mtp'",
+   "slot create_check: id  0 | task 0 | created context checkpoint 1 of 32 (pos_min = 0, pos_max = 15, n_tokens = 16, size = 3.137 MiB)",
+   "spec common_specu: statistics        draft-mtp: #calls(b,g,a) =    1      1      1, #gen drafts =      1, #acc drafts =     0, #gen tokens =      2, #acc tokens =     0, #mean acc len = 1.00, #acc rate/pos = (), dur(b,g,a) = 0.011, 65.392, 0.002 ms",
+   "slot create_check: id  0 | task 4 | created context checkpoint 1 of 32 (pos_min = 117636, pos_max = 120707, n_tokens = 120708, size = 200.023 MiB)",
+   "slot create_check: id  0 | task 4 | created context checkpoint 2 of 32 (pos_min = 119680, pos_max = 122751, n_tokens = 122752, size = 200.023 MiB)",
+   "spec common_specu: statistics        draft-mtp: #calls(b,g,a) =    2     15     15, #gen drafts =     15, #acc drafts =    13, #gen tokens =     44, #acc tokens =    36, #mean acc len = 3.40, #acc rate/pos = (0.867, 0.800, 0.733), dur(b,g,a) = 0.024, 300.396, 0.042 ms",
+   "slot create_check: id  0 | task 80 | created context checkpoint 2 of 32 (pos_min = 119737, pos_max = 122734, n_tokens = 122735, size = 200.023 MiB)",
+   "spec common_specu: statistics        draft-mtp: #calls(b,g,a) =    3     33     33, #gen drafts =     33, #acc drafts =    29, #gen tokens =     98, #acc tokens =    80, #mean acc len = 3.42, #acc rate/pos = (0.879, 0.818, 0.727), dur(b,g,a) = 0.033, 602.222, 0.080 ms",
+   "spec common_specu: statistics        draft-mtp: #calls(b,g,a) =    4     45     45, #gen drafts =     45, #acc drafts =    39, #gen tokens =    134, #acc tokens =   108, #mean acc len = 3.40, #acc rate/pos = (0.867, 0.822, 0.711), dur(b,g,a) = 0.041, 804.302, 0.107 ms"
+  ],
+  "server_log_counts": {
+   "created context checkpoint": 846,
+   "draft-mtp: #calls": 429
+  },
+  "draft": {
+   "settings": [
+    "--spec-draft-backend-sampling",
+    "--spec-draft-model <path>/sha256-491f38afe0eb215a819c085110255fcebd6c68b4cc8e0f29168324ef3f913e32",
+    "--spec-draft-n-max 3",
+    "--spec-type draft-mtp"
+   ],
+   "acceptance": {
+    "accepted": 18241,
+    "generated": 21603,
+    "requests": 429
+   }
+  },
+  "smi_peak_mib": 24218
+ },
+ {
+  "job": "22205012",
+  "array_task": "0",
+  "jobtag": "22203587_0",
+  "model": "qwen3.5:27b",
+  "commit": "d73b0cc0389767a264c382d9ea54295c50d677cb",
+  "device": {
+   "requested": "auto",
+   "python": "3.11.16",
+   "platform": "Linux-5.14.0-687.66.1.el9_8.x86_64-x86_64-with-glibc2.34",
+   "cpu_count": 48,
+   "cpu_model": "Intel(R) Xeon(R) Gold 6248R CPU @ 3.00GHz",
+   "torch": "2.5.1+cu121",
+   "cuda_available": true,
+   "device": "cuda",
+   "device_name": "Quadro RTX 8000",
+   "threads": 1,
+   "sentence_transformers": "6.1.0"
+  },
+  "context_length_env": "163840",
+  "threads": "8",
+  "threads_batch": "8",
+  "cache_ram_env": "0",
+  "num_parallel": "1",
+  "started": "2026-12-02T20:36:50-0800",
+  "ollama": {
+   "version": "0.40.16",
+   "digest": "64ae5b1d651fb2709d5928ccb8dcfb4bb2cc9c2c8001ac34497e36a6cf905b59"
+  },
+  "task": "T1",
+  "cells": [
+   "rag",
+   "full",
+   "full-cold",
+   "rag-8k",
+   "rag-32k",
+   "rag-64k",
+   "rag-128k"
+  ],
+  "server_gates_at_start": {
+   "cache_ram_enabled": false,
+   "offloaded": [
+    [
+     65,
+     65
+    ]
+   ],
+   "full_offload": true,
+   "checkpoint_lines": 0,
+   "fit_lines": [
+    "cmn  common_fit_a: fitting params to device memory ..."
+   ]
+  },
+  "unload_before_cold": false,
+  "server_gates_at_end": {
+   "cache_ram_enabled": false,
+   "offloaded": [
+    [
+     65,
+     65
+    ]
+   ],
+   "full_offload": true,
+   "checkpoint_lines": 1240,
+   "fit_lines": [
+    "cmn  common_fit_a: fitting params to device memory ..."
+   ]
+  },
+  "ended": "2026-12-02T21:43:21-0800",
+  "stopped": null,
+  "server_log_lines": [
+   "cmn  common_fit_a: fitting params to device memory ...",
+   "load_tensors: offloaded 65/65 layers to GPU",
+   "llama_context: n_ubatch              = 512",
+   "slot create_check: id  0 | task 0 | created context checkpoint 1 of 32 (pos_min = 14, pos_max = 14, n_tokens = 15, size = 149.626 MiB)",
+   "slot create_check: id  0 | task 4 | created context checkpoint 1 of 32 (pos_min = 458, pos_max = 458, n_tokens = 459, size = 149.626 MiB)",
+   "slot create_check: id  0 | task 4 | created context checkpoint 2 of 32 (pos_min = 966, pos_max = 966, n_tokens = 967, size = 149.626 MiB)",
+   "slot create_check: id  0 | task 68 | created context checkpoint 1 of 32 (pos_min = 503, pos_max = 503, n_tokens = 504, size = 149.626 MiB)"
+  ],
+  "server_log_counts": {
+   "created context checkpoint": 1240,
+   "draft-mtp: #calls": 0
+  },
+  "draft": null,
+  "smi_peak_mib": 27178
+ },
+ {
+  "job": "22157400",
+  "array_task": "2",
+  "jobtag": "22155621_2",
+  "model": "qwen3.5:27b",
+  "commit": "37a2c2232e086833487b96b943e31fb7fff05895",
+  "device": {
+   "requested": "auto",
+   "python": "3.11.16",
+   "platform": "Linux-5.14.0-687.66.1.el9_8.x86_64-x86_64-with-glibc2.34",
+   "cpu_count": 48,
+   "cpu_model": "Intel(R) Xeon(R) Gold 6248R CPU @ 3.00GHz",
+   "torch": "2.5.1+cu121",
+   "cuda_available": true,
+   "device": "cuda",
+   "device_name": "Quadro RTX 8000",
+   "threads": 1,
+   "sentence_transformers": "6.1.0"
+  },
+  "context_length_env": "163840",
+  "threads": "8",
+  "threads_batch": "8",
+  "cache_ram_env": "0",
+  "num_parallel": "1",
+  "started": "2026-11-26T17:16:47-0800",
+  "ollama": {
+   "version": "0.40.16",
+   "digest": "64ae5b1d651fb2709d5928ccb8dcfb4bb2cc9c2c8001ac34497e36a6cf905b59"
+  },
+  "task": "T2",
+  "cells": [
+   "pad-8k-start",
+   "pad-8k-mid",
+   "pad-8k-end",
+   "pad-32k-start",
+   "pad-32k-mid",
+   "pad-32k-end"
+  ],
+  "server_gates_at_start": {
+   "cache_ram_enabled": false,
+   "offloaded": [
+    [
+     65,
+     65
+    ]
+   ],
+   "full_offload": true,
+   "checkpoint_lines": 0,
+   "fit_lines": [
+    "cmn  common_fit_a: fitting params to device memory ..."
+   ]
+  },
+  "unload_before_cold": false,
+  "server_gates_at_end": {
+   "cache_ram_enabled": false,
+   "offloaded": [
+    [
+     65,
+     65
+    ]
+   ],
+   "full_offload": true,
+   "checkpoint_lines": 1692,
+   "fit_lines": [
+    "cmn  common_fit_a: fitting params to device memory ..."
+   ]
+  },
+  "ended": "2026-11-26T18:51:58-0800",
+  "stopped": null,
+  "server_log_lines": [
+   "cmn  common_fit_a: fitting params to device memory ...",
+   "load_tensors: offloaded 65/65 layers to GPU",
+   "llama_context: n_ubatch              = 512",
+   "slot create_check: id  0 | task 0 | created context checkpoint 1 of 32 (pos_min = 14, pos_max = 14, n_tokens = 15, size = 149.626 MiB)",
+   "slot create_check: id  0 | task 4 | created context checkpoint 1 of 32 (pos_min = 7847, pos_max = 7847, n_tokens = 7848, size = 149.626 MiB)",
+   "slot create_check: id  0 | task 4 | created context checkpoint 2 of 32 (pos_min = 8355, pos_max = 8355, n_tokens = 8356, size = 149.626 MiB)",
+   "slot create_check: id  0 | task 83 | created context checkpoint 2 of 32 (pos_min = 7848, pos_max = 7848, n_tokens = 7849, size = 149.626 MiB)"
+  ],
+  "server_log_counts": {
+   "created context checkpoint": 1692,
+   "draft-mtp: #calls": 0
+  },
+  "draft": null,
+  "smi_peak_mib": 27175
+ },
+ {
+  "job": "22157562",
+  "array_task": "3",
+  "jobtag": "22155621_3",
+  "model": "qwen3.5:27b",
+  "commit": "37a2c2232e086833487b96b943e31fb7fff05895",
+  "device": {
+   "requested": "auto",
+   "python": "3.11.16",
+   "platform": "Linux-5.14.0-687.66.1.el9_8.x86_64-x86_64-with-glibc2.34",
+   "cpu_count": 48,
+   "cpu_model": "Intel(R) Xeon(R) Gold 6248R CPU @ 3.00GHz",
+   "torch": "2.5.1+cu121",
+   "cuda_available": true,
+   "device": "cuda",
+   "device_name": "Quadro RTX 8000",
+   "threads": 1,
+   "sentence_transformers": "6.1.0"
+  },
+  "context_length_env": "163840",
+  "threads": "8",
+  "threads_batch": "8",
+  "cache_ram_env": "0",
+  "num_parallel": "1",
+  "started": "2026-11-26T18:52:54-0800",
+  "ollama": {
+   "version": "0.40.16",
+   "digest": "64ae5b1d651fb2709d5928ccb8dcfb4bb2cc9c2c8001ac34497e36a6cf905b59"
+  },
+  "task": "T3",
+  "cells": [
+   "pad-64k-start",
+   "pad-64k-mid",
+   "pad-64k-end"
+  ],
+  "server_gates_at_start": {
+   "cache_ram_enabled": false,
+   "offloaded": [
+    [
+     65,
+     65
+    ]
+   ],
+   "full_offload": true,
+   "checkpoint_lines": 0,
+   "fit_lines": [
+    "cmn  common_fit_a: fitting params to device memory ..."
+   ]
+  },
+  "unload_before_cold": false,
+  "server_gates_at_end": {
+   "cache_ram_enabled": false,
+   "offloaded": [
+    [
+     65,
+     65
+    ]
+   ],
+   "full_offload": true,
+   "checkpoint_lines": 846,
+   "fit_lines": [
+    "cmn  common_fit_a: fitting params to device memory ..."
+   ]
+  },
+  "ended": "2026-11-26T20:10:41-0800",
+  "stopped": null,
+  "server_log_lines": [
+   "cmn  common_fit_a: fitting params to device memory ...",
+   "load_tensors: offloaded 65/65 layers to GPU",
+   "llama_context: n_ubatch              = 512",
+   "slot create_check: id  0 | task 0 | created context checkpoint 1 of 32 (pos_min = 14, pos_max = 14, n_tokens = 15, size = 149.626 MiB)",
+   "slot create_check: id  0 | task 4 | created context checkpoint 1 of 32 (pos_min = 63041, pos_max = 63041, n_tokens = 63042, size = 149.626 MiB)",
+   "slot create_check: id  0 | task 4 | created context checkpoint 2 of 32 (pos_min = 63549, pos_max = 63549, n_tokens = 63550, size = 149.626 MiB)",
+   "slot create_check: id  0 | task 187 | created context checkpoint 2 of 32 (pos_min = 63042, pos_max = 63042, n_tokens = 63043, size = 149.626 MiB)"
+  ],
+  "server_log_counts": {
+   "created context checkpoint": 846,
+   "draft-mtp: #calls": 0
+  },
+  "draft": null,
+  "smi_peak_mib": 27175
+ },
+ {
+  "job": "22156373",
+  "array_task": "0",
+  "jobtag": "22155621_0",
+  "model": "qwen3.5:27b",
+  "commit": "37a2c2232e086833487b96b943e31fb7fff05895",
+  "device": {
+   "requested": "auto",
+   "python": "3.11.16",
+   "platform": "Linux-5.14.0-687.66.1.el9_8.x86_64-x86_64-with-glibc2.34",
+   "cpu_count": 48,
+   "cpu_model": "Intel(R) Xeon(R) Gold 6248R CPU @ 3.00GHz",
+   "torch": "2.5.1+cu121",
+   "cuda_available": true,
+   "device": "cuda",
+   "device_name": "Quadro RTX 8000",
+   "threads": 1,
+   "sentence_transformers": "6.1.0"
+  },
+  "context_length_env": "163840",
+  "threads": "8",
+  "threads_batch": "8",
+  "cache_ram_env": "0",
+  "num_parallel": "1",
+  "started": "2026-11-26T13:23:19-0800",
+  "ollama": {
+   "version": "0.40.16",
+   "digest": "64ae5b1d651fb2709d5928ccb8dcfb4bb2cc9c2c8001ac34497e36a6cf905b59"
+  },
+  "task": "T4",
+  "cells": [
+   "pad-128k-start",
+   "pad-128k-mid"
+  ],
+  "server_gates_at_start": {
+   "cache_ram_enabled": false,
+   "offloaded": [
+    [
+     65,
+     65
+    ]
+   ],
+   "full_offload": true,
+   "checkpoint_lines": 0,
+   "fit_lines": [
+    "cmn  common_fit_a: fitting params to device memory ..."
+   ]
+  },
+  "unload_before_cold": false,
+  "server_gates_at_end": {
+   "cache_ram_enabled": false,
+   "offloaded": [
+    [
+     65,
+     65
+    ]
+   ],
+   "full_offload": true,
+   "checkpoint_lines": 564,
+   "fit_lines": [
+    "cmn  common_fit_a: fitting params to device memory ..."
+   ]
+  },
+  "ended": "2026-11-26T14:55:09-0800",
+  "stopped": null,
+  "server_log_lines": [
+   "cmn  common_fit_a: fitting params to device memory ...",
+   "load_tensors: offloaded 65/65 layers to GPU",
+   "llama_context: n_ubatch              = 512",
+   "slot create_check: id  0 | task 0 | created context checkpoint 1 of 32 (pos_min = 14, pos_max = 14, n_tokens = 15, size = 149.626 MiB)",
+   "slot create_check: id  0 | task 4 | created context checkpoint 1 of 32 (pos_min = 127368, pos_max = 127368, n_tokens = 127369, size = 149.626 MiB)",
+   "slot create_check: id  0 | task 4 | created context checkpoint 2 of 32 (pos_min = 127876, pos_max = 127876, n_tokens = 127877, size = 149.626 MiB)",
+   "slot create_check: id  0 | task 312 | created context checkpoint 2 of 32 (pos_min = 127369, pos_max = 127369, n_tokens = 127370, size = 149.626 MiB)"
+  ],
+  "server_log_counts": {
+   "created context checkpoint": 564,
+   "draft-mtp: #calls": 0
+  },
+  "draft": null,
+  "smi_peak_mib": 27175
+ },
+ {
+  "job": "22157145",
+  "array_task": "1",
+  "jobtag": "22155621_1",
+  "model": "qwen3.5:27b",
+  "commit": "37a2c2232e086833487b96b943e31fb7fff05895",
+  "device": {
+   "requested": "auto",
+   "python": "3.11.16",
+   "platform": "Linux-5.14.0-687.66.1.el9_8.x86_64-x86_64-with-glibc2.34",
+   "cpu_count": 48,
+   "cpu_model": "Intel(R) Xeon(R) Gold 6248R CPU @ 3.00GHz",
+   "torch": "2.5.1+cu121",
+   "cuda_available": true,
+   "device": "cuda",
+   "device_name": "Quadro RTX 8000",
+   "threads": 1,
+   "sentence_transformers": "6.1.0"
+  },
+  "context_length_env": "163840",
+  "threads": "8",
+  "threads_batch": "8",
+  "cache_ram_env": "0",
+  "num_parallel": "1",
+  "started": "2026-11-26T14:56:17-0800",
+  "ollama": {
+   "version": "0.40.16",
+   "digest": "64ae5b1d651fb2709d5928ccb8dcfb4bb2cc9c2c8001ac34497e36a6cf905b59"
+  },
+  "task": "T5",
+  "cells": [
+   "pad-128k-end",
+   "pad-128k-mid-seedB",
+   "pad-128k-mid-fiqa"
+  ],
+  "server_gates_at_start": {
+   "cache_ram_enabled": false,
+   "offloaded": [
+    [
+     65,
+     65
+    ]
+   ],
+   "full_offload": true,
+   "checkpoint_lines": 0,
+   "fit_lines": [
+    "cmn  common_fit_a: fitting params to device memory ..."
+   ]
+  },
+  "unload_before_cold": false,
+  "server_gates_at_end": {
+   "cache_ram_enabled": false,
+   "offloaded": [
+    [
+     65,
+     65
+    ]
+   ],
+   "full_offload": true,
+   "checkpoint_lines": 846,
+   "fit_lines": [
+    "cmn  common_fit_a: fitting params to device memory ..."
+   ]
+  },
+  "ended": "2026-11-26T17:15:53-0800",
+  "stopped": null,
+  "server_log_lines": [
+   "cmn  common_fit_a: fitting params to device memory ...",
+   "load_tensors: offloaded 65/65 layers to GPU",
+   "llama_context: n_ubatch              = 512",
+   "slot create_check: id  0 | task 0 | created context checkpoint 1 of 32 (pos_min = 14, pos_max = 14, n_tokens = 15, size = 149.626 MiB)",
+   "slot create_check: id  0 | task 4 | created context checkpoint 1 of 32 (pos_min = 127368, pos_max = 127368, n_tokens = 127369, size = 149.626 MiB)",
+   "slot create_check: id  0 | task 4 | created context checkpoint 2 of 32 (pos_min = 127876, pos_max = 127876, n_tokens = 127877, size = 149.626 MiB)",
+   "slot create_check: id  0 | task 316 | created context checkpoint 2 of 32 (pos_min = 127369, pos_max = 127369, n_tokens = 127370, size = 149.626 MiB)"
+  ],
+  "server_log_counts": {
+   "created context checkpoint": 846,
+   "draft-mtp: #calls": 0
+  },
+  "draft": null,
+  "smi_peak_mib": 27175
+ },
+ {
+  "job": "22203888",
+  "array_task": "0",
+  "jobtag": "22203765_0",
+  "model": "qwen3.5:122b",
+  "commit": "ad229af99e419ebd45e5146cea5b25847afcbe81",
+  "device": {
+   "requested": "auto",
+   "python": "3.11.16",
+   "platform": "Linux-5.14.0-687.66.1.el9_8.x86_64-x86_64-with-glibc2.34",
+   "cpu_count": 224,
+   "cpu_model": "Intel(R) Xeon(R) Platinum 8480C",
+   "torch": "2.5.1+cu121",
+   "cuda_available": true,
+   "device": "cuda",
+   "device_name": "NVIDIA H200",
+   "threads": 1,
+   "sentence_transformers": "6.1.0"
+  },
+  "context_length_env": "163840",
+  "threads": "16",
+  "threads_batch": "16",
+  "cache_ram_env": "0",
+  "num_parallel": "1",
+  "started": "2026-12-02T14:30:49-0800",
+  "ollama": {
+   "version": "0.40.16",
+   "digest": "8b9d11d807c57feb1e2ecb0d6cbf40334c37dcc3523bed5540af4f927f112a37"
+  },
+  "task": "T1",
+  "cells": [
+   "rag",
+   "full",
+   "pad-8k-start",
+   "pad-8k-mid",
+   "pad-8k-end",
+   "pad-32k-start",
+   "pad-32k-mid",
+   "pad-32k-end"
+  ],
+  "server_gates_at_start": {
+   "cache_ram_enabled": false,
+   "offloaded": [
+    [
+     50,
+     50
+    ]
+   ],
+   "full_offload": true,
+   "checkpoint_lines": 0,
+   "fit_lines": [
+    "cmn  common_fit_a: fitting params to device memory ..."
+   ]
+  },
+  "unload_before_cold": false,
+  "server_gates_at_end": {
+   "cache_ram_enabled": false,
+   "offloaded": [
+    [
+     50,
+     50
+    ]
+   ],
+   "full_offload": true,
+   "checkpoint_lines": 2102,
+   "fit_lines": [
+    "cmn  common_fit_a: fitting params to device memory ..."
+   ]
+  },
+  "ended": "2026-12-02T14:56:13-0800",
+  "stopped": null,
+  "server_log_lines": [
+   "cmn  common_fit_a: fitting params to device memory ...",
+   "load_tensors: offloaded 50/50 layers to GPU",
+   "llama_context: n_ubatch              = 2048",
+   "slot create_check: id  0 | task 0 | created context checkpoint 1 of 32 (pos_min = 14, pos_max = 14, n_tokens = 15, size = 149.063 MiB)",
+   "slot create_check: id  0 | task 4 | created context checkpoint 1 of 32 (pos_min = 966, pos_max = 966, n_tokens = 967, size = 149.063 MiB)",
+   "slot create_check: id  0 | task 67 | created context checkpoint 1 of 32 (pos_min = 1011, pos_max = 1011, n_tokens = 1012, size = 149.063 MiB)",
+   "slot create_check: id  0 | task 123 | created context checkpoint 1 of 32 (pos_min = 931, pos_max = 931, n_tokens = 932, size = 149.063 MiB)"
+  ],
+  "server_log_counts": {
+   "created context checkpoint": 2102,
+   "draft-mtp: #calls": 0
+  },
+  "draft": null,
+  "smi_peak_mib": 82285
+ },
+ {
+  "job": "22203765",
+  "array_task": "1",
+  "jobtag": "22203765_1",
+  "model": "qwen3.5:122b",
+  "commit": "ad229af99e419ebd45e5146cea5b25847afcbe81",
+  "device": {
+   "requested": "auto",
+   "python": "3.11.16",
+   "platform": "Linux-5.14.0-687.66.1.el9_8.x86_64-x86_64-with-glibc2.34",
+   "cpu_count": 224,
+   "cpu_model": "Intel(R) Xeon(R) Platinum 8480C",
+   "torch": "2.5.1+cu121",
+   "cuda_available": true,
+   "device": "cuda",
+   "device_name": "NVIDIA H200",
+   "threads": 1,
+   "sentence_transformers": "6.1.0"
+  },
+  "context_length_env": "163840",
+  "threads": "16",
+  "threads_batch": "16",
+  "cache_ram_env": "0",
+  "num_parallel": "1",
+  "started": "2026-12-02T14:57:58-0800",
+  "ollama": {
+   "version": "0.40.16",
+   "digest": "8b9d11d807c57feb1e2ecb0d6cbf40334c37dcc3523bed5540af4f927f112a37"
+  },
+  "task": "T2",
+  "cells": [
+   "pad-64k-start",
+   "pad-64k-mid",
+   "pad-64k-end",
+   "pad-128k-start",
+   "pad-128k-mid",
+   "pad-128k-end"
+  ],
+  "server_gates_at_start": {
+   "cache_ram_enabled": false,
+   "offloaded": [
+    [
+     50,
+     50
+    ]
+   ],
+   "full_offload": true,
+   "checkpoint_lines": 0,
+   "fit_lines": [
+    "cmn  common_fit_a: fitting params to device memory ..."
+   ]
+  },
+  "unload_before_cold": false,
+  "server_gates_at_end": {
+   "cache_ram_enabled": false,
+   "offloaded": [
+    [
+     50,
+     50
+    ]
+   ],
+   "full_offload": true,
+   "checkpoint_lines": 1692,
+   "fit_lines": [
+    "cmn  common_fit_a: fitting params to device memory ..."
+   ]
+  },
+  "ended": "2026-12-02T15:41:57-0800",
+  "stopped": null,
+  "server_log_lines": [
+   "cmn  common_fit_a: fitting params to device memory ...",
+   "load_tensors: offloaded 50/50 layers to GPU",
+   "llama_context: n_ubatch              = 2048",
+   "slot create_check: id  0 | task 0 | created context checkpoint 1 of 32 (pos_min = 14, pos_max = 14, n_tokens = 15, size = 149.063 MiB)",
+   "slot create_check: id  0 | task 4 | created context checkpoint 1 of 32 (pos_min = 61505, pos_max = 61505, n_tokens = 61506, size = 149.063 MiB)",
+   "slot create_check: id  0 | task 4 | created context checkpoint 2 of 32 (pos_min = 63549, pos_max = 63549, n_tokens = 63550, size = 149.063 MiB)",
+   "slot create_check: id  0 | task 98 | created context checkpoint 2 of 32 (pos_min = 61506, pos_max = 61506, n_tokens = 61507, size = 149.063 MiB)"
+  ],
+  "server_log_counts": {
+   "created context checkpoint": 1692,
+   "draft-mtp: #calls": 0
+  },
+  "draft": null,
+  "smi_peak_mib": 82285
+ }
+]
