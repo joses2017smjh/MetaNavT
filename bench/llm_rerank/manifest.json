@@ -64,6 +64,69 @@
    "tag": "gpt-oss-120b",
    "worklist": "fiqa.listwise"
   },
+  "fiqa.listwise.qwen3.5-122b": {
+   "bytes": 148240,
+   "duplicate_prompt_lines": 0,
+   "file": "bench/llm_rerank/fiqa.listwise.qwen3.5-122b.jsonl.gz",
+   "model": {
+    "cpus": 16,
+    "digest": "8b9d11d807c57feb1e2ecb0d6cbf40334c37dcc3523bed5540af4f927f112a37",
+    "gpu": "H100 80GB (dgxh vram80g)",
+    "hf_created": "2026-02-24",
+    "hf_repo": "Qwen/Qwen3.5-122B-A10B",
+    "licence": "apache-2.0",
+    "name": "qwen3.5:122b",
+    "role": "stretch",
+    "server": "0.40.16"
+   },
+   "n_calls": 648,
+   "n_rows": 648,
+   "sha256": "09c89e321885074ffc1d4b80b0e6ba6ac3ba9093b3b63febe7b2051058b9dccb",
+   "shards": [
+    {
+     "calls_logged": 648,
+     "code_sha": [
+      "208e68ac55bfcc6c8485139a4f83d4e31b719b45"
+     ],
+     "determinism": {
+      "byte_identical": 20,
+      "jobs": [
+       "22204023"
+      ],
+      "n": 20
+     },
+     "gpu": [
+      "NVIDIA H200"
+     ],
+     "jobs": [
+      "22204023"
+     ],
+     "server": [
+      {
+       "context_length": 16384,
+       "cpus": 16,
+       "digest": "8b9d11d807c57feb1e2ecb0d6cbf40334c37dcc3523bed5540af4f927f112a37",
+       "generate_exit": 0,
+       "gpu": "NVIDIA H200",
+       "job": "22204023",
+       "load_check": "passed",
+       "load_seconds": 36,
+       "memory_free_before_mib": 143201,
+       "memory_used_mib": 77721,
+       "model": "qwen3.5:122b",
+       "offloaded": "offloaded 50/50 layers",
+       "server_log_truncated": 0,
+       "size": 79806920129,
+       "size_vram": 79806920129,
+       "threads": 16
+      }
+     ],
+     "shard": "1/1"
+    }
+   ],
+   "tag": "qwen3.5-122b",
+   "worklist": "fiqa.listwise"
+  },
   "fixture.listwise.gpt-oss-120b": {
    "bytes": 26603,
    "duplicate_prompt_lines": 0,
@@ -190,6 +253,69 @@
    "tag": "gpt-oss-120b",
    "worklist": "fixture.listwise.path"
   },
+  "fixture.listwise.qwen3.5-122b": {
+   "bytes": 26491,
+   "duplicate_prompt_lines": 0,
+   "file": "bench/llm_rerank/fixture.listwise.qwen3.5-122b.jsonl.gz",
+   "model": {
+    "cpus": 16,
+    "digest": "8b9d11d807c57feb1e2ecb0d6cbf40334c37dcc3523bed5540af4f927f112a37",
+    "gpu": "H100 80GB (dgxh vram80g)",
+    "hf_created": "2026-02-24",
+    "hf_repo": "Qwen/Qwen3.5-122B-A10B",
+    "licence": "apache-2.0",
+    "name": "qwen3.5:122b",
+    "role": "stretch",
+    "server": "0.40.16"
+   },
+   "n_calls": 136,
+   "n_rows": 136,
+   "sha256": "6741e6d9ade46be851102e87fba4eaa8ce1b8674489633f364eceb5435092243",
+   "shards": [
+    {
+     "calls_logged": 136,
+     "code_sha": [
+      "208e68ac55bfcc6c8485139a4f83d4e31b719b45"
+     ],
+     "determinism": {
+      "byte_identical": 20,
+      "jobs": [
+       "22204023"
+      ],
+      "n": 20
+     },
+     "gpu": [
+      "NVIDIA H200"
+     ],
+     "jobs": [
+      "22204023"
+     ],
+     "server": [
+      {
+       "context_length": 16384,
+       "cpus": 16,
+       "digest": "8b9d11d807c57feb1e2ecb0d6cbf40334c37dcc3523bed5540af4f927f112a37",
+       "generate_exit": 0,
+       "gpu": "NVIDIA H200",
+       "job": "22204023",
+       "load_check": "passed",
+       "load_seconds": 36,
+       "memory_free_before_mib": 143201,
+       "memory_used_mib": 77721,
+       "model": "qwen3.5:122b",
+       "offloaded": "offloaded 50/50 layers",
+       "server_log_truncated": 0,
+       "size": 79806920129,
+       "size_vram": 79806920129,
+       "threads": 16
+      }
+     ],
+     "shard": "1/1"
+    }
+   ],
+   "tag": "qwen3.5-122b",
+   "worklist": "fixture.listwise"
+  },
   "scifact.listwise.gpt-oss-120b": {
    "bytes": 71002,
    "duplicate_prompt_lines": 0,
@@ -251,6 +377,69 @@
     }
    ],
    "tag": "gpt-oss-120b",
+   "worklist": "scifact.listwise"
+  },
+  "scifact.listwise.qwen3.5-122b": {
+   "bytes": 71957,
+   "duplicate_prompt_lines": 0,
+   "file": "bench/llm_rerank/scifact.listwise.qwen3.5-122b.jsonl.gz",
+   "model": {
+    "cpus": 16,
+    "digest": "8b9d11d807c57feb1e2ecb0d6cbf40334c37dcc3523bed5540af4f927f112a37",
+    "gpu": "H100 80GB (dgxh vram80g)",
+    "hf_created": "2026-02-24",
+    "hf_repo": "Qwen/Qwen3.5-122B-A10B",
+    "licence": "apache-2.0",
+    "name": "qwen3.5:122b",
+    "role": "stretch",
+    "server": "0.40.16"
+   },
+   "n_calls": 300,
+   "n_rows": 300,
+   "sha256": "db66951625e8a16820aa5faeb048abdbe47748b53b825ae1d51ea928914e55e1",
+   "shards": [
+    {
+     "calls_logged": 300,
+     "code_sha": [
+      "208e68ac55bfcc6c8485139a4f83d4e31b719b45"
+     ],
+     "determinism": {
+      "byte_identical": 20,
+      "jobs": [
+       "22204023"
+      ],
+      "n": 20
+     },
+     "gpu": [
+      "NVIDIA H200"
+     ],
+     "jobs": [
+      "22204023"
+     ],
+     "server": [
+      {
+       "context_length": 16384,
+       "cpus": 16,
+       "digest": "8b9d11d807c57feb1e2ecb0d6cbf40334c37dcc3523bed5540af4f927f112a37",
+       "generate_exit": 0,
+       "gpu": "NVIDIA H200",
+       "job": "22204023",
+       "load_check": "passed",
+       "load_seconds": 36,
+       "memory_free_before_mib": 143201,
+       "memory_used_mib": 77721,
+       "model": "qwen3.5:122b",
+       "offloaded": "offloaded 50/50 layers",
+       "server_log_truncated": 0,
+       "size": 79806920129,
+       "size_vram": 79806920129,
+       "threads": 16
+      }
+     ],
+     "shard": "1/1"
+    }
+   ],
+   "tag": "qwen3.5-122b",
    "worklist": "scifact.listwise"
   }
  },
@@ -343,5 +532,5 @@
   "qwen3.5-122b": false,
   "qwen3.5-27b": false
  },
- "total_bytes": 275750
+ "total_bytes": 522438
 }
