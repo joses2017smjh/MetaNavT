@@ -511,7 +511,7 @@ def compute_verdicts(labels: dict, gold: Sequence[GoldQuestion], over: dict[tupl
         word = verdict_word(lo, hi)
         p = lc.sign_flip_p(d, spec["units"])
         v.update(status="computed", n=len(ids), delta=lc._r(delta), lo=lc._r(lo), hi=lc._r(hi), lo_raw=lo, hi_raw=hi, word=word,
-                 sign_flip_p=lc._r(p, 6), counts={"positive": int((d > 1e-9).sum()), "negative": int((d < -1e-9).sum()),
+                 sign_flip_p=float(f"{p:.6g}"), counts={"positive": int((d > 1e-9).sum()), "negative": int((d < -1e-9).sum()),
                                                   "zero": int((np.abs(d) <= 1e-9).sum())},
                  established=lc.established(word, p, delta))
         v["reading"] = "" if v["established"] or word == "covers zero" else lc.NOT_ESTABLISHED.format(p=f"{p:.4g}")
@@ -896,6 +896,21 @@ DEVIATIONS = [
     "method 10, which the bar names, and pinned to the paper's Table III, before any label was computed",
     "the judge's level 3 applies only when every declared judge level has a complete file that failed its gates; with no "
     "complete judge file the judged labels read \"incomplete: not computed (judge not run)\"",
+    "qwen3.5:122b was piloted after F2 (D11), so the brief's rule for a model piloted after F2 applies; its details were "
+    "committed before X's pilot was read (long_context.x_check, D20): the fit per length against F2's fixed B_L with the exact "
+    "tokens per character, eligibility on h200, the projection over X's planned cells, and a terminal rule for X declared then "
+    "as G's (the brief names none for X). Every length fit and nothing was dropped (bench/results/long_context_pilot_x.json)",
+    "qwen3.5:27b's judge sets were exported, and judged, while gemma4:26b's T1 cells were still queued (D22): the export is "
+    "per model in the order Q, G, X, and the sets written first never change; gemma's T1 cells (prompts of about 1k to 7k "
+    "tokens) could not cut an input, so no rule about labels at a length was touched",
+    "M47's sign_flip_p counts sign patterns in int64, which overflow once a row has 63 or more non-zero deltas; the first "
+    "assemble showed it (a gemma row read p = -0.114). long_context.sign_flip_p uses M47's function up to 62 non-zero deltas "
+    "and the same exact count in Python integers beyond (D24). Six rows have more than 62 (D-G-64k, the four R-G rows, G0); "
+    "no established flag changed. The stored p keeps six significant digits rather than six decimals, so an exact p under "
+    "1e-6 no longer reads 0",
+    "found in the same scratch assemble and fixed before any results file was committed (D23, presentation only): the margin "
+    "readings print every cell's over-inclusion count (a mean side by its three cells, 0 for none), and the README block "
+    "links the chart",
 ]
 
 

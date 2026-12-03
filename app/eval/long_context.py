@@ -28,6 +28,7 @@ import statistics
 import sys
 from collections import Counter
 from datetime import datetime, timezone
+from fractions import Fraction
 from pathlib import Path
 from typing import Any, Iterable, Sequence
 
@@ -537,8 +538,29 @@ def reissue_draw(cell: str, gold: Sequence[GoldQuestion]) -> list[str]:
 
 
 # ---- statistics -----------------------------------------------------------------------------------------------------
+SIGN_FLIP_INT64_NONZERO = 62  # M47's int64 counts hold every sign pattern while 2^m < 2^63
+
+
 def sign_flip_p(deltas: Sequence[float], units: int) -> float:
-    return al.sign_flip_p(deltas, units)
+    """M47's exact two-sided sign-flip p (agent_loops.sign_flip_p, used read-only). Its counts are int64, which overflow
+    once a row has 63 or more non-zero deltas (2^63 sign patterns; found in the first assemble, D24 in the milestone
+    notes); such a row gets the same exact count in Python integers. Equal to M47's wherever M47's cannot overflow."""
+    d = np.asarray(deltas, dtype=float) * units
+    ints = np.rint(d).astype(np.int64)
+    nonzero = [abs(int(x)) for x in ints if x != 0]
+    if len(nonzero) <= SIGN_FLIP_INT64_NONZERO:
+        return al.sign_flip_p(deltas, units)
+    if not np.allclose(d, ints, atol=1e-6):
+        raise ValueError(f"deltas are not multiples of 1/{units}")
+    s_obs = abs(int(ints.sum()))
+    sums: dict[int, int] = {0: 1}  # the sum of the signed deltas -> how many sign patterns give it
+    for a in nonzero:
+        step: dict[int, int] = {}
+        for k, c in sums.items():
+            step[k + a] = step.get(k + a, 0) + c
+            step[k - a] = step.get(k - a, 0) + c
+        sums = step
+    return float(Fraction(sum(c for k, c in sums.items() if abs(k) >= s_obs), 2 ** len(nonzero)))
 
 
 def wilson(k: int, n: int) -> dict[str, float]:

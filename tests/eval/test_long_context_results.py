@@ -93,6 +93,9 @@ def test_verdicts_from_constructed_labels():
     assert v["V0"]["word"] == "below zero" and v["V0"]["sign_flip_p"] == 0.125
     assert v["V0"]["counts"] == {"positive": 0, "negative": 4, "zero": 132} and v["V0"]["established"] is False
     assert v["V0"]["newcombe"]["table"] == [132, 0, 4, 0]
+    sf = [q.id for q in GOLD if q.category == lc.SIMPLE]  # 80 flips: p = 2 / 2^80, six significant digits, never 0
+    v = {x["id"]: x for x in res.compute_verdicts(_labels(sf), GOLD, {}, None)}
+    assert v["V0"]["sign_flip_p"] == float(f"{2 / 2 ** 80:.6g}") > 0 and v["V0"]["established"] is True
 
 
 def test_the_label_rule():

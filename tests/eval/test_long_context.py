@@ -8,6 +8,7 @@ import math
 from collections import Counter
 from pathlib import Path
 
+import numpy as np
 import pytest
 
 from app.agent.generate import source_tag
@@ -266,6 +267,24 @@ def test_newcombe_paired_interval_is_the_papers_method_10(table, limits):
     got = lc.newcombe_paired(*table)
     assert (got["lo"], got["hi"]) == pytest.approx(limits, abs=1e-4)
     assert got["delta"] == pytest.approx((table[1] - table[2]) / sum(table))
+
+
+def test_the_sign_flip_p_equals_m47s_and_stays_exact_past_int64():
+    """M47's counts are int64; at 63 or more non-zero deltas they overflow (D24: a gemma row read p = -0.114). Up to 62
+    the function is M47's; past it, the same exact count in Python integers, checked against binomial sums."""
+    rng = np.random.RandomState(0)
+    for units in (1, 3):
+        for m in (1, 5, 20, 62):
+            d = rng.choice([-1, 1] if units == 1 else [-3, -2, -1, 1, 2, 3], size=m) / units
+            d = np.concatenate([d, np.zeros(136 - m)])
+            assert lc.sign_flip_p(d, units) == al.sign_flip_p(d, units)
+    lopsided = np.array([1.0] * 31 + [-1.0] * 35 + [0.0] * 70)  # 66 non-zero, S = -4: P(|2k - 66| >= 4), k ~ Bin(66, 1/2)
+    want = 1 - sum(math.comb(66, k) for k in (32, 33, 34)) / 2 ** 66
+    assert lc.sign_flip_p(lopsided, 1) == pytest.approx(want, rel=1e-12) and 0 < want < 1
+    assert lc.sign_flip_p(np.ones(100), 1) == 2 / 2 ** 100
+    assert lc.sign_flip_p(np.array([1.0, -1.0] * 40), 1) == 1.0
+    thirds = np.array([2 / 3] * 40 + [-1 / 3] * 30)  # units 3, 70 non-zero
+    assert 0 < lc.sign_flip_p(thirds, 3) < 1
 
 
 def test_newcombe_paired_interval_is_symmetric_under_swapping_the_arms():
