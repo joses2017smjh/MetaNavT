@@ -2887,12 +2887,41 @@ def _think_rule_why(blob: dict) -> str:
     return out + (", while thinking was empty on every think-false call" if th["holds"] else "")
 
 
+def _citation_form_why(blob: dict, model: str) -> str:
+    """For a model under the reasoning-on branch: how many of its uncited sampled answers, and of the pilot's empty or
+    uncited answers behind its think-mode outcome, put several citation tags in one bracket (from the results file)."""
+    got, n = 0, 0
+    for cfg, block in (blob.get("per_arm") or {}).items():
+        if cfg.split("@", 1)[1] == model:
+            c = (block.get("grounding") or {}).get("uncited_multi_tag_bracket") or {}
+            got, n = got + c.get("with_a_multi_tag_bracket", 0), n + c.get("uncited", 0)
+    forms = ((blob.get("reasoning_on") or {}).get("pilot_answer_forms") or {}).get("by_model") or {}
+    pilot = forms.get(model.removesuffix("-think")) or {}
+    if not got and not pilot.get("uncited_with_a_multi_tag_bracket"):
+        return ""
+    ac = next((x["id"] for x in blob["verdicts"] if x["config"] == f"deep-research+llm@{model}"
+               and x["reference"].split("@")[0] == "single-shot-wide" and x["statistic"] == "pass^1" and x["label_rule"] == blob["bar_label_rule"]), None)
+    out = (f"; {got} of its {n} uncited sampled answers put several citation tags in one bracket, a form the committed citation "
+           "parser scores as uncited")
+    if pilot.get("uncited_with_a_multi_tag_bracket"):
+        out += f" (as do {pilot['uncited_with_a_multi_tag_bracket']} of the {pilot['empty_or_uncited']} pilot answers above)"
+    return out + "; its rows" + (f", {ac} among them," if ac else "") + " count those answers as failures, as declared"
+
+
+def _gpus(blob: dict, model: str) -> list[str]:
+    """The GPUs a model's fixture-stage jobs ran on, from the results file's job segments."""
+    base = model.removesuffix("-think")
+    return sorted({str(s["gpu"]) for s in blob.get("segments") or [] if s.get("model") == base and s.get("stage") in ("P0", "P2") and s.get("gpu")})
+
+
 def agent_loops_table(blob: dict | None) -> str:
     """M47: the agent loops against single-shot RAG, one table per model, from bench/results/agent_loops.json and nothing
-    else: multi-step success with its interval, the delta against the arm's control and against single-shot with the
-    stored words, pass^5 and the simple-factual no-harm delta, grounding, cost; the declared primary marked, every other
-    verdict labelled exploratory with the count; per-category intervals; the generated reading sentences; the chart;
-    what the result does not show."""
+    else: multi-step success with its interval, the delta against the context-matched control, against the as-built
+    loop and against single-shot with the stored words, pass^5 and the simple-factual no-harm delta, grounding, cost and
+    each table's GPU; the declared primary marked, every other verdict labelled exploratory with the count; the judge
+    and its gates; per-category intervals; the retrieval loops' search counts; the generated reading sentences; the
+    replication and sensitivity rows; the rows not run; the chart; what the result does not show. Every declared
+    verdict appears by its id."""
     if not blob:
         return f"_{AGENT_LOOPS_FILE} is missing; the runs are `make bench-agent-loops-run` on a GPU, then `make bench-agent-loops`._"
     v = {x["id"]: x for x in blob["verdicts"]}
@@ -2904,7 +2933,7 @@ def agent_loops_table(blob: dict | None) -> str:
         if not x:
             return "—"
         if x.get("status") != "computed":
-            return x.get("status", "—")
+            return f"{x.get('status', '—')} ({x['id']})"
         tag = "" if x["role"] in ("primary", "replication of the primary") else f" ({x['id']})"
         tag = f" (**{x['id']}, declared primary**)" if x["role"] == "primary" else tag
         return f"{x['delta']:+.3f} [{x['lo']:+.3f}, {x['hi']:+.3f}]" + (f" {x['word']}" if word else "") + tag
@@ -2915,34 +2944,51 @@ def agent_loops_table(blob: dict | None) -> str:
         return f"{b['mean']:.3f} [{b['lo']:.3f}, {b['hi']:.3f}]"
 
     rule, pop = blob["bar_label_rule"], blob["bar_population"]
+    judges = []
+    for f in (blob["judge"].get("files") or []) if blob["judge"].get("judge_label_used") else []:
+        g1, g2 = f.get("gate") or {}, f.get("gate2") or {}
+        judges.append(f"{f.get('judge')} (`{f.get('file')}`, {f.get('segments')} segments): gate 1, calibration on {g1.get('n')} stored "
+                      f"answers against exact match, kappa {g1.get('kappa')}, {'passes' if g1.get('passes') else 'fails'}; gate 2, "
+                      f"model-free sanity sets built from the gold file, binary kappa {g2.get('kappa_binary')} on {g2.get('n')} with "
+                      f"{g2.get('truncated_labelled_correct')} of {g2.get('n_truncated')} truncated golds labelled correct (at most "
+                      f"{g2.get('truncated_correct_allowed')} allowed), {'passes' if g2.get('passes') else 'fails'}; it labels "
+                      f"{g2.get('over_inclusion_rate_correct')} of the over-inclusion set (a gold plus one part of another gold) "
+                      "correct, reported, not gated")
     lines = [f"The bar and all {blob['n_declared']} comparisons were declared in "
              f"[bench/prereg/agent_loops.md](bench/prereg/agent_loops.md) before any run (F1 `{(blob['freeze']['F1'] or '')[:7]}`, "
              f"F2 `{(blob['freeze']['F2'] or '')[:7]}`). Success is pass^1 over sampled trials 1 to 5; "
              f"label rule `{rule}` on `{pop}`" + ("" if blob["judge"]["judge_label_used"] else f" ({blob['judge']['fallback']})") + ". "
+             + (f"The multi-step labels are the judge's: {'; and '.join(judges)}. " if judges else "")
              + (f"Judge: {blob['judge']['published']}. " if blob["judge"].get("published") else "")
-             + f"Every verdict except V0 and R0 is {blob['exploratory_label']}."]
+             + f"Every verdict except V0 and R0 is {blob['exploratory_label']}. LLM seconds compare the arms within one table: "
+             "every arm of a question ran in the same job (same node, GPU and threads); the tables ran on the GPUs their headings "
+             "name, so that column does not compare models."]
     # a model under gemma's reasoning-on branch carries the -think label in its configs
     for model in (m + sfx for m in ("qwen3.5:27b", "gemma4:26b", "qwen3.5:122b") for sfx in ("", "-think")):
         arms = [a for a in ("single-shot", "single-shot-wide", "retrieval-loop", "retrieval-loop+llm", "deep-research", "deep-research+llm")
                 if f"{a}@{model}" in blob["per_arm"]]
         if not arms:
             continue
-        lines += ["", f"**{model}**" + (" (P2, exploratory scale point)" if model == "qwen3.5:122b" else "")
-                  + (" (reasoning on: four arms on the multi-step questions; its simple-factual rows were not run"
-                     + _think_rule_why(blob) + ")" if model.endswith("-think") else ""), "",
-                  "| arm | multi-step success | vs control | vs single-shot | pass^5 | simple-factual vs single-shot | uncited | low-confidence | cited in shown | calls / multi-step q | tokens / multi-step q | LLM s / multi-step q |",
-                  "|---|---|---|---|---|---|---|---|---|---|---|---|"]
+        notes = (["P2, exploratory scale point"] if model == "qwen3.5:122b" else []) + (
+            ["reasoning on: four arms on the multi-step questions; its simple-factual rows were not run" + _think_rule_why(blob)
+             + _citation_form_why(blob, model)] if model.endswith("-think") else [])
+        gpus = _gpus(blob, model)
+        notes += [f"ran on {', '.join(gpus)}"] if gpus else []
+        lines += ["", f"**{model}**" + (f" ({'; '.join(notes)})" if notes else ""), "",
+                  "| arm | multi-step success | vs context-matched control (single-shot-wide) | vs as-built loop | vs single-shot | pass^5 | simple-factual vs single-shot | uncited | low-confidence | cited in shown | calls / multi-step q | tokens / multi-step q | LLM s / multi-step q |",
+                  "|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
         for a in arms:
             pa = blob["per_arm"][f"{a}@{model}"]
             ms = pa.get(pop if pop in pa else "multi_step") or {}
-            ctrl = {"deep-research+llm": "single-shot-wide", "retrieval-loop+llm": "retrieval-loop"}.get(a)
-            vc = by_cfg.get((f"{a}@{model}", ctrl, "pass^1", rule)) if ctrl else None
+            vc = by_cfg.get((f"{a}@{model}", "single-shot-wide", "pass^1", rule)) if a == "deep-research+llm" else None
+            built = {"retrieval-loop+llm": "retrieval-loop", "deep-research+llm": "deep-research"}.get(a)
+            vb = by_cfg.get((f"{a}@{model}", built, "pass^1", rule)) if built else None
             vp = by_cfg.get((f"{a}@{model}", "single-shot", "pass^1", rule)) if a != "single-shot" else None
             v5 = by_cfg.get((f"{a}@{model}", "single-shot", "pass^5", rule))
             vh = by_cfg.get((f"{a}@{model}", "single-shot", "pass^1", "em_bounded"))
             g, c = pa.get("grounding", {}), pa.get("cost_per_question_multi_step") or {}  # cost on the success's population
             label = f"{a} (as built)" if a in ("retrieval-loop", "deep-research") else a
-            lines.append(f"| {label} | {ci(ms.get('success_pass1'))} | {iv(vc)} | {iv(vp)} | {iv(v5)} | {iv(vh)} | "
+            lines.append(f"| {label} | {ci(ms.get('success_pass1'))} | {iv(vc)} | {iv(vb)} | {iv(vp)} | {iv(v5)} | {iv(vh)} | "
                          f"{g.get('uncited_rate')} | {pa.get('low_confidence_rate')} | {g.get('cited_in_retrieved')} | "
                          f"{c.get('llm_calls')} | {(c.get('prompt_tokens') or 0) + (c.get('output_tokens') or 0):.0f} | {c.get('llm_seconds')} |")
     cats = blob.get("per_category") or {}
@@ -2951,12 +2997,38 @@ def agent_loops_table(blob: dict | None) -> str:
                   "| config | aggregation | comparative | conditional | multi_hop |", "|---|---|---|---|---|"]
         for cfg, block in cats.items():
             lines.append(f"| {cfg} | " + " | ".join(ci(block.get(c)) for c in ("aggregation", "comparative", "conditional", "multi_hop")) + " |")
+    loops = [(cfg, block["loop"]) for cfg, block in blob["per_arm"].items() if cfg.split("@")[0] in ("retrieval-loop", "retrieval-loop+llm") and block.get("loop")]
+    if loops:
+        lines += ["", "Searches before the answer in the retrieval loops (sampled trials, every question the arm ran; the loop stops "
+                  "when its grader says the sources are enough, or after three searches):", ""]
+        for cfg, lp in loops:
+            it = lp.get("iterations") or {}
+            lines.append(f"- {cfg}: " + ", ".join(f"{k} search{'es' if str(k) != '1' else ''} in {n}" for k, n in it.items())
+                         + f" of {sum(it.values())} episodes; stop reasons " + ", ".join(f"{k} {n}" for k, n in (lp.get("stop") or {}).items()))
     if blob.get("reading"):
         lines += ["", "Reading (generated from the declared rules; LLM-policy arms only):", ""]
         lines += [f"- {r['sentence']}" for r in blob["reading"]]
     rep = blob.get("replication") or {}
     if rep.get("R0_vs_V0"):
         lines += ["", f"Replication of the primary on the variant corpora (R0): {iv(v.get('R0'))}; {rep['R0_vs_V0']}."]
+    r1 = [(r, s) for r, s in (("R1.1", "S1.1"), ("R1.2", "S1.2")) if r in v]
+    if r1:
+        lines += ["", "Replication of S1 on the variant corpora (qwen3.5:27b, the same template-level bootstrap):", ""]
+        lines += [f"- {v[r]['config'].split('@')[0]} vs single-shot: {iv(v[r])}; replication of {s}: {rep.get(f'{r}_vs_{s}') or 'not read'}"
+                  for r, s in r1]
+    sens = [x for x in blob["verdicts"] if x["id"].split(".")[0] in ("E", "N")]
+    if sens:
+        lines += ["", "Sensitivity rows (E: bounded exact match replaces the judge on the single-value multi-step golds; N: an "
+                  "episode with a rule-written query takes the control's success):", ""]
+        lines += [f"- {x['config']} vs {x['reference'].split('@')[0]}: {iv(x)}"
+                  + (f"; {x['neutralised_share']} of the episodes neutralised" if x.get("neutralised_share") is not None else "")
+                  for x in sens]
+    absent: dict[str, list[str]] = {}
+    for x in blob["verdicts"]:
+        if x.get("status") != "computed":
+            absent.setdefault(str(x.get("reason") or x.get("status")), []).append(x["id"])
+    if absent:
+        lines += ["", "Declared rows without a value:", ""] + [f"- {', '.join(ids)}: {why}" for why, ids in absent.items()]
     lines += ["", "![success against tokens per question](doc/figures/agent-loops.svg)", "",
               "What this does not show: " + "; ".join(blob["does_not_show"]) + ".", "",
               f"Results: [{AGENT_LOOPS_FILE}]({AGENT_LOOPS_FILE}) (commit `{blob['git_sha']}`) · every episode: "

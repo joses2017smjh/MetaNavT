@@ -580,3 +580,114 @@ def test_assemble_writes_what_compute_recomputes(branch_world, monkeypatch):
     item = next(x for x in blob["does_not_show"] if x.startswith("other models"))
     assert "gemma4:26b under the declared reasoning-on branch" in item and "with reasoning off" not in item
     assert blob["retrieval_models"]["BAAI/bge-small-en-v1.5"] == run_log["retrieval_model_revisions"]["BAAI/bge-small-en-v1.5"]
+
+
+def test_an_answer_that_ended_at_its_length_limit_with_an_empty_reply_is_a_truncated_call(branch_world, tmp_path_factory):
+    """The failure taxonomy: an answer call ending with done_reason "length" is a truncated call. scored_answer reports
+    an empty reply first (empty_reply), so the truncation counts read truncated_call() itself, not the failure kind: the
+    arm's count and every verdict over that arm carry the episode (the real case: gemma's deep-research+llm q102, trial 3,
+    4197 + 12184 tokens, an empty reply)."""
+    rows, chunks = al.load_sidecars(branch_world)
+    root = tmp_path_factory.mktemp("length")
+    (root / "bench" / "results").mkdir(parents=True)
+    for rel in ("bench/corpus", "bench/gold", "bench/prereg"):
+        os.symlink(ROOT / rel, root / rel)
+    for rel in (al.DESIGN_FILE, "bench/results/jury_v2.json", al.M42_ANSWERS, al.JURY_V3_JUDGE):
+        os.symlink(ROOT / rel, root / rel)
+    os.symlink(branch_world / al.CHUNKS, root / al.CHUNKS)
+    target = next(r for r in rows if r["arm"] == "deep-research+llm" and r["trial"] == 3)
+    target["answer"]["raw"] = ""
+    a = next(c for c in target["calls"] if c["role"] == "answer")
+    a.update(prompt_eval_count=4197, eval_count=12184, done_reason="length", truncated_prompt=True)
+    assert al.scored_answer(target, chunks["fixture"], 16384)["failed"] == "empty_reply"
+    assert al.truncation_count([dict(target, context=16384)]) == 1
+    assert al.call_truncation(a, 16384) == "log_only"  # 16381 < 16383: the counts show neither a cut nor a filled context
+    al.write_gz(root / al.TRAJECTORIES, "".join(json.dumps(r, sort_keys=True) + "\n" for r in rows).encode())
+    al.export(root, ["P0:gemma4:26b"])
+    judge = _fake_judge(root, _sanity_label)
+    out = al.compute(root, [judge], {"trials": {"P0": [1, 2, 3, 4, 5]}, "not_run": {"P1": "x", "P2": "x"},
+                                     "not_run_models": {"qwen3.5:27b": "x"}, "context_length": 16384})
+    loop = out["per_arm"]["deep-research+llm@gemma4:26b-think"]["loop"]
+    assert loop["truncated_calls"] == 1 and loop["truncation_kinds"] == {"answer:log_only": 1}
+    assert out["per_arm"]["deep-research+llm@gemma4:26b-think"]["failures"] == {"empty_reply": 1}
+    v = {x["id"]: x for x in out["verdicts"]}
+    for vid in ("S1.4", "S2", "S6.4", "E.5", "N.3"):
+        assert v[vid]["arms"]["deep-research+llm"]["truncated_calls"] == 1, vid
+    assert v["S1.3"]["arms"]["retrieval-loop+llm"]["truncated_calls"] == 0
+
+
+def test_multi_tag_brackets_are_counted_not_relabelled(world):
+    """A bracket holding several path:start-end tags gives no valid citation under the committed parser; it is counted
+    (per arm, with whether each tag alone is in the shown context), and the episode stays uncited."""
+    from app.agent.generate import parse_citations
+
+    two = "Five runs [results/ablation.csv:41-85, results/ablation.csv:85-127]."
+    assert al.multi_tag_brackets(two) == [[("results/ablation.csv", 41, 85), ("results/ablation.csv", 85, 127)]]
+    assert al.multi_tag_brackets("[configs/run_47.yaml:0-255][results/a.csv:3-9]") == []  # one tag per bracket: read
+    assert al.multi_tag_brackets("[a.csv:1-2;b.csv:3-4]") == [[("a.csv", 1, 2), ("b.csv", 3, 4)]]
+    assert al.multi_tag_brackets("no citation [see below]") == []
+    assert parse_citations(two) == []  # the committed parser reads no tag from such a bracket
+    rows, chunks = al.load_sidecars(world)
+    r = next(r for r in rows if r["arm"] == "single-shot" and r["trial"] == 1 and r["answer"]["shown"])
+    shown = [chunks["fixture"][i] for i in r["answer"]["shown"][:2]]
+    r = dict(r, answer=dict(r["answer"], raw="An answer " + "[" + ", ".join(f"{c['path']}:{c['start']}-{c['end']}" for c in shown) + "]"))
+    assert al.scored_answer(r, chunks["fixture"])["failed"] == "uncited_answer"  # the declared rule is unchanged
+
+
+def test_guard_columns_compare_exact_match_with_the_judge():
+    gold = {q.id: q for q in GOLD}
+    single, comp = gold["q085"], gold["q081"]  # '0.0595'; '1e-04, 2e-04, 3e-04'
+
+    def ep(q, text, label):
+        return {"q": q, "labels": {"bar": {"by": "judge", "label": label}}, "scored": {"judged_text": text}}
+
+    eps = [ep(single, "It is 0.0595.", "correct"), ep(single, "It is five percent.", "correct"),
+           ep(single, "0.0595 and 0.07", "wrong"), ep(comp, "1e-04, 2e-04 and 3e-04", "correct"), ep(comp, "1e-04 only", "partial"),
+           {"q": single, "labels": {"bar": {"by": "failure:uncited_answer", "label": "wrong"}}, "scored": {"judged_text": "0.0595"}}]
+    g = al.guard_columns(eps)
+    sv = g["single_value_exact_match"]
+    assert (sv["n"], sv["agree"], sv["guard_correct"], sv["judge_correct"]) == (3, 1, 2, 2)  # the failure row has no judge label
+    assert sv["disagreements_by_id"] == {"q085": {"exact_match_only": 1, "judge_only": 1}}
+    cp = g["composite_every_part"]
+    assert (cp["n"], cp["agree"], cp["guard_correct"], cp["judge_correct"], cp["kappa"]) == (2, 2, 1, 1, 1.0)
+
+
+def test_the_pilot_answer_forms_count_the_rows_the_think_rule_counted():
+    """Read off the committed pilot sidecars with pilot_summary's row selection: the empty-or-uncited count per model
+    equals the committed pilot file's, so the multi-tag count is a count of those answers."""
+    forms = al.pilot_answer_forms(ROOT)["by_model"]
+    pilot = json.loads((ROOT / al.PILOT_FILE).read_text())["models"]
+    for model, f in forms.items():
+        assert f["empty_or_uncited"] == pilot[model]["answer_empty_or_uncited"]["count"], model
+        assert f["answers"] == pilot[model]["answer_empty_or_uncited"]["n"], model
+        assert f["empty"] + f["uncited_with_a_multi_tag_bracket"] <= f["empty_or_uncited"], model
+
+
+def test_reading_rule_4_for_the_retrieval_loop_states_the_declared_cost_multipliers():
+    def v(vid, cfg, ref, lohi, pop=al.BAR_POPULATION, rule="bar"):
+        return {"id": vid, "stage": "P0", "config": cfg, "reference": ref, "population": pop, "statistic": "pass^1", "label_rule": rule,
+                "status": "computed", "role": "exploratory", "lo": lohi[0], "hi": lohi[1], "delta": sum(lohi) / 2, "word": "above zero", "n": 34}
+    m = "qwen3.5:27b"
+    vs = {"S1.1": v("S1.1", f"retrieval-loop+llm@{m}", f"single-shot@{m}", (0.01, 0.13)),
+          "S5.2": v("S5.2", f"retrieval-loop+llm@{m}", f"single-shot@{m}", (0.0, 0.0), pop=al.SF_POPULATION, rule="em_bounded")}
+    costs = {m: {"retrieval-loop+llm": {"tokens_ratio_to_parent": 1.8, "llm_calls_ratio_to_parent": 2.27, "llm_seconds_ratio_to_parent": 1.51}}}
+    s = al.reading_sentences(vs, costs)[0]["sentence"]
+    assert "beats single-shot while showing at most single-shot's eight chunks" in s
+    assert "at x1.8 the tokens, x2.27 the LLM calls and x1.51 the LLM wall time within job" in s
+
+
+def test_every_declared_verdict_appears_in_the_readme_block():
+    """The committed results file renders a block that names every declared verdict by its id (computed, not run or
+    incomplete), the judge with both gates, each table's GPU and the as-built comparison (S4) in its own column."""
+    from app.eval.report import agent_loops_table
+
+    blob = json.loads((ROOT / al.RESULTS_FILE).read_text())
+    text = agent_loops_table(blob)
+    missing = [x["id"] for x in blob["verdicts"] if not re.search(rf"\({re.escape(x['id'])}[,)]|\b{re.escape(x['id'])}[,:]", text)]
+    assert missing == []
+    assert len(blob["verdicts"]) == al.N_DECLARED
+    assert "gate 1, calibration" in text and "gate 2, model-free sanity sets" in text
+    assert "| vs context-matched control (single-shot-wide) | vs as-built loop |" in text
+    for model in {s["model"] for s in blob["segments"] if s.get("stage") in ("P0", "P2")}:
+        gpus = sorted({s["gpu"] for s in blob["segments"] if s.get("model") == model and s.get("stage") in ("P0", "P2")})
+        assert f"ran on {', '.join(gpus)}" in text, model
