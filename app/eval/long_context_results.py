@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import statistics
 import sys
 from collections import Counter
@@ -29,7 +30,7 @@ from app.eval.gold import GoldQuestion
 from app.eval.harness import project_root
 from app.eval.judge import exact_match_label
 from app.eval.llm_query_bar import fmt_bound, verdict_word
-from app.eval.provenance import command_line, git_sha, git_state, run_provenance, scrub
+from app.eval.provenance import command_line, git_sha, git_state, run_provenance, scrub, scrub_names
 from app.eval.stats import resample_indices
 
 SEGMENTS_FILE = "bench/results/long_context.segments.json"
@@ -188,6 +189,94 @@ def label(q: GoldQuestion, s: dict, verdict: str | None, raw: str) -> dict[str, 
 
 def over_included(q: GoldQuestion, raw: str) -> bool:
     return len(gold_values(strip_citations(raw))) > len(gold_values(q.answer))
+
+
+# The printed meaning of D13's count (over_included, unchanged since before any result): a count of parts, not of values.
+OVER_INCLUSION_DEFINITION = ("the over-inclusion counts (D13, as stored) are the answers labelled correct whose reply, citations stripped, "
+                             "splits on commas, semicolons and \" and \" into more parts than the gold answer, so they count ordinary "
+                             "multi-clause sentences as well as lists of candidate values")
+
+
+# ---- Leakage 6: distinct values and paths against the gold's (D26; defined after the results were seen; descriptive) --
+PATH_RE = re.compile(r"[\w.-]+(?:/[\w.-]+)+")
+NUMBER_RE = re.compile(r"(?<![\w.])\d+(?:\.\d+)?(?:[eE][-+]?\d+)?(?![\w]|\.\d)")
+TAG_RE = re.compile(r"\[([^\[\]]+)\]")
+TAG_PART_RE = re.compile(r"\s*([^\s:]+):(\d+)-(\d+)\s*")
+DISTINCT_VALUES_DEFINITION = (
+    "distinct values (Leakage 6, defined after the results were seen; descriptive): per reply, citations stripped, the distinct "
+    "tokens of the gold's type that the question does not contain (paths with a \"/\"; else numbers, compared as numbers; else the "
+    "gold answers of the questions sharing this question's wording with its digits masked), against the gold answer's own count; "
+    "cited paths: the distinct paths in the reply's citation tags against the question's relevant paths")
+
+
+def _paths(text: str) -> set[str]:
+    return {m.group(0).rstrip(".-") for m in PATH_RE.finditer(text or "")}
+
+
+def _numbers(text: str) -> set[str]:
+    return {f"{float(m.group(0)):.10g}" for m in NUMBER_RE.finditer(PATH_RE.sub(" ", text or ""))}
+
+
+def _template(question: str) -> str:
+    return re.sub(r"\d+", "#", question.lower())
+
+
+def value_vocabularies(gold: Sequence[GoldQuestion]) -> dict[str, set[str]]:
+    """question template (digits masked) -> the gold values of every fixture question with that template (lower case)."""
+    out: dict[str, set[str]] = {}
+    for q in gold:
+        out.setdefault(_template(q.question), set()).update(v.lower() for v in gold_values(q.answer))
+    return out
+
+
+def gold_type(q: GoldQuestion) -> str:
+    return "path" if _paths(q.answer) else "number" if _numbers(q.answer) else "word"
+
+
+def typed_values(q: GoldQuestion, text: str, vocab: dict[str, set[str]]) -> set[str]:
+    """The distinct tokens of q's gold type in text that q's question does not contain."""
+    kind = gold_type(q)
+    if kind == "path":
+        return _paths(text) - _paths(q.question)
+    if kind == "number":
+        return _numbers(text) - _numbers(q.question)
+    low, qlow = (text or "").lower(), q.question.lower()
+    hit = lambda w, s: re.search(rf"(?<![\w-]){re.escape(w)}(?![\w-])", s) is not None  # noqa: E731
+    return {w for w in vocab.get(_template(q.question), set()) if hit(w, low) and not hit(w, qlow)}
+
+
+def cited_paths(raw: str) -> set[str]:
+    """Paths in the reply's citation tags; a bracket holding several comma-separated tags gives each of them."""
+    out = set()
+    for m in TAG_RE.finditer(raw or ""):
+        for part in m.group(1).split(","):
+            t = TAG_PART_RE.fullmatch(part)
+            if t:
+                out.add(t.group(1))
+    return out
+
+
+def distinct_values(rows: Sequence[dict], labels: dict, gold: Sequence[GoldQuestion]) -> dict[str, Any]:
+    """Leakage 6's per-cell count (descriptive, no word): over the scored replies of a cell, the replies naming more
+    distinct values of the gold's type than the gold answer (typed_values), overall and among the replies labelled
+    correct, and the replies citing more distinct paths than the question's relevant paths."""
+    by_id = {q.id: q for q in gold}
+    vocab = value_vocabularies(gold)
+    gold_n = {q.id: len(typed_values(q, q.answer, vocab)) for q in gold}
+    out: dict[str, Any] = {}
+    for (model, cell, i), r in sorted(scored_rows(rows).items()):
+        if not r.get("calls"):
+            continue
+        q, raw = by_id[i], r["answer"]["raw"]
+        e = out.setdefault(f"{cell}@{model}", Counter())
+        more = len(typed_values(q, strip_citations(raw), vocab)) > gold_n[i]
+        ok = (labels.get((model, cell, i)) or {}).get("success") == 1.0
+        e["n"] += 1
+        e["values_more_than_gold"] += int(more)
+        e["labelled_correct"] += int(ok)
+        e["labelled_correct_values_more_than_gold"] += int(ok and more)
+        e["cited_paths_more_than_gold"] += int(len(cited_paths(raw)) > len(q.relevant_paths))
+    return {k: dict(v) for k, v in out.items()}
 
 
 # ---- export (the judge's inputs) ----------------------------------------------------------------------------------
@@ -593,6 +682,11 @@ def cell_table(labels: dict, rows: Sequence[dict], gold: Sequence[GoldQuestion])
                     cv = [v for v, q in zip(vals, gold) if q.category == c]
                     m, lo, hi = mean_ci(cv, resample_indices(len(cv), lc.N_BOOT, lc.BOOT_SEED))
                     entry["by_category"][c] = {"mean": lc._r(m), "lo": lc._r(lo), "hi": lc._r(hi), "n": len(cv)}
+            elif not_judged_by_design(model, cell, labels, keys, gold):
+                entry["success"] = NOT_JUDGED_BY_DESIGN
+                sf = [v for v, q in zip(vals, gold) if q.category == lc.SIMPLE]
+                m, lo, hi = mean_ci(sf, resample_indices(len(sf), lc.N_BOOT, lc.BOOT_SEED))
+                entry["simple_factual_success"] = {"mean": lc._r(m), "lo": lc._r(lo), "hi": lc._r(hi), "n": len(sf)}
             else:
                 entry["success"] = "incomplete: not computed"
             entry["sources"] = dict(Counter(labels.get(k, {}).get("source") for k in keys if k in labels))
@@ -616,6 +710,22 @@ def cell_table(labels: dict, rows: Sequence[dict], gold: Sequence[GoldQuestion])
                              "total_seconds": lc._r(sum((c.get("durations_ns") or {}).get("total_duration") or 0 for c in calls) / 1e9, 1)}
             out[f"{cell}@{model}"] = entry
     return out
+
+
+NOT_JUDGED_BY_DESIGN = ("not judged by design: complete, but only qwen3.5:27b's full-cold answers outside simple_factual go to "
+                        "the judge; this cell gives its simple_factual success and the label flips on those 80 questions")
+
+
+def not_judged_by_design(model: str, cell: str, labels: dict, keys: Sequence[tuple], gold: Sequence[GoldQuestion]) -> bool:
+    """A complete cell whose judged answers are not exported by design (a cell export_sets never plans for its model:
+    outside JUDGE_SETS, and not Q's full-cold): every missing label is a judged one, and every simple_factual label is
+    present."""
+    key = lc.MODEL_KEY[model]
+    if cell in JUDGE_SETS.get(key, ()) or (key == "Q" and cell == "full-cold"):
+        return False
+    missing = [(labels.get(k) or {}).get("source") for k, q in zip(keys, gold) if (labels.get(k) or {}).get("success") is None]
+    simple = all((labels.get(k) or {}).get("success") is not None for k, q in zip(keys, gold) if q.category == lc.SIMPLE)
+    return bool(missing) and set(missing) == {"judge_missing"} and simple
 
 
 def _ttft(r: dict) -> float | None:
@@ -720,20 +830,24 @@ def twin_identity(root: Path, rows: Sequence[dict]) -> dict[str, Any]:
     return {"status": "computed", "n": len(mine), "twin_rows": len(twins), "same_prompt_sha256": same_prompt, "same_reply_bytes": same_reply}
 
 
-def paragraph(model: str, v: dict, cells: dict) -> str:
+def paragraph(model: str, v: dict, cells: dict, notes: dict | None = None) -> str:
     """The generated answer to "do we still need RAG?" for one model, from its V0-type and V1-type rows, its R row at
     128k and the cost ratios, by the decision table's sentences and nothing else; two separate sentences, never one
-    joint conclusion."""
+    joint conclusion. notes: reading_notes, printed after each row's stored sentences."""
     key = lc.MODEL_KEY[model]
+    notes = notes or {}
     v0, v1 = {"Q": ("V0", "V1"), "G": ("G0", "G1"), "X": ("X0", "X1")}[key]
     r128 = v.get({"Q": "R-Q-128k", "G": "R-G-128k", "X": "XR"}[key])
     out = []
     for vid, what in ((v0, "whole corpus in the prompt against RAG"), (v1, "128k of padding against the whole corpus alone")):
         x = v.get(vid) or {}
         role = "primary" if vid in lc.PRIMARY_IDS else "exploratory"
-        out.append(f"{what} ({vid}, {role}): " + ("; ".join(x["reading_sentences"]) if x.get("status") == "computed" else x.get("status", "not run")) + ".")
+        out.append(f"{what} ({vid}, {role}): " + ("; ".join(x["reading_sentences"] + notes.get(vid, [])) if x.get("status") == "computed"
+                                                  else x.get("status", "not run")) + ".")
     if r128 and r128.get("status") == "computed":
-        out.append(f"the whole padded prompt minus RAG over the same 128k haystack ({r128['id']}, exploratory; Δ is "
+        against = ("RAG over the same 128k haystack" if r128["reference"].split("@")[0] == "rag-128k"
+                   else f"RAG over the fixture alone ({model} ran no rag-L cell)")
+        out.append(f"the whole padded prompt minus {against} ({r128['id']}, exploratory; Δ is "
                    f"`{r128['config']}` − `{r128['reference']}`): Δ {_fmt(r128['delta'])} [{_fmt(r128['lo'])}, {_fmt(r128['hi'])}], "
                    f"{r128['word']}, sign-flip p {r128['sign_flip_p']:.4g}, established {'yes' if r128['established'] else 'no'}.")
     rag = cells.get(f"rag@{model}", {}).get("cost") or {}
@@ -751,7 +865,10 @@ def paragraph(model: str, v: dict, cells: dict) -> str:
                 parts.append(f"{word} time to first token: rag has no {word} call (n = 0), so no ratio")
             else:
                 parts.append(f"{word} time to first token: a 128k cell has no {word} call, so no ratio")
-        out.append("Cost at 128k (descriptive): " + ", ".join(parts) + ".")
+        search = ((cells.get(f"rag@{model}", {}).get("resources") or {}).get("search_s_per_question") or {}).get("median")
+        out.append("Cost at 128k (descriptive): " + ", ".join(parts) + "; RAG's times exclude its search (the embedder and the "
+                   "reranker" + (f", about {search} s per question at M47's search cache's median, not measured in this run" if search else "")
+                   + ").")
     return " ".join(out)
 
 
@@ -792,6 +909,141 @@ def success_by_gold_depth(labels: dict, layouts: dict, gold: Sequence[GoldQuesti
     return out
 
 
+def cell_deltas(labels: dict, gold: Sequence[GoldQuestion]) -> dict[str, dict[str, Any]]:
+    """The README cell table's per-cell delta against `full` and against `rag` (the brief's Outputs; built after the
+    results were seen, D26). Descriptive: these pairs are not among the 49 declared comparisons and are not corrected for
+    multiplicity. Each is a cell's per-question success minus the reference's, with the declared rows' bootstrap
+    interval, word, exact sign-flip p (units 1) and established rule, so a pair that is also a declared row (`full`
+    against `rag`) gives that row's values."""
+    ids = [q.id for q in gold]
+    idx = resample_indices(len(ids), lc.N_BOOT, lc.BOOT_SEED)
+    out: dict[str, dict[str, Any]] = {}
+    for model in MODEL_ORDER:
+        for cell in lc.CELLS:
+            if not any((model, cell, i) in labels for i in ids):
+                continue
+            a = vector(labels, model, cell, ids, "success")
+            e: dict[str, Any] = {}
+            for ref in ("full", "rag"):
+                if ref == cell:
+                    continue
+                b = vector(labels, model, ref, ids, "success")
+                if a is None or b is None:
+                    e[f"vs_{ref}"] = "not computed: a label of either cell is missing"
+                    continue
+                d = np.asarray(a) - np.asarray(b)
+                delta, lo, hi = lc.boot_interval(d, idx)
+                word, p = verdict_word(lo, hi), lc.sign_flip_p(d, 1)
+                e[f"vs_{ref}"] = {"delta": lc._r(delta), "lo": lc._r(lo), "hi": lc._r(hi), "word": word, "sign_flip_p": float(f"{p:.6g}"),
+                                  "established": lc.established(word, p, delta)}
+            out[f"{cell}@{model}"] = e
+    return out
+
+
+def _probe(root: Path, model: str) -> list[dict]:
+    """The pilot's memory probe for a model (X's from its own pilot file)."""
+    for f in (lc.PILOT_FILE, lc.X_PILOT_FILE):
+        path = root / f
+        if path.exists():
+            for e in json.loads(path.read_text())["models"].values():
+                if e["model"] == model:
+                    return [x for s in e.get("segments") or [] for x in s.get("memory_probe") or []]
+    return []
+
+
+def cell_resources(root: Path, rows: Sequence[dict], cells: dict[str, Any]) -> dict[str, dict[str, Any]]:
+    """The declared cost columns built after the results were seen (D26), per (model, cell):
+    - search seconds per question for `rag` and `rag-L`, charged at a preflight's median (not measured in the run):
+      rag-L at the retrieval preflight's per-corpus median, rag at M47's search cache's fixture median (the cache rag reads);
+    - memory at the condition's context: the pilot's probe at the smallest probed num_ctx that holds the cell's largest
+      server prompt plus the answer cap (the prereg's pilot C, "the smallest context each cell needs");
+    - the nvidia-smi peak of the job(s) that produced the cell's scored rows (the runs allocate KV for C in every cell)."""
+    pre = json.loads(al.read_gz(root / lc.SEARCH_CACHE)) if (root / lc.SEARCH_CACHE).exists() else {"corpora": {}}
+    m47 = json.loads(al.read_gz(root / al.SEARCH_CACHE)) if (root / al.SEARCH_CACHE).exists() else {"corpora": {}}
+    peaks = {(s.get("model"), str(s.get("job"))): s.get("smi_peak_mib") for s in read_segments(root)}
+    cap = lc.ANSWER_EXTRA_OPTIONS["num_predict"]
+    sc = scored_rows(rows)
+    out: dict[str, dict[str, Any]] = {}
+    for key in cells:
+        cell, model = key.split("@")
+        e: dict[str, Any] = {}
+        if cell == "rag" and (m47["corpora"].get("fixture") or {}).get("search_seconds_median") is not None:
+            e["search_s_per_question"] = {"median": lc._r(m47["corpora"]["fixture"]["search_seconds_median"], 3),
+                                          "source": "M47's search cache (the fixture's median; the cache rag reads), not measured in this run"}
+        elif cell in lc.RAG_L_CELLS and (pre["corpora"].get("pad-" + cell[4:]) or {}).get("search_seconds_median") is not None:
+            e["search_s_per_question"] = {"median": lc._r(pre["corpora"]["pad-" + cell[4:]]["search_seconds_median"], 3),
+                                          "source": "the retrieval preflight's median over this padded corpus, not measured in this run"}
+        mine = [r for (m, c, _), r in sc.items() if m == model and c == cell and r.get("calls")]
+        tokens = [r["calls"][-1].get("prompt_eval_count") for r in mine if r["calls"][-1].get("prompt_eval_count") is not None]
+        probe = sorted(_probe(root, model), key=lambda x: x["num_ctx"])
+        if tokens and probe:
+            fit = next((x for x in probe if x["num_ctx"] >= max(tokens) + cap), None)
+            e["memory_probe"] = ({"num_ctx": fit["num_ctx"], "nvidia_used_mib": fit["nvidia_used_mib"], "largest_prompt_tokens": max(tokens)}
+                                 if fit else "not computed: no probed context holds the cell's largest prompt")
+        jobs = sorted({str(r.get("job")) for r in mine})
+        got = [peaks.get((model, j)) for j in jobs]
+        e["smi_peak_mib_in_run"] = max(got) if got and all(x is not None for x in got) else None
+        e["jobs"] = jobs
+        out[key] = e
+    return out
+
+
+CONTENT_ROW = {"V0": "C0-Q", "S0": "C0-Q", "V1": "C1-Q", "G0": "C0-G", "G1": "C1-G", "X0": "XC0", "X1": "XC1"}  # the paired C row
+
+
+def reading_notes(verdicts: Sequence[dict], distinct: dict[str, Any], cells: dict[str, Any] | None = None) -> dict[str, list[str]]:
+    """Text printed beside the stored reading sentences (D26; presentation only, no word or rule): for every row with a
+    reading column, what D13's over-inclusion count measures and Leakage 6's count for the same cells; for V0, its +/−/0
+    counts and Newcombe interval, and its declared sensitivity S0's stored sentences, verbatim; for every such row, its
+    paired C row (content only on the 80 simple_factual questions) by its stored word and counts, and for a V0-type row
+    the uncited replies of both cells (each scores 0 under the app's citation contract)."""
+    v = {x["id"]: x for x in verdicts}
+    out: dict[str, list[str]] = {}
+    for vid in lc.READING_IDS:
+        x = v.get(vid) or {}
+        if x.get("status") != "computed":
+            continue
+        notes = []
+        if any("over-inclusion counts: " in s for s in x.get("reading_sentences") or []):
+            dv = [(f"{c}@{x['model']}", distinct.get(f"{c}@{x['model']}") or {})
+                  for side in (x["config"], x["reference"]) for c in side_cells(side.split("@")[0])]
+            notes.append(OVER_INCLUSION_DEFINITION + "; replies labelled correct that name more distinct values of the gold's type "
+                         "than the gold (Leakage 6, defined after the results were seen): "
+                         + ", ".join(f"{c} {d.get('labelled_correct_values_more_than_gold', 0)} of {d.get('labelled_correct', 0)}" for c, d in dv))
+        if vid == "V0":
+            c, nc = x["counts"], x["newcombe"]
+            notes.append(f"V0's paired counts: {c['positive']} questions where `full` succeeds and `rag` fails, {c['negative']} the reverse, "
+                         f"{c['zero']} the same ({c['positive'] + c['negative']} discordant of {x['n']}); Newcombe's paired interval "
+                         f"[{_fmt(nc['lo'])}, {_fmt(nc['hi'])}]")
+            s0 = v.get("S0") or {}
+            if s0.get("status") == "computed":
+                c0 = s0["counts"]
+                notes.append(f"its declared sensitivity S0 (`{s0['config']}` − `{s0['reference']}`, every `full` reply cold; "
+                             f"+{c0['positive']}/−{c0['negative']}/0 {c0['zero']}) reads: " + "; ".join(s0["reading_sentences"]))
+        cid = CONTENT_ROW.get(vid)
+        cx = v.get(cid) or {}
+        if cx.get("status") == "computed":
+            cc = cx["counts"]
+            notes.append(f"on content alone (citation validity ignored) over the {cx['n']} simple_factual questions, {cid} "
+                         f"(`{cx['config']}` − `{cx['reference']}`, a sensitivity) reads {cx['word']} (+{cc['positive']}/−{cc['negative']}/0 {cc['zero']})")
+        if lc.READING_IDS[vid] == "V0" and cells:
+            sides = [(side, (cells.get(side) or {}).get("sources") or {}) for side in (x["config"], x["reference"])]
+            notes.append("uncited replies (each scores 0 under the app's citation contract): "
+                         + ", ".join(f"{side} {src.get('uncited_answer', 0)} of {sum(src.values())}" for side, src in sides))
+        out[vid] = notes
+    return out
+
+
+def not_blind(root: Path) -> dict[str, str]:
+    """What was read before the bar was frozen (the brief's not_blind): the design file's statement and the prereg's
+    finding 9, which lists every read of M47's twin rows and notes, verbatim."""
+    text = (root / lc.PREREG).read_text()
+    findings = text.split("\n## Findings before design", 1)[1].split("\n## ", 1)[0]
+    return {"design_file": json.loads((root / lc.DESIGN_FILE).read_text())["not_blind"],
+            "finding_9": next(line for line in findings.splitlines() if line.startswith("9. ")),
+            "source": f"{lc.PREREG} (finding 9) and {lc.DESIGN_FILE}"}
+
+
 def assemble(root: Path) -> dict[str, Any]:
     if decisions_open(root):
         raise SystemExit("refusing to assemble while a recorded trigger has no committed decision: " + ", ".join(decisions_open(root)))
@@ -806,8 +1058,16 @@ def assemble(root: Path) -> dict[str, Any]:
                     f"{sum(1 for r in fc if r.get('cold') is not True)} of {len(fc)}"]} if fc else {}
     verdicts = compute_verdicts(labels, gold, over, design["findings"]["1_corpus"]["full_prompt_tokens_estimate"], level3=level3,
                                 reasons=not_run_reasons(root), judge=judge["state"], notes=notes)
+    cells = cell_table(labels, rows, gold)
+    deltas, resources = cell_deltas(labels, gold), cell_resources(root, rows, cells)
+    for k, e in cells.items():  # D26: added keys only; every value cell_table computes is unchanged
+        e.update(deltas.get(k) or {})
+        e["resources"] = resources.get(k) or {}
+    distinct = distinct_values(rows, labels, gold)
     body = {"labels_sha256": lc.sha256_text(json.dumps(sorted((list(k), v) for k, v in labels.items()), default=str)),
-            "judge": judge, "cells": cell_table(labels, rows, gold), "verdicts": verdicts, "n_declared": lc.N_DECLARED,
+            "judge": judge, "cells": cells, "verdicts": verdicts, "n_declared": lc.N_DECLARED, "not_blind": not_blind(root),
+            "distinct_values": distinct, "distinct_values_definition": DISTINCT_VALUES_DEFINITION,
+            "reading_notes": reading_notes(verdicts, distinct, cells),
             "bar_population": "80 simple_factual" if level3 else "136",
             "bar_label_rule": (f"bounded exact match ({LEVEL3_LABEL})" if level3
                                else "simple_factual by bounded exact match; the other 56 by the gated judge's correctness verdict"),
@@ -830,8 +1090,17 @@ def write_results(root: Path, out: Path) -> dict[str, Any]:
             "header": header(root), "bar_sha256": lc.BAR_SHA256, **body, "readme_block": block,
             "primaries": {k: v[k].get("status") for k in lc.PRIMARY_IDS}}
     blob = scrub(blob, root=root)
+    blob["bar"] = bar_text(root)  # after scrub, which would read "+/−/0" as a path; bar_text refuses a user or host name
     out.write_text(json.dumps(blob, indent=1, default=str) + "\n")
     return blob
+
+
+def bar_text(root: Path) -> str:
+    """The bar, as the results file carries it: the prereg's bar section, byte for byte (its sha256 is BAR_SHA256)."""
+    bar = lc.bar_section((root / lc.PREREG).read_text())
+    if scrub_names(bar) != bar:
+        raise SystemExit("the bar section holds a user or host name; refusing to copy it into the results file")
+    return bar
 
 
 def _file_sha256(path: Path) -> str | None:
@@ -853,7 +1122,8 @@ def segment_entry(seg: dict) -> dict[str, Any]:
     gate = lambda g: "not recorded (the job ended before its end check)" if g is None else {  # noqa: E731
         "full_offload": g.get("full_offload"), "offloaded": sorted({f"{a}/{b}" for a, b in g.get("offloaded") or []}),
         "cache_ram_enabled": g.get("cache_ram_enabled")}
-    return {"job": seg.get("job"), "array_task": seg.get("array_task"), "model": seg.get("model"), "task": seg.get("task"), "cells": seg.get("cells"),
+    return {"job": seg.get("job"), "array_task": seg.get("array_task"), "array_job_task": seg.get("jobtag"), "model": seg.get("model"),
+            "task": seg.get("task"), "cells": seg.get("cells"),
             "commit": seg.get("commit"), "gpu": gpu, "lane": lc.GPU_LANE.get(gpu), "threads": seg.get("threads"),
             "threads_batch": seg.get("threads_batch"), "context_length_env": seg.get("context_length_env"), "cache_ram_env": seg.get("cache_ram_env"),
             "num_parallel": seg.get("num_parallel"), "ollama": seg.get("ollama"), "start_gate": gate(seg.get("server_gates_at_start")),
@@ -884,11 +1154,44 @@ def header(root: Path) -> dict[str, Any]:
             "judge_files": [{"file": f.name, "sha256": _file_sha256(f)} for f in judge_files(root)],
             "verify_prompts": ({"file": VERIFY_FILE, "sha256": _file_sha256(verify), "ok": json.loads(verify.read_text()).get("ok")}
                                if verify.exists() else "not run"),
-            "m47_shas_merged": list(M47_SHAS_MERGED), "deviations": DEVIATIONS, "f2_disclosures": f2_disclosures(root)}
+            "m47_shas_merged": list(M47_SHAS_MERGED), "origin_main_merged": list(ORIGIN_MAIN_MERGED), "slurm_jobs": slurm_jobs(root),
+            "deviations": DEVIATIONS, "f2_disclosures": f2_disclosures(root)}
+
+
+# Jobs whose ids no committed file holds, recorded from sacct (D26); every other job id is read from the committed files.
+PREFLIGHT_JOB = "22155609"  # the retrieval preflight: the rag-L search cache
+JUDGE_JOBS = ("22155289", "22203595", "22207044")  # the judge file's three segments, in its order
+FAILED_ATTEMPTS = ({"job": "22155621_4", "model": "gemma4:26b", "task": "T3",
+                    "what": "failed at start (the server's port was already in use): no call, no row, no segment; its rerun is 22157755_4"},)
+
+
+def slurm_jobs(root: Path) -> dict[str, Any]:
+    """Every M53 Slurm job behind the committed files: generation (the segments sidecar: the array notation beside the
+    raw job id), the pilots (the pilot files), the retrieval preflight, the judge segments beside the judge file's own
+    segment records, and the failed attempt that wrote nothing."""
+    pilots = []
+    for f in (lc.PILOT_FILE, lc.X_PILOT_FILE):
+        if (root / f).exists():
+            for e in json.loads((root / f).read_text())["models"].values():
+                pilots += [{"job": s.get("job"), "model": e["model"], "lane": e["lane"], "file": f} for s in e.get("segments") or []]
+    judge = root / lc.JUDGE_FILE
+    jsegs = json.loads(judge.read_text()).get("segments") or [] if judge.exists() else []
+    return {"generation": [{"array_job_task": s.get("jobtag"), "job": s.get("job"), "model": s.get("model"), "task": s.get("task")}
+                           for s in read_segments(root)],
+            "pilots": pilots,
+            "retrieval_preflight": {"job": PREFLIGHT_JOB, "file": lc.SEARCH_CACHE,
+                                    "commit": (json.loads(al.read_gz(root / lc.SEARCH_CACHE)).get("commit") if (root / lc.SEARCH_CACHE).exists() else None)},
+            "judge_segments": [{"job": j, "git_head": (s.get("git_head") or "")[:12], "device": s.get("device_name"), "resumed": s.get("resumed"),
+                                "calls": s.get("calls"), "working_tree_dirty": s.get("working_tree_dirty")}
+                               for j, s in zip(JUDGE_JOBS, jsegs)] if len(jsegs) == len(JUDGE_JOBS) else "the judge file's segments do not match the recorded jobs",
+            "failed_attempts": list(FAILED_ATTEMPTS),
+            "ids_from_sacct": "the preflight, judge and failed-attempt ids (no committed file holds them); the rest come from the files"}
 
 
 # Every departure from the brief, each recorded in the milestone's notes before it was acted on.
-M47_SHAS_MERGED = ("e163d3cfcd68de0b4fab33080f9573e09ebd0696", "634569cc")  # day 1; the tip re-merged before the first report (data only)
+M47_SHAS_MERGED = ("e163d3cfcd68de0b4fab33080f9573e09ebd0696", "634569cc",  # day 1; the tip re-merged before the first report (data only)
+                   "41439f8cdf067e345d7d352cfdd8fc3a68f17732")  # M47's final tip, through origin/main after M47's pull request landed
+ORIGIN_MAIN_MERGED = ("9875b178c8c2baa5adfdf1e955c41ffee23c9020",)
 DEVIATIONS = [
     "M47's modules are used read-only (the coordinator's rule): the brief's declared fallback for the freeze (an M53-local "
     "check), and the answer cap kept without editing M47, through long_context_run.Client, a subclass of MeteredClient that "
@@ -898,8 +1201,9 @@ DEVIATIONS = [
     "a third CPU module, app/eval/long_context_results.py, holds pack, scoring, export, assemble and --check",
     "the generation queue order (D17): the tasks needing no rag-L cache were submitted at the F2 freeze commit while the "
     "retrieval preflight waited for a GPU; T1 (rag, full, full-cold, rag-L) followed at the commit adding the cache",
-    "M47's branch was merged twice: e163d3c on day 1 and its tip 634569c before the first report (data only; the modules "
-    "M53 uses and the fixture chunk table are unchanged)",
+    "M47's code reached this branch three times: e163d3c on day 1, its tip 634569c before the first report (data only; the "
+    "modules M53 uses and the fixture chunk table are unchanged), and its final tip 41439f8 through origin/main 9875b17 after "
+    "M47's pull request landed (m47_shas_merged, origin_main_merged; see the last deviations)",
     "F2's r_Q,L is the median of per-call characters-per-token ratios already rounded to 4 decimals, then rounded again (that "
     "code was committed after both pilots had ended); the exact medians and the budgets they would give are in the header's "
     "f2_disclosures, and the layouts are identical at both (the verify file). B_L and the pre-registration are unchanged; any "
@@ -940,11 +1244,27 @@ DEVIATIONS = [
     "links the chart",
     "success against gold depth (a declared descriptive output) was added after the first committed results file, with its "
     "bins fixed before it was computed (D25: thirds of the prompt by the first gold source's offset); no verdict word",
-    "declared outputs NOT built: rag and rag-L search seconds charged at the preflight's median; memory per condition (the "
-    "pilot's probe value at the condition-sized context) and the in-run nvidia-smi peak as cell columns (the peaks are in the "
-    "segments sidecar, the probe values in the pilot files); the README cell table's per-cell delta against full and against "
-    "rag with words, and its memory column (the declared rows carry the comparisons); Leakage 6's per-cell count of distinct "
-    "values and paths against the gold's (the cells carry the median answer length and the over-inclusion counts)",
+    "declared outputs built only after the results were seen, after two verifiers' reviews (D26; descriptive, no rule, "
+    "word, interval, p, established flag, label or stored reading sentence changed): Leakage 6's per-cell count of distinct "
+    "values and paths against the gold's (distinct_values; its definition was written then, after the verifiers had quoted "
+    "replies, and is stated in distinct_values_definition); the README cell table's per-cell delta against full and against "
+    "rag with word and established flag (stored under each cell; not among the 49 declared comparisons, uncorrected); "
+    "search seconds per question for rag and rag-L at a preflight's median (rag's from M47's search cache, the cache it "
+    "reads); memory at the condition's context (the pilot's probe) and the in-run nvidia-smi peak per cell",
+    "presentation changes after the results were seen (D26; no stored word, interval, p, flag or reading sentence changed): "
+    "D13's over-inclusion counts are printed with what they count (parts split on commas, semicolons and \" and \", which "
+    "include ordinary sentences) and with Leakage 6's count beside them (reading_notes); V0's line and evidence row print "
+    "its counts of questions where only full succeeds, only rag succeeds or both agree, its Newcombe interval and S0's stored sentences; the README row table names each row's metric and "
+    "population; does_not_show restores the brief's pointer on citation format with the counts and the bar's power "
+    "statement with V0's discordant count; the R-row sentence for qwen3.5:122b names RAG over the fixture alone (XR's "
+    "reference is rag; it ran no rag-L cell), where it had read \"the same 128k haystack\"; the cost sentence says RAG's "
+    "time to first token excludes its search; gemma4:26b's full-cold reads \"not judged by design\" (complete; its "
+    "judged answers are not exported by design) where it had read \"incomplete: not computed\"; a missing median prints "
+    "\"-\" rather than None; the chart labels its lines in a legend, as the line-end labels overlapped",
+    "the judge file's working_tree_dirty is true for segments 2 and 3 and at its top level: the judge job's script "
+    "(m53_judge.sbatch, kept with the job logs outside the repository) stops on a dirty clone before it copies the previous "
+    "segment's judge file in to resume it, and each job's log lists that file alone as untracked after the run (it was "
+    "committed after the last segment); segment 1 started from no file and is clean",
     "the generation order on dgxh (D21): qwen3.5:122b's two tasks ran on the H200 node before the qwen3.5:27b and gemma4:26b "
     "T1 tasks ran on the RTX 8000 lane, and its judge sets were exported after theirs; at most one M53 job ran on dgxh at a "
     "time. The judge's gate segment ran on the H200 node and its two verdict segments on H100s, all in the declared vram80g lane",
@@ -992,7 +1312,9 @@ DOES_NOT_SHOW = [  # the fixed limits; does_not_show() adds the ones whose numbe
     "production cost: server token counts and seconds on one GPU type per model; no dollars, no served latency under load",
     "memory for a given prompt: the runs allocate KV for the full server context in every cell",
     "judge correctness beyond its gates, and grounding (a correct answer citing a non-gold source counts)",
-    "over-inclusion: both label rules credit it; measured, not removed",
+    "over-inclusion: both label rules credit it; it is counted, not removed. T" + OVER_INCLUSION_DEFINITION[1:]
+    + "; Leakage 6's count of replies naming more distinct values of the gold's type than the gold, defined after the results "
+    "were seen, is printed beside them",
     "citation-format robustness: gemma's combined-bracket tags count as uncited under the app's contract",
     "staleness under long context in general: full context shows archived files without dates",
     "the strength of the intervals: percentile bootstrap intervals are anti-conservative with few discordant questions",
@@ -1028,32 +1350,92 @@ def does_not_show(root: Path, body: dict) -> list[str]:
         if det:
             out.append(f"cache state in the padded cells ({m}): {sum(d['determinism_identical'] for d in det)} of "
                        f"{sum(d['determinism_n'] for d in det)} cold re-issues are byte-identical to the scored reply")
-    return out + DOES_NOT_SHOW
+    fixed = list(DOES_NOT_SHOW)
+    cite = citation_sizes(body)
+    if cite:
+        i = next(k for k, s in enumerate(fixed) if s.startswith("citation-format robustness"))
+        fixed[i] += ". The C rows (simple_factual only), the content-only success over 136 and the lenient column show the size of this: " + cite
+    v0 = next((x for x in body.get("verdicts") or [] if x["id"] == "V0" and x.get("status") == "computed"), None)
+    if v0:
+        i = next(k for k, s in enumerate(fixed) if s.startswith("the strength of the intervals"))
+        c = v0["counts"]
+        fixed[i] += (f"; a margin reading is weaker than its 95% suggests when few questions are discordant (the bar's power statement), "
+                     f"and V0 rests on {c['positive'] + c['negative']} discordant questions of {v0['n']}")
+    return out + fixed
+
+
+def citation_sizes(body: dict) -> str:
+    """Per model, from this file: full's and rag's uncited replies, lenient-cited replies and content-only successes."""
+    parts = []
+    for m in MODEL_ORDER:
+        cs = [body.get("cells", {}).get(f"{c}@{m}") for c in ("full", "rag")]
+        gs = [body.get("guards", {}).get(f"{c}@{m}") for c in ("full", "rag")]
+        if not all(cs) or not all(gs):
+            continue
+        n = [e["descriptive"]["n"] for e in cs]
+        parts.append(f"{m} full uncited {cs[0]['sources'].get('uncited_answer', 0)} of {n[0]} (rag {cs[1]['sources'].get('uncited_answer', 0)} "
+                     f"of {n[1]}), lenient-cited {gs[0].get('lenient_cited', 0)} (rag {gs[1].get('lenient_cited', 0)}), content-only "
+                     f"{gs[0].get('content_only_correct', 0)} of {gs[0].get('content_only_n', 0)} (rag {gs[1].get('content_only_correct', 0)} "
+                     f"of {gs[1].get('content_only_n', 0)})")
+    return "; ".join(parts)
+
+
+def _dash(x: Any) -> str:
+    return "-" if x is None else str(x)
+
+
+def _delta_cell(d: Any) -> str:
+    if not isinstance(d, dict):
+        return d or "-"
+    return (f"{_fmt(d['delta'])} [{_fmt(d['lo'])}, {_fmt(d['hi'])}] {d['word']}, p {d['sign_flip_p']:.4g}, "
+            f"established {'yes' if d['established'] else 'no'}")
+
+
+def _metric(x: dict) -> tuple[str, str]:
+    metric = "content-only success" if x["metric"] == "content_only" else "success"
+    return metric, ("80 simple_factual" if x["population"] == 80 else str(x["population"]))
 
 
 def readme_block(body: dict) -> list[str]:
-    """The README block's lines: per model the paragraph ("do we still need RAG?"), the cells with success, tokens and
-    time to first token, the position rows with no headline; the primaries with their reading sentences, every other
-    computed comparison with its label; what the result does not show. No word or sentence is made here that the
-    verdicts do not store."""
+    """The README block's lines: per model the paragraph ("do we still need RAG?"), the cells with success, the per-cell
+    deltas against full and rag (descriptive), tokens, time to first token, search seconds, memory and the counts beyond
+    the gold, the position rows with no headline; the primaries with their reading sentences and the notes beside them,
+    every other computed comparison with its label, metric and population; what the result does not show. No word or
+    sentence is made here that the verdicts do not store."""
     lines = []
     v = {x["id"]: x for x in body["verdicts"]}
+    notes = body.get("reading_notes") or {}
+    dv = body.get("distinct_values") or {}
+    over = body.get("over_inclusion") or {}
     for model in MODEL_ORDER:
         cells = {k: e for k, e in body["cells"].items() if k.endswith("@" + model)}
         if not cells:
             continue
-        lines += [f"**{model}, reasoning off.** " + paragraph(model, v, body["cells"]), "",
-                  "| cell | nominal | prompt tokens (median) | success [95% interval] | cold / warm time to first token, s (n) |", "|---|---|---|---|---|"]
+        lines += [f"**{model}, reasoning off.** " + paragraph(model, v, body["cells"], notes), "",
+                  "| cell | nominal | prompt tokens (median) | success [95% interval] | Δ vs `full` (descriptive) | Δ vs `rag` (descriptive) "
+                  "| cold / warm time to first token, s (n) | search s per question | GPU MiB: probe at the cell's context / in-run peak "
+                  "| replies naming more values than the gold: all / labelled correct | over-inclusion count (D13) |",
+                  "|---|---|---|---|---|---|---|---|---|---|---|"]
         for cell in lc.CELLS:
-            e = cells.get(f"{cell}@{model}")
+            key = f"{cell}@{model}"
+            e = cells.get(key)
             if not e:
                 continue
             sv = e["success"]
             succ = f"{sv['mean']:.3f} [{sv['lo']:.3f}, {sv['hi']:.3f}]" if isinstance(sv, dict) else sv
-            c = e["cost"]
+            if isinstance(e.get("simple_factual_success"), dict):
+                sf = e["simple_factual_success"]
+                succ += f"; simple_factual {sf['mean']:.3f} [{sf['lo']:.3f}, {sf['hi']:.3f}] (n {sf['n']})"
+            c, rs, d = e["cost"], e.get("resources") or {}, dv.get(key) or {}
             nominal = cell.split("-")[1] if cell.startswith(("pad-", "rag-")) else "-"
-            lines.append(f"| `{cell}` | {nominal} | {c['prompt_tokens_median']} | {succ} | {c['cold_ttft_s']['median']} ({c['cold_ttft_s']['n']}) / "
-                         f"{c['warm_ttft_s']['median']} ({c['warm_ttft_s']['n']}) |")
+            probe = rs.get("memory_probe")
+            mem = (f"{probe['nvidia_used_mib']} at {probe['num_ctx']:,}" if isinstance(probe, dict) else _dash(probe)) + f" / {_dash(rs.get('smi_peak_mib_in_run'))}"
+            search = (rs.get("search_s_per_question") or {}).get("median")
+            lines.append(f"| `{cell}` | {nominal} | {_dash(c['prompt_tokens_median'])} | {succ} | {_delta_cell(e.get('vs_full'))} | "
+                         f"{_delta_cell(e.get('vs_rag'))} | {_dash(c['cold_ttft_s']['median'])} ({c['cold_ttft_s']['n']}) / "
+                         f"{_dash(c['warm_ttft_s']['median'])} ({c['warm_ttft_s']['n']}) | {_dash(search)} | {mem} | "
+                         f"{d.get('values_more_than_gold', '-')} of {d.get('n', '-')} / {d.get('labelled_correct_values_more_than_gold', '-')} of "
+                         f"{d.get('labelled_correct', '-')} | {over.get(key, 0)} |")
         lines.append("")
         pos = [x for x in body["verdicts"] if x["kind"] == "P" and x["model"] == model and x.get("status") == "computed"]
         if pos:
@@ -1062,24 +1444,34 @@ def readme_block(body: dict) -> list[str]:
             lines += [f"| {x['id']} | `{x['config']}` − `{x['reference']}` | {_fmt(x['delta'])} [{_fmt(x['lo'])}, {_fmt(x['hi'])}] | {x['word']} | "
                       f"{x['sign_flip_p']:.4g} |" for x in pos]
             lines.append("")
+    lines += ["The cell tables: the Δ columns are each cell's per-question success minus `full`'s or `rag`'s, with the declared rows' "
+              "interval, word and established rule; they are descriptive, not among the declared comparisons, and not corrected for "
+              "multiplicity. Search seconds are charged per question at a preflight's median (M47's search cache for `rag`, the "
+              "retrieval preflight for `rag-L`), not measured in the run. The probe is the pilot's GPU memory with the model loaded at "
+              "the smallest probed context holding the cell's largest prompt and the answer cap; the runs themselves allocate the full "
+              "server context in every cell (the in-run peak). D" + (body.get("distinct_values_definition") or "d")[1:] + ". T"
+              + OVER_INCLUSION_DEFINITION[1:] + ". A cell reading \"not judged by design\" is "
+              "complete, but its answers outside simple_factual were not exported to the judge.", ""]
     lines += [f"![answer success against prompt tokens, one panel per model](doc/figures/{LONG_CONTEXT_FIGURE})", ""]  # make figures
     for pid in lc.PRIMARY_IDS:
         x = v[pid]
         lines.append(f"**{pid}** (`{x['config']}` − `{x['reference']}`, the bar declared before any run): "
-                     + ("; ".join(x["reading_sentences"]) if x.get("status") == "computed" else x.get("status", "not run")))
+                     + ("; ".join(x["reading_sentences"] + notes.get(pid, [])) if x.get("status") == "computed" else x.get("status", "not run")))
         lines.append("")
     other = [x for x in body["verdicts"] if x["id"] not in lc.PRIMARY_IDS]  # every declared row, run or not
     lines.append(f"Every other row is {lc.EXPLORATORY.format(n=lc.N_DECLARED)} (or a sensitivity, likewise); a row that did not run "
                  "reads \"not run\" with its reason, and an unfinished one \"incomplete: not computed\":")
     lines.append("")
-    lines.append("| id | model | comparison | Δ [95% interval] | word or status | sign-flip p | established |")
-    lines.append("|---|---|---|---|---|---|---|")
+    lines.append("| id | model | comparison | metric | population | Δ [95% interval] | word or status | sign-flip p | established |")
+    lines.append("|---|---|---|---|---|---|---|---|---|")
     for x in other:
+        metric, population = _metric(x)
         if x.get("status") == "computed":
-            lines.append(f"| {x['id']} | {x['model']} | `{x['config']}` − `{x['reference']}` | {_fmt(x['delta'])} [{_fmt(x['lo'])}, {_fmt(x['hi'])}] | "
-                         f"{x['word']} | {x['sign_flip_p']:.4g} | {'yes' if x['established'] else 'no'} |")
+            lines.append(f"| {x['id']} | {x['model']} | `{x['config']}` − `{x['reference']}` | {metric} | {population} | "
+                         f"{_fmt(x['delta'])} [{_fmt(x['lo'])}, {_fmt(x['hi'])}] | {x['word']} | {x['sign_flip_p']:.4g} | "
+                         f"{'yes' if x['established'] else 'no'} |")
         else:
-            lines.append(f"| {x['id']} | {x['model']} | `{x['config']}` − `{x['reference']}` | - | {x.get('status')} | - | - |")
+            lines.append(f"| {x['id']} | {x['model']} | `{x['config']}` − `{x['reference']}` | {metric} | {population} | - | {x.get('status')} | - | - |")
     lines.append("")
     lines.append("What this does not show: " + "; ".join(body["does_not_show"]) + ".")
     return lines
@@ -1168,9 +1560,12 @@ def check(root: Path, verify_data_dir: Path | None = None) -> list[str]:
     blob = json.loads((root / lc.RESULTS_FILE).read_text())
     body = assemble(root)
     for k in ("labels_sha256", "judge", "cells", "verdicts", "n_declared", "warm_cold_flips", "over_inclusion", "twin_identity", "bar_population",
-              "bar_label_rule", "guards", "success_by_gold_depth", "does_not_show"):
+              "bar_label_rule", "guards", "success_by_gold_depth", "does_not_show", "not_blind", "distinct_values",
+              "distinct_values_definition", "reading_notes"):
         if json.loads(json.dumps(body[k], default=str)) != blob.get(k):
             probs.append(f"{k} differs from a recomputation")
+    if blob.get("bar") != bar_text(root) or lc.sha256_text(blob.get("bar") or "") != lc.BAR_SHA256:
+        probs.append("bar differs from the prereg's bar section or from BAR_SHA256")
     if json.loads(json.dumps(header(root), default=str)) != blob.get("header"):
         probs.append("header differs from a recomputation")
     if readme_block(body) != blob["readme_block"]:

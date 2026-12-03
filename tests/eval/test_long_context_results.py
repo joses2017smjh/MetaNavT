@@ -127,6 +127,55 @@ def test_over_inclusion_counts_extra_values():
     assert res.over_included(q, "43 and 47 [results/x.csv:0-10]") and not res.over_included(q, "run 43 [a:0-1]")
 
 
+def test_distinct_values_count_a_corrected_count_and_not_a_one_value_sentence():
+    """Leakage 6 (D26): a reply that states a wrong count before the gold one names two values of the gold's type; a
+    sentence that repeats the gold value names one, however many clauses it has (D13's count flags it)."""
+    vocab = res.value_vocabularies(GOLD)
+    count_q = next(q for q in GOLD if q.question == "how many runs used 3 stereo pairs")
+    word_q = next(q for q in GOLD if q.question == "what bark type did run 40 use")
+    corrected = "10 runs used 3 stereo pairs. Wait, re-checking: there are 9."
+    assert res.typed_values(count_q, corrected, vocab) == {"10", "9"}  # 3 is in the question
+    assert len(res.typed_values(count_q, count_q.answer, vocab)) == 1
+    sentence = "Run 40 used the oak bark type. This is confirmed in the log file for run 40, which lists bark_type=oak."
+    assert res.typed_values(word_q, sentence, vocab) == {"oak"} and res.over_included(word_q, sentence)
+    assert res.typed_values(word_q, "oak or pine", vocab) == {"oak", "pine"}
+    path_q = next(q for q in GOLD if q.category == "multi_hop" and "/" in q.answer)
+    assert res.gold_type(path_q) == "path" and res.gold_type(count_q) == "number" and res.gold_type(word_q) == "word"
+    assert res.cited_paths("x [a/b.yaml:0-9, c/d.log:1-2] y [a/b.yaml:3-4]") == {"a/b.yaml", "c/d.log"}
+    assert res._numbers("lr 3e-4, also 3e-04 and 0.0003; run_040 and resnet50") == {"0.0003"}
+    raw = {"count": f"{corrected} [configs/run_042.yaml:0-10]", "word": f"{sentence} [configs/run_040.yaml:0-10]"}
+    rows = [{"kind": "answer", "model": Q, "cell": "full", "id": q.id, "calls": [{}], "answer": {"raw": raw[k]}}
+            for k, q in (("count", count_q), ("word", word_q))]
+    labels = {(Q, "full", count_q.id): {"success": 1.0}, (Q, "full", word_q.id): {"success": 1.0}}
+    out = res.distinct_values(rows, labels, GOLD)[f"full@{Q}"]
+    assert out == {"n": 2, "values_more_than_gold": 1, "labelled_correct": 2, "labelled_correct_values_more_than_gold": 1,
+                   "cited_paths_more_than_gold": 0}
+
+
+def test_the_per_cell_deltas_reproduce_a_declared_row_and_stay_outside_the_49():
+    four = [q.id for q in GOLD if q.category == lc.SIMPLE][:4]
+    labels = _labels(four)
+    v = {x["id"]: x for x in res.compute_verdicts(labels, GOLD, {}, None)}
+    d = res.cell_deltas(labels, GOLD)
+    got = d[f"full@{Q}"]["vs_rag"]
+    assert (got["delta"], got["lo"], got["hi"], got["word"], got["sign_flip_p"], got["established"]) == \
+        (v["V0"]["delta"], v["V0"]["lo"], v["V0"]["hi"], v["V0"]["word"], v["V0"]["sign_flip_p"], v["V0"]["established"])
+    assert "vs_full" not in d[f"full@{Q}"] and "vs_rag" not in d[f"rag@{Q}"] and d[f"rag@{Q}"]["vs_full"]["delta"] == -got["delta"]
+    assert len(res.compute_verdicts(labels, GOLD, {}, None)) == lc.N_DECLARED
+
+
+def test_a_complete_cell_whose_judged_answers_are_not_exported_reads_not_judged_by_design():
+    G = lc.MODELS["G"]
+    labels = {(G, "full-cold", q.id): ({"success": 1.0, "source": "exact_match"} if q.category == lc.SIMPLE
+                                       else {"success": None, "source": "judge_missing"}) for q in GOLD}
+    keys = [(G, "full-cold", q.id) for q in GOLD]
+    assert res.not_judged_by_design(G, "full-cold", labels, keys, GOLD)
+    assert not res.not_judged_by_design(Q, "full-cold", {(Q, "full-cold", k[2]): v for k, v in labels.items()},
+                                        [(Q, "full-cold", k[2]) for k in keys], GOLD)  # Q's full-cold is judged: incomplete
+    labels[keys[0]] = {"success": None, "source": "missing"}
+    assert not res.not_judged_by_design(G, "full-cold", labels, keys, GOLD)
+
+
 def test_pack_export_assemble_and_check_end_to_end(tmp_path, monkeypatch):
     """Fake rows for Q's rag, full and full-cold cells (Q's planned cells narrowed to these three, a test seam), packed;
     the export waits until every planned cell is complete and never rewrites a set; before any judge the judged rows
@@ -233,10 +282,26 @@ def test_pack_export_assemble_and_check_end_to_end(tmp_path, monkeypatch):
     assert row["not_shown"].startswith("reading: " + "; ".join(v["V0"]["reading_sentences"])) and row["n"] == 136
     monkeypatch.setattr(lc, "freeze_problems", lambda r, need, clean=True: [])
     monkeypatch.setattr(res, "judge_file_problems", lambda path, r: [])
+    import hashlib
+
+    assert hashlib.sha256(blob["bar"].encode("utf-8")).hexdigest() == lc.BAR_SHA256  # byte for byte, after scrub
+    assert blob["not_blind"]["finding_9"].startswith("9. **The parent's twin outcomes were on disk.**")
+    assert blob["header"]["slurm_jobs"]["retrieval_preflight"]["job"] == res.PREFLIGHT_JOB
+    assert blob["header"]["m47_shas_merged"][-1].startswith("41439f8") and blob["header"]["origin_main_merged"][0].startswith("9875b17")
+    assert blob["reading_notes"]["V0"][0].startswith(res.OVER_INCLUSION_DEFINITION)
+    assert any(x.startswith("V0's paired counts: 0 questions where `full` succeeds") for x in blob["reading_notes"]["V0"])
+    assert all(x in row["not_shown"] for x in blob["reading_notes"]["V0"])
     assert res.check(root) == []
+    saved = json.loads(json.dumps(blob))
     blob["verdicts"][0]["delta"] = 0.5
     (root / lc.RESULTS_FILE).write_text(json.dumps(blob))
     assert res.check(root) == ["verdicts differs from a recomputation"]
+    for key, change in (("bar", lambda b: b.update(bar=b["bar"] + " ")), ("distinct_values", lambda b: b["distinct_values"].clear()),
+                        ("reading_notes", lambda b: b["reading_notes"]["V0"].pop()), ("not_blind", lambda b: b["not_blind"].pop("finding_9"))):
+        b = json.loads(json.dumps(saved))
+        change(b)
+        (root / lc.RESULTS_FILE).write_text(json.dumps(b))
+        assert len(res.check(root)) == 1 and key in res.check(root)[0], key
 
 
 def test_the_level_3_fallback_moves_every_row_to_the_simple_factual_population():
@@ -345,6 +410,13 @@ def test_the_paragraph_names_the_r_rows_direction_and_a_missing_warm_ratio():
     assert "the whole padded prompt minus RAG over the same 128k haystack (R-Q-128k, exploratory; Δ is `pad-128k-avg` − `rag-128k`)" in text
     assert "cold time to first token 270x RAG's (n 136 for rag, 4/4/4 for the three 128k cells)" in text
     assert "warm time to first token: rag has no warm call (n = 0), so no ratio" in text
+    assert "RAG's times exclude its search" in text
+    X = lc.MODELS["X"]
+    xr = {**r, "id": "XR", "config": f"pad-128k-avg@{X}", "reference": f"rag@{X}"}
+    cells_x = {f"rag@{X}": cost(900, 1.0, 136, None, 0)} | {f"pad-128k-{p}@{X}": cost(130000, 270.0, 4, 2.0, 132) for p in lc.POSITIONS}
+    text = res.paragraph(X, {"XR": xr}, cells_x)  # XR's reference is rag (X ran no rag-L cell): never "the same 128k haystack"
+    assert f"the whole padded prompt minus RAG over the fixture alone ({X} ran no rag-L cell) (XR, exploratory" in text
+    assert "same 128k haystack" not in text
 
 
 def test_does_not_show_reads_its_numbers_from_the_files():

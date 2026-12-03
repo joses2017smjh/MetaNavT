@@ -1070,8 +1070,10 @@ LONG_CONTEXT_POSITION_COLORS = {"start": "#3987E5", "mid": "#D95926", "end": "#1
 def write_long_context_figure(root: Path, out_dir: Path) -> list[Path]:
     """M53's chart from bench/results/long_context.json (nothing is drawn while it is missing): one panel per model;
     success with its 95% interval against the cell's median server prompt tokens (log axis); a line per position of
-    the fixture block over the four nominal lengths, `full` and `rag` as reference points, `rag-L` as points. Every
-    line is labelled with its position, so no reading depends on telling hues apart; no headline is drawn."""
+    the fixture block over the four nominal lengths, `full` and `rag` as reference points, `rag-L` as points. Each
+    panel's legend, in the right margin, names every line by its position with its marker shape, so no reading depends
+    on telling hues apart and no label sits on the data (line-end labels overlapped where the lines end close
+    together); the y axis keeps 0 to 1 in every panel, so small differences are not drawn large. No headline is drawn."""
     import json
     import math
 
@@ -1091,17 +1093,33 @@ def write_long_context_figure(root: Path, out_dir: Path) -> list[Path]:
     xs = [p[0] for p in pts if p]
     if not xs:
         return []
-    w, left, right, panel_h, gap = 960, 80, 120, 230, 60
+    w, left, right, panel_h, gap = 960, 80, 170, 230, 60
     plot_w = w - left - right
     x_lo, x_hi = min(xs) / 1.5, max(xs) * 1.5
     sx = lambda v: left + plot_w * (math.log10(v) - math.log10(x_lo)) / (math.log10(x_hi) - math.log10(x_lo))  # noqa: E731
     font = 'font-family="ui-sans-serif, system-ui, sans-serif"'
-    top = 96
+    top = 112
     h = top + len(models) * (panel_h + gap) + 40
     parts = []
+    markers = {"start": lambda x, y, c: f'<circle cx="{x:.1f}" cy="{y:.1f}" r="3.5" fill="{c}"/>',
+               "mid": lambda x, y, c: f'<path d="M{x - 4:.1f},{y + 3.5:.1f}L{x:.1f},{y - 4:.1f}L{x + 4:.1f},{y + 3.5:.1f}Z" fill="{c}"/>',
+               "end": lambda x, y, c: f'<rect x="{x - 3.5:.1f}" y="{y - 3.5:.1f}" width="7" height="7" transform="rotate(45 {x:.1f} {y:.1f})" fill="{c}"/>'}
     for i, model in enumerate(models):
         y0 = top + i * (panel_h + gap)
         sy = lambda v, y0=y0: y0 + panel_h * (1 - v)  # noqa: E731
+        lx = left + plot_w + 18  # the legend, in the right margin
+        legend = [(pos, color) for pos, color in LONG_CONTEXT_POSITION_COLORS.items()]
+        for k, (pos, color) in enumerate(legend):
+            ly = y0 + 14 + 20 * k
+            parts.append(f'<line x1="{lx}" y1="{ly - 4}" x2="{lx + 22}" y2="{ly - 4}" stroke="{color}" stroke-width="2"/>'
+                         + markers[pos](lx + 11, ly - 4, color)
+                         + f'<text x="{lx + 30}" y="{ly}" fill="{TEXT}" {font} font-size="11">block at the {pos}</text>')
+        ly = y0 + 14 + 20 * len(legend)
+        parts.append(f'<rect x="{lx + 7}" y="{ly - 8}" width="8" height="8" fill="{MUTED}"/>'
+                     f'<text x="{lx + 30}" y="{ly}" fill="{TEXT}" {font} font-size="11">rag, full (labelled)</text>')
+        ly += 20
+        parts.append(f'<circle cx="{lx + 11}" cy="{ly - 4}" r="4" fill="none" stroke="{MUTED}" stroke-width="1.5"/>'
+                     f'<text x="{lx + 30}" y="{ly}" fill="{TEXT}" {font} font-size="11">rag-L</text>')
         parts.append(f'<text x="{left}" y="{y0 - 12}" fill="{TEXT}" {font} font-size="13" font-weight="700">{_esc(model)}, reasoning off</text>')
         for v in (0.0, 0.25, 0.5, 0.75, 1.0):
             parts.append(f'<line x1="{left}" y1="{sy(v):.1f}" x2="{left + plot_w}" y2="{sy(v):.1f}" stroke="{GRID}"/>'
@@ -1116,9 +1134,7 @@ def write_long_context_figure(root: Path, out_dir: Path) -> list[Path]:
             parts.append(f'<polyline points="{" ".join(f"{sx(p[0]):.1f},{sy(p[1]):.1f}" for p in line)}" fill="none" stroke="{color}" stroke-width="2"/>')
             for p in line:
                 parts.append(f'<path d="M{sx(p[0]):.1f},{sy(p[3]):.1f}V{sy(p[2]):.1f}" stroke="{color}" stroke-width="1.2" opacity="0.7"/>'
-                             f'<circle cx="{sx(p[0]):.1f}" cy="{sy(p[1]):.1f}" r="3.5" fill="{color}"/>')
-            last = line[-1]
-            parts.append(f'<text x="{sx(last[0]) + 8:.1f}" y="{sy(last[1]) + 4:.1f}" fill="{TEXT}" {font} font-size="11">block at the {pos}</text>')
+                             + markers[pos](sx(p[0]), sy(p[1]), color))
         for cell, label in (("rag", "rag"), ("full", "full")):
             p = point(cell, model)
             if p:
@@ -1130,12 +1146,14 @@ def write_long_context_figure(root: Path, out_dir: Path) -> list[Path]:
                 parts.append(f'<circle cx="{sx(p[0]):.1f}" cy="{sy(p[1]):.1f}" r="4" fill="none" stroke="{MUTED}" stroke-width="1.5"/>')
     title = "Long context against RAG  ·  answer success against prompt tokens"
     sub = ("Success (95% bootstrap interval) against the cell's median server prompt tokens (log scale); open circles: rag-L, RAG over "
-           "the same padded corpus. Verdicts and their readings are in the README block; the position rows are exploratory.")
+           "the same padded corpus.")
+    sub2 = "Verdicts and their readings are in the README block; the position rows are exploratory."
     svg = f'''<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" role="img" aria-label="{_esc(title)}">
   <rect width="{w}" height="{h}" fill="{BG}"/>
   <rect x="12" y="12" width="{w - 24}" height="{h - 24}" rx="16" fill="{PANEL}" stroke="{GRID}"/>
   <text x="32" y="44" fill="{TEXT}" {font} font-size="18" font-weight="700">{_esc(title)}</text>
   <text x="32" y="66" fill="{MUTED}" {font} font-size="12">{_esc(sub)}</text>
+  <text x="32" y="82" fill="{MUTED}" {font} font-size="12">{_esc(sub2)}</text>
   {"".join(parts)}
 </svg>
 '''

@@ -846,7 +846,8 @@ def _search_policy_claims(root: Path = ROOT) -> list[dict]:
 
 def _long_context_claims(root: Path = ROOT) -> list[dict]:
     """M53: one row each for the two declared primaries, V0 and V1, whatever their verdicts, printing the stored reading
-    sentences (so a result that is not established says so); no exploratory row gets one."""
+    sentences (so a result that is not established says so) and the notes the results file stores beside them (what the
+    over-inclusion count measures; for V0 its discordant counts and S0's sentences); no exploratory row gets one."""
     blob = _load(FILES["long_context"], root)
     if not blob:
         return []
@@ -858,7 +859,7 @@ def _long_context_claims(root: Path = ROOT) -> list[dict]:
     for v in blob["verdicts"]:
         if v["id"] not in ("V0", "V1") or v.get("status") != "computed":
             continue
-        words = ["reading: " + "; ".join(v["reading_sentences"]),
+        words = ["reading: " + "; ".join(v["reading_sentences"]), *(blob.get("reading_notes") or {}).get(v["id"], []),
                  "V0 and V1 are two separate claims, each at 95%, not corrected for each other", blob["does_not_show"][0]]
         out.append({"claim": (f"Fixture v1 ({blob['bar_population']} questions), qwen3.5:27b reasoning off: {what[v['id']]}, paired delta "
                               f"in answer success ({blob['bar_label_rule']}; {v['id']}, the bar declared before any run)"),

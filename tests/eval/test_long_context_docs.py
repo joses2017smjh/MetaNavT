@@ -71,6 +71,22 @@ def test_the_chart_is_drawn_only_from_the_results_file(tmp_path):
     assert "lost in the middle" not in svg.lower()
 
 
+def test_the_charts_labels_do_not_overlap_on_the_real_file(tmp_path):
+    """Every text label of the committed results' chart sits at least a font height from any other in its column (the
+    line-end labels once overlapped where the lines end close together); the legend names every position."""
+    from app.eval import figures
+
+    if not (ROOT / lc.RESULTS_FILE).exists():
+        return
+    [out] = figures.write_long_context_figure(ROOT, tmp_path)
+    svg = out.read_text()
+    labels = [(float(x), float(y), t) for x, y, t in re.findall(r'<text x="([0-9.]+)" y="([0-9.]+)"[^>]*font-size="11">([^<]+)</text>', svg)]
+    assert {t for _, _, t in labels} >= {"block at the start", "block at the mid", "block at the end"}
+    for i, (x1, y1, t1) in enumerate(labels):
+        for x2, y2, t2 in labels[i + 1:]:
+            assert abs(x1 - x2) > 60 or abs(y1 - y2) >= 11, (t1, t2, x1, y1, x2, y2)
+
+
 def test_make_figures_runs_as_a_script(tmp_path):
     """`make figures` runs app/eval/figures.py as __main__, so every function main() reaches must be defined above the
     main guard (M53's section once sat below it: NameError). Run in a subprocess against an empty root, so no tracked
