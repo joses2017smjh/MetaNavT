@@ -6,6 +6,7 @@ from __future__ import annotations
 import hashlib
 import itertools
 import json
+import math
 import re
 from pathlib import Path
 
@@ -227,6 +228,95 @@ def test_sign_flip_examples_and_wilson():
         al.sign_flip_p([0.1], 5)
     w = al.wilson(10, 100)
     assert w["lo"] < 0.1 < w["hi"] and w["rate"] == 0.1
+
+
+def _int64_sign_flip_p(deltas, units):
+    """sign_flip_p as it was before the overflow fix, verbatim: int64 counts. Every committed p was computed by it, so the
+    fix must return the same float wherever these counts could not overflow (at most 62 non-zero deltas)."""
+    d = np.asarray(deltas, dtype=float) * units
+    ints = np.rint(d).astype(np.int64)
+    if not np.allclose(d, ints, atol=1e-6):
+        raise ValueError(f"deltas are not multiples of 1/{units}")
+    nz = [abs(int(x)) for x in ints if x != 0]
+    s_obs = abs(int(ints.sum()))
+    if not nz:
+        return 1.0
+    total = sum(nz)
+    counts = np.zeros(2 * total + 1, dtype=np.int64)
+    counts[total] = 1
+    for a in nz:
+        shifted = np.zeros_like(counts)
+        shifted[: len(counts) - a] += counts[a:]   # -a
+        shifted[a:] += counts[: len(counts) - a]   # +a
+        counts = shifted
+    values = np.arange(-total, total + 1)
+    return float(counts[np.abs(values) >= s_obs].sum()) / float(2 ** len(nz))
+
+
+def _exact_sign_flip_p(deltas, units):
+    """An independent exact count, in Python integers: signed sum (in units) -> how many sign patterns give it."""
+    ints = [round(float(x) * units) for x in deltas]
+    nonzero = [abs(k) for k in ints if k]
+    sums = {0: 1}
+    for a in nonzero:
+        step = {}
+        for s, c in sums.items():
+            step[s + a] = step.get(s + a, 0) + c
+            step[s - a] = step.get(s - a, 0) + c
+        sums = step
+    s_obs = abs(sum(ints))
+    return sum(c for s, c in sums.items() if abs(s) >= s_obs) / 2 ** len(nonzero)
+
+
+def _binomial_p(plus: int, minus: int) -> float:
+    """The closed form for deltas of +-1: S = 2k - m with k ~ Bin(m, 1/2), so P(|S| >= |plus - minus|)."""
+    m, s_obs = plus + minus, abs(plus - minus)
+    return sum(math.comb(m, k) for k in range(m + 1) if abs(2 * k - m) >= s_obs) / 2 ** m
+
+
+def _mixed(m: int, units: int) -> np.ndarray:
+    rng = np.random.RandomState(m + units)
+    return np.concatenate([rng.choice([-1, 1], size=m) * rng.randint(1, units + 1, size=m) / units, np.zeros(10)])
+
+
+@pytest.mark.parametrize("plus,minus,zeros", [(32, 31, 10), (31, 33, 0), (48, 52, 36)])
+def test_sign_flip_p_stays_exact_past_int64_on_plus_minus_one(plus, minus, zeros):
+    """63, 64 and 100 non-zero deltas: the sign patterns number 2^m >= 2^63, past int64. The int64 counts read -1.0,
+    -0.0993 and -7.0e-12 on these three (true p 1.0, 0.9007 and 0.7644)."""
+    d = np.array([1.0] * plus + [-1.0] * minus + [0.0] * zeros)
+    want = _binomial_p(plus, minus)
+    assert 0 < want <= 1 and al.sign_flip_p(d, 1) == want == _exact_sign_flip_p(d, 1)
+
+
+@pytest.mark.parametrize("m,units", [(63, 3), (64, 3), (100, 3), (100, 5)])
+def test_sign_flip_p_stays_exact_past_int64_on_mixed_magnitudes(m, units):
+    d = np.array([1 / 3] * 21 + [2 / 3] * 21 + [-1.0] * 21) if m == 63 else _mixed(m, units)  # m = 63: S = 0, so p = 1
+    assert int((np.rint(d * units) != 0).sum()) == m
+    want = _exact_sign_flip_p(d, units)
+    assert 0 < want <= 1 and al.sign_flip_p(d, units) == want
+
+
+def test_sign_flip_p_on_m53s_overflowed_row():
+    """M53's D-G-64k (bench/results/long_context.json): 66 non-zero per-question deltas in units of 1/3, read from its
+    committed sidecars. The int64 counts gave -0.114304; the exact p, which M53 stores, is 0.885696."""
+    counts = {-3: 6, -2: 5, -1: 24, 0: 70, 1: 17, 2: 10, 3: 4}  # delta * 3 -> questions
+    d = np.array([k / 3 for k, n in counts.items() for _ in range(n)])
+    assert float(f"{_int64_sign_flip_p(d, 3):.6g}") == -0.114304
+    p = al.sign_flip_p(d, 3)
+    assert p == _exact_sign_flip_p(d, 3) and float(f"{p:.6g}") == 0.885696
+
+
+def test_sign_flip_p_is_bit_identical_to_the_int64_counts_up_to_62_nonzero():
+    """The same float, bit for bit, as the counts every committed p came from, wherever they could not overflow: at 62
+    non-zero deltas with S = 0 the counts sum to 2^62, the most int64 held."""
+    rng = np.random.RandomState(47)
+    rows = [(np.array([1.0] * 31 + [-1.0] * 31), 1), (np.ones(62), 1), (np.array([0.2] * 31 + [-0.2] * 31), 5)]
+    for units in (1, 3, 5):
+        for m in list(range(0, 63, 3)) + [61, 62, 62, 62]:
+            signed = rng.choice([-1, 1], size=m) * rng.randint(1, units + 1, size=m)
+            rows.append((np.concatenate([signed, np.zeros(rng.randint(0, 40))]) / units, units))
+    for d, units in rows:
+        assert al.sign_flip_p(d, units).hex() == _int64_sign_flip_p(d, units).hex()
 
 
 def test_sanity_sets_follow_the_rules():
