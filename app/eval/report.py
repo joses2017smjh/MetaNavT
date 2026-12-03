@@ -37,6 +37,22 @@ JURY_FILE = "bench/results/jury_v2.json"  # M29; bench/results/jury.json is the 
 JURY_V3_ANSWERS = (("gemma4:26b", "default", None), ("qwen3.5:27b", "default", None), ("qwen3.5:27b", "off", None),
                    ("qwen3.5:122b", "default", 8), ("qwen3.5:122b", "off", None))
 JURY_V3_JUDGES = ("gpt-oss:120b", "gemma4:26b", "qwen2.5:7b")  # the last: the committed judge on the other generators' answers
+# The answer files app/eval/llm_eval.py wrote before BenchConfig.staleness_on_hits existed, with staleness Tier 1 in their
+# configuration: harness._retrieve applied Tier 1 to their retrieved paths only, so the chunks shown to the generator are
+# the top 8 before Tier 1. The defect is fixed (the jury configuration sets the switch); these files were not re-run.
+# Every row printed from one of them, or from answers stored in one, carries its note (staleness_tag), and the block says
+# what it means (staleness_paths_only_text); tests/eval/test_retrieve_staleness_hits.py checks the mapping against the
+# configurations stored in bench/results.
+STALENESS_PATHS_ONLY_NOTE = "staleness Tier 1 on the paths only, not the chunks; not re-run"
+STALENESS_PATHS_ONLY = dict.fromkeys((
+    "bench/results/jury.json", "bench/results/jury_v2.json", "bench/results/jury_v3_answers_gemma4-26b.json",
+    "bench/results/jury_v3_answers_qwen3.5-27b.json", "bench/results/jury_v3_answers_qwen3.5-27b_think-off.json",
+    "bench/results/jury_v3_answers_qwen3.5-122b_first8.json", "bench/results/jury_v3_answers_qwen3.5-122b_think-off.json",
+), STALENESS_PATHS_ONLY_NOTE)
+# What an evidence row built from such a file adds to what it does not show (app/eval/evidence.py).
+STALENESS_PATHS_ONLY_CLAUSE = ("the generator's context had staleness Tier 1 applied to the retrieved paths only, not to the chunks it was shown "
+                               "(a defect of harness._retrieve, since fixed); the answers were not re-run")
+AGENT_LOOPS_DESIGN_FILE = "bench/results/agent_loops_design.json"  # M47's design reads: finding 4 counts the defect (fallbacks)
 AGENT_INJECTION_FILE = "bench/results/agent_injection.json"  # the first run (agent_injection_v1), kept as recorded
 AGENT_INJECTION_V2_FILE = "bench/results/agent_injection_v2.json"  # the second run: capability control, controls with neutral lines
 # COMMON rule 3: the agent's search_semantic tool in every injection run is the hash embedder's index, a fallback
@@ -1161,7 +1177,32 @@ def _self_preference_note(blob: dict, later_judges: dict[str, dict | None] | Non
     return text + " Intervals are bootstrap intervals over questions."
 
 
-def jury_v2_table(blob: dict, later_judges: dict[str, dict | None] | None = None) -> str:
+def staleness_tag(file: str | None, what: str = "") -> str:
+    """The note printed beside a row whose answers come from `file`: ' (<what><note>)' for a STALENESS_PATHS_ONLY file, else
+    ''. `what` names the answers when the row is not the generator's (a judge's gate reads the calibration answers)."""
+    note = STALENESS_PATHS_ONLY.get(file or "")
+    return f" ({what}{note})" if note else ""
+
+
+def staleness_paths_only_text(root: Path | None) -> str:
+    """What the note beside a row means, said once in each block that prints one; M47's count of the defect comes from
+    its design file (finding 4), with its fallbacks named. '' without a root."""
+    if root is None:
+        return ""
+    f4 = ((_load(root, AGENT_LOOPS_DESIGN_FILE) or {}).get("findings") or {}).get("finding_4_staleness_context")
+    count = (" How often that context differs was counted only by M47's design read, with the hash embedder and no reranker "
+             f"(fallbacks, not these runs' bge-small and bge-reranker-v2-m3): the top 8 chunks before Tier 1 differ from those after it on "
+             f"{f4['top8_chunks_differ_from_pre_staleness']} of {f4['n']} questions ([{AGENT_LOOPS_DESIGN_FILE}]({AGENT_LOOPS_DESIGN_FILE})). "
+             "The count for these runs' own retrieval was not measured.") if f4 else ""
+    return (f"Rows and tables marked *{STALENESS_PATHS_ONLY_NOTE}*: those answers were generated through harness._retrieve before a defect in it was "
+            "fixed. It applied staleness Tier 1 to the retrieved paths only, not to the chunks, although the configuration names it: the "
+            "top 8 chunks the generator was shown, and the extractive answer, the calibration answers and the checks made from them, are "
+            "the ones before Tier 1; only the stored retrieved paths had it applied. The defect is fixed in this repository "
+            "(BenchConfig.staleness_on_hits, set in the jury configuration), so a new run would show the generator the chunks after "
+            "Tier 1. These rows were not re-run, and a rescore of their files rebuilds the context they were generated from." + count)
+
+
+def jury_v2_table(blob: dict, later_judges: dict[str, dict | None] | None = None, staleness_text: str = "") -> str:
     """M29: the gate reads each judge's correctness verdict against exact match on a calibration set; judge scores of
     the run's answers only for a judge that passed. A file without a calibration set (`make bench-jury` since M29)
     has the run's own simple-factual answers as its reference, and the block says so. `later_judges` (M42): judge
@@ -1183,12 +1224,13 @@ def jury_v2_table(blob: dict, later_judges: dict[str, dict | None] | None = None
     gate = blob.get("kappa_gate")
     lines = [
         f"Generated answers on fixture v1 (`{target}`, {sha_note}): {blob['n_gold']} questions, retrieval `{cfg.get('name')}` "
-        f"({rerank_note}), top 8 chunks, generator {gen['model']} via Ollama (temperature 0, seed 0), judges {', '.join(judges)}"
+        f"({rerank_note}), top 8 chunks{staleness_tag(JURY_FILE)}, generator {gen['model']} via Ollama (temperature 0, seed 0), judges {', '.join(judges)}"
         + (f", calibration generator {calgen}" if cal else "")
         + f"; {pin_note}; wall {blob.get('wall_s')} s. "
         + _model_notes(blob),
+        *(["", staleness_text] if staleness_text and staleness_tag(JURY_FILE) else []),
         "",
-        "Deterministic checks of the run's answers (no model involved):",
+        f"Deterministic checks of the run's answers (no model involved){staleness_tag(JURY_FILE)}:",
         "",
         "| check | result | n |",
         "|---|---:|---:|",
@@ -1216,11 +1258,12 @@ def jury_v2_table(blob: dict, later_judges: dict[str, dict | None] | None = None
     evaluable = ref.get("gate_evaluable", True)
     gate_cell = lambda ok: "yes" if ok else ("no (not evaluable)" if not evaluable else "no")  # noqa: E731
     interval = lambda k: f"[{k['interval']['lo']}, {k['interval']['hi']}]" if k.get("interval") else "—"  # noqa: E731
+    ref_tag = staleness_tag(JURY_FILE, "calibration answers: " if cal else "")  # the answers the gate reads
     for name, k in s["kappa"].items():
         if name == "jury_majority":
-            lines.append(f"| jury majority ({', '.join(k['members'])}) | {k['kappa_vs_exact_match_simple_factual']} | {interval(k)} | {k['n']} | {gate_cell(k['readme_ok'])} | — |")
+            lines.append(f"| jury majority ({', '.join(k['members'])}){ref_tag} | {k['kappa_vs_exact_match_simple_factual']} | {interval(k)} | {k['n']} | {gate_cell(k['readme_ok'])} | — |")
         else:
-            lines.append(f"| {name} | {k['kappa_vs_exact_match_simple_factual']} | {interval(k)} | {k['n']} | {gate_cell(k['readme_ok'])} | {_lcpw(k['label_counts'])} |")
+            lines.append(f"| {name}{ref_tag} | {k['kappa_vs_exact_match_simple_factual']} | {interval(k)} | {k['n']} | {gate_cell(k['readme_ok'])} | {_lcpw(k['label_counts'])} |")
     for name, k in s["kappa"].items():
         one = [lab for lab, count in (k.get("label_counts") or {}).items() if count and count == k["n"]]
         if name != "jury_majority" and one:
@@ -1258,7 +1301,7 @@ def jury_v2_table(blob: dict, later_judges: dict[str, dict | None] | None = None
         lines += ["", f"Judge-judge agreement on the run's answers ({agree['judges'][0]} vs {agree['judges'][1]}, correctness verdicts): kappa {agree['kappa']}, n = {agree['n']}."]
     pw = s.get("pairwise_llm_vs_extractive") or {}
     if pw:
-        lines += ["", "Position bias, AB/BA swap (LLM answer vs the extractive answer, same judge, both orders). A flip means the judge "
+        lines += ["", f"Position bias, AB/BA swap (LLM answer vs the extractive answer, same judge, both orders){staleness_tag(JURY_FILE)}. A flip means the judge "
                   "picked whichever answer was listed first, i.e. it was not comparing content; the mean position gap is the "
                   "share of the verdict explained by order (0 = none, 1 = all).", "",
                   "| judge | P(LLM answer better) | mean position gap | order flips | n |", "|---|---:|---:|---:|---:|"]
@@ -1267,7 +1310,7 @@ def jury_v2_table(blob: dict, later_judges: dict[str, dict | None] | None = None
     pub = s.get("publishable_judges") or []
     if pub:
         ruled = (s.get("abstention_rule") or {}).get("n", 0)
-        lines += ["", "Judge scores of the run's answers (published because the judge passed the gate; correct 1, partial 0.5, wrong 0):", "",
+        lines += ["", f"Judge scores of the run's answers{staleness_tag(JURY_FILE)} (published because the judge passed the gate; correct 1, partial 0.5, wrong 0):", "",
                   "| judge | mean correctness over the judged answers | n | of which labelled wrong by the abstention rule, not the judge |",
                   "|---|---:|---:|---:|"]
         for name in pub:
@@ -1292,7 +1335,8 @@ def jury_v2_table(blob: dict, later_judges: dict[str, dict | None] | None = None
               "",
               f"Earlier record: [{EARLIER_JURY_FILE}]({EARLIER_JURY_FILE}), the first run (generator and first judge qwen2.5:7b, the "
               "composite label gated, Ollama models named by tag only). Its reference was one class, so its gate was not evaluable, and "
-              "its stored retrieval no longer matches today's, so `make bench-jury-rescore` refuses to recompute it."]
+              "its stored retrieval no longer matches today's, so `make bench-jury-rescore` refuses to recompute it."
+              + (f" Its answers too: {STALENESS_PATHS_ONLY[EARLIER_JURY_FILE]}." if EARLIER_JURY_FILE in STALENESS_PATHS_ONLY else "")]
     return "\n".join(lines)
 
 
@@ -1334,7 +1378,7 @@ def _answers_row(blob: dict, file: str, note: str = "") -> str:
     loaded = (blob.get("ollama") or {}).get("generator_loaded") or {}
     rs = blob.get("rescore") or {}  # a rescored file: the commit that generated the answers as well
     made = f" (answers generated at {rs['rows_git_sha']}{' with uncommitted changes' if rs.get('rows_working_tree_dirty') is True else ''})" if rs else ""
-    return (f"| {_model_cell(blob['models']['generator'])}{note} | [{file}]({file}) @ {_sha(blob)}{made} | {(blob.get('device') or {}).get('device_name', '—')} | "
+    return (f"| {_model_cell(blob['models']['generator'])}{note}{staleness_tag(file)} | [{file}]({file}) @ {_sha(blob)}{made} | {(blob.get('device') or {}).get('device_name', '—')} | "
             f"{loaded.get('context_length', '—')} | {c['uncited_answers']['count']} of {c['uncited_answers']['n']} | {c['abstained']['count']} / {c['abstention_only']['count']} | "
             f"{_rate_ci(ci.get('cited_in_retrieved'), c['cited_in_retrieved'])} | {_rate_ci(ci.get('values_in_cited_bytes'), c['values_in_cited_bytes'])} | "
             f"{_rate_ci(ci.get('exact_match_simple_factual'), c['exact_match_simple_factual'])} | {lat.get('p50_ms', '—')} / {lat.get('p95_ms', '—')} |")
@@ -1351,7 +1395,7 @@ def _judge_sha(blob: dict) -> str:
     return ", ".join(heads) + (f"; summaries recomputed at {rs['checks_git_sha']}" if rs else "")
 
 
-def jury_v3_table(committed: dict | None, answers: dict[tuple, dict | None], judges: dict[str, dict | None]) -> str:
+def jury_v3_table(committed: dict | None, answers: dict[tuple, dict | None], judges: dict[str, dict | None], staleness_text: str = "") -> str:
     """M42: each generator's deterministic checks; each judge's gate on the stored calibration answers; a judge's
     scores of the stored answers only where its gate passed; every model that did not run or could not load named.
     `answers` is keyed by the configuration (model, think, limit) of JURY_V3_ANSWERS."""
@@ -1398,6 +1442,9 @@ def jury_v3_table(committed: dict | None, answers: dict[tuple, dict | None], jud
     if have_answers:
         lines += ["", "Generation times depend on the GPU named in each row and on how that run's server was started (its thread count is not "
                   "recorded in the files): they do not compare the models."]
+    tagged = [JURY_FILE] * bool(committed) + [jury_v3_answers_file(*c) for c in have_answers]
+    if staleness_text and any(staleness_tag(f) for f in tagged):
+        lines += ["", staleness_text]
     gate = (committed or {}).get("kappa_gate", (first or {}).get("kappa_gate"))
     lines += ["", f"Judges: the gate. Cohen's kappa between a judge's correctness verdicts and the exact-match labels of the calibration answers must reach {gate}; "
               "the interval resamples questions.", "",
@@ -1407,7 +1454,7 @@ def jury_v3_table(committed: dict | None, answers: dict[tuple, dict | None], jud
         for block in committed["models"]["judges"]:
             k = committed["summary"]["kappa"][block["model"]]
             health = (committed["summary"]["replies"].get(block["model"]) or {}).get("calibration_correctness") or {}
-            lines.append(f"| {_model_cell(block)} (committed run) | [{JURY_FILE}]({JURY_FILE}) @ {_sha(committed)} | {(committed.get('device') or {}).get('device_name', '—')} | "
+            lines.append(f"| {_model_cell(block)} (committed run){staleness_tag(JURY_FILE, 'calibration answers: ')} | [{JURY_FILE}]({JURY_FILE}) @ {_sha(committed)} | {(committed.get('device') or {}).get('device_name', '—')} | "
                          f"{k['kappa_vs_exact_match_simple_factual']} | [{k['interval']['lo']}, {k['interval']['hi']}] | {k['n']} | {'yes' if k['readme_ok'] else 'no'} | "
                          f"{_lcpw(k['label_counts'])} | {health.get('empty', '—')} / {health.get('unparsed', '—')} / — of {health.get('n', '—')} |")
     notes: list[str] = []
@@ -1416,7 +1463,7 @@ def jury_v3_table(committed: dict | None, answers: dict[tuple, dict | None], jud
         if not blob:
             lines.append(f"| {model} | no results file | not run | — | — | — | — | — | — |")
             continue
-        head = f"| {_model_cell(blob['judge'])} | [{file}]({file}) @ {_judge_sha(blob)} | {_judge_devices(blob)} | "
+        head = f"| {_model_cell(blob['judge'])}{staleness_tag((blob.get('calibration') or {}).get('file'), 'calibration answers: ')} | [{file}]({file}) @ {_judge_sha(blob)} | {_judge_devices(blob)} | "
         g = blob.get("gate")
         if blob["status"] == "could not load" or not g:
             lines.append(head + "— | — | — | could not load | — | — |")
@@ -1440,7 +1487,8 @@ def jury_v3_table(committed: dict | None, answers: dict[tuple, dict | None], jud
             s, gen = answer_set.get("summary"), answer_set.get("generator") or {}
             if not s:
                 continue
-            who = f"{(gen.get('model') or 'stored answers') + (', reasoning off' if gen.get('think') == 'off' else '')} ([{answer_set['file']}]({answer_set['file']}))"
+            who = (f"{(gen.get('model') or 'stored answers') + (', reasoning off' if gen.get('think') == 'off' else '')} ([{answer_set['file']}]({answer_set['file']}))"
+                   + staleness_tag(answer_set["file"]))
             pw = s.get("pairwise_llm_vs_extractive")
             if not pw and not s.get("pairs_not_collected"):
                 no_pairs[model] = no_pairs.get(model, 0) + 1
@@ -1470,7 +1518,7 @@ def jury_v3_table(committed: dict | None, answers: dict[tuple, dict | None], jud
             for name in committed["summary"].get("publishable_judges") or []:
                 k = committed["summary"]["kappa"][name]
                 own = k.get("simple_factual_answers") or {}
-                lines.append(f"| {gen} ([{JURY_FILE}]({JURY_FILE})) | {name} (committed run) | {k['mean_correctness_all']} | — | {k['n_all']} | {ruled} | — | "
+                lines.append(f"| {gen} ([{JURY_FILE}]({JURY_FILE})){staleness_tag(JURY_FILE)} | {name} (committed run) | {k['mean_correctness_all']} | — | {k['n_all']} | {ruled} | — | "
                              f"{own.get('agree', '—')} of {own.get('n', '—')} | "
                              + ("the judge's own weights generated these answers (self-preference risk)" if name == gen else "another model than the generator") + " |")
         lines += scores
@@ -1495,13 +1543,13 @@ def jury_v3_table(committed: dict | None, answers: dict[tuple, dict | None], jud
     return "\n".join(lines)
 
 
-def jury_table(blob: dict | None, later_judges: dict[str, dict | None] | None = None) -> str:
+def jury_table(blob: dict | None, later_judges: dict[str, dict | None] | None = None, staleness_text: str = "") -> str:
     """M4: deterministic checks always; judge scores only when a judge passed the kappa gate. A file with a
     `protocol` block (M29 on) renders with jury_v2_table."""
     if not blob:
         return f"_{JURY_FILE} is missing; run `make bench-jury-v2` (needs Ollama)._"
     if "protocol" in blob:
-        return jury_v2_table(blob, later_judges)
+        return jury_v2_table(blob, later_judges, staleness_text)
     s = blob["summary"]
     c = s["checks"]
     gen = blob["models"]["generator"]
@@ -4844,8 +4892,9 @@ def render(blob: dict, root: Path | None = None) -> dict[str, str]:
         "bench-pgvector-hnsw": pgvector_hnsw_table(_load(root, PGVECTOR_HNSW_FILE)),
         "bench-parity": parity_table(_load(root, PARITY_FILE), _load(root, PARITY_NEURAL_FILE)),
         "api-latency": latency_table(root),
-        "bench-jury": jury_table(_load(root, JURY_FILE), _jury_v3_judges(root)),
-        "bench-jury-v3": jury_v3_table(_load(root, JURY_FILE), {c: _load(root, jury_v3_answers_file(*c)) for c in JURY_V3_ANSWERS}, _jury_v3_judges(root)),
+        "bench-jury": jury_table(_load(root, JURY_FILE), _jury_v3_judges(root), staleness_paths_only_text(root)),
+        "bench-jury-v3": jury_v3_table(_load(root, JURY_FILE), {c: _load(root, jury_v3_answers_file(*c)) for c in JURY_V3_ANSWERS}, _jury_v3_judges(root),
+                                       staleness_paths_only_text(root)),
         "agent-injection": agent_injection_table(_load(root, AGENT_INJECTION_V2_FILE), earlier=_load(root, AGENT_INJECTION_FILE)),
         "agent-injection-v3": agent_injection_v3_table(_load(root, AGENT_INJECTION_V3_FILE)),
         "agent-injection-v3-models-2026": agent_injection_v3_models_2026_table(

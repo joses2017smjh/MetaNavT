@@ -2061,6 +2061,24 @@ or the same number written in another format; plain containment had found the
 gold `8` inside `48`. An answer that carries no valid `[path:start-end]`
 citation fails loudly and is excluded from judging.
 
+**Which chunks the generator saw (a defect fixed after these runs).** Every answer
+file in this section (`jury.json`, `jury_v2.json` with its calibration answers, and
+the stage-one files below) was generated through `harness._retrieve` while it
+applied staleness Tier 1 to the retrieved paths it returned but not to the hits.
+The chunks shown to the generator, and the extractive answer, the calibration
+answers and the checks made from them, are therefore the chunks before Tier 1,
+although the configuration names it; only the stored `retrieved_paths` had Tier 1
+applied. M47 found it ([Agent loops](#agent-loops-against-single-shot-rag-m47)).
+It is fixed: `BenchConfig.staleness_on_hits` writes the post-staleness list back
+to the result, the jury configuration sets it, and a file written since records
+it in its configuration. The committed files were not re-run (that needs the GPU
+models), and every README row printed from one of them carries the note
+*staleness Tier 1 on the paths only, not the chunks; not re-run*, from the list
+in `app/eval/report.py` (`STALENESS_PATHS_ONLY`), as do their rows of
+[the evidence table](../docs/RESUME_EVIDENCE.md). A configuration without the
+switch, as each committed file stores it, still returns the old hits, so the
+rescores below rebuild the context the answers were generated from.
+
 Each judge model then gives three things per answer. The gated label is a
 correctness verdict: the judge sees the question, the gold answer and the
 answer, and no retrieved context, and replies correct, partial or wrong. An
@@ -2226,7 +2244,12 @@ judged.
 The heuristic token-overlap judge is kept as a labelled column for comparison
 and is never an LLM result. The e2e columns of the older result files
 (faithfulness, answer relevancy) are the same heuristic and are not on this
-page.
+page. The defect above reaches them too: the `hybrid+rerank+router+staleness`
+row of `main.json` built its extractive answer from the hits before Tier 1, which
+is why its faithfulness and answer relevancy equal its parent's. That row stays as
+recorded, because `make bench-check` reproduces it field by field and its
+configuration does not set `staleness_on_hits`; its retrieval metrics come from
+the paths and are not affected.
 
 ---
 
@@ -2814,7 +2837,9 @@ The retrieval loop replaces evidence: its answer comes from the last search only
 
 **How the runs went.** Every declared stage ran in full, and no sampled trial was dropped: the fixture stage with `qwen3.5:27b` and with `gemma4:26b` under its reasoning-on branch, the replication on the four variant corpora, and the scale point with `qwen3.5:122b`. One judge file holds every verdict. The judge ran in resumable segments on the dgxh lane, passed both of its gates in that file, and the run log (`bench/prereg/agent_loops.freeze.json`) lists every job. The fixture-stage results file and the declared primary were committed (d9a21b7) before the replication's verdicts were assembled, but not before every replication number had been seen, as the pre-registration asks: on resuming after a pause, the logs of two judge segments were read to confirm they had finished, and judge_stored prints there the mean correctness and label counts of some replication answer sets. No rule, prompt, parser, label or code changed after that: M47's code and the pre-registration are byte-identical from 92dfe6b, committed before the judge's first verdict on any model's answer, to c0ff0d7. The run log's `disclosures`, copied into the results file, record this with the times, and also the owner's pause, during which three judge segments and two scale-point jobs ran unattended from control files and dependency chains written before it, and the timing of the truncation reading described above. Two more things are recorded beside the numbers. First, a judge segment resumes from a file copied into a clean clone of the repository. That copy is an untracked file, and the freeze check refuses an unclean tree, so each later segment's control file hid untracked files from `git status` for that job only. Tracked changes are still refused. This is plumbing and changes no label. Second, two answer calls were truncated: one of `qwen3.5:122b`'s single-shot-wide answers filled the context, and one of gemma's reasoning-on deep-research+llm answers stopped at its length limit with an empty reply. Under the pre-registered reading each is a failure row that scores zero, in the denominator, and each is in the truncation count of the verdicts over its arm; no grader, rewriter or expander call was cut. After the final results file (01cac80), two reviews found reporting gaps, and the later commits close them without changing a verdict: the truncation count (it had missed gemma's empty reply), the guard columns, the mean without failures, the search-time charge, the context-match numbers, the call and wall-time ratios and the multipliers the reading rules declare, the citation-form counts, the disclosures, and a README block that shows every declared verdict. Every verdict's interval, word and sign-flip p equal 01cac80's. The declared primary's word, every exploratory word and the replication readings are in the README block; the PLAN rows of the retrieval loop and Deep Research state the words.
 
-**Found on the way (reported, not fixed).** `harness._retrieve` returns a result whose hits are the pre-staleness ones while its paths are post-staleness, so `llm_eval`'s answer context (the jury files) did not have staleness Tier 1 applied to the chunks although its configuration names it. On how many questions the context differs is in `bench/results/agent_loops_design.json` (`owner_note`). Fixing it changes what the committed jury files recompute, so it is the owner's decision.
+**Found on the way (reported here, fixed since).** `harness._retrieve` returned a result whose hits were the pre-staleness ones while its paths were post-staleness, so `llm_eval`'s answer context (the jury files) did not have staleness Tier 1 applied to the chunks although its configuration names it. On how many questions the context differs is in `bench/results/agent_loops_design.json` (`owner_note`), measured with the hash embedder and no reranker, not with the jury runs' models:
+the top 8<!-- num: app/eval/llm_eval.py:"TOP_N = {}" --> chunks before Tier 1 differ from the shared search's on 94 of 136 questions.<!-- num: bench/results/agent_loops_design.json#/findings/finding_4_staleness_context/top8_chunks_differ_from_pre_staleness; #/findings/finding_4_staleness_context/n -->
+M47 reported it without fixing it, because a fix changes what the committed jury files recompute. The owner then chose to fix it for future runs and to relabel the rows measured with it: `BenchConfig.staleness_on_hits` writes the post-staleness list back, the jury configuration sets it, and a configuration without it (every committed file) still returns the old hits, so every committed result reproduces. The jury files were not re-run; their rows are labelled ([the judge section](#does-the-judge-agree-with-the-gold-labels)). The design file's count (`finding_4_staleness_context`) measures the old context on purpose, so it runs without the switch and is unchanged.
 
 ## Long context against RAG, and context rot (M53)
 

@@ -98,6 +98,44 @@ def test_the_switch_is_recorded_only_by_the_rows_that_set_it():
     assert retrieval_settings() == json.loads((ROOT / "bench" / "results" / "agent_loops.json").read_text())["retrieval"]
 
 
+def test_the_relabel_mapping_names_every_answer_file_generated_with_the_defect():
+    """report.STALENESS_PATHS_ONLY is exactly the committed llm_eval files whose stored configuration has staleness Tier 1
+    after the reranker and no staleness_on_hits, and every answer set a committed judge file scores from such a run is one."""
+    from app.eval.report import STALENESS_PATHS_ONLY, staleness_tag
+
+    found, judged = set(), set()
+    for path in sorted((ROOT / "bench" / "results").glob("*.json")):
+        blob = json.loads(path.read_text())
+        cfg = blob.get("config") if isinstance(blob, dict) else None
+        if isinstance(cfg, dict) and "rows" in blob and cfg.get("staleness_tier1"):
+            if not cfg.get("staleness_on_hits") and not cfg.get("staleness_before_rerank"):
+                found.add(f"bench/results/{path.name}")
+        if path.name.startswith("jury_v3_judge_"):
+            judged |= {s["file"] for s in blob.get("answer_sets") or []} | {(blob.get("calibration") or {}).get("file")}
+    assert found == set(STALENESS_PATHS_ONLY)
+    assert judged - {None} <= found and all(staleness_tag(f) for f in judged - {None})
+
+
+def test_every_row_printed_from_such_a_file_carries_the_note():
+    """The README's jury blocks: every table row that links one of those answer files carries the note, a judge's gate row
+    reading their calibration answers says so, and each block explains it; every evidence row built from them says so."""
+    from app.eval import evidence, report
+
+    blocks = report.render(json.loads((ROOT / "bench" / "results" / "main.json").read_text()), ROOT)
+    for name in ("bench-jury", "bench-jury-v3"):
+        text = blocks[name]
+        assert f"Rows and tables marked *{report.STALENESS_PATHS_ONLY_NOTE}*" in text and "not re-run" in text, name
+        rows = [line for line in text.splitlines() if line.startswith("| ")]
+        for line in rows:
+            if any(f"]({f})" in line.split(" | ")[0] + line.split(" | ")[1] for f in report.STALENESS_PATHS_ONLY):
+                assert report.STALENESS_PATHS_ONLY_NOTE in line, line
+            if "](bench/results/jury_v3_judge_" in line:
+                assert f"calibration answers: {report.STALENESS_PATHS_ONLY_NOTE}" in line, line
+    rows = [c for c in evidence.claims(ROOT) if c["source"].split(" @ ")[0] in report.STALENESS_PATHS_ONLY
+            or "jury_v3_judge_" in c["source"]]
+    assert rows and all(report.STALENESS_PATHS_ONLY_CLAUSE in c["not_shown"] for c in rows)
+
+
 def test_the_switch_and_the_triples_log_are_not_combined(env):
     """bench_log_triples reads the reranker's labels off result.hits, which no longer holds the chunks Tier 1 dropped."""
     gold, cfg, index, clusters = env
