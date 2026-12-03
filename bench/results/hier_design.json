@@ -1,0 +1,238 @@
+{
+ "schema": "hier-design-v1",
+ "about": "M54, part (e): the design findings, recomputed (make hier-design-findings -> bench/results/hier_design.json).",
+ "git_sha": "7708fda",
+ "working_tree_dirty": false,
+ "1_route_level": {
+  "fixture": {
+   "chunk": 136
+  },
+  "dev_1001": {
+   "chunk": 136
+  },
+  "dev_1002": {
+   "chunk": 136
+  }
+ },
+ "2_configs_folder_node": {
+  "text": "folder configs: # run 40 config (CURRENT) run_id: 40 encoder: resnet50 | # run 41 config (CURRENT) run_id: 41 encoder: resnet50 | # run 42 config (CURRENT) run_id: 42 encoder: resnet50 | # run 43 config (CURRENT) run_id: 43 encoder: clip | # run 44 config (CURRENT) run_id: 44 encoder: clip | # run 45 config (CURRENT) run_id: 45 encoder: dinov2",
+  "config_files": 19,
+  "files_in_summary": [
+   "configs/run_040.yaml",
+   "configs/run_041.yaml",
+   "configs/run_042.yaml",
+   "configs/run_043.yaml",
+   "configs/run_044.yaml",
+   "configs/run_045.yaml"
+  ],
+  "n_files_in_summary": 6,
+  "fields_present": {
+   "fusion": false,
+   "pairs": false,
+   "bark": false,
+   "learning_rate": false,
+   "lr": false,
+   "rmse": false
+  }
+ },
+ "3_path_prefix": {
+  "leaves_with_search_context": 0,
+  "summary_labels": "every summary node starts with its label (a path, 'folder <path>', 'corpus', 'cluster')",
+  "row_1_3": {
+   "config": "hybrid+contextual@bge-small",
+   "file": "bench/results/frontier_neural.json",
+   "delta_vs_previous": {
+    "reference": "hybrid@bge-small",
+    "ndcg@10": {
+     "delta": -0.1163,
+     "lo": -0.1726,
+     "hi": -0.0583
+    },
+    "recall@10": {
+     "delta": -0.0774,
+     "lo": -0.139,
+     "hi": -0.018
+    },
+    "recall@50": {
+     "delta": 0.0059,
+     "lo": -0.0029,
+     "hi": 0.0184
+    },
+    "mrr@10": {
+     "delta": -0.1242,
+     "lo": -0.1905,
+     "hi": -0.0578
+    },
+    "recall@5": {
+     "delta": -0.1708,
+     "lo": -0.2476,
+     "hi": -0.0932
+    }
+   }
+  }
+ },
+ "4_target_slice": {
+  "by_category": {
+   "conditional": 8,
+   "comparative": 8,
+   "aggregation": 10,
+   "multi_hop": 8
+  },
+  "n": 34,
+  "single_value_by_category": {
+   "aggregation": 10,
+   "comparative": 6,
+   "conditional": 2,
+   "multi_hop": 1
+  },
+  "single_value": 19,
+  "composite": 15,
+  "held_out": 17,
+  "held_out_single_value": 7,
+  "corpus_level_questions": 0
+ },
+ "5_fixture_power": {
+  "p0_ndcg@10_target": 0.5879,
+  "p0_recall@50_by_category": {
+   "aggregation": 1.0,
+   "comparative": 1.0,
+   "conditional": 1.0,
+   "multi_hop": 0.9375
+  },
+  "indicative_mde_ndcg@10": 0.0983,
+  "mde_rule": "2.8 x SD (ddof 1) of the per-query P1 - P0 nDCG@10 differences / sqrt(n), the 34 target questions",
+  "source": "bench/results/small_rerankers.per_query.json"
+ },
+ "6_room": {
+  "reader": "build_prompt with n = 8 sources, each cut at 1,200 characters",
+  "max_relevant_files_aggregation": 16,
+  "aggregation_correct_qwen3.5_27b_think_off": 2,
+  "aggregation_n": 10,
+  "file": "bench/results/jury_v3_judge_gpt-oss-120b.json",
+  "file_sha256": "c3ea7399041f59c99b31e01235c7bb426ecf00a828e30e43dc8bf337c1a99b60",
+  "build_prompt_8_sources_example_chars": 2606
+ },
+ "7_router": {
+  "target_routed_to_aggregation": 17,
+  "by_category": {
+   "aggregation": 10,
+   "comparative": 5,
+   "conditional": 0,
+   "multi_hop": 2
+  },
+  "others_routed_to_aggregation": 16
+ },
+ "8_corpus": {
+  "bytes": 12764,
+  "files": 61,
+  "chunks": 71,
+  "chunk_chars_median": 175,
+  "chunk_chars_max": 324,
+  "chunk_chars_total": 13092,
+  "folders": 9,
+  "k1_context_chars": 13149,
+  "cap_chars": 14000,
+  "token_counts": "measured by the probe (W's prompt_eval_count on the dev corpora) and the fixture job"
+ },
+ "9_variants_not_unseen": {
+  "1001": {
+   "same_text": 14,
+   "same_answer_as_the_fixture": 4,
+   "same_answer_ids": [
+    "q100",
+    "q101",
+    "q104",
+    "q110"
+   ],
+   "same_text_and_answer": 2,
+   "constant_templates": [
+    "aggregation.ablations_listed",
+    "multi_hop.fusion_module_in_headline_run"
+   ],
+   "single_value": 18
+  },
+  "1002": {
+   "same_text": 14,
+   "same_answer_as_the_fixture": 5,
+   "same_answer_ids": [
+    "q098",
+    "q099",
+    "q101",
+    "q104",
+    "q110"
+   ],
+   "same_text_and_answer": 3,
+   "constant_templates": [
+    "aggregation.ablations_listed",
+    "multi_hop.fusion_module_in_headline_run"
+   ],
+   "single_value": 18
+  }
+ },
+ "units": {
+  "variants_R": 34,
+  "variants_other_R": 27,
+  "variants_A_dev_seeds": {
+   "1001": 17,
+   "1002": 17
+  },
+  "fixture_R_questions": 34,
+  "fixture_A_questions": 19
+ },
+ "sidecar_estimate": {
+  "cells": 3264,
+  "ranked_rows": 10,
+  "r_metrics": 5,
+  "bytes_estimate": 3264000,
+  "rule": "over 8 MB for any file: stop and ask"
+ },
+ "beir_exclusion": {
+  "rates": {
+   "file": "bench/llm_query/fixture.qwen3.5-27b.jsonl.gz",
+   "prefill_tok_s": 413.1,
+   "decode_tok_s": 23.5,
+   "gpu": [
+    "Quadro RTX 8000"
+   ]
+  },
+  "reason": "no aggregation, multi-step or corpus-level question; single-document lookup with few relevant documents per query; a leaf already holds a whole abstract or post; the cost buys the wrong question; the no-harm conditions answer 'do summary nodes hurt ordinary lookups?'",
+  "scifact": {
+   "corpus_sha256": "dec31c8182f3d744c7d2c09423756fd1d17cbef75808db13ba01cc0aab4d1ac6",
+   "qrels_test_sha256": "0864bb985e0ca2367ba217977e72004d549054b2b06666ed9d4825ac7c21284c",
+   "test_queries": 300,
+   "relevant_pairs": 339,
+   "pairs_per_query": 1.13,
+   "documents": 5183,
+   "words_per_document_mean": 214.6,
+   "words_per_document_median": 204,
+   "estimate": {
+    "level_1_summaries_at_least": 556,
+    "summary_prompt_tokens": 1942867,
+    "gpu_hours_level_1_only": 3.0,
+    "label": "estimate, not measured: level-1 clusters at least the corpus characters over the 14,000-character cap, about 4 characters per token, each summary at the full 256-token cap, at the prefill and decode rates of M46's committed qwen3.5:27b RTX 8000 cache; the upper layers, the root and every reader call come on top"
+   }
+  },
+  "fiqa": {
+   "corpus_sha256": "ff593e4df9933955dc3af83be0c3fa28ac7465f627e08c2e53593e734d506517",
+   "qrels_test_sha256": "6adc2a640dcdd22bb8b3858f89107adef2a7c3db20a63550dfa7a0f71e379e44",
+   "test_queries": 648,
+   "relevant_pairs": 1706,
+   "pairs_per_query": 2.633,
+   "documents": 57638,
+   "words_per_document_mean": 132.9,
+   "words_per_document_median": 90.0,
+   "estimate": {
+    "level_1_summaries_at_least": 3163,
+    "summary_prompt_tokens": 11069534,
+    "gpu_hours_level_1_only": 17.0,
+    "label": "estimate, not measured: level-1 clusters at least the corpus characters over the 14,000-character cap, about 4 characters per token, each summary at the full 256-token cap, at the prefill and decode rates of M46's committed qwen3.5:27b RTX 8000 cache; the upper layers, the root and every reader call come on top"
+   }
+  }
+ },
+ "not_blind": "computed from fixture v1's gold (read at design) and the dev seeds' gold (pure functions); no test seed",
+ "does_not_show": [
+  "Design findings only: nothing here is a result of M54's rows. No M54 row is scored, no LLM is called and no test seed is generated; the M54 results are bench/results/hier_summaries.json and hier_summaries_variants.json.",
+  "The SciFact and FiQA cost figures are estimates from corpus sizes and M46's committed rates, labelled as such; no summary was generated on either corpus, and the rates are not M54's measured ones (the probe measured those later).",
+  "Finding 8's token counts and the cluster step on the dev seeds are the probe's (bench/hier/probe.json), not this file's."
+ ]
+}

@@ -1,0 +1,95 @@
+{
+ "D0": "eb9a92953ec48d249fc73d73dd9439195dce1431",
+ "D1": "ca1ec11d7ea133f34b6cc112e5a3a7f9338e84c4",
+ "D0_time": "2026-11-26T07:23:03-08:00",
+ "D1_time": "2026-11-26T09:05:11-08:00",
+ "earlier_D0": [],
+ "d0_to_d1": {
+  "files": [
+   "README.md",
+   "app/eval/evidence.py",
+   "app/eval/hier_gen.py",
+   "app/eval/hier_score.py",
+   "app/eval/hier_tools.py",
+   "app/eval/per_question.py",
+   "app/eval/report.py",
+   "bench/hier/probe.json",
+   "doc/engineering-reference.md",
+   "tests/eval/test_hier_summaries.py",
+   "tests/eval/test_plan_status.py"
+  ],
+  "changed_functions": {
+   "app/eval/hier_spec.py": [],
+   "app/eval/hier_parse.py": [],
+   "app/eval/hier_bar.py": [],
+   "app/graph/raptor.py": [],
+   "app/eval/hier_arms.py": []
+  }
+ },
+ "rule": "between D0 and D1: (a) only NUM_PREDICT and PRESENCE_PENALTY (syntax tree), (b) cleaning fixes the probe showed, (c) byte-identical, (d) only a bug the probe exposed with a failing test first, (e) plumbing; after D1 (a)-(d) are frozen",
+ "scoring_runs": [
+  {
+   "timestamp": "2026-11-26T18:07:08.685038+00:00",
+   "dataset": "fixture",
+   "code_sha": "5f592bc7a18281c714db7700990a906079180335",
+   "seeds": [
+    "fixture"
+   ],
+   "attempt": 1,
+   "why": "fixture merged"
+  },
+  {
+   "timestamp": "2026-11-26T18:08:32.734123+00:00",
+   "dataset": "fixture",
+   "code_sha": "5f592bc7a18281c714db7700990a906079180335",
+   "seeds": [
+    "fixture"
+   ],
+   "attempt": 1,
+   "why": "fixture merged"
+  },
+  {
+   "timestamp": "2026-11-26T19:09:13.970616+00:00",
+   "dataset": "fixture",
+   "code_sha": "0347e61d3ad2c439354783c5bf93a008c058ebe1",
+   "seeds": [
+    "fixture"
+   ],
+   "attempt": 1,
+   "why": "fixture merged"
+  },
+  {
+   "timestamp": "2026-12-02T22:04:25.129851+00:00",
+   "dataset": "variants",
+   "code_sha": "fd744822ab42a7e56195351aa7b6535849ee16da",
+   "seeds": [
+    "0501",
+    "0502",
+    "0503",
+    "0504",
+    "0505",
+    "0506",
+    "0507",
+    "0508",
+    "0509",
+    "0510",
+    "0511",
+    "0512",
+    "0513",
+    "0514",
+    "0515",
+    "0516",
+    "0517",
+    "0518",
+    "0519",
+    "0520",
+    "0521",
+    "0522",
+    "0523",
+    "0524"
+   ],
+   "attempt": 1,
+   "why": "all 24 test corpora merged"
+  }
+ ]
+}
