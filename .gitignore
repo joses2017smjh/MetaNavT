@@ -180,6 +180,7 @@ bench/results/agent_injection_adaptive_tune/
 !bench/results/beir_fiqa_llm_query_arms_122b.json
 !bench/results/beir_fiqa_llm_query_arms_122b.per_query.json
 !bench/results/llm_query_audit.json
+!bench/results/llm_query_audit_122b.json
 # M51: the same small rerankers at cheaper shapes (depth 5/10/20 x max_length 256/512; app/eval/small_rerankers_shapes.py):
 # which BEIR test queries the students' synthetic training documents touch (make small-rerankers-shapes-exposure).
 !bench/results/small_rerankers_shapes_exposure.json

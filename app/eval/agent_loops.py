@@ -964,6 +964,36 @@ def pilot_check(root: Path) -> list[str]:
     return [f"{k} differs from the recomputation" for k in fresh if fresh[k] != committed.get(k)]
 
 
+def pilot_answer_forms(root: Path) -> dict[str, Any] | None:
+    """Per model, the pilot's answers the think-mode rule counts as empty or uncited (pilot_model_summary's rule, on the
+    rows pilot_summary reads: the last line per (id, trial) of each trajectory file, from the committed sidecars), and
+    how many of them are empty or hold a bracket with several citation tags (multi_tag_brackets). Descriptive: the
+    pilot file and the rule's outcome are not recomputed or changed. None without the pilot sidecars."""
+    if not (root / PILOT_INPUTS).exists():
+        return None
+    v = json.loads(read_gz(root / PILOT_INPUTS))["pilot"]
+    lines = read_gz(root / v["trajectories"]).decode("utf-8").split("\n")[:-1]
+    rows, i = [], 0
+    for f in v["trajectory_files"]:
+        last: dict[tuple, dict] = {}
+        for line in lines[i: i + f["lines"]]:
+            if line.strip():
+                r = json.loads(line)
+                last[(r["id"], r["trial"])] = r
+        rows.extend(last.values())
+        i += f["lines"]
+    out: dict[str, Any] = {}
+    for model in sorted({r["model"] for r in rows}):
+        mine = [r for r in rows if r["model"] == model]
+        empty = [r for r in mine if r.get("answer") is None or not r["answer"]["raw"].strip()]
+        uncited = [r for r in mine if r not in empty and (r.get("checks") or {}).get("uncited")]
+        out[model] = {"answers": len(mine), "empty_or_uncited": len(empty) + len(uncited), "empty": len(empty),
+                      "uncited_with_a_multi_tag_bracket": sum(1 for r in uncited if multi_tag_brackets(r["answer"]["raw"]))}
+    return {"source": PILOT_TRAJECTORIES, "by_model": out,
+            "note": ("the pilot's think-false answers counted by the think-mode rule as empty or uncited; the rule and its "
+                     "outcome (bench/results/agent_loops_pilot.json) are as committed at F2")}
+
+
 # ---- the export to the judge (app/eval/judge_stored.py JSONL) -----------------------------------------------------
 ANSWERS_DIR = "bench/results/agent_loops_answers"
 SANITY_SETS = ("verbatim", "truncated", "donor", "over_inclusion")
@@ -1032,6 +1062,30 @@ def node_capped_calls(row: dict, context: int | None) -> tuple[int, int]:
         capped += int(bool(c.get("capped")) or f)
         filled += int(f)
     return capped, filled
+
+
+def truncation_count(eps: Sequence[dict]) -> int:
+    """Episodes with a truncated call under the bar's reading (truncated_call), whatever failure kind scored_answer
+    reports first: an answer call that ended at its length limit with an empty reply is scored empty_reply, and is a
+    truncated call all the same (the pre-registration's failure taxonomy)."""
+    return sum(1 for e in eps if truncated_call(e, e.get("context"), "bar"))
+
+
+BRACKET_RE = re.compile(r"\[([^\[\]]*)\]")
+BRACKET_TAG_RE = re.compile(r"([^\[\]\s,;]+):(\d+)-(\d+)")
+
+
+def multi_tag_brackets(text: str) -> list[list[tuple[str, int, int]]]:
+    """The brackets of `text` that hold several path:start-end tags, such as "[results/a.csv:0-85, configs/b.yaml:3-7]",
+    each as its tags. The committed citation parser (generate.CITE_RE) reads one tag per bracket, so such a bracket gives
+    no valid citation, and an answer whose only citations are in one is uncited under the declared rule. Counted
+    descriptively, per arm and for the pilot; it never labels an episode."""
+    out = []
+    for m in BRACKET_RE.finditer(text or ""):
+        tags = [(p, int(a), int(b)) for p, a, b in BRACKET_TAG_RE.findall(m.group(1))]
+        if len(tags) >= 2:
+            out.append(tags)
+    return out
 
 
 def job_contexts(root: Path, run_log: dict) -> tuple[dict[str, int], int | None]:
@@ -1431,15 +1485,22 @@ def reading_sentences(verdicts: dict[str, dict], costs: dict, branch: set[str] |
             hv = by(cfg, PARENT, SF_POPULATION, rule="em_bounded")
             if ap is None and ac is None:
                 continue
-            tok = costs.get(model, {})
-            mult_c = (tok.get(arm) or {}).get("tokens_ratio_to_control")
-            mult_p = (tok.get(arm) or {}).get("tokens_ratio_to_parent")
+            cost = costs.get(model, {}).get(arm) or {}
+            mult_p = cost.get("tokens_ratio_to_parent")
+
+            def multipliers(ref: str, cost: dict = cost) -> str:
+                """The declared cost multipliers against ref ("control" or "parent"): tokens per question, LLM calls and
+                LLM wall time within job (rules 1 and 4)."""
+                got = [f"x{cost[k]} the {what}" for k, what in ((f"tokens_ratio_to_{ref}", "tokens"), (f"llm_calls_ratio_to_{ref}", "LLM calls"),
+                                                                (f"llm_seconds_ratio_to_{ref}", "LLM wall time within job"))
+                       if cost.get(k) is not None]
+                return "at " + (", ".join(got[:-1]) + " and " + got[-1] if len(got) > 1 else "".join(got))
             ids = [v["id"] for v in (ac, ap, cp, hv) if v]
             roles = "; ".join(f"{v['id']}: {'the declared primary' if v['role'] == 'primary' else 'exploratory'}" for v in (ac, ap, cp, hv) if v)
             s = None
             if ac and ac["lo"] > 0:
                 s = (f"the loop's searching adds correctness that the same context budget from one search does not: Δ [{ac['lo']:+.3f}, {ac['hi']:+.3f}], "
-                     f"at x{mult_c} the tokens of single-shot-wide" + (f"; vs single-shot: {_iv(ap)}, {ap['word']}" if ap else ""))
+                     f"{multipliers('control')} of single-shot-wide" + (f"; vs single-shot: {_iv(ap)}, {ap['word']}" if ap else ""))
             elif ac and ac["hi"] < 0:
                 s = (f"the loop's searching costs correctness against one search with the same context budget: Δ [{ac['lo']:+.3f}, {ac['hi']:+.3f}]"
                      + (f"; vs single-shot: {_iv(ap)}, {ap['word']}" if ap else ""))
@@ -1451,7 +1512,7 @@ def reading_sentences(verdicts: dict[str, dict], costs: dict, branch: set[str] |
                     s = (f"beats single-shot: Δ [{ap['lo']:+.3f}, {ap['hi']:+.3f}]; this design cannot separate searching from context"
                          + (f" (vs single-shot-wide: Δ [{ac['lo']:+.3f}, {ac['hi']:+.3f}])" if ac else ""))
                 else:
-                    s = f"beats single-shot while showing at most single-shot's eight chunks: Δ [{ap['lo']:+.3f}, {ap['hi']:+.3f}], at x{mult_p} the tokens"
+                    s = f"beats single-shot while showing at most single-shot's eight chunks: Δ [{ap['lo']:+.3f}, {ap['hi']:+.3f}], {multipliers('parent')}"
             elif ap and ap["hi"] < 0:
                 s = f"costs correctness against single-shot as well as tokens: Δ [{ap['lo']:+.3f}, {ap['hi']:+.3f}]"
             elif ap and ap["hi"] < margin:
@@ -1612,26 +1673,83 @@ def _tokens(calls: Sequence[dict], key: str) -> int:
     return sum(int(c.get(key) or 0) for c in calls)
 
 
-def cost_block(eps: Sequence[dict]) -> dict[str, Any]:
+def cost_block(eps: Sequence[dict], search_median: float | None = None) -> dict[str, Any]:
     """Cost per episode (a question x trial) over `eps`: LLM calls, searches, prompt, output and cached tokens (server
-    counts), LLM wall seconds within the job, the answer call's prompt tokens and the chunks shown."""
+    counts), LLM wall seconds within the job, search time charged at the preflight's median (search_median, seconds per
+    search on the episodes' corpus; searches served from the cache cost no job time), the answer call's prompt tokens,
+    the chunks shown and the scratchpad tokens used (the wide and Deep Research arms)."""
     calls = [c for e in eps for c in e["calls"]]
     answered = [e for e in eps if not e["scored"]["failed"]]
+    pads = [e["scratchpad"] for e in eps if isinstance(e.get("scratchpad"), dict)]
     n = max(1, len(eps))
+    searches = sum(len(e["searches"]) for e in eps) / n
     return {
         "episodes": len(eps),
-        "llm_calls": _r(len(calls) / n, 3), "searches": _r(sum(len(e["searches"]) for e in eps) / n, 3),
+        "llm_calls": _r(len(calls) / n, 3), "searches": _r(searches, 3),
+        "search_seconds_charged": _r(searches * search_median, 3) if search_median is not None else None,
         "prompt_tokens": _r(_tokens(calls, "prompt_eval_count") / n, 1), "output_tokens": _r(_tokens(calls, "eval_count") / n, 1),
         "cached_tokens": _r(sum(sum(int(v or 0) for v in (c.get("cache_fields") or {}).values() if isinstance(v, (int, float))) for c in calls) / n, 1),
         "llm_seconds": _r(sum(e["llm_seconds"] for e in eps) / n, 3),
         "answer_prompt_tokens": _r(_tokens([c for c in calls if c["role"] == "answer"], "prompt_eval_count") / n, 1),
         "shown_chunks": _r(sum(len(e["answer"]["shown"]) for e in answered) / max(1, len(answered)), 2),
+        "scratchpad_tokens_used": _r(sum(int(p.get("tokens") or 0) for p in pads) / len(pads), 1) if pads else None,
+        "scratchpad_items": _r(sum(int(p.get("n") or 0) for p in pads) / len(pads), 2) if pads else None,
     }
 
 
-def arm_metrics(eps: Sequence[dict], gold: Sequence[GoldQuestion], trials: Sequence[int], held_out: set[str]) -> dict[str, Any]:
+GUARD_NOTE = ("the deterministic guard columns (reported, not in the bar), over the sampled multi-step episodes the judge "
+              "labelled (failures and abstentions alone carry no judge label): bounded exact match "
+              "(exact_match_label(..., bounded=True)) on the single-value golds against the judge's correct / not correct, "
+              "with every disagreement by question id; and, for the composite golds, whether every ';'- or ','-part of the "
+              "gold appears in the answer under the same bounded matching, against the judge")
+JUDGE_STORED_STYLE_NOTE = ("judge_stored's mean_correctness (correct 1, partial 0.5, wrong 0) over the sampled multi-step "
+                           "episodes with failure rows left out (uncited, empty, truncated, loop refusals); abstentions alone "
+                           "stay in as wrong. Descriptive, for comparison with M42's committed means; not the bar, whose "
+                           "failures score 0 in the denominator")
+
+
+def raw_gold_parts(text: str) -> list[str]:
+    """A gold's parts as written: split on ";" then ",", stripped (gold_parts normalises them for comparing golds)."""
+    return [p.strip() for semi in (text or "").split(";") for p in semi.split(",") if p.strip()]
+
+
+def guard_columns(eps: Sequence[dict]) -> dict[str, Any]:
+    """GUARD_NOTE, over `eps` (one arm's sampled episodes)."""
+    from app.eval.jury import cohens_kappa
+
+    single: list[tuple[bool, bool]] = []
+    comp: list[tuple[bool, bool]] = []
+    disagree: dict[str, Counter] = {}
+    for e in eps:
+        q, lab = e["q"], e["labels"]["bar"]
+        if q.category not in MULTI_STEP or lab["by"] != "judge":
+            continue
+        judge, text = lab["label"] == "correct", e["scored"]["judged_text"]
+        if gold_form(q.answer) == "single_value":
+            em = exact_match_label(text, q.answer, bounded=True) == "correct"
+            single.append((em, judge))
+            if em != judge:
+                disagree.setdefault(q.id, Counter())["exact_match_only" if em else "judge_only"] += 1
+        else:
+            parts = raw_gold_parts(q.answer)
+            comp.append((bool(parts) and all(exact_match_label(text, p, bounded=True) == "correct" for p in parts), judge))
+
+    def agreement(pairs: list[tuple[bool, bool]]) -> dict[str, Any]:
+        word = lambda x: "correct" if x else "not correct"  # noqa: E731
+        return {"n": len(pairs), "agree": sum(1 for a, b in pairs if a == b),
+                "kappa": round(cohens_kappa([word(a) for a, _ in pairs], [word(b) for _, b in pairs]), 4) if pairs else None,
+                "guard_correct": sum(1 for a, _ in pairs if a), "judge_correct": sum(1 for _, b in pairs if b)}
+
+    return {"single_value_exact_match": {**agreement(single),
+                                         "disagreements_by_id": {k: dict(sorted(v.items())) for k, v in sorted(disagree.items())}},
+            "composite_every_part": agreement(comp)}
+
+
+def arm_metrics(eps: Sequence[dict], gold: Sequence[GoldQuestion], trials: Sequence[int], held_out: set[str],
+                search_median: float | None = None) -> dict[str, Any]:
     """Descriptive per-(model, arm) block on fixture v1 (P0, P2): success by population (pass^1 over the sampled trials,
-    and pass^2..5), the 1/0.5/0 score, trial 0, failures, grounding, over-inclusion, cost and loop behaviour."""
+    and pass^2..5), the 1/0.5/0 score, trial 0, failures, grounding, over-inclusion, the guard columns, the
+    judge_stored-style mean without failures, cost and loop behaviour."""
     from app.eval.llm_eval import deterministic_checks
 
     by_q: dict[str, dict[int, dict]] = {}
@@ -1665,8 +1783,18 @@ def arm_metrics(eps: Sequence[dict], gold: Sequence[GoldQuestion], trials: Seque
     n = max(1, len(sampled))
     out["failures"] = dict(sorted(fails.items()))
     out["low_confidence_rate"] = _rate(sum(1 for e in sampled if e.get("confidence") == "low"), len(sampled))
+    uncited = [e for e in sampled if e["scored"]["failed"] == "uncited_answer"]
+    multi = [(e, m) for e in uncited for m in [multi_tag_brackets(e["answer"]["raw"])] if m]
+    in_shown = sum(1 for e, m in multi for shown in [{(h.chunk.path, h.chunk.start_byte, h.chunk.end_byte) for h in e["shown_hits"]}]
+                   if all(tag in shown for tags in m for tag in tags))
     out["grounding"] = {
         "uncited_rate": _rate(fails.get("uncited_answer", 0), len(sampled)),
+        "uncited_multi_tag_bracket": {
+            "uncited": len(uncited), "with_a_multi_tag_bracket": len(multi), "every_split_tag_in_the_shown_context": in_shown,
+            "note": ("uncited answers whose reply holds a bracket with several path:start-end tags, a form the committed "
+                     "citation parser (one tag per bracket) does not read; and of those, the ones whose tags, taken one by "
+                     "one, are all tags of the context the answer call was shown. Counted, not relabelled: the declared rule "
+                     "scores these answers uncited, and they were not judged")},
         "cited_in_retrieved": _rate(sum(1 for c in checks if c["cited_in_retrieved"]), sum(1 for c in checks if c["cited_in_retrieved"] is not None)),
         "values_in_cited_bytes": _rate(sum(1 for c in checks if c["values_in_cited_bytes"] and c["n_values"]), sum(1 for c in checks if c["n_values"])),
         "abstention_only_rate": _rate(sum(1 for c in checks if c["abstention_only"]), len(sampled)),
@@ -1678,11 +1806,17 @@ def arm_metrics(eps: Sequence[dict], gold: Sequence[GoldQuestion], trials: Seque
         "cited_paths_mean": _r(sum(len(e["scored"]["cited_paths"]) for e in answered) / max(1, len(answered)), 3),
         "gold_paths_mean": _r(sum(len(e["q"].relevant_paths) for e in answered) / max(1, len(answered)), 3),
     }
+    ms_eps = [e for e in sampled if e["q"].category in MULTI_STEP]
+    out["guard_columns"] = {"note": GUARD_NOTE, **guard_columns(ms_eps)}
+    kept = [e for e in ms_eps if not e["scored"]["failed"] and e["labels"]["bar"]["score"] is not None]
+    out["judge_stored_style_multi_step"] = {
+        "note": JUDGE_STORED_STYLE_NOTE, "mean_correctness": _mean_ci([e["labels"]["bar"]["score"] for e in kept]),
+        "correct_rate": _rate(sum(1 for e in kept if e["labels"]["bar"]["success"]), len(kept)),
+        "failure_rows_left_out": sum(1 for e in ms_eps if e["scored"]["failed"])}
     out["cost_per_question"] = {"population": "every question the arm ran (all 136, or the 34 multi-step under the reasoning-on branch)",
-                                **cost_block(sampled)}
+                                **cost_block(sampled, search_median)}
     # the bar's population: success and cost on the same questions (the chart, the README cost columns, the multipliers)
-    out["cost_per_question_multi_step"] = {"population": "the 34 multi-step questions",
-                                           **cost_block([e for e in sampled if e["q"].category in MULTI_STEP])}
+    out["cost_per_question_multi_step"] = {"population": "the 34 multi-step questions", **cost_block(ms_eps, search_median)}
     out["loop"] = {
         "iterations": dict(sorted(Counter(e.get("iterations") for e in sampled).items(), key=lambda kv: str(kv[0]))),
         "stop": dict(Counter(e.get("stop") for e in sampled if e.get("stop"))),
@@ -1695,7 +1829,7 @@ def arm_metrics(eps: Sequence[dict], gold: Sequence[GoldQuestion], trials: Seque
         "rewrite_empty": sum(1 for e in sampled for w in (e.get("rewriter") or []) if w["empty"]),
         "node_capped": sum(node_capped_calls(e, e.get("context"))[0] for e in sampled),
         "node_context_filled": sum(node_capped_calls(e, e.get("context"))[1] for e in sampled),
-        "truncated_calls": sum(1 for e in sampled if e["scored"]["failed"] == "truncated_call"),
+        "truncated_calls": truncation_count(sampled),
         "truncation_readings_differ": sum(1 for e in sampled if e.get("truncation_readings_differ")),
         "truncation_kinds": dict(sorted(Counter(f"{'answer' if c['role'] == 'answer' else 'node'}:{k}" for e in sampled for c in e["calls"]
                                                 for k in [call_truncation(c, e.get("context"))] if k).items())),
@@ -1759,7 +1893,7 @@ def compute(root: Path, judge_files: Sequence[Path], run_log: dict) -> dict[str,
         prompts.setdefault((e["stage"], e["model"], e["arm"]), {}).setdefault(qk, {})[(e["corpus"], e["trial"])] = ans[-1]["prompt_sha256"] if ans else None
         if e["trial"] in trials[e["stage"]]:
             c = counts.setdefault((e["stage"], e["model"], e["arm"]), Counter())
-            c["truncated_calls"] += int(e["scored"]["failed"] == "truncated_call")
+            c["truncated_calls"] += truncation_count([e])
             capped, filled = node_capped_calls(e, e["context"])
             c["node_capped"] += capped
             c["node_context_filled"] += filled
@@ -1801,13 +1935,16 @@ def compute(root: Path, judge_files: Sequence[Path], run_log: dict) -> dict[str,
         v["truncation_sensitivity"] = sens
     split_train, split_test = split_questions(gold)
     held_out = {gold[i].id for i in split_test} & {q.id for q in gold if q.category in MULTI_STEP}
+    cache = json.loads(read_gz(root / SEARCH_CACHE)) if (root / SEARCH_CACHE).exists() else {}
+    search_median = {c: v.get("search_seconds_median") for c, v in (cache.get("corpora") or {}).items()}
     per_arm: dict[str, Any] = {}
     for stage in ("P0", "P2"):
         for model in MODEL_ORDER:
             for arm in ARMS:
                 eps = [e for e in labelled if (e["stage"], e["model"], e["arm"]) == (stage, model, arm)]
                 if eps:
-                    block = {"stage": stage, "model": model, "arm": arm, **arm_metrics(eps, gold, trials[stage], held_out)}
+                    block = {"stage": stage, "model": model, "arm": arm,
+                             **arm_metrics(eps, gold, trials[stage], held_out, search_median.get("fixture"))}
                     if model in branch:
                         block["label"] = BRANCH_LABEL
                         for pop in ("simple_factual", "all"):
@@ -1823,15 +1960,46 @@ def compute(root: Path, judge_files: Sequence[Path], run_log: dict) -> dict[str,
             vals = [[e["labels"]["bar"]["success"] for e in eps if e["id"] == qid] for qid in qs]
             if all(len(v) == len(trials["P0"]) and None not in v for v in vals):
                 per_category[cfg][cat] = _mean_ci([sum(v) / len(v) for v in vals])
-    costs: dict[str, dict] = {"population": "the 34 multi-step questions (the bar's), sampled trials: cost_per_question_multi_step"}
+    device = ((cache.get("device") or {}).get("device_name")) or "the preflight's GPU"
+    costs: dict[str, dict] = {"population": "the 34 multi-step questions (the bar's), sampled trials: cost_per_question_multi_step",
+                              "wall_time": ("LLM wall seconds are the sum of an episode's client-measured call durations. Every arm of "
+                                            "a question ran in the same job (same node, GPU and threads), so the ratios compare arms "
+                                            "within a model; the models ran on different GPUs (segments[].gpu), so LLM seconds do "
+                                            "not compare models"),
+                              "search_time": (f"search_seconds_charged: searches per question x the preflight's median search time on "
+                                              f"the corpus ({device}, one search at a time; {SEARCH_CACHE} "
+                                              "corpora.<corpus>.search_seconds_median), labelled, not measured: searches served from "
+                                              "the cache cost no time in the job, and LLM-written queries searched in the job are "
+                                              "charged the same median")}
     for cfg, block in per_arm.items():
         arm, model = block["arm"], model_label(block["model"], branch)
         ref = per_arm.get(f"{CONTROL.get(arm, PARENT)}@{model}", {})
         par = per_arm.get(f"{PARENT}@{model}", {})
         tok = lambda b: (b.get("cost_per_question_multi_step") or {}).get("prompt_tokens", 0) + (b.get("cost_per_question_multi_step") or {}).get("output_tokens", 0)  # noqa: E731
+        cq = lambda b, k: (b.get("cost_per_question_multi_step") or {}).get(k)  # noqa: E731
+        ratio = lambda k, b: _r(cq(block, k) / cq(b, k), 2) if cq(block, k) is not None and cq(b, k) else None  # noqa: E731
         costs.setdefault(model, {})[arm] = {"tokens_per_question": _r(tok(block), 1),
                                             "tokens_ratio_to_control": _r(tok(block) / tok(ref), 2) if tok(ref) else None,
-                                            "tokens_ratio_to_parent": _r(tok(block) / tok(par), 2) if tok(par) else None}
+                                            "tokens_ratio_to_parent": _r(tok(block) / tok(par), 2) if tok(par) else None,
+                                            "llm_calls_per_question": cq(block, "llm_calls"),
+                                            "llm_calls_ratio_to_control": ratio("llm_calls", ref),
+                                            "llm_calls_ratio_to_parent": ratio("llm_calls", par),
+                                            "llm_seconds_per_question": cq(block, "llm_seconds"),
+                                            "llm_seconds_ratio_to_control": ratio("llm_seconds", ref),
+                                            "llm_seconds_ratio_to_parent": ratio("llm_seconds", par),
+                                            "searches_per_question": cq(block, "searches"),
+                                            "search_seconds_charged_per_question": cq(block, "search_seconds_charged")}
+    context_match: dict[str, Any] = {
+        "note": ("the declared primary's comparison and its gemma (S2) and 122B (X0) analogues are context-matched by design; "
+                 "per arm, over the sampled multi-step episodes: the answer call's prompt tokens (the shown context, server "
+                 "counts), the scratchpad tokens used (tokenize() counts of the full chunks, budget 2048) and items, and the "
+                 "chunks shown")}
+    for vid in ("V0", "S2", "X0"):
+        v = computed.get(vid) or {}
+        context_match[vid] = {"status": v.get("status"), "arms": {
+            cfg: {k: ((per_arm.get(cfg) or {}).get("cost_per_question_multi_step") or {}).get(k)
+                  for k in ("answer_prompt_tokens", "scratchpad_tokens_used", "scratchpad_items", "shown_chunks")}
+            for cfg in (v.get("config"), v.get("reference")) if cfg}}
     return {
         "bar_population": bar_population, "bar_label_rule": bar_label_rule,
         "judge": {"files": [{k: v for k, v in j.items() if k != "verdicts"} for j in judges], "level": plan["level"],
@@ -1852,7 +2020,7 @@ def compute(root: Path, judge_files: Sequence[Path], run_log: dict) -> dict[str,
         "reading": reading_sentences(computed, costs, branch),
         "replication": {"R0_vs_V0": replication_reading(computed.get("V0"), computed.get("R0")),
                         **{f"{r}_vs_{s}": replication_reading(computed.get(s), computed.get(r)) for r, s in (("R1.1", "S1.1"), ("R1.2", "S1.2"))}},
-        "per_arm": per_arm, "per_category": per_category, "costs": costs,
+        "per_arm": per_arm, "per_category": per_category, "costs": costs, "context_match": context_match,
         "truncation": {"readings": TRUNCATION_READINGS, "bar_reading": "bar",
                        "episodes_differ_by_arm": {f"{st}|{model_label(m, branch)}|{a}": c.get("truncation_readings_differ", 0)
                                                   for (st, m, a), c in sorted(counts.items(), key=lambda kv: (STAGE_ORDER.index(kv[0][0]), MODEL_ORDER.index(kv[0][1]), ARMS.index(kv[0][2])))},
@@ -1862,13 +2030,18 @@ def compute(root: Path, judge_files: Sequence[Path], run_log: dict) -> dict[str,
                                 "truncation_sensitivity, recomputed under the 53cb7ff reading where that count is non-zero. "
                                 "A call the server log flagged whose own counts show neither a cut nor a filled context "
                                 "(log_only) fails under both readings; per_arm.<config>.loop.truncation_kinds counts every kind, "
-                                "by role")},
+                                "by role. truncated_calls (per arm, and in each verdict's arms block) counts the episodes with a "
+                                "truncated call under the bar's reading whatever failure kind the episode is scored under: an "
+                                "answer call that ended at its length limit with an empty reply is scored empty_reply and "
+                                "counted here")},
         "m42_comparison": m42_comparison(labelled, root),
         "episodes": {"rows": len(rows_all), "last_attempts": len(rows),
                      "by_stage_model": dict(Counter(f"{r['stage']}|{r['model']}" for r in rows))},
-        "reasoning_on": {"models": sorted(branch), **({"think_rule": think_rule_reading(root)} if branch else {})},
+        "reasoning_on": {"models": sorted(branch), **({"think_rule": think_rule_reading(root),
+                                                       "pilot_answer_forms": pilot_answer_forms(root)} if branch else {})},
         "configuration": configuration_check(rows_all, root, run_log, branch),
         "p1": p1_block(root, rows),
+        "disclosures": run_log.get("disclosures") or [],
     }
 
 
@@ -2002,7 +2175,8 @@ def m42_comparison(labelled: Sequence[dict], root: Path) -> dict[str, Any]:
 
 RUN_LOG = "bench/prereg/agent_loops.freeze.json"  # F1, F2, the first fixture job, drops recorded before any verdict
 COMPUTED_KEYS = ("bar_population", "bar_label_rule", "judge", "export", "verdicts", "reading", "replication", "per_arm",
-                 "per_category", "costs", "truncation", "m42_comparison", "episodes", "reasoning_on", "configuration", "p1")
+                 "per_category", "costs", "context_match", "truncation", "m42_comparison", "episodes", "reasoning_on",
+                 "configuration", "p1", "disclosures")
 GEN_THREADS = 8  # LLAMA_ARG_THREADS of every generation job (-c 8: P0 and P1 on RTX 8000 or A40, P2 on an H200)
 RETRIEVAL_MODELS = ("BAAI/bge-small-en-v1.5", "BAAI/bge-reranker-v2-m3")
 
@@ -2148,7 +2322,32 @@ def models_sentence(root: Path, branch: set[str] | frozenset[str], models: Seque
     return s
 
 
-def does_not_show(root: Path, branch: set[str] | frozenset[str] = frozenset(), models: Sequence[str] | None = None) -> list[str]:
+def citation_form_sentence(computed: dict | None) -> str | None:
+    """The does_not_show item on answers that put several citation tags in one bracket, generated from the per-arm
+    counts (fixture stages) and the pilot's; None when no such answer was counted."""
+    if not computed:
+        return None
+    by_model: dict[str, list[int]] = {}
+    for cfg, block in (computed.get("per_arm") or {}).items():
+        c = (block.get("grounding") or {}).get("uncited_multi_tag_bracket") or {}
+        tot = by_model.setdefault(cfg.split("@", 1)[1], [0, 0])
+        tot[0] += c.get("with_a_multi_tag_bracket", 0)
+        tot[1] += c.get("uncited", 0)
+    parts = [f"{k} of the {n} uncited sampled answers of {m}" for m, (k, n) in by_model.items() if k]
+    pilot = (((computed.get("reasoning_on") or {}).get("pilot_answer_forms") or {}).get("by_model") or {})
+    parts += [f"{p['uncited_with_a_multi_tag_bracket']} of the {p['empty_or_uncited']} empty-or-uncited think-false pilot answers "
+              f"of {m}, the count its think-mode rule read" for m, p in pilot.items() if p.get("uncited_with_a_multi_tag_bracket")]
+    if not parts:
+        return None
+    return ("citation form: the declared uncited rule reads one citation tag per bracket (generate.cited_answer), so an answer "
+            "that puts several tags in one bracket is uncited and scores 0; that form is "
+            + ("; ".join(parts[:-1]) + "; and " + parts[-1] if len(parts) > 1 else parts[0])
+            + "; such answers were not judged, and every verdict over those configurations counts them as failures, as declared "
+            "(per arm: per_arm.<config>.grounding.uncited_multi_tag_bracket)")
+
+
+def does_not_show(root: Path, branch: set[str] | frozenset[str] = frozenset(), models: Sequence[str] | None = None,
+                  computed: dict | None = None) -> list[str]:
     sim = json.loads((root / DESIGN_FILE).read_text())["bootstrap_sim"]
     rates = ", ".join(f"{100 * n['interval_false_verdict_rate']['rate']:.1f}% (s = {n['saturated']})" for n in sim["nulls"])
     four = next(d for d in sim["deterministic"] if d["k"] == 4 and d["per_question_delta"] == 1.0)
@@ -2182,7 +2381,7 @@ def does_not_show(root: Path, branch: set[str] | frozenset[str] = frozenset(), m
         "memorisation: whether a policy model saw the synthetic corpus in training cannot be checked; the replication corpora are "
         "generated fresh from unused seeds",
         "cited_in_corpus for P1 rows: judge_stored computes it against fixture v1's MANIFEST, so it is meaningless there and not published",
-    ]
+    ] + [x for x in [citation_form_sentence(computed)] if x]
 
 
 def header(root: Path, run_log: dict, judge_files: Sequence[Path], computed: dict | None = None) -> dict[str, Any]:
@@ -2247,7 +2446,7 @@ def assemble(root: Path, judge_files: Sequence[Path]) -> dict[str, Any]:
     computed = compute(root, judge_files, run_log)
     ran = [m for m in MODEL_ORDER if any(k.split("|")[1] == m for k in computed["episodes"]["by_stage_model"])]
     blob.update({**header(root, run_log, judge_files, computed), "bar": bar_text(root), "not_blind": not_blind(root),
-                 **computed, "does_not_show": does_not_show(root, set(computed["reasoning_on"]["models"]), ran)})
+                 **computed, "does_not_show": does_not_show(root, set(computed["reasoning_on"]["models"]), ran, computed)})
     return json.loads(json.dumps(scrub(blob, root=root)))
 
 

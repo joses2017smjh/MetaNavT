@@ -749,6 +749,17 @@ def minimum_detectable_deltas(root: Path) -> dict[str, dict[str, Any]]:
     return out
 
 
+def milestone_blobs(root: Path) -> dict[str, dict]:
+    """Every committed M46 results file: the bar files (keys fixture, scifact, fiqa) and the qwen3.5:122b stretch's (keys
+    <dataset>-122b). The milestone total N and the Benjamini-Hochberg family read these (the brief: "the milestone total
+    N", q-values "across every nDCG@10 interval of the milestone"); nothing that decides reads the stretch's files."""
+    from app.eval import llm_query_bar as bar
+
+    blobs = bar.load_blobs(root)
+    blobs.update({f"{d}-122b": b for d, b in bar.load_blobs(root, bar.STRETCH_RESULTS).items()})
+    return blobs
+
+
 def arm_qvalues(blobs: dict) -> list[dict[str, Any]]:
     """Every paired nDCG@10 interval of the milestone's files (all scopes) with its permutation p-value, and the
     Benjamini-Hochberg q-value across all of them; descriptive, no decision reads them."""
@@ -785,9 +796,11 @@ def print_bar(root: Path) -> int:
     print()
     for dec in bar.decisions(blobs):
         print(f"rule {dec['rule']}: {dec['sentence']}")
-    total = bar.n_intervals(blobs)
-    print(f"\nuncorrected paired nDCG@10 intervals in the milestone's files: {total.get('total', 0)} ({total})")
-    qs = arm_qvalues(blobs)
+    every = milestone_blobs(root)  # the stretch's files count in N and in the Benjamini-Hochberg family, never in a decision
+    total = bar.n_intervals(every)
+    print(f"\nuncorrected paired nDCG@10 intervals in the milestone's files: {total.get('total', 0)} ({total}; "
+          f"{sum(1 for d in every if d.endswith('-122b'))} of the files are the stretch's)")
+    qs = arm_qvalues(every)
     arms_q = [c for c in qs if c["kind"] == "arm" and c["scope"] in ("held_out", "test")]
     print(f"permutation p and Benjamini-Hochberg q across all {len(qs)} intervals (descriptive), the arm cells:")
     for c in arms_q:
