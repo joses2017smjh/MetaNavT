@@ -1769,6 +1769,18 @@ where X2 took 0.621 s.<!-- num: bench/llm_rerank/ce_timing.json#/22/x2/p50|/1000
 The stretch row (qwen3.5:122b) and the continuity row (qwen2.5:7b at M52's
 prompt) have verdict words only; they are in the block.
 
+**Two things a re-run will show.** `make llm-rerank-check` reports one problem
+on this branch: a later merge of the main branch changed
+`app/eval/llm_query_gen.py`, one of the M46 modules whose hash was pinned when
+the bar was declared. M52 calls none of the functions that changed, every file
+was scored before that merge, and with the merged code every results file still
+re-derives identically from the caches and the qrels, so the check is left as
+declared and keeps reporting the change. And all but the first results file
+record a working tree with changes: the files were scored one after another into
+the same checkout, so each later run saw the earlier files still untracked; the
+sha256 of every module each run imported is recorded and checked against the
+declaration instead.
+
 **What this does not show.** In words, the items of the results files'
 `does_not_show`: ranking quality only (no answer quality, and no latency on the
 demo host); intervals that cover query sampling only, with one temperature-zero
