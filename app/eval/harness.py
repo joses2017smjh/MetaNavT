@@ -88,6 +88,13 @@ class BenchConfig:
     # Staleness Tier 1 on the fused list before the reranker, as the served retriever orders them. False: after the
     # reranker, as every row recorded before M17 (the two orders agree when every fused candidate is reranked).
     staleness_before_rerank: bool = False
+    # Staleness Tier 1 (after the reranker) on the hits _retrieve returns as well as on its paths: the answer context
+    # (llm_eval's generator, the e2e block's extractive answer) is then the post-staleness list. False: on the paths
+    # only, as every row and answer file recorded before it existed: _retrieve filtered a local list and returned the
+    # index's result unchanged (M47's "found on the way", doc/engineering-reference.md). The paths, and so every
+    # retrieval metric, are the same either way. Not with log_triples: bench_log_triples reads the reranker's labels
+    # off result.hits, which then no longer holds the chunks Tier 1 dropped.
+    staleness_on_hits: bool = False
 
 
 # first_stage:  the HyDE vector is the dense leg's query, before fusion; the reranker (if any) has the last word.
@@ -97,7 +104,8 @@ class BenchConfig:
 HYDE_STAGES = ("first_stage", "after_rerank")
 # Switches added after bench/results/main.json was recorded. A row's settings carry them only when it sets them,
 # so rows that do not use them keep the settings they were recorded with (`make bench-check` compares settings).
-LATER_SETTINGS = ("hyde_stage", "cache", "generations", "rerank_depth", "rerank_precision", "rerank_max_length", "staleness_before_rerank")
+LATER_SETTINGS = ("hyde_stage", "cache", "generations", "rerank_depth", "rerank_precision", "rerank_max_length", "staleness_before_rerank",
+                  "staleness_on_hits")
 # The cache arm also looks up these paraphrases of gold questions after the gold replay (app/eval/probes.py).
 CACHE_PROBES = "bench/probes/paraphrases.jsonl"
 
@@ -147,6 +155,8 @@ def _retrieve(
     stale_first = cfg.staleness_tier1 and cfg.staleness_before_rerank
     if stale_first and (cfg.mode != "hybrid" or cfg.decompose or cfg.multi_query or cfg.hyde or cfg.corrective):
         raise ValueError(f"{cfg.name}: staleness_before_rerank is wired for the plain hybrid retrieval only")
+    if cfg.staleness_on_hits and cfg.log_triples:
+        raise ValueError(f"{cfg.name}: staleness_on_hits drops chunks the reranker labelled from result.hits; set log_triples=False")
     if cfg.adaptive:
         decision = should_retrieve(query).decision
         _count(fired, f"adaptive_{decision.value}")
@@ -250,6 +260,8 @@ def _retrieve(
 
     if cfg.staleness_tier1 and clusters and not stale_first:
         hits = prefer_current(hits, clusters, query)
+        if cfg.staleness_on_hits and result is not None:  # without it, result.hits stays the pre-staleness list (BenchConfig)
+            result.hits = hits
 
     if cfg.hipporag and hippo_triples:
         # Gate = the router's prediction. The gold category is never passed (it was, before M7: a label leak).

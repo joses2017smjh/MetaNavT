@@ -7,8 +7,13 @@
 
 For every gold question, on fixture v1:
 1. Retrieve with the chosen configuration (default: the full pipeline with real
-   models, the best row of bench-neural) and keep the top 8 chunks. A run
-   refuses to start when the configured reranker falls back.
+   models, the best row of bench-neural) and keep the top 8 chunks, after
+   staleness Tier 1 (`staleness_on_hits`). A run refuses to start when the
+   configured reranker falls back. Every file written before that switch
+   existed (jury.json, jury_v2.json, the jury_v3 answers files) kept the top 8
+   before Tier 1, with Tier 1 on its retrieved paths only (harness._retrieve
+   returned the unfiltered hits); its stored configuration does not name the
+   switch, so a rescore rebuilds the context its answers were generated from.
 2. Generate a cited answer with a local model through Ollama
    (app/agent/generate.py). An answer with no valid citation is a failure
    ("uncited"), counted and excluded from judging; a NOT IN SOURCES reply is an
@@ -147,6 +152,7 @@ DEFAULT_CONFIG = BenchConfig(
     enable_rerank=True,
     enable_router=True,
     staleness_tier1=True,
+    staleness_on_hits=True,  # the generator sees the post-staleness chunks (the files written before it did not)
     log_triples=False,
     e2e=False,
 )
@@ -929,6 +935,7 @@ def main(argv: list[str] | None = None) -> int:
         enable_rerank=args.reranker.lower() not in {"none", ""},
         enable_router=not args.no_router,
         staleness_tier1=not args.no_staleness,
+        staleness_on_hits=not args.no_staleness,
         name=f"{'hybrid'}{'+' + ('bge-rerank' if 'bge' in args.reranker else args.reranker) if args.reranker.lower() != 'none' else ''}"
         f"{'' if args.no_router else '+router'}{'' if args.no_staleness else '+staleness'}@{args.embedder.split(':')[-1].split('/')[-1]}",
     )
