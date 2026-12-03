@@ -528,7 +528,10 @@ def write_from_results(root: Path) -> None:
             )
     write_models_2026_figures(root, out_dir)  # M41: nothing is drawn while its results files are missing
     write_small_rerankers_figure(root, out_dir)  # M43: likewise
+    write_agent_loops_figure(root, out_dir)  # M47: likewise
     write_small_rerankers_shapes_figure(root, out_dir)  # M51: likewise (from its frontier file)
+    write_llm_rerank_figure(root, out_dir)  # M52: likewise (SciFact and FiQA, against X2)
+    write_long_context_figure(root, out_dir)  # M53: likewise
 
 
 # ---- M41: the current open models beside the app's default ones (make figures; app/eval/models_2026.py)
@@ -864,6 +867,79 @@ def write_small_rerankers_figure(root: Path, out_dir: Path) -> list[Path]:
 
 
 
+# ---- M47: agent loops against single-shot RAG, success against tokens (make figures; app/eval/agent_loops.py) ------
+AGENT_LOOPS_FIGURE = "agent-loops.svg"
+AGENT_LOOPS_MODEL_COLORS = {"qwen3.5:27b": "#3987E5", "gemma4:26b": "#D95926", "qwen3.5:122b": "#199E70"}
+AGENT_LOOPS_ARM_SHORT = {"single-shot": "SS", "single-shot-wide": "SSW", "retrieval-loop": "RL", "retrieval-loop+llm": "RL+",
+                         "deep-research": "DR", "deep-research+llm": "DR+"}
+
+
+def write_agent_loops_figure(root: Path, out_dir: Path) -> list[Path]:
+    """M47's chart from bench/results/agent_loops.json (nothing is drawn while it is missing): one point per arm and
+    model, multi-step success (pass^1 over the sampled trials, with its 95% interval) against tokens per multi-step
+    question (prompt + output, log axis): cost and success on the same questions for every model, the reasoning-on branch
+    included. Colour is the model; every point is labelled with its arm, so no reading depends on
+    telling hues apart."""
+    import json
+    import math
+
+    path = root / "bench" / "results" / "agent_loops.json"
+    if not path.exists():
+        return []
+    blob = json.loads(path.read_text())
+    pop = blob["bar_population"] if blob["bar_population"] in ("multi_step", "multi_step_single_value") else "multi_step"
+    pts = []
+    for cfg, block in blob["per_arm"].items():
+        arm, model = cfg.split("@")
+        ms = (block.get("multi_step") or {}).get("success_pass1") or {}
+        cost = block.get("cost_per_question_multi_step") or {}  # the same questions as the success it is plotted against
+        tok = (cost.get("prompt_tokens") or 0) + (cost.get("output_tokens") or 0)
+        if ms.get("mean") is None or tok <= 0:
+            continue
+        pts.append((arm, model, tok, ms["mean"], ms["lo"], ms["hi"]))
+    if not pts:
+        return []
+    W, H, L, R, T, B = 760, 460, 70, 30, 70, 60
+    lx = [math.log10(p[2]) for p in pts]
+    x0, x1 = math.floor(min(lx) * 2) / 2, math.ceil(max(lx) * 2) / 2 + (0.5 if min(lx) == max(lx) else 0)
+
+    def X(t: float) -> float:
+        return L + (math.log10(t) - x0) / (x1 - x0) * (W - L - R)
+
+    def Y(v: float) -> float:
+        return T + (1 - v) * (H - T - B)
+
+    out = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" font-family="Inter, Arial, sans-serif">',
+           f'<rect width="{W}" height="{H}" fill="{BG}"/><rect x="{L}" y="{T}" width="{W - L - R}" height="{H - T - B}" fill="{PANEL}"/>',
+           f'<text x="{L}" y="26" fill="{TEXT}" font-size="16">Agent loops vs single-shot RAG  ·  success vs tokens, multi-step questions</text>',
+           f'<text x="{L}" y="46" fill="{MUTED}" font-size="11">{_esc(f"pass^1 over the sampled trials, 95% interval; population {pop}; from bench/results/agent_loops.json")}</text>']
+    for v in (0, 0.25, 0.5, 0.75, 1.0):
+        out.append(f'<line x1="{L}" x2="{W - R}" y1="{Y(v):.1f}" y2="{Y(v):.1f}" stroke="{GRID}"/>'
+                   f'<text x="{L - 8}" y="{Y(v) + 4:.1f}" fill="{MUTED}" font-size="11" text-anchor="end">{v:.2f}</text>')
+    e = x0
+    while e <= x1 + 1e-9:
+        for m in (1, 2, 5):
+            t = m * 10 ** math.floor(e)
+            if x0 <= math.log10(t) <= x1 and abs(math.log10(t) - e) < 0.51:
+                out.append(f'<text x="{X(t):.1f}" y="{H - B + 18}" fill="{MUTED}" font-size="11" text-anchor="middle">{t:g}</text>')
+        e += 1
+    out.append(f'<text x="{(L + W - R) / 2:.0f}" y="{H - 14}" fill="{MUTED}" font-size="11" text-anchor="middle">tokens per multi-step question (prompt + output, log scale)</text>')
+    for arm, model, tok, m, lo, hi in sorted(pts, key=lambda p: (p[1], p[0])):
+        c = AGENT_LOOPS_MODEL_COLORS.get(model.removesuffix("-think"), LAVENDER)  # gemma's reasoning-on branch: its colour
+        out.append(f'<line x1="{X(tok):.1f}" x2="{X(tok):.1f}" y1="{Y(lo):.1f}" y2="{Y(hi):.1f}" stroke="{c}" stroke-width="1.5"/>'
+                   f'<circle cx="{X(tok):.1f}" cy="{Y(m):.1f}" r="4.5" fill="{c}" stroke="{PANEL}" stroke-width="1.5"/>'
+                   f'<text x="{X(tok) + 7:.1f}" y="{Y(m) - 6:.1f}" fill="{TEXT}" font-size="10">{AGENT_LOOPS_ARM_SHORT.get(arm, arm)}</text>')
+    lx_ = L + 8
+    for base, c in AGENT_LOOPS_MODEL_COLORS.items():
+        for model in sorted({p[1] for p in pts if p[1].removesuffix("-think") == base}):
+            out.append(f'<circle cx="{lx_ + 5}" cy="{H - B - 12}" r="4.5" fill="{c}"/><text x="{lx_ + 14}" y="{H - B - 8}" fill="{TEXT}" font-size="11">{_esc(model)}</text>')
+            lx_ += 130
+    out.append(f'<text x="{W - R}" y="{H - B - 8}" fill="{MUTED}" font-size="10" text-anchor="end">'
+               f'{_esc(" ".join(f"{v}={k}" for k, v in AGENT_LOOPS_ARM_SHORT.items()))}</text>')
+    out.append("</svg>")
+    target = out_dir / AGENT_LOOPS_FIGURE
+    target.write_text("\n".join(out) + "\n")
+    return [target]
 
 
 # ---- M51: the small rerankers at cheaper shapes, quality against indicative CPU p95 (make figures; app/eval/small_rerankers_shapes.py)
@@ -982,6 +1058,310 @@ def write_small_rerankers_shapes_figure(root: Path, out_dir: Path) -> list[Path]
 </svg>
 '''
     out = out_dir / SMALL_RERANKERS_SHAPES_FIGURE
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(svg)
+    return [out]
+
+
+# ---- M52: prompted open LLMs as rerankers, change against X2 by GPU-seconds per query (make figures; app/eval/llm_rerank*.py)
+
+LLM_RERANK_FIGURE = "llm-rerank.svg"
+LLM_RERANK_DATASETS = (("scifact", "BEIR SciFact test"), ("fiqa", "BEIR FiQA test"))
+LLM_RERANK_COLORS = {"L27": BLUE, "P27": LAVENDER, "G120": GOLD, "S122": PINK, "P3": SKY}
+TIMING_STEPS = ("parents", "generate", "probe")  # which ce_timing.json entry times X1 and X2 on a GPU type: the test lists first
+
+
+def _llm_rerank_rows():
+    """(short name, row, its legend text) of every row the chart may draw: the three bar arms, the stretch and the
+    continuity row (the path variants are fixture-only and the repaired readings share their arm's cost)."""
+    from app.eval import llm_rerank_spec as spec
+
+    names = {"L27": spec.L27, "P27": spec.P27, "G120": spec.G120, "S122": spec.S122, "P3": spec.P3}
+    out = []
+    for short, row in names.items():
+        meta = spec.LLM_ROW[row]
+        model = spec.MODELS[meta["model"]]["name"]
+        role = "" if meta["role"] == "bar" else f", {meta['role']}, outside the bar"
+        label = f" ({spec.P27_LABEL})" if short == "P27" else ""
+        out.append((short, row, f"{short}: {model} {meta['method']}{role}{label}"))
+    return out
+
+
+def _reranker_seconds(timing: list[dict], gpu: str, dataset: str) -> dict | None:
+    """X1's and X2's p50 per list (seconds) on one GPU type and dataset: the parents job's test-list entry when that GPU
+    ran it, else the earliest generation or probe entry (dev lists), so the comparison stays within the GPU type."""
+    entries = [e for e in timing if e.get("gpu") == gpu and e.get("dataset") == dataset and e.get("step") in TIMING_STEPS]
+    if not entries:
+        return None
+    e = min(entries, key=lambda e: (TIMING_STEPS.index(e["step"]), str(e.get("job"))))
+    return {"x1": e["x1"]["p50"] / 1000.0, "x2": e["x2"]["p50"] / 1000.0, "step": e["step"], "n_lists": e.get("n_lists")}
+
+
+def write_llm_rerank_figure(root: Path, out_dir: Path) -> list[Path]:
+    """M52's chart: on SciFact and FiQA, each prompted LLM row's paired change in nDCG@10 against X2 (with its 95%
+    interval and the word its results file stores) against its GPU-seconds per query (p50, log scale), with X1 and X2
+    timed on each GPU type an LLM row ran on. Nothing is drawn while no results file of those datasets exists; a cell
+    that is withheld, cut or not run is named, not drawn."""
+    import math
+
+    from app.eval import llm_query_bar as qb
+    from app.eval import llm_rerank_bar as bar
+    from app.eval import llm_rerank_spec as spec
+    from app.eval.llm_rerank import CE_TIMING
+
+    blobs = bar.load_blobs(root)
+    datasets = [(d, label) for d, label in LLM_RERANK_DATASETS if any(d in (blobs.get(f) or {}) for f in spec.FAMILIES)]
+    if not datasets:
+        return []
+    repro = bar.load_reproduction(root)
+    tpath = root / CE_TIMING
+    timing = json.loads(tpath.read_text()) if tpath.exists() else []
+    rows = _llm_rerank_rows()
+    panels = []
+    for d, label in datasets:
+        points, missing = [], []
+        for short, row, _ in rows:
+            files = [(f, (blobs.get(f) or {}).get(d) or {}) for f in spec.FAMILIES]
+            family = next((f for f, b in files if any(r["config"] == row and not r.get("pairing_only") for r in b.get("rows") or [])), None)
+            if family is None:
+                reason = next(((b.get("not_run") or {})[row] for _, b in files if row in (b.get("not_run") or {})), None)
+                if reason:
+                    missing.append(f"{short} {reason}")
+                continue
+            cell = bar.stored_cell(blobs, repro, family, d, spec.BAR_SCOPE[d], row, spec.X2)
+            cost = next(r.get("cost") for r in blobs[family][d]["rows"] if r["config"] == row) or {}
+            gs = (cost.get("gpu_s_per_query") or {}).get("p50")
+            if cell["word"] in spec.VERDICTS and gs:
+                points.append({"short": short, "block": cell["block"][qb.PRIMARY], "word": cell["word"], "x": gs, "gpu": cost.get("gpu") or []})
+            else:
+                why = cell["word"] if cell["word"] not in spec.VERDICTS else "no GPU time recorded"
+                missing.append(f"{short} {cell.get('missing') or why or 'no cell'}")
+        main = (blobs.get("main") or {}).get(d) or next(b for f in spec.FAMILIES if (b := (blobs.get(f) or {}).get(d)))
+        x2x1 = None if bar.interval_withheld(repro, d, spec.X2, spec.X1) else qb.find_block(main["scopes"][spec.BAR_SCOPE[d]], spec.X2, spec.X1)
+        x2x1 = x2x1[qb.PRIMARY] if x2x1 else None  # X2 minus X1 (a stored secondary); drawn as X1 minus X2 below the X2 line
+        refs = []
+        for gpu in sorted({g for p in points for g in p["gpu"]}):
+            t = _reranker_seconds(timing, gpu, d)
+            if t:
+                refs.append({"gpu": gpu, **t})
+        panels.append({"d": d, "label": label, "n": main["scopes"][spec.BAR_SCOPE[d]]["n"], "points": points, "missing": missing,
+                       "x2x1": x2x1, "refs": refs, "git_sha": main.get("git_sha")})
+
+    xs = [p["x"] for pa in panels for p in pa["points"]] + [t[k] for pa in panels for t in pa["refs"] for k in ("x1", "x2")]
+    x_lo, x_hi = (min(xs) / 1.8, max(xs) * 1.8) if xs else (0.01, 100.0)
+    w, left, right = 1040, 96, 44
+    plot_w = w - left - right
+    panel_h = 200
+    font = 'font-family="ui-sans-serif, system-ui, sans-serif"'
+    sx = lambda v: left + plot_w * (math.log10(v) - math.log10(x_lo)) / (math.log10(x_hi) - math.log10(x_lo))  # noqa: E731
+    subtitle = [
+        "Paired change in nDCG@10 against X2, mxbai-rerank-large-v2 over the same fused top 20 (dots with 95% bootstrap intervals; the shape is",
+        "the word stored in each results file). x: GPU-seconds per query, p50, log scale: an LLM row's sequential calls on the GPU it ran on;",
+        "X1 (bge-reranker-v2-m3, square, with the interval of X1 minus X2) and X2 (ring on the zero line): one rerank call on that GPU type.",
+        "Cost compares only within one GPU type (the block's cost table gives the ratios) and is never part of the bar.",
+    ]
+    parts = []
+    y0 = 70 + 16 * len(subtitle) + 18 + 24
+    for pa in panels:
+        values = [0.0] + [v for p in pa["points"] for v in (p["block"]["lo"], p["block"]["hi"])]
+        if pa["x2x1"]:
+            values += [-pa["x2x1"]["lo"], -pa["x2x1"]["hi"]]
+        step = _nice_step(max(values) - min(values) or 0.02)
+        y_lo, y_hi = math.floor(min(values) / step) * step, math.ceil(max(values) / step) * step
+        if y_hi - y_lo < step:
+            y_lo, y_hi = y_lo - step, y_hi + step
+        sy = lambda v, y0=y0, y_lo=y_lo, y_hi=y_hi: y0 + panel_h * (y_hi - v) / (y_hi - y_lo)  # noqa: E731
+        parts.append(f'<text x="{left}" y="{y0 - 12}" fill="{TEXT}" {font} font-size="13" font-weight="700">{_esc(pa["label"])}</text>'
+                     f'<text x="{left + 7.4 * len(pa["label"]) + 10:.1f}" y="{y0 - 12}" fill="{MUTED}" {font} font-size="11.5">'
+                     f'{pa["n"]} queries</text>')
+        for k in range(round((y_hi - y_lo) / step) + 1):
+            v = y_lo + k * step
+            y = sy(v)
+            zero = abs(v) < step / 1000
+            parts.append(f'<line x1="{left}" y1="{y:.1f}" x2="{left + plot_w}" y2="{y:.1f}" stroke="{MUTED if zero else GRID}" stroke-width="{1.4 if zero else 1}"/>')
+            parts.append(f'<text x="{left - 8}" y="{y + 4:.1f}" text-anchor="end" fill="{MUTED}" {font} font-size="10.5">{v:+.2f}</text>')
+        for v in _log_ticks(x_lo, x_hi):
+            parts.append(f'<line x1="{sx(v):.1f}" y1="{y0 + panel_h}" x2="{sx(v):.1f}" y2="{y0 + panel_h + 4}" stroke="{MUTED}" stroke-width="1"/>'
+                         f'<text x="{sx(v):.1f}" y="{y0 + panel_h + 17}" text-anchor="middle" fill="{MUTED}" {font} font-size="10.5">{v:g} s</text>')
+        parts.append(f'<text x="{left + plot_w / 2:.0f}" y="{y0 + panel_h + 34}" text-anchor="middle" fill="{MUTED}" {font} font-size="11">'
+                     f'GPU-seconds per query, p50 (log scale)</text>')
+        parts.append(f'<text x="{left + plot_w - 4}" y="{sy(0.0) - 5:.1f}" text-anchor="end" fill="{MUTED}" {font} font-size="10.5">X2</text>')
+        boxes: list[tuple[float, float, float, float]] = []  # labels placed so far in this panel (x0, y0, x1, y1)
+
+        def place(x: float, y: float, text: str, color: str, size: float = 11) -> str:
+            """A label right of its point (left of it near the right edge), moved down or up until it overlaps no
+            label already placed in the panel."""
+            width = 0.58 * size * len(text)
+            end = x + 9 + width > left + plot_w
+            x0 = x - 9 - width if end else x + 9
+            for dy in (0, 14, -14, 28, -28, 42, -42, 56):
+                box = (x0, y + dy - size, x0 + width, y + dy + 3)
+                if not any(box[0] < b[2] and b[0] < box[2] and box[1] < b[3] and b[1] < box[3] for b in boxes):
+                    break
+            boxes.append(box)
+            return (f'<text x="{x - 9 if end else x + 9:.1f}" y="{box[3] - 3:.1f}" text-anchor="{"end" if end else "start"}" fill="{color}" '
+                    f'stroke="{PANEL}" stroke-width="4" paint-order="stroke" {font} font-size="{size}">{_esc(text)}</text>')
+
+        labels = []
+        for t in pa["refs"]:
+            x = sx(t["x2"])
+            parts.append(f'<circle cx="{x:.1f}" cy="{sy(0.0):.1f}" r="5" fill="{PANEL}" stroke="{TEXT}" stroke-width="2"/>')
+            labels.append((x, sy(0.0) + 14, f"X2 · {t['gpu']}", MUTED, 10))
+            if pa["x2x1"]:
+                b = pa["x2x1"]
+                x, ya, yb, yd = sx(t["x1"]), sy(-b["lo"]), sy(-b["hi"]), sy(-b["delta"])
+                parts.append(f'<path d="M{x:.1f},{ya:.1f}V{yb:.1f}" stroke="{MUTED}" stroke-width="1.4" fill="none"/>'
+                             f'<rect x="{x - 4.5:.1f}" y="{yd - 4.5:.1f}" width="9" height="9" fill="{MUTED}" stroke="{PANEL}" stroke-width="2"/>')
+                labels.append((x, yd + 4, f"X1 · {t['gpu']}", MUTED, 10))
+        for p in pa["points"]:
+            x, b = sx(p["x"]), p["block"]
+            y_a, y_b = sy(b["hi"]), sy(b["lo"])
+            color = LLM_RERANK_COLORS[p["short"]]
+            whisker = f"M{x:.1f},{y_a:.1f}V{y_b:.1f}M{x - 4:.1f},{y_a:.1f}H{x + 4:.1f}M{x - 4:.1f},{y_b:.1f}H{x + 4:.1f}"
+            parts.append(f'<path d="{whisker}" stroke="{PANEL}" stroke-width="4" fill="none"/><path d="{whisker}" stroke="{color}" stroke-width="1.4" fill="none"/>')
+            parts.append(_marker(x, sy(b["delta"]), p["word"], color))
+            labels.append((x, sy(b["delta"]) - 4, f"{p['short']} {b['delta']:+.3f} · {', '.join(p['gpu'])}", TEXT, 11))
+        parts.extend(place(*label) for label in labels)
+        parts.append(f'<text x="{left - 62}" y="{y0 + panel_h / 2:.0f}" fill="{MUTED}" {font} font-size="10.5" text-anchor="middle" '
+                     f'transform="rotate(-90 {left - 62} {y0 + panel_h / 2:.0f})">Δ nDCG@10 vs X2</text>')
+        lines, line = [], "not drawn: "
+        for k, item in enumerate(pa["missing"]):
+            piece = item + ("; " if k < len(pa["missing"]) - 1 else "")
+            if len(line) + len(piece) > 140 and line.strip():
+                lines.append(line.rstrip())
+                line = "  "
+            line += piece
+        if pa["missing"]:
+            lines.append(line.rstrip())
+        for k, text in enumerate(lines):
+            parts.append(f'<text x="{left}" y="{y0 + panel_h + 54 + 14 * k}" fill="{MUTED}" {font} font-size="10.5">{_esc(text)}</text>')
+        y0 += panel_h + 54 + 14 * len(lines) + 48
+    base = y0 - 30
+    for k, (short, _, legend) in enumerate(rows):
+        x, y = left + (k % 2) * (plot_w / 2), base + 20 * (k // 2)
+        parts.append(f'<circle cx="{x + 5:.1f}" cy="{y - 4}" r="5" fill="{LLM_RERANK_COLORS[short]}"/>'
+                     f'<text x="{x + 16:.1f}" y="{y}" fill="{TEXT}" {font} font-size="11">{_esc(legend)}</text>')
+    x, y = left, base + 20 * ((len(rows) + 1) // 2)
+    for shape, text in (("above zero", "interval above zero"), ("covers zero", "covers zero"), ("below zero", "below zero")):
+        parts.append(_marker(x + 6, y - 4, shape, MUTED) + f'<text x="{x + 18}" y="{y}" fill="{TEXT}" {font} font-size="11.5">{text}</text>')
+        x += 30 + 6.6 * len(text)
+    parts.append(f'<rect x="{x + 1.5:.1f}" y="{y - 8.5}" width="9" height="9" fill="{MUTED}"/><text x="{x + 18:.1f}" y="{y}" fill="{TEXT}" {font} '
+                 f'font-size="11.5">X1 minus X2 (a stored secondary)</text>')
+    h = y + 50
+    sub = "".join(f'<text x="32" y="{64 + 16 * i}" fill="{MUTED}" {font} font-size="12">{_esc(line)}</text>' for i, line in enumerate(subtitle))
+    sources = ", ".join(f"{pa['d']}: results sha {pa['git_sha']}" for pa in panels) + ", timing: bench/llm_rerank/ce_timing.json"
+    title = "Prompted open LLMs as rerankers  ·  change against X2 by GPU time"
+    svg = f'''<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" role="img" aria-label="{_esc(title)}">
+  <rect width="{w}" height="{h}" fill="{BG}"/>
+  <rect x="12" y="12" width="{w - 24}" height="{h - 24}" rx="16" fill="{PANEL}" stroke="{GRID}"/>
+  <text x="32" y="44" fill="{TEXT}" {font} font-size="18" font-weight="700">{_esc(title)}</text>
+  {sub}
+  {"".join(parts)}
+  <text x="32" y="{h - 26}" fill="{MUTED}" {font} font-size="11">{_esc("make figures, from " + sources + ".")}</text>
+</svg>
+'''
+    out = out_dir / LLM_RERANK_FIGURE
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(svg)
+    return [out]
+
+
+# ---- M53: long context against RAG, success against prompt tokens (make figures; app/eval/long_context.py) -----------
+LONG_CONTEXT_FIGURE = "long-context.svg"
+LONG_CONTEXT_POSITION_COLORS = {"start": "#3987E5", "mid": "#D95926", "end": "#199E70"}
+
+
+def write_long_context_figure(root: Path, out_dir: Path) -> list[Path]:
+    """M53's chart from bench/results/long_context.json (nothing is drawn while it is missing): one panel per model;
+    success with its 95% interval against the cell's median server prompt tokens (log axis); a line per position of
+    the fixture block over the four nominal lengths, `full` and `rag` as reference points, `rag-L` as points. Each
+    panel's legend, in the right margin, names every line by its position with its marker shape, so no reading depends
+    on telling hues apart and no label sits on the data (line-end labels overlapped where the lines end close
+    together); the y axis keeps 0 to 1 in every panel, so small differences are not drawn large. No headline is drawn."""
+    import json
+    import math
+
+    path = root / "bench" / "results" / "long_context.json"
+    if not path.exists():
+        return []
+    cells = json.loads(path.read_text())["cells"]
+    models = [m for m in ("qwen3.5:27b", "gemma4:26b", "qwen3.5:122b") if any(k.endswith("@" + m) for k in cells)]
+
+    def point(cell, model):
+        e = cells.get(f"{cell}@{model}") or {}
+        s, c = e.get("success"), (e.get("cost") or {}).get("prompt_tokens_median")
+        return (c, s["mean"], s["lo"], s["hi"]) if isinstance(s, dict) and c else None
+
+    pts = [point(c, m) for m in models for c in ("rag", "full") + tuple(f"{p}-{L}{s}" for L in ("8k", "32k", "64k", "128k")
+                                                                     for p, s in (("pad", "-start"), ("pad", "-mid"), ("pad", "-end"), ("rag", "")))]
+    xs = [p[0] for p in pts if p]
+    if not xs:
+        return []
+    w, left, right, panel_h, gap = 960, 80, 170, 230, 60
+    plot_w = w - left - right
+    x_lo, x_hi = min(xs) / 1.5, max(xs) * 1.5
+    sx = lambda v: left + plot_w * (math.log10(v) - math.log10(x_lo)) / (math.log10(x_hi) - math.log10(x_lo))  # noqa: E731
+    font = 'font-family="ui-sans-serif, system-ui, sans-serif"'
+    top = 112
+    h = top + len(models) * (panel_h + gap) + 40
+    parts = []
+    markers = {"start": lambda x, y, c: f'<circle cx="{x:.1f}" cy="{y:.1f}" r="3.5" fill="{c}"/>',
+               "mid": lambda x, y, c: f'<path d="M{x - 4:.1f},{y + 3.5:.1f}L{x:.1f},{y - 4:.1f}L{x + 4:.1f},{y + 3.5:.1f}Z" fill="{c}"/>',
+               "end": lambda x, y, c: f'<rect x="{x - 3.5:.1f}" y="{y - 3.5:.1f}" width="7" height="7" transform="rotate(45 {x:.1f} {y:.1f})" fill="{c}"/>'}
+    for i, model in enumerate(models):
+        y0 = top + i * (panel_h + gap)
+        sy = lambda v, y0=y0: y0 + panel_h * (1 - v)  # noqa: E731
+        lx = left + plot_w + 18  # the legend, in the right margin
+        legend = [(pos, color) for pos, color in LONG_CONTEXT_POSITION_COLORS.items()]
+        for k, (pos, color) in enumerate(legend):
+            ly = y0 + 14 + 20 * k
+            parts.append(f'<line x1="{lx}" y1="{ly - 4}" x2="{lx + 22}" y2="{ly - 4}" stroke="{color}" stroke-width="2"/>'
+                         + markers[pos](lx + 11, ly - 4, color)
+                         + f'<text x="{lx + 30}" y="{ly}" fill="{TEXT}" {font} font-size="11">block at the {pos}</text>')
+        ly = y0 + 14 + 20 * len(legend)
+        parts.append(f'<rect x="{lx + 7}" y="{ly - 8}" width="8" height="8" fill="{MUTED}"/>'
+                     f'<text x="{lx + 30}" y="{ly}" fill="{TEXT}" {font} font-size="11">rag, full (labelled)</text>')
+        ly += 20
+        parts.append(f'<circle cx="{lx + 11}" cy="{ly - 4}" r="4" fill="none" stroke="{MUTED}" stroke-width="1.5"/>'
+                     f'<text x="{lx + 30}" y="{ly}" fill="{TEXT}" {font} font-size="11">rag-L</text>')
+        parts.append(f'<text x="{left}" y="{y0 - 12}" fill="{TEXT}" {font} font-size="13" font-weight="700">{_esc(model)}, reasoning off</text>')
+        for v in (0.0, 0.25, 0.5, 0.75, 1.0):
+            parts.append(f'<line x1="{left}" y1="{sy(v):.1f}" x2="{left + plot_w}" y2="{sy(v):.1f}" stroke="{GRID}"/>'
+                         f'<text x="{left - 8}" y="{sy(v) + 4:.1f}" text-anchor="end" fill="{MUTED}" {font} font-size="10.5">{v:.2f}</text>')
+        for v in _log_ticks(x_lo, x_hi):
+            parts.append(f'<text x="{sx(v):.1f}" y="{y0 + panel_h + 16}" text-anchor="middle" fill="{MUTED}" {font} font-size="10.5">{v:g}</text>')
+        for pos, color in LONG_CONTEXT_POSITION_COLORS.items():
+            line = [point(f"pad-{L}-{pos}", model) for L in ("8k", "32k", "64k", "128k")]
+            line = [p for p in line if p]
+            if not line:
+                continue
+            parts.append(f'<polyline points="{" ".join(f"{sx(p[0]):.1f},{sy(p[1]):.1f}" for p in line)}" fill="none" stroke="{color}" stroke-width="2"/>')
+            for p in line:
+                parts.append(f'<path d="M{sx(p[0]):.1f},{sy(p[3]):.1f}V{sy(p[2]):.1f}" stroke="{color}" stroke-width="1.2" opacity="0.7"/>'
+                             + markers[pos](sx(p[0]), sy(p[1]), color))
+        for cell, label in (("rag", "rag"), ("full", "full")):
+            p = point(cell, model)
+            if p:
+                parts.append(f'<rect x="{sx(p[0]) - 4:.1f}" y="{sy(p[1]) - 4:.1f}" width="8" height="8" fill="{MUTED}"/>'
+                             f'<text x="{sx(p[0]) + 7:.1f}" y="{sy(p[1]) - 6:.1f}" fill="{TEXT}" {font} font-size="11">{label}</text>')
+        for L in ("8k", "32k", "64k", "128k"):
+            p = point(f"rag-{L}", model)
+            if p:
+                parts.append(f'<circle cx="{sx(p[0]):.1f}" cy="{sy(p[1]):.1f}" r="4" fill="none" stroke="{MUTED}" stroke-width="1.5"/>')
+    title = "Long context against RAG  ·  answer success against prompt tokens"
+    sub = ("Success (95% bootstrap interval) against the cell's median server prompt tokens (log scale); open circles: rag-L, RAG over "
+           "the same padded corpus.")
+    sub2 = "Verdicts and their readings are in the README block; the position rows are exploratory."
+    svg = f'''<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" role="img" aria-label="{_esc(title)}">
+  <rect width="{w}" height="{h}" fill="{BG}"/>
+  <rect x="12" y="12" width="{w - 24}" height="{h - 24}" rx="16" fill="{PANEL}" stroke="{GRID}"/>
+  <text x="32" y="44" fill="{TEXT}" {font} font-size="18" font-weight="700">{_esc(title)}</text>
+  <text x="32" y="66" fill="{MUTED}" {font} font-size="12">{_esc(sub)}</text>
+  <text x="32" y="82" fill="{MUTED}" {font} font-size="12">{_esc(sub2)}</text>
+  {"".join(parts)}
+</svg>
+'''
+    out = out_dir / LONG_CONTEXT_FIGURE
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(svg)
     return [out]

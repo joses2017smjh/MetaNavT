@@ -1,0 +1,1309 @@
+{
+ "about": "the merged LLM caches of M52 (make llm-rerank-merge): one row per worklist prompt, the first completed output per cache key; scoring reads only these files",
+ "files": {
+  "fiqa.listwise.gpt-oss-120b": {
+   "bytes": 151455,
+   "duplicate_prompt_lines": 0,
+   "file": "bench/llm_rerank/fiqa.listwise.gpt-oss-120b.jsonl.gz",
+   "model": {
+    "cpus": 16,
+    "digest": "714d86958b6e870a9320e78126ac1ce3477727a1cd9bf7194b8ace0d84c62fd8",
+    "gpu": "H100 80GB (dgxh vram80g)",
+    "hf_created": "2025-08-04",
+    "hf_repo": "openai/gpt-oss-120b",
+    "licence": "apache-2.0",
+    "name": "gpt-oss:120b",
+    "role": "second family",
+    "server": "0.40.16"
+   },
+   "n_calls": 648,
+   "n_rows": 648,
+   "sha256": "45f9e7a76b4425494d95c7d3be52ddafb9129d7333a67c5cb9e8bd42ed763e0f",
+   "shards": [
+    {
+     "calls_logged": 648,
+     "code_sha": [
+      "9a34748554c7fe8ca21e9ee1ac3ed9f8f05c1e50"
+     ],
+     "determinism": {
+      "byte_identical": 20,
+      "jobs": [
+       "22203468"
+      ],
+      "n": 20
+     },
+     "gpu": [
+      "NVIDIA H200"
+     ],
+     "jobs": [
+      "22203468"
+     ],
+     "server": [
+      {
+       "context_length": 16384,
+       "cpus": 16,
+       "digest": "714d86958b6e870a9320e78126ac1ce3477727a1cd9bf7194b8ace0d84c62fd8",
+       "generate_exit": 0,
+       "gpu": "NVIDIA H200",
+       "job": "22203468",
+       "load_check": "passed",
+       "load_seconds": 34,
+       "memory_free_before_mib": 143201,
+       "memory_used_mib": 62657,
+       "model": "gpt-oss:120b",
+       "offloaded": "offloaded 37/37 layers",
+       "server_log_truncated": 0,
+       "size": 64469891809,
+       "size_vram": 64469891809,
+       "threads": 16
+      }
+     ],
+     "shard": "1/1"
+    }
+   ],
+   "tag": "gpt-oss-120b",
+   "worklist": "fiqa.listwise"
+  },
+  "fiqa.listwise.qwen2.5-7b": {
+   "bytes": 147631,
+   "duplicate_prompt_lines": 0,
+   "file": "bench/llm_rerank/fiqa.listwise.qwen2.5-7b.jsonl.gz",
+   "model": {
+    "cpus": 4,
+    "digest": "845dbda0ea48ed749caafd9e6037047aa19acfcfd82e704d7ca97d631a0b697e",
+    "gpu": "Quadro RTX 8000",
+    "hf_created": "2024-09-16",
+    "hf_repo": "Qwen/Qwen2.5-7B-Instruct",
+    "licence": "apache-2.0",
+    "name": "qwen2.5:7b",
+    "role": "continuity",
+    "server": "0.34.3"
+   },
+   "n_calls": 648,
+   "n_rows": 648,
+   "sha256": "ff2931f0b2fd193b3a8e1d12f5ebcf0f76582dcf9b98be70aeb78bd5be0374e2",
+   "shards": [
+    {
+     "calls_logged": 648,
+     "code_sha": [
+      "9a34748554c7fe8ca21e9ee1ac3ed9f8f05c1e50"
+     ],
+     "determinism": {
+      "byte_identical": 19,
+      "jobs": [
+       "22203467"
+      ],
+      "n": 20
+     },
+     "gpu": [
+      "Quadro RTX 8000"
+     ],
+     "jobs": [
+      "22203467"
+     ],
+     "server": [
+      {
+       "context_length": 16384,
+       "cpus": 4,
+       "digest": "845dbda0ea48ed749caafd9e6037047aa19acfcfd82e704d7ca97d631a0b697e",
+       "generate_exit": 0,
+       "gpu": "Quadro RTX 8000",
+       "job": "22203467",
+       "load_check": "passed",
+       "load_seconds": 7,
+       "memory_free_before_mib": 45360,
+       "memory_used_mib": 5568,
+       "model": "qwen2.5:7b",
+       "offloaded": "offloaded 29/29 layers",
+       "server_log_truncated": 0,
+       "size": 5620482702,
+       "size_vram": 5620482702,
+       "threads": 4
+      }
+     ],
+     "shard": "1/1"
+    }
+   ],
+   "tag": "qwen2.5-7b",
+   "worklist": "fiqa.listwise"
+  },
+  "fiqa.listwise.qwen3.5-122b": {
+   "bytes": 148240,
+   "duplicate_prompt_lines": 0,
+   "file": "bench/llm_rerank/fiqa.listwise.qwen3.5-122b.jsonl.gz",
+   "model": {
+    "cpus": 16,
+    "digest": "8b9d11d807c57feb1e2ecb0d6cbf40334c37dcc3523bed5540af4f927f112a37",
+    "gpu": "H100 80GB (dgxh vram80g)",
+    "hf_created": "2026-02-24",
+    "hf_repo": "Qwen/Qwen3.5-122B-A10B",
+    "licence": "apache-2.0",
+    "name": "qwen3.5:122b",
+    "role": "stretch",
+    "server": "0.40.16"
+   },
+   "n_calls": 648,
+   "n_rows": 648,
+   "sha256": "09c89e321885074ffc1d4b80b0e6ba6ac3ba9093b3b63febe7b2051058b9dccb",
+   "shards": [
+    {
+     "calls_logged": 648,
+     "code_sha": [
+      "208e68ac55bfcc6c8485139a4f83d4e31b719b45"
+     ],
+     "determinism": {
+      "byte_identical": 20,
+      "jobs": [
+       "22204023"
+      ],
+      "n": 20
+     },
+     "gpu": [
+      "NVIDIA H200"
+     ],
+     "jobs": [
+      "22204023"
+     ],
+     "server": [
+      {
+       "context_length": 16384,
+       "cpus": 16,
+       "digest": "8b9d11d807c57feb1e2ecb0d6cbf40334c37dcc3523bed5540af4f927f112a37",
+       "generate_exit": 0,
+       "gpu": "NVIDIA H200",
+       "job": "22204023",
+       "load_check": "passed",
+       "load_seconds": 36,
+       "memory_free_before_mib": 143201,
+       "memory_used_mib": 77721,
+       "model": "qwen3.5:122b",
+       "offloaded": "offloaded 50/50 layers",
+       "server_log_truncated": 0,
+       "size": 79806920129,
+       "size_vram": 79806920129,
+       "threads": 16
+      }
+     ],
+     "shard": "1/1"
+    }
+   ],
+   "tag": "qwen3.5-122b",
+   "worklist": "fiqa.listwise"
+  },
+  "fiqa.listwise.qwen3.5-27b": {
+   "bytes": 149276,
+   "duplicate_prompt_lines": 0,
+   "file": "bench/llm_rerank/fiqa.listwise.qwen3.5-27b.jsonl.gz",
+   "model": {
+    "cpus": 4,
+    "digest": "64ae5b1d651fb2709d5928ccb8dcfb4bb2cc9c2c8001ac34497e36a6cf905b59",
+    "gpu": "Quadro RTX 8000",
+    "hf_created": "2026-02-24",
+    "hf_repo": "Qwen/Qwen3.5-27B",
+    "licence": "apache-2.0",
+    "name": "qwen3.5:27b",
+    "role": "main",
+    "server": "0.40.16"
+   },
+   "n_calls": 648,
+   "n_rows": 648,
+   "sha256": "86fb67b6a1ca03116c2d14e4f88eccf0907d5ff200914c867e39912ad454d289",
+   "shards": [
+    {
+     "calls_logged": 324,
+     "code_sha": [
+      "9a34748554c7fe8ca21e9ee1ac3ed9f8f05c1e50"
+     ],
+     "determinism": {
+      "byte_identical": 20,
+      "jobs": [
+       "22203461"
+      ],
+      "n": 20
+     },
+     "gpu": [
+      "Quadro RTX 8000"
+     ],
+     "jobs": [
+      "22203461"
+     ],
+     "server": [
+      {
+       "context_length": 16384,
+       "cpus": 4,
+       "digest": "64ae5b1d651fb2709d5928ccb8dcfb4bb2cc9c2c8001ac34497e36a6cf905b59",
+       "generate_exit": 0,
+       "gpu": "Quadro RTX 8000",
+       "job": "22203461",
+       "load_check": "passed",
+       "load_seconds": 13,
+       "memory_free_before_mib": 45349,
+       "memory_used_mib": 17949,
+       "model": "qwen3.5:27b",
+       "offloaded": "offloaded 65/65 layers",
+       "server_log_truncated": 0,
+       "size": 17643423661,
+       "size_vram": 17643423661,
+       "threads": 4
+      }
+     ],
+     "shard": "1/2"
+    },
+    {
+     "calls_logged": 324,
+     "code_sha": [
+      "9a34748554c7fe8ca21e9ee1ac3ed9f8f05c1e50"
+     ],
+     "determinism": {
+      "byte_identical": 20,
+      "jobs": [
+       "22203462"
+      ],
+      "n": 20
+     },
+     "gpu": [
+      "Quadro RTX 8000"
+     ],
+     "jobs": [
+      "22203462"
+     ],
+     "server": [
+      {
+       "context_length": 16384,
+       "cpus": 4,
+       "digest": "64ae5b1d651fb2709d5928ccb8dcfb4bb2cc9c2c8001ac34497e36a6cf905b59",
+       "generate_exit": 0,
+       "gpu": "Quadro RTX 8000",
+       "job": "22203462",
+       "load_check": "passed",
+       "load_seconds": 13,
+       "memory_free_before_mib": 45349,
+       "memory_used_mib": 17949,
+       "model": "qwen3.5:27b",
+       "offloaded": "offloaded 65/65 layers",
+       "server_log_truncated": 0,
+       "size": 17643423661,
+       "size_vram": 17643423661,
+       "threads": 4
+      }
+     ],
+     "shard": "2/2"
+    }
+   ],
+   "tag": "qwen3.5-27b",
+   "worklist": "fiqa.listwise"
+  },
+  "fiqa.pointwise.qwen3.5-27b": {
+   "bytes": 2713890,
+   "duplicate_prompt_lines": 2,
+   "file": "bench/llm_rerank/fiqa.pointwise.qwen3.5-27b.jsonl.gz",
+   "model": {
+    "cpus": 4,
+    "digest": "64ae5b1d651fb2709d5928ccb8dcfb4bb2cc9c2c8001ac34497e36a6cf905b59",
+    "gpu": "Quadro RTX 8000",
+    "hf_created": "2026-02-24",
+    "hf_repo": "Qwen/Qwen3.5-27B",
+    "licence": "apache-2.0",
+    "name": "qwen3.5:27b",
+    "role": "main",
+    "server": "0.40.16"
+   },
+   "n_calls": 12958,
+   "n_rows": 12960,
+   "sha256": "631097654c968dfc259130782bc02b318df960331c35ecbd3fbdf42fb5de4511",
+   "shards": [
+    {
+     "calls_logged": 6479,
+     "code_sha": [
+      "9a34748554c7fe8ca21e9ee1ac3ed9f8f05c1e50"
+     ],
+     "determinism": {
+      "byte_identical": 20,
+      "jobs": [
+       "22203465"
+      ],
+      "n": 20
+     },
+     "gpu": [
+      "Quadro RTX 8000"
+     ],
+     "jobs": [
+      "22203465"
+     ],
+     "server": [
+      {
+       "context_length": 16384,
+       "cpus": 4,
+       "digest": "64ae5b1d651fb2709d5928ccb8dcfb4bb2cc9c2c8001ac34497e36a6cf905b59",
+       "generate_exit": 0,
+       "gpu": "Quadro RTX 8000",
+       "job": "22203465",
+       "load_check": "passed",
+       "load_seconds": 11,
+       "memory_free_before_mib": 45349,
+       "memory_used_mib": 17949,
+       "model": "qwen3.5:27b",
+       "offloaded": "offloaded 65/65 layers",
+       "server_log_truncated": 0,
+       "size": 17643423661,
+       "size_vram": 17643423661,
+       "threads": 4
+      }
+     ],
+     "shard": "1/2"
+    },
+    {
+     "calls_logged": 6479,
+     "code_sha": [
+      "9a34748554c7fe8ca21e9ee1ac3ed9f8f05c1e50"
+     ],
+     "determinism": {
+      "byte_identical": 20,
+      "jobs": [
+       "22203466"
+      ],
+      "n": 20
+     },
+     "gpu": [
+      "Quadro RTX 8000"
+     ],
+     "jobs": [
+      "22203466"
+     ],
+     "server": [
+      {
+       "context_length": 16384,
+       "cpus": 4,
+       "digest": "64ae5b1d651fb2709d5928ccb8dcfb4bb2cc9c2c8001ac34497e36a6cf905b59",
+       "generate_exit": 0,
+       "gpu": "Quadro RTX 8000",
+       "job": "22203466",
+       "load_check": "passed",
+       "load_seconds": 13,
+       "memory_free_before_mib": 45349,
+       "memory_used_mib": 17949,
+       "model": "qwen3.5:27b",
+       "offloaded": "offloaded 65/65 layers",
+       "server_log_truncated": 0,
+       "size": 17643423661,
+       "size_vram": 17643423661,
+       "threads": 4
+      }
+     ],
+     "shard": "2/2"
+    }
+   ],
+   "tag": "qwen3.5-27b",
+   "worklist": "fiqa.pointwise"
+  },
+  "fixture.listwise.gpt-oss-120b": {
+   "bytes": 26603,
+   "duplicate_prompt_lines": 0,
+   "file": "bench/llm_rerank/fixture.listwise.gpt-oss-120b.jsonl.gz",
+   "model": {
+    "cpus": 16,
+    "digest": "714d86958b6e870a9320e78126ac1ce3477727a1cd9bf7194b8ace0d84c62fd8",
+    "gpu": "H100 80GB (dgxh vram80g)",
+    "hf_created": "2025-08-04",
+    "hf_repo": "openai/gpt-oss-120b",
+    "licence": "apache-2.0",
+    "name": "gpt-oss:120b",
+    "role": "second family",
+    "server": "0.40.16"
+   },
+   "n_calls": 136,
+   "n_rows": 136,
+   "sha256": "caf6c15512c56970013ebd1cc63a99739cb65cb9de0bfb7bade05eb36ed6c272",
+   "shards": [
+    {
+     "calls_logged": 136,
+     "code_sha": [
+      "9a34748554c7fe8ca21e9ee1ac3ed9f8f05c1e50"
+     ],
+     "determinism": {
+      "byte_identical": 14,
+      "jobs": [
+       "22203468"
+      ],
+      "n": 20
+     },
+     "gpu": [
+      "NVIDIA H200"
+     ],
+     "jobs": [
+      "22203468"
+     ],
+     "server": [
+      {
+       "context_length": 16384,
+       "cpus": 16,
+       "digest": "714d86958b6e870a9320e78126ac1ce3477727a1cd9bf7194b8ace0d84c62fd8",
+       "generate_exit": 0,
+       "gpu": "NVIDIA H200",
+       "job": "22203468",
+       "load_check": "passed",
+       "load_seconds": 34,
+       "memory_free_before_mib": 143201,
+       "memory_used_mib": 62657,
+       "model": "gpt-oss:120b",
+       "offloaded": "offloaded 37/37 layers",
+       "server_log_truncated": 0,
+       "size": 64469891809,
+       "size_vram": 64469891809,
+       "threads": 16
+      }
+     ],
+     "shard": "1/1"
+    }
+   ],
+   "tag": "gpt-oss-120b",
+   "worklist": "fixture.listwise"
+  },
+  "fixture.listwise.gpt-oss-120b.path": {
+   "bytes": 26690,
+   "duplicate_prompt_lines": 0,
+   "file": "bench/llm_rerank/fixture.listwise.gpt-oss-120b.path.jsonl.gz",
+   "model": {
+    "cpus": 16,
+    "digest": "714d86958b6e870a9320e78126ac1ce3477727a1cd9bf7194b8ace0d84c62fd8",
+    "gpu": "H100 80GB (dgxh vram80g)",
+    "hf_created": "2025-08-04",
+    "hf_repo": "openai/gpt-oss-120b",
+    "licence": "apache-2.0",
+    "name": "gpt-oss:120b",
+    "role": "second family",
+    "server": "0.40.16"
+   },
+   "n_calls": 136,
+   "n_rows": 136,
+   "sha256": "0fe4d63dce02158e5ad5eaaa717b1f459e6be332c3d43d7fae94d0d107897514",
+   "shards": [
+    {
+     "calls_logged": 136,
+     "code_sha": [
+      "9a34748554c7fe8ca21e9ee1ac3ed9f8f05c1e50"
+     ],
+     "determinism": {
+      "byte_identical": 12,
+      "jobs": [
+       "22203468"
+      ],
+      "n": 20
+     },
+     "gpu": [
+      "NVIDIA H200"
+     ],
+     "jobs": [
+      "22203468"
+     ],
+     "server": [
+      {
+       "context_length": 16384,
+       "cpus": 16,
+       "digest": "714d86958b6e870a9320e78126ac1ce3477727a1cd9bf7194b8ace0d84c62fd8",
+       "generate_exit": 0,
+       "gpu": "NVIDIA H200",
+       "job": "22203468",
+       "load_check": "passed",
+       "load_seconds": 34,
+       "memory_free_before_mib": 143201,
+       "memory_used_mib": 62657,
+       "model": "gpt-oss:120b",
+       "offloaded": "offloaded 37/37 layers",
+       "server_log_truncated": 0,
+       "size": 64469891809,
+       "size_vram": 64469891809,
+       "threads": 16
+      }
+     ],
+     "shard": "1/1"
+    }
+   ],
+   "tag": "gpt-oss-120b",
+   "worklist": "fixture.listwise.path"
+  },
+  "fixture.listwise.qwen2.5-7b": {
+   "bytes": 27136,
+   "duplicate_prompt_lines": 0,
+   "file": "bench/llm_rerank/fixture.listwise.qwen2.5-7b.jsonl.gz",
+   "model": {
+    "cpus": 4,
+    "digest": "845dbda0ea48ed749caafd9e6037047aa19acfcfd82e704d7ca97d631a0b697e",
+    "gpu": "Quadro RTX 8000",
+    "hf_created": "2024-09-16",
+    "hf_repo": "Qwen/Qwen2.5-7B-Instruct",
+    "licence": "apache-2.0",
+    "name": "qwen2.5:7b",
+    "role": "continuity",
+    "server": "0.34.3"
+   },
+   "n_calls": 136,
+   "n_rows": 136,
+   "sha256": "73e9c8c1859cf4973c3c382872a2e9417b04c8af30013507ae15c469648f382c",
+   "shards": [
+    {
+     "calls_logged": 136,
+     "code_sha": [
+      "9a34748554c7fe8ca21e9ee1ac3ed9f8f05c1e50"
+     ],
+     "determinism": {
+      "byte_identical": 12,
+      "jobs": [
+       "22203467"
+      ],
+      "n": 20
+     },
+     "gpu": [
+      "Quadro RTX 8000"
+     ],
+     "jobs": [
+      "22203467"
+     ],
+     "server": [
+      {
+       "context_length": 16384,
+       "cpus": 4,
+       "digest": "845dbda0ea48ed749caafd9e6037047aa19acfcfd82e704d7ca97d631a0b697e",
+       "generate_exit": 0,
+       "gpu": "Quadro RTX 8000",
+       "job": "22203467",
+       "load_check": "passed",
+       "load_seconds": 7,
+       "memory_free_before_mib": 45360,
+       "memory_used_mib": 5568,
+       "model": "qwen2.5:7b",
+       "offloaded": "offloaded 29/29 layers",
+       "server_log_truncated": 0,
+       "size": 5620482702,
+       "size_vram": 5620482702,
+       "threads": 4
+      }
+     ],
+     "shard": "1/1"
+    }
+   ],
+   "tag": "qwen2.5-7b",
+   "worklist": "fixture.listwise"
+  },
+  "fixture.listwise.qwen3.5-122b": {
+   "bytes": 26491,
+   "duplicate_prompt_lines": 0,
+   "file": "bench/llm_rerank/fixture.listwise.qwen3.5-122b.jsonl.gz",
+   "model": {
+    "cpus": 16,
+    "digest": "8b9d11d807c57feb1e2ecb0d6cbf40334c37dcc3523bed5540af4f927f112a37",
+    "gpu": "H100 80GB (dgxh vram80g)",
+    "hf_created": "2026-02-24",
+    "hf_repo": "Qwen/Qwen3.5-122B-A10B",
+    "licence": "apache-2.0",
+    "name": "qwen3.5:122b",
+    "role": "stretch",
+    "server": "0.40.16"
+   },
+   "n_calls": 136,
+   "n_rows": 136,
+   "sha256": "6741e6d9ade46be851102e87fba4eaa8ce1b8674489633f364eceb5435092243",
+   "shards": [
+    {
+     "calls_logged": 136,
+     "code_sha": [
+      "208e68ac55bfcc6c8485139a4f83d4e31b719b45"
+     ],
+     "determinism": {
+      "byte_identical": 20,
+      "jobs": [
+       "22204023"
+      ],
+      "n": 20
+     },
+     "gpu": [
+      "NVIDIA H200"
+     ],
+     "jobs": [
+      "22204023"
+     ],
+     "server": [
+      {
+       "context_length": 16384,
+       "cpus": 16,
+       "digest": "8b9d11d807c57feb1e2ecb0d6cbf40334c37dcc3523bed5540af4f927f112a37",
+       "generate_exit": 0,
+       "gpu": "NVIDIA H200",
+       "job": "22204023",
+       "load_check": "passed",
+       "load_seconds": 36,
+       "memory_free_before_mib": 143201,
+       "memory_used_mib": 77721,
+       "model": "qwen3.5:122b",
+       "offloaded": "offloaded 50/50 layers",
+       "server_log_truncated": 0,
+       "size": 79806920129,
+       "size_vram": 79806920129,
+       "threads": 16
+      }
+     ],
+     "shard": "1/1"
+    }
+   ],
+   "tag": "qwen3.5-122b",
+   "worklist": "fixture.listwise"
+  },
+  "fixture.listwise.qwen3.5-27b": {
+   "bytes": 26725,
+   "duplicate_prompt_lines": 0,
+   "file": "bench/llm_rerank/fixture.listwise.qwen3.5-27b.jsonl.gz",
+   "model": {
+    "cpus": 4,
+    "digest": "64ae5b1d651fb2709d5928ccb8dcfb4bb2cc9c2c8001ac34497e36a6cf905b59",
+    "gpu": "Quadro RTX 8000",
+    "hf_created": "2026-02-24",
+    "hf_repo": "Qwen/Qwen3.5-27B",
+    "licence": "apache-2.0",
+    "name": "qwen3.5:27b",
+    "role": "main",
+    "server": "0.40.16"
+   },
+   "n_calls": 136,
+   "n_rows": 136,
+   "sha256": "a0f9d0141b4f59b6327ea3ba8bb9ca0a05104793a455073c2d0cdc47a5f98599",
+   "shards": [
+    {
+     "calls_logged": 136,
+     "code_sha": [
+      "9a34748554c7fe8ca21e9ee1ac3ed9f8f05c1e50"
+     ],
+     "determinism": {
+      "byte_identical": 20,
+      "jobs": [
+       "22203460"
+      ],
+      "n": 20
+     },
+     "gpu": [
+      "Quadro RTX 8000"
+     ],
+     "jobs": [
+      "22203460"
+     ],
+     "server": [
+      {
+       "context_length": 16384,
+       "cpus": 4,
+       "digest": "64ae5b1d651fb2709d5928ccb8dcfb4bb2cc9c2c8001ac34497e36a6cf905b59",
+       "generate_exit": 0,
+       "gpu": "Quadro RTX 8000",
+       "job": "22203460",
+       "load_check": "passed",
+       "load_seconds": 11,
+       "memory_free_before_mib": 45351,
+       "memory_used_mib": 17947,
+       "model": "qwen3.5:27b",
+       "offloaded": "offloaded 65/65 layers",
+       "server_log_truncated": 0,
+       "size": 17643423661,
+       "size_vram": 17643423661,
+       "threads": 4
+      }
+     ],
+     "shard": "1/1"
+    }
+   ],
+   "tag": "qwen3.5-27b",
+   "worklist": "fixture.listwise"
+  },
+  "fixture.listwise.qwen3.5-27b.path": {
+   "bytes": 27202,
+   "duplicate_prompt_lines": 0,
+   "file": "bench/llm_rerank/fixture.listwise.qwen3.5-27b.path.jsonl.gz",
+   "model": {
+    "cpus": 4,
+    "digest": "64ae5b1d651fb2709d5928ccb8dcfb4bb2cc9c2c8001ac34497e36a6cf905b59",
+    "gpu": "Quadro RTX 8000",
+    "hf_created": "2026-02-24",
+    "hf_repo": "Qwen/Qwen3.5-27B",
+    "licence": "apache-2.0",
+    "name": "qwen3.5:27b",
+    "role": "main",
+    "server": "0.40.16"
+   },
+   "n_calls": 136,
+   "n_rows": 136,
+   "sha256": "d551c1dc2f21e86d77e80c1848211e6bfc6b8e4c3ea30f24d3c4073ab469dbd0",
+   "shards": [
+    {
+     "calls_logged": 136,
+     "code_sha": [
+      "9a34748554c7fe8ca21e9ee1ac3ed9f8f05c1e50"
+     ],
+     "determinism": {
+      "byte_identical": 20,
+      "jobs": [
+       "22203460"
+      ],
+      "n": 20
+     },
+     "gpu": [
+      "Quadro RTX 8000"
+     ],
+     "jobs": [
+      "22203460"
+     ],
+     "server": [
+      {
+       "context_length": 16384,
+       "cpus": 4,
+       "digest": "64ae5b1d651fb2709d5928ccb8dcfb4bb2cc9c2c8001ac34497e36a6cf905b59",
+       "generate_exit": 0,
+       "gpu": "Quadro RTX 8000",
+       "job": "22203460",
+       "load_check": "passed",
+       "load_seconds": 11,
+       "memory_free_before_mib": 45351,
+       "memory_used_mib": 17947,
+       "model": "qwen3.5:27b",
+       "offloaded": "offloaded 65/65 layers",
+       "server_log_truncated": 0,
+       "size": 17643423661,
+       "size_vram": 17643423661,
+       "threads": 4
+      }
+     ],
+     "shard": "1/1"
+    }
+   ],
+   "tag": "qwen3.5-27b",
+   "worklist": "fixture.listwise.path"
+  },
+  "fixture.pointwise.qwen3.5-27b": {
+   "bytes": 543446,
+   "duplicate_prompt_lines": 0,
+   "file": "bench/llm_rerank/fixture.pointwise.qwen3.5-27b.jsonl.gz",
+   "model": {
+    "cpus": 4,
+    "digest": "64ae5b1d651fb2709d5928ccb8dcfb4bb2cc9c2c8001ac34497e36a6cf905b59",
+    "gpu": "Quadro RTX 8000",
+    "hf_created": "2026-02-24",
+    "hf_repo": "Qwen/Qwen3.5-27B",
+    "licence": "apache-2.0",
+    "name": "qwen3.5:27b",
+    "role": "main",
+    "server": "0.40.16"
+   },
+   "n_calls": 2720,
+   "n_rows": 2720,
+   "sha256": "41236f90906eca73bb1409e2a86c4e4d6f1248ec986e5b5294b82a78530a9a0c",
+   "shards": [
+    {
+     "calls_logged": 2720,
+     "code_sha": [
+      "9a34748554c7fe8ca21e9ee1ac3ed9f8f05c1e50"
+     ],
+     "determinism": {
+      "byte_identical": 20,
+      "jobs": [
+       "22203463"
+      ],
+      "n": 20
+     },
+     "gpu": [
+      "Quadro RTX 8000"
+     ],
+     "jobs": [
+      "22203463"
+     ],
+     "server": [
+      {
+       "context_length": 16384,
+       "cpus": 4,
+       "digest": "64ae5b1d651fb2709d5928ccb8dcfb4bb2cc9c2c8001ac34497e36a6cf905b59",
+       "generate_exit": 0,
+       "gpu": "Quadro RTX 8000",
+       "job": "22203463",
+       "load_check": "passed",
+       "load_seconds": 13,
+       "memory_free_before_mib": 45349,
+       "memory_used_mib": 17949,
+       "model": "qwen3.5:27b",
+       "offloaded": "offloaded 65/65 layers",
+       "server_log_truncated": 0,
+       "size": 17643423661,
+       "size_vram": 17643423661,
+       "threads": 4
+      }
+     ],
+     "shard": "1/1"
+    }
+   ],
+   "tag": "qwen3.5-27b",
+   "worklist": "fixture.pointwise"
+  },
+  "fixture.pointwise.qwen3.5-27b.path": {
+   "bytes": 541082,
+   "duplicate_prompt_lines": 0,
+   "file": "bench/llm_rerank/fixture.pointwise.qwen3.5-27b.path.jsonl.gz",
+   "model": {
+    "cpus": 4,
+    "digest": "64ae5b1d651fb2709d5928ccb8dcfb4bb2cc9c2c8001ac34497e36a6cf905b59",
+    "gpu": "Quadro RTX 8000",
+    "hf_created": "2026-02-24",
+    "hf_repo": "Qwen/Qwen3.5-27B",
+    "licence": "apache-2.0",
+    "name": "qwen3.5:27b",
+    "role": "main",
+    "server": "0.40.16"
+   },
+   "n_calls": 2720,
+   "n_rows": 2720,
+   "sha256": "47c33fc6612a47dfb6b84befc05e607cc2597ca59d4013c1b4d0bc4783f11e24",
+   "shards": [
+    {
+     "calls_logged": 2720,
+     "code_sha": [
+      "9a34748554c7fe8ca21e9ee1ac3ed9f8f05c1e50"
+     ],
+     "determinism": {
+      "byte_identical": 20,
+      "jobs": [
+       "22203463"
+      ],
+      "n": 20
+     },
+     "gpu": [
+      "Quadro RTX 8000"
+     ],
+     "jobs": [
+      "22203463"
+     ],
+     "server": [
+      {
+       "context_length": 16384,
+       "cpus": 4,
+       "digest": "64ae5b1d651fb2709d5928ccb8dcfb4bb2cc9c2c8001ac34497e36a6cf905b59",
+       "generate_exit": 0,
+       "gpu": "Quadro RTX 8000",
+       "job": "22203463",
+       "load_check": "passed",
+       "load_seconds": 13,
+       "memory_free_before_mib": 45349,
+       "memory_used_mib": 17949,
+       "model": "qwen3.5:27b",
+       "offloaded": "offloaded 65/65 layers",
+       "server_log_truncated": 0,
+       "size": 17643423661,
+       "size_vram": 17643423661,
+       "threads": 4
+      }
+     ],
+     "shard": "1/1"
+    }
+   ],
+   "tag": "qwen3.5-27b",
+   "worklist": "fixture.pointwise.path"
+  },
+  "scifact.listwise.gpt-oss-120b": {
+   "bytes": 71002,
+   "duplicate_prompt_lines": 0,
+   "file": "bench/llm_rerank/scifact.listwise.gpt-oss-120b.jsonl.gz",
+   "model": {
+    "cpus": 16,
+    "digest": "714d86958b6e870a9320e78126ac1ce3477727a1cd9bf7194b8ace0d84c62fd8",
+    "gpu": "H100 80GB (dgxh vram80g)",
+    "hf_created": "2025-08-04",
+    "hf_repo": "openai/gpt-oss-120b",
+    "licence": "apache-2.0",
+    "name": "gpt-oss:120b",
+    "role": "second family",
+    "server": "0.40.16"
+   },
+   "n_calls": 300,
+   "n_rows": 300,
+   "sha256": "30a0868910c21f14a8078f5ed80c20abaa085c06077927d07b684c70988f9145",
+   "shards": [
+    {
+     "calls_logged": 300,
+     "code_sha": [
+      "9a34748554c7fe8ca21e9ee1ac3ed9f8f05c1e50"
+     ],
+     "determinism": {
+      "byte_identical": 20,
+      "jobs": [
+       "22203468"
+      ],
+      "n": 20
+     },
+     "gpu": [
+      "NVIDIA H200"
+     ],
+     "jobs": [
+      "22203468"
+     ],
+     "server": [
+      {
+       "context_length": 16384,
+       "cpus": 16,
+       "digest": "714d86958b6e870a9320e78126ac1ce3477727a1cd9bf7194b8ace0d84c62fd8",
+       "generate_exit": 0,
+       "gpu": "NVIDIA H200",
+       "job": "22203468",
+       "load_check": "passed",
+       "load_seconds": 34,
+       "memory_free_before_mib": 143201,
+       "memory_used_mib": 62657,
+       "model": "gpt-oss:120b",
+       "offloaded": "offloaded 37/37 layers",
+       "server_log_truncated": 0,
+       "size": 64469891809,
+       "size_vram": 64469891809,
+       "threads": 16
+      }
+     ],
+     "shard": "1/1"
+    }
+   ],
+   "tag": "gpt-oss-120b",
+   "worklist": "scifact.listwise"
+  },
+  "scifact.listwise.qwen2.5-7b": {
+   "bytes": 71786,
+   "duplicate_prompt_lines": 0,
+   "file": "bench/llm_rerank/scifact.listwise.qwen2.5-7b.jsonl.gz",
+   "model": {
+    "cpus": 4,
+    "digest": "845dbda0ea48ed749caafd9e6037047aa19acfcfd82e704d7ca97d631a0b697e",
+    "gpu": "Quadro RTX 8000",
+    "hf_created": "2024-09-16",
+    "hf_repo": "Qwen/Qwen2.5-7B-Instruct",
+    "licence": "apache-2.0",
+    "name": "qwen2.5:7b",
+    "role": "continuity",
+    "server": "0.34.3"
+   },
+   "n_calls": 300,
+   "n_rows": 300,
+   "sha256": "35ae4906150c99960625f833f6f9930637bce682106002c92958f9778b31d95d",
+   "shards": [
+    {
+     "calls_logged": 300,
+     "code_sha": [
+      "9a34748554c7fe8ca21e9ee1ac3ed9f8f05c1e50"
+     ],
+     "determinism": {
+      "byte_identical": 20,
+      "jobs": [
+       "22203467"
+      ],
+      "n": 20
+     },
+     "gpu": [
+      "Quadro RTX 8000"
+     ],
+     "jobs": [
+      "22203467"
+     ],
+     "server": [
+      {
+       "context_length": 16384,
+       "cpus": 4,
+       "digest": "845dbda0ea48ed749caafd9e6037047aa19acfcfd82e704d7ca97d631a0b697e",
+       "generate_exit": 0,
+       "gpu": "Quadro RTX 8000",
+       "job": "22203467",
+       "load_check": "passed",
+       "load_seconds": 7,
+       "memory_free_before_mib": 45360,
+       "memory_used_mib": 5568,
+       "model": "qwen2.5:7b",
+       "offloaded": "offloaded 29/29 layers",
+       "server_log_truncated": 0,
+       "size": 5620482702,
+       "size_vram": 5620482702,
+       "threads": 4
+      }
+     ],
+     "shard": "1/1"
+    }
+   ],
+   "tag": "qwen2.5-7b",
+   "worklist": "scifact.listwise"
+  },
+  "scifact.listwise.qwen3.5-122b": {
+   "bytes": 71957,
+   "duplicate_prompt_lines": 0,
+   "file": "bench/llm_rerank/scifact.listwise.qwen3.5-122b.jsonl.gz",
+   "model": {
+    "cpus": 16,
+    "digest": "8b9d11d807c57feb1e2ecb0d6cbf40334c37dcc3523bed5540af4f927f112a37",
+    "gpu": "H100 80GB (dgxh vram80g)",
+    "hf_created": "2026-02-24",
+    "hf_repo": "Qwen/Qwen3.5-122B-A10B",
+    "licence": "apache-2.0",
+    "name": "qwen3.5:122b",
+    "role": "stretch",
+    "server": "0.40.16"
+   },
+   "n_calls": 300,
+   "n_rows": 300,
+   "sha256": "db66951625e8a16820aa5faeb048abdbe47748b53b825ae1d51ea928914e55e1",
+   "shards": [
+    {
+     "calls_logged": 300,
+     "code_sha": [
+      "208e68ac55bfcc6c8485139a4f83d4e31b719b45"
+     ],
+     "determinism": {
+      "byte_identical": 20,
+      "jobs": [
+       "22204023"
+      ],
+      "n": 20
+     },
+     "gpu": [
+      "NVIDIA H200"
+     ],
+     "jobs": [
+      "22204023"
+     ],
+     "server": [
+      {
+       "context_length": 16384,
+       "cpus": 16,
+       "digest": "8b9d11d807c57feb1e2ecb0d6cbf40334c37dcc3523bed5540af4f927f112a37",
+       "generate_exit": 0,
+       "gpu": "NVIDIA H200",
+       "job": "22204023",
+       "load_check": "passed",
+       "load_seconds": 36,
+       "memory_free_before_mib": 143201,
+       "memory_used_mib": 77721,
+       "model": "qwen3.5:122b",
+       "offloaded": "offloaded 50/50 layers",
+       "server_log_truncated": 0,
+       "size": 79806920129,
+       "size_vram": 79806920129,
+       "threads": 16
+      }
+     ],
+     "shard": "1/1"
+    }
+   ],
+   "tag": "qwen3.5-122b",
+   "worklist": "scifact.listwise"
+  },
+  "scifact.listwise.qwen3.5-27b": {
+   "bytes": 72243,
+   "duplicate_prompt_lines": 0,
+   "file": "bench/llm_rerank/scifact.listwise.qwen3.5-27b.jsonl.gz",
+   "model": {
+    "cpus": 4,
+    "digest": "64ae5b1d651fb2709d5928ccb8dcfb4bb2cc9c2c8001ac34497e36a6cf905b59",
+    "gpu": "Quadro RTX 8000",
+    "hf_created": "2026-02-24",
+    "hf_repo": "Qwen/Qwen3.5-27B",
+    "licence": "apache-2.0",
+    "name": "qwen3.5:27b",
+    "role": "main",
+    "server": "0.40.16"
+   },
+   "n_calls": 300,
+   "n_rows": 300,
+   "sha256": "a38cb2838324a14ab46bc7b68d6964af93b383ab559c5f1b202ea97484363324",
+   "shards": [
+    {
+     "calls_logged": 300,
+     "code_sha": [
+      "9a34748554c7fe8ca21e9ee1ac3ed9f8f05c1e50"
+     ],
+     "determinism": {
+      "byte_identical": 20,
+      "jobs": [
+       "22203460"
+      ],
+      "n": 20
+     },
+     "gpu": [
+      "Quadro RTX 8000"
+     ],
+     "jobs": [
+      "22203460"
+     ],
+     "server": [
+      {
+       "context_length": 16384,
+       "cpus": 4,
+       "digest": "64ae5b1d651fb2709d5928ccb8dcfb4bb2cc9c2c8001ac34497e36a6cf905b59",
+       "generate_exit": 0,
+       "gpu": "Quadro RTX 8000",
+       "job": "22203460",
+       "load_check": "passed",
+       "load_seconds": 11,
+       "memory_free_before_mib": 45351,
+       "memory_used_mib": 17947,
+       "model": "qwen3.5:27b",
+       "offloaded": "offloaded 65/65 layers",
+       "server_log_truncated": 0,
+       "size": 17643423661,
+       "size_vram": 17643423661,
+       "threads": 4
+      }
+     ],
+     "shard": "1/1"
+    }
+   ],
+   "tag": "qwen3.5-27b",
+   "worklist": "scifact.listwise"
+  },
+  "scifact.pointwise.qwen3.5-27b": {
+   "bytes": 1121615,
+   "duplicate_prompt_lines": 0,
+   "file": "bench/llm_rerank/scifact.pointwise.qwen3.5-27b.jsonl.gz",
+   "model": {
+    "cpus": 4,
+    "digest": "64ae5b1d651fb2709d5928ccb8dcfb4bb2cc9c2c8001ac34497e36a6cf905b59",
+    "gpu": "Quadro RTX 8000",
+    "hf_created": "2026-02-24",
+    "hf_repo": "Qwen/Qwen3.5-27B",
+    "licence": "apache-2.0",
+    "name": "qwen3.5:27b",
+    "role": "main",
+    "server": "0.40.16"
+   },
+   "n_calls": 6000,
+   "n_rows": 6000,
+   "sha256": "7e9a05c2a76100ae69fbaea55203c115e60932f2579384bbd8d6beb95c65b829",
+   "shards": [
+    {
+     "calls_logged": 6000,
+     "code_sha": [
+      "9a34748554c7fe8ca21e9ee1ac3ed9f8f05c1e50"
+     ],
+     "determinism": {
+      "byte_identical": 20,
+      "jobs": [
+       "22203464"
+      ],
+      "n": 20
+     },
+     "gpu": [
+      "Quadro RTX 8000"
+     ],
+     "jobs": [
+      "22203464"
+     ],
+     "server": [
+      {
+       "context_length": 16384,
+       "cpus": 4,
+       "digest": "64ae5b1d651fb2709d5928ccb8dcfb4bb2cc9c2c8001ac34497e36a6cf905b59",
+       "generate_exit": 0,
+       "gpu": "Quadro RTX 8000",
+       "job": "22203464",
+       "load_check": "passed",
+       "load_seconds": 13,
+       "memory_free_before_mib": 45360,
+       "memory_used_mib": 17938,
+       "model": "qwen3.5:27b",
+       "offloaded": "offloaded 65/65 layers",
+       "server_log_truncated": 0,
+       "size": 17643423661,
+       "size_vram": 17643423661,
+       "threads": 4
+      }
+     ],
+     "shard": "1/1"
+    }
+   ],
+   "tag": "qwen3.5-27b",
+   "worklist": "scifact.pointwise"
+  }
+ },
+ "incomplete": {},
+ "models": {
+  "gpt-oss-120b": {
+   "cpus": 16,
+   "digest": "714d86958b6e870a9320e78126ac1ce3477727a1cd9bf7194b8ace0d84c62fd8",
+   "gpu": "H100 80GB (dgxh vram80g)",
+   "hf_created": "2025-08-04",
+   "hf_repo": "openai/gpt-oss-120b",
+   "licence": "apache-2.0",
+   "name": "gpt-oss:120b",
+   "role": "second family",
+   "server": "0.40.16"
+  },
+  "qwen2.5-7b": {
+   "cpus": 4,
+   "digest": "845dbda0ea48ed749caafd9e6037047aa19acfcfd82e704d7ca97d631a0b697e",
+   "gpu": "Quadro RTX 8000",
+   "hf_created": "2024-09-16",
+   "hf_repo": "Qwen/Qwen2.5-7B-Instruct",
+   "licence": "apache-2.0",
+   "name": "qwen2.5:7b",
+   "role": "continuity",
+   "server": "0.34.3"
+  },
+  "qwen3.5-122b": {
+   "cpus": 16,
+   "digest": "8b9d11d807c57feb1e2ecb0d6cbf40334c37dcc3523bed5540af4f927f112a37",
+   "gpu": "H100 80GB (dgxh vram80g)",
+   "hf_created": "2026-02-24",
+   "hf_repo": "Qwen/Qwen3.5-122B-A10B",
+   "licence": "apache-2.0",
+   "name": "qwen3.5:122b",
+   "role": "stretch",
+   "server": "0.40.16"
+  },
+  "qwen3.5-27b": {
+   "cpus": 4,
+   "digest": "64ae5b1d651fb2709d5928ccb8dcfb4bb2cc9c2c8001ac34497e36a6cf905b59",
+   "gpu": "Quadro RTX 8000",
+   "hf_created": "2026-02-24",
+   "hf_repo": "Qwen/Qwen3.5-27B",
+   "licence": "apache-2.0",
+   "name": "qwen3.5:27b",
+   "role": "main",
+   "server": "0.40.16"
+  }
+ },
+ "normalise_steps": [],
+ "num_ctx_sent": {},
+ "num_predict": {
+  "gpt-oss-120b": {
+   "listwise": 4096
+  },
+  "qwen2.5-7b": {
+   "listwise": 200
+  },
+  "qwen3.5-122b": {
+   "listwise": 200
+  },
+  "qwen3.5-27b": {
+   "listwise": 200,
+   "pointwise": 16
+  }
+ },
+ "pointwise_mode": "logprob",
+ "request": {
+  "endpoint": "<path>/generate",
+  "keep_alive": "60m",
+  "load_check": "the job exits 5 unless <path>/ps reports size == size_vram and every 'offloaded N/N layers' line is full",
+  "options": "OPTIONS_BASE plus num_predict = NUM_PREDICT[model][method] (plus num_ctx = NUM_CTX_SENT[model] where set)",
+  "overflow_guard": "prompt_eval_count + num_predict > OLLAMA_CONTEXT_LENGTH, or a server-log 'truncated' line, counts the call as failed",
+  "pointwise_extra": "LOGPROB_FIELDS at the top level of the body",
+  "retries": "a transport error is retried at most twice; there is no content retry",
+  "server": {
+   "LLAMA_ARG_THREADS": "the job's CPUs (MODELS[model]['cpus'])",
+   "OLLAMA_CONTEXT_LENGTH": 16384,
+   "OLLAMA_NOPRUNE": 1,
+   "OLLAMA_NO_CLOUD": 1,
+   "OLLAMA_NUM_PARALLEL": 1
+  },
+  "stream": false,
+  "think": "THINK[model]: sent as given; None sends no think key"
+ },
+ "think": {
+  "gpt-oss-120b": "low",
+  "qwen2.5-7b": "absent",
+  "qwen3.5-122b": false,
+  "qwen3.5-27b": false
+ },
+ "total_bytes": 5964470
+}

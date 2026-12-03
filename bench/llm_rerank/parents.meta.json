@@ -1,0 +1,221 @@
+{
+ "gpu": "Quadro RTX 8000",
+ "job": "22155263",
+ "code_sha": "279008be0478dac3186e15ddaa87a529aab976c1",
+ "checks": {
+  "fixture": {
+   "m46_parents_queries_differ": {
+    "p0": 0,
+    "x1": 0
+   }
+  },
+  "scifact": {
+   "m46_parents_queries_differ": {
+    "p0": 0,
+    "x1": 0
+   },
+   "m43_ranking_sha256": {
+    "hybrid@bge-small": {
+     "mine": "81ac6433eed3e205774ca2c3ed9e12eded15d8ad6354ec2ba1d1c5719423d58b",
+     "m43": "81ac6433eed3e205774ca2c3ed9e12eded15d8ad6354ec2ba1d1c5719423d58b",
+     "equal": true
+    },
+    "hybrid+bge-rerank@bge-small/fp32-512/top20": {
+     "mine": "0de00bbf026014d7add33686ce9f519e1c2f67300fd4efe2ec374c9ab6f3ecde",
+     "m43": "0de00bbf026014d7add33686ce9f519e1c2f67300fd4efe2ec374c9ab6f3ecde",
+     "equal": true
+    },
+    "hybrid+mxbai-rerank-large-v2@bge-small/fp32-512/top20": {
+     "mine": "2f1db629bb5a52d96883f51604ba596e0fb653177fd43a6359e5b4db489f7440",
+     "m43": "2f1db629bb5a52d96883f51604ba596e0fb653177fd43a6359e5b4db489f7440",
+     "equal": true
+    }
+   }
+  },
+  "fiqa": {
+   "m46_parents_queries_differ": {
+    "p0": 0,
+    "x1": 0
+   },
+   "m43_ranking_sha256": {
+    "hybrid@bge-small": {
+     "mine": "9bd457adaef231454eec743bbf94df0c5736a2b347da96e38ca739c7725ca115",
+     "m43": "9bd457adaef231454eec743bbf94df0c5736a2b347da96e38ca739c7725ca115",
+     "equal": true
+    },
+    "hybrid+bge-rerank@bge-small/fp32-512/top20": {
+     "mine": "776398a4e999726e636196959a670d1b1a66db87f2f6e996cae0b9980716ddef",
+     "m43": "776398a4e999726e636196959a670d1b1a66db87f2f6e996cae0b9980716ddef",
+     "equal": true
+    },
+    "hybrid+mxbai-rerank-large-v2@bge-small/fp32-512/top20": {
+     "mine": "b0280ce3a2a7c322220c54e35434ce5df5d721c3b42efb26b7a84cccaf1a13be",
+     "m43": "b0280ce3a2a7c322220c54e35434ce5df5d721c3b42efb26b7a84cccaf1a13be",
+     "equal": true
+    }
+   }
+  }
+ },
+ "rerankers": {
+  "fixture": {
+   "X1": {
+    "model": "BAAI/bge-reranker-v2-m3",
+    "revision": "953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e",
+    "device": "cuda:0",
+    "dtype": "torch.float32",
+    "loaded_max_length": 512,
+    "default_prompt_name": null,
+    "default_prompt": null,
+    "load_and_score": {
+     "query": "What is the capital of China?",
+     "score_answer": 0.999968,
+     "score_other": 1.6e-05,
+     "score_answer_long": 0.968841,
+     "passed": true
+    },
+    "shape": {
+     "model": "BAAI/bge-reranker-v2-m3",
+     "top": 20,
+     "max_length": 512,
+     "precision": "fp32"
+    }
+   },
+   "X2": {
+    "model": "mixedbread-ai/mxbai-rerank-large-v2",
+    "revision": "ca7e1ee484c37c0ddd8d178a9a5c33cec575c5e6",
+    "device": "cuda:0",
+    "dtype": "torch.float32",
+    "loaded_max_length": 512,
+    "default_prompt_name": null,
+    "default_prompt": null,
+    "load_and_score": {
+     "query": "What is the capital of China?",
+     "score_answer": 0.999991,
+     "score_other": 0.003388,
+     "score_answer_long": 0.999971,
+     "passed": true
+    },
+    "shape": {
+     "top": 20,
+     "max_length": 512,
+     "precision": "fp32"
+    },
+    "architecture": {
+     "architectures": [
+      "Qwen2ForCausalLM"
+     ],
+     "num_hidden_layers": 28,
+     "hidden_size": 1536,
+     "parameters": 1543714304
+    }
+   }
+  },
+  "scifact": {
+   "X1": {
+    "model": "BAAI/bge-reranker-v2-m3",
+    "revision": "953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e",
+    "device": "cuda:0",
+    "dtype": "torch.float32",
+    "loaded_max_length": 512,
+    "default_prompt_name": null,
+    "default_prompt": null,
+    "load_and_score": {
+     "query": "What is the capital of China?",
+     "score_answer": 0.999968,
+     "score_other": 1.6e-05,
+     "score_answer_long": 0.968841,
+     "passed": true
+    },
+    "shape": {
+     "model": "BAAI/bge-reranker-v2-m3",
+     "top": 20,
+     "max_length": 512,
+     "precision": "fp32"
+    }
+   },
+   "X2": {
+    "model": "mixedbread-ai/mxbai-rerank-large-v2",
+    "revision": "ca7e1ee484c37c0ddd8d178a9a5c33cec575c5e6",
+    "device": "cuda:0",
+    "dtype": "torch.float32",
+    "loaded_max_length": 512,
+    "default_prompt_name": null,
+    "default_prompt": null,
+    "load_and_score": {
+     "query": "What is the capital of China?",
+     "score_answer": 0.999991,
+     "score_other": 0.003388,
+     "score_answer_long": 0.999971,
+     "passed": true
+    },
+    "shape": {
+     "top": 20,
+     "max_length": 512,
+     "precision": "fp32"
+    },
+    "architecture": {
+     "architectures": [
+      "Qwen2ForCausalLM"
+     ],
+     "num_hidden_layers": 28,
+     "hidden_size": 1536,
+     "parameters": 1543714304
+    }
+   }
+  },
+  "fiqa": {
+   "X1": {
+    "model": "BAAI/bge-reranker-v2-m3",
+    "revision": "953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e",
+    "device": "cuda:0",
+    "dtype": "torch.float32",
+    "loaded_max_length": 512,
+    "default_prompt_name": null,
+    "default_prompt": null,
+    "load_and_score": {
+     "query": "What is the capital of China?",
+     "score_answer": 0.999968,
+     "score_other": 1.6e-05,
+     "score_answer_long": 0.968841,
+     "passed": true
+    },
+    "shape": {
+     "model": "BAAI/bge-reranker-v2-m3",
+     "top": 20,
+     "max_length": 512,
+     "precision": "fp32"
+    }
+   },
+   "X2": {
+    "model": "mixedbread-ai/mxbai-rerank-large-v2",
+    "revision": "ca7e1ee484c37c0ddd8d178a9a5c33cec575c5e6",
+    "device": "cuda:0",
+    "dtype": "torch.float32",
+    "loaded_max_length": 512,
+    "default_prompt_name": null,
+    "default_prompt": null,
+    "load_and_score": {
+     "query": "What is the capital of China?",
+     "score_answer": 0.999991,
+     "score_other": 0.003388,
+     "score_answer_long": 0.999971,
+     "passed": true
+    },
+    "shape": {
+     "top": 20,
+     "max_length": 512,
+     "precision": "fp32"
+    },
+    "architecture": {
+     "architectures": [
+      "Qwen2ForCausalLM"
+     ],
+     "num_hidden_layers": 28,
+     "hidden_size": 1536,
+     "parameters": 1543714304
+    }
+   }
+  }
+ },
+ "parents_sha256": "8b362e8252d31becec72d705d95ab9749ce0a8fffd2cec3d98cf57d7315a47c1"
+}

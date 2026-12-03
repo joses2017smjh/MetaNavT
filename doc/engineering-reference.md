@@ -1655,6 +1655,177 @@ size; it has no paired interval against dense@bge-small; and its results files
 carry the bar's does-not-show list, frozen with the code, so its own limits are
 stated here and in the README. No correction for multiplicity.
 
+## Prompted open LLMs as rerankers
+
+Row seven of PLAN.md measured listwise reranking by an LLM once (M16): qwen2.5:7b
+over the fused top twenty, each passage cut to its path and a short excerpt,
+against a cross-encoder that read all fifty fused chunks whole. M52 asks the
+question again with current open models and at the same depth: is a prompted,
+zero-shot open LLM a better reranker than a fine-tuned one, and at what cost?
+The rows, their intervals and the cost are in [the generated
+block](../README.md#bench-llm-rerank), with a chart of each LLM row's change
+against X2 by GPU time. Nothing here changes a served default. The design below
+was declared before any LLM call; what the run found follows it.
+
+**The same twenty units, and how far the text is the same.** Every reranker in
+this section reorders exactly the twenty units `head_rerank` gives (the first
+twenty of the fused first-stage list of `hybrid@bge-small`, P0, before BEIR's
+identical-id filter); the tail keeps fused order and the list is cut at the
+parent's length. The fine-tuned references are X1,
+`hybrid+bge-rerank@bge-small/fp32-512/top20` (bge-reranker-v2-m3, an encoder
+cross-encoder and the served reranker), and X2,
+`hybrid+mxbai-rerank-large-v2@bge-small/fp32-512/top20` (mxbai-rerank-large-v2,
+a Qwen2 decoder of about one and a half billion parameters fine-tuned to score
+one query and passage at a time). On the fixture every bar row reads the chunk
+text alone, the string X1 and X2 score, and no fixture chunk is long enough for
+either side to cut it; a file path shown to the LLM only is a labelled
+secondary row, because four held-out questions name a gold file whose text does
+not contain its own path. On BEIR both sides read title and text, but not the
+same amount of it: the LLMs read it cut at two thousand characters, while X1 and
+X2 read the query and passage together cut at five hundred and twelve tokens of
+their own tokenizers, about the same budget but not the same string. So on the
+fixture a difference between an LLM row and X2 is the reranker alone; on BEIR it
+is the reranker together with that difference in what it reads. The listwise
+LLMs also read the twenty units in P0's fused order, which X1, X2 and the
+pointwise row do not read, because they score one unit at a time (the pointwise
+row breaks a tie in fused order); the effect of that order is not measured.
+
+**The arms and the prompts.** qwen3.5:27b listwise (L27) and gpt-oss:120b
+listwise (G120) receive M16's RankGPT instruction verbatim
+(`app/retrieval/rankgpt.py`); qwen3.5:27b pointwise (P27) answers M46's yes/no
+relevance prompt once per unit, scored by the probability of yes over yes and
+no at the first generated position (a per-unit binary fallback, and a neutral
+score for an unusable call, are counted). M46 already scored that prompt and
+model on these test queries, so P27 is not blind, and it carries a label saying
+so wherever it appears. The strict reader is primary: only a reply that is a
+full chain of the twenty ids reorders, anything else keeps the fused order and
+is counted by reason; a repaired reading that completes a partial chain is a
+labelled secondary, so how much the parser decides is visible. qwen3.5 runs
+with reasoning off. gpt-oss does not honour a request to turn reasoning off
+(M42), so its declared setting is the lowest reasoning level
+(`GPT_OSS_THINK`); had the server rejected that value on the probe's
+development queries, probe rule (iii) would have sent no reasoning setting at
+all. It did not: both probes finished, the one of gpt-oss within two days of its
+submission, and no probe rule fired for any model, so every model ran with the
+values declared before the probes, and every gpt-oss row records the effort it
+ran with (low). Every request is temperature zero, seed zero, one at a time
+through Ollama with a context long enough for twenty BEIR passages. Every reply
+is cached in `bench/llm_rerank/` with its token counts and timing, so every row
+re-scores on a CPU with no model (`make llm-rerank-rescore`), and
+`make bench-llm-rerank` with `LLM_RERANK_OUT` set re-derives every results file
+from the caches and the qrels.
+
+**The bar, declared before any LLM call.** `app/eval/llm_rerank_spec.py` and
+`app/eval/llm_rerank_bar.py` hold it. Each cell is an arm minus a reference (P0,
+X1 or X2) on one dataset (fixture v1's held-out half, SciFact test, FiQA test),
+a paired bootstrap interval of nDCG@10 whose word (above zero, covers zero,
+below zero) is stored with it. An arm is better than a reference when it is
+above zero on both BEIR sets and not below zero on the fixture; worse is the
+mirror; opposite clear results are named (split on BEIR, fixture opposite,
+mixed) and are never read as a tie, and only "not separated" is a tie. The
+answer to the question reads the outcome against X2 first and against X1 second.
+After the bar was declared and before any LLM call on a test query, P0, X1 and
+X2 were re-measured once, on a Quadro RTX card (the GPU type the qwen3.5:27b and
+qwen2.5:7b rows generated on; gpt-oss and the larger qwen generated on an H200
+in the dgxh partition, and every arm is compared with this one re-measurement;
+the spec block of each results file still names the H100 placement declared for
+those two before the run, while each of their rows' cost block names the H200). It was
+compared with M43's committed per-query scores of all three, with M43's rounded
+means and whole-run ranking hashes for X2 (the hashes exist on BEIR only), and
+with M46's per-query ranking hashes for P0 and X1
+(`bench/llm_rerank/reproduction.json`); a reference that did not reproduce
+would have withheld its cells. All three reproduced on every dataset, so no cell is
+withheld and X2 carries no label.
+
+**What X1 and X2 are, and what is not in the bar.** X2 is itself a small LLM
+fine-tuned for reranking, so "better than X2" is better than a small fine-tuned
+LLM reranker. A larger fine-tuned LLM reranker, Qwen3-Reranker-8B, was measured
+by M41 in bf16 on an A40 with no per-query sidecar, so it cannot be paired and
+is printed beside the answer only.
+
+**What the run found.** Against X2, neither headline arm is better.
+qwen3.5:27b listwise (L27) is not separated from it: its cells cover zero on the
+fixture and on SciFact, and on FiQA it is below zero by
+-0.0242 [-0.0383, -0.0099].<!-- num: bench/results/beir_fiqa_llm_rerank.json#/scopes/test/comparisons/0/ndcg@10/delta; #/scopes/test/comparisons/0/ndcg@10/lo; #/scopes/test/comparisons/0/ndcg@10/hi -->
+gpt-oss:120b listwise (G120) is mixed: above zero on the fixture,
++0.0484 [+0.0135, +0.0865],<!-- num: bench/results/llm_rerank_g120.json#/scopes/held_out/comparisons/0/ndcg@10/delta; #/scopes/held_out/comparisons/0/ndcg@10/lo; #/scopes/held_out/comparisons/0/ndcg@10/hi -->
+covering zero on SciFact and below zero on FiQA,
+-0.0201 [-0.0334, -0.0080].<!-- num: bench/results/beir_fiqa_llm_rerank_g120.json#/scopes/test/comparisons/0/ndcg@10/delta; #/scopes/test/comparisons/0/ndcg@10/lo; #/scopes/test/comparisons/0/ndcg@10/hi -->
+Against X1, the served encoder cross-encoder, every arm is better (above zero on
+both BEIR sets and not below zero on the fixture), so both answers read "only
+against the served cross-encoder": over the same twenty units, a prompted,
+zero-shot open LLM was better than bge-reranker-v2-m3 by the bar and was not
+shown better than mxbai-rerank-large-v2, a small LLM fine-tuned for reranking.
+The pointwise arm (P27) reads like L27, not separated from X2 and better than
+X1, and it is not blind. Every arm is better than no reranker. On BEIR the
+strict reader decided little: for both headline arms the repaired reading's
+words against X2 equal the strict ones on SciFact and FiQA. On the fixture, where
+L27 kept the fused order on more queries, its repaired reading is above zero
+against X2 while the strict one covers zero; the repaired reading is a labelled
+secondary and decides nothing. The counts of queries that kept the fused order
+are printed beside each answer. The cost differs: on SciFact, L27 took
+13.66 GPU-seconds per query at the median on the Quadro RTX card,<!-- num: bench/results/beir_scifact_llm_rerank.json#/rows/3/cost/gpu_s_per_query/p50 -->
+where X2 took 2.508 s per list over twenty development lists timed in the same job<!-- num: bench/llm_rerank/ce_timing.json#/10/x2/p50|/1000 -->
+(the stored ratios use that entry; over every SciFact test list in the parents job, X2 took 2.553 s on the same card),<!-- num: bench/llm_rerank/ce_timing.json#/2/x2/p50|/1000 -->
+and G120 took 2.90 GPU-seconds per query on an H200,<!-- num: bench/results/beir_scifact_llm_rerank_g120.json#/rows/4/cost/gpu_s_per_query/p50 -->
+where X2 took 0.621 s per list over twenty development lists in the same job.<!-- num: bench/llm_rerank/ce_timing.json#/22/x2/p50|/1000 -->
+The stretch row (qwen3.5:122b) and the continuity row (qwen2.5:7b at M52's
+prompt) have verdict words only; they are in the block.
+
+**Two things a re-run will show.** `make llm-rerank-check` reports one problem
+on this branch: a later merge of the main branch changed
+`app/eval/llm_query_gen.py`, one of the M46 modules whose hash was pinned when
+the bar was declared. M52 calls none of the functions that changed, every file
+was scored before that merge, and with the merged code every results file still
+re-derives identically from the caches and the qrels, so the check is left as
+declared and keeps reporting the change. And all but the first results file
+record a working tree with changes: the files were scored one after another into
+the same checkout, so each later run saw the earlier files still untracked.
+What a file records instead is the sha256 of each module the run had imported
+when its header was written: the spec, the parser and the scoring module
+(`llm_rerank_spec.py`, `llm_rerank_parse.py`, `llm_rerank.py`), `rankgpt.py` and
+the pinned M46 modules loaded by then, which the check compares with the
+declaration. `llm_query_bar.py`, which computes every interval, word and
+permutation p, is imported after that point, so it is in no file's record and
+the check never compares it; that the stored values are what this code computes
+is shown instead by `make llm-rerank-rescore` and by re-deriving every file from
+the caches and the qrels on a clone.
+
+**Repeat calls.** At the end of each generation job, twenty cached calls were
+re-issued on the same node and compared byte for byte with the cached replies
+(`bench/llm_rerank/determinism.json`). Every qwen3.5 reply came back the same.
+gpt-oss:120b returned the cached reply on 14 of 20 fixture calls<!-- num: bench/llm_rerank/determinism.json#/1/n_byte_identical; #/1/n_reissued -->
+and on 12 of 20 calls of its path variant,<!-- num: bench/llm_rerank/determinism.json#/2/n_byte_identical; #/2/n_reissued -->
+and qwen2.5:7b on 12 of 20 fixture calls<!-- num: bench/llm_rerank/determinism.json#/5/n_byte_identical; #/5/n_reissued -->
+and 19 of 20 FiQA calls.<!-- num: bench/llm_rerank/determinism.json#/4/n_byte_identical; #/4/n_reissued -->
+So the rows of those two models are one sample each from a server that did not
+return the same reply to the same request within one job. Among them is G120's
+fixture cell against X2, the cell that makes its outcome against X2 mixed rather
+than not separated. The committed cache is the record, and a new generation run
+may differ. The repeats ran in the same job, so the date gpt-oss writes into its
+system prompt was the same; the cause is not measured.
+
+**What this does not show.** In words, the items of the results files'
+`does_not_show`: ranking quality only (no answer quality, and no latency on the
+demo host); intervals that cover query sampling only, with one temperature-zero
+output per prompt on one GPU type; one untuned prompt per method, shared by all
+datasets; prompted, zero-shot models only (a lower bound for prompt-engineered
+or fine-tuned LLM rerankers); X2, itself a small fine-tuned LLM reranker, chosen
+as the best of the rerankers measured at `fp32-512/top20` with per-query scores
+on these same test sets, so its lead is optimistic and "better than X2" is a
+conservative bar (Qwen3-Reranker-8B, measured in bf16 with no per-query scores,
+has higher BEIR means; the results files' own sentence, fixed before the run,
+says "the best of the rerankers M41 and M43 measured" and is left as written); depth twenty in one
+window, and P0's input order only; quantised models served one request at a
+time, with cost in tokens and GPU-seconds rather than money; gpt-oss with
+reasoning on and the qwen models with it off; gpt-oss's system prompt carries
+the date, so a run on another day may differ, and the committed cache is the
+record; pointwise on qwen3.5:27b only, its score uncalibrated, and not blind,
+since M46 already scored that prompt and model on these test queries;
+pretraining or fine-tuning exposure to BEIR not excluded; a small, synthetic
+fixture near its ceiling; bge-small hybrid as the only first stage; no
+multiplicity correction in the decision.
+
 ## Hierarchical summaries, measured
 
 `app/graph/hierarchy.py` was built as a demo: `build_hierarchy` makes chunk,
@@ -2735,6 +2906,71 @@ Secondary to that bar, and not part of its verdict: the mean reward rises by +0.
 In training, the questions per step whose episodes had unequal rewards, the only ones with a gradient under GRPO's group advantage, fell from 6.1, 6.05 and 6.25<!-- num: bench/results/search_policy.json#/training_runs/0/signal/groups_with_a_reward_spread_first; #/training_runs/1/signal/groups_with_a_reward_spread_first; #/training_runs/2/signal/groups_with_a_reward_spread_first --> of 8<!-- num: bench/results/search_policy.json#/training_runs/0/signal/questions_per_step --> over the first 20<!-- num: bench/results/search_policy.json#/training_runs/0/signal/window --> steps to 0.9, 1.1 and 1.85<!-- num: bench/results/search_policy.json#/training_runs/0/signal/groups_with_a_reward_spread_last; #/training_runs/1/signal/groups_with_a_reward_spread_last; #/training_runs/2/signal/groups_with_a_reward_spread_last --> over the last, as the sampler became nearly deterministic. None of the three runs collapsed by the declared rule, so the PPO fallback did not run; but a longer run of this loop would have had little left to learn from. The tune half, which chose each seed's checkpoint, is in-sample; the held-out half was scored once per arm.
 
 ---
+
+## Agent loops against single-shot RAG (M47)
+
+The repository has two agent loops: the retrieval loop (`app/agent/retrieval_loop.py`: route, plan, search, grade, rewrite, verify) and Deep Research (`app/agent/deep_research.py`: expand the question into several queries, fuse their results with RRF, keep a token-budgeted scratchpad). Until M47 neither loop's answers were scored. M47 measures both against single-shot RAG with an open LLM as the policy, and asks the interview question directly: when is an agent worth its tokens? The bar, the arms, the prompts, the label rule and every declared comparison were fixed in git before any run, in [bench/prereg/agent_loops.md](../bench/prereg/agent_loops.md). The numbers are in the README block [bench-agent-loops](../README.md#bench-agent-loops), generated from `bench/results/agent_loops.json`.
+
+**The arms, node by node.** Every arm uses one search function, `prefer_current(index.retrieve(q, k=50).hits, clusters, q)`: the jury configuration (hybrid BM25 and bge-small, RRF, bge-reranker-v2-m3 over the fused list, the router) with staleness Tier 1 applied to the chunks themselves. Every arm answers with the committed answer prompt (`build_prompt`), and passes `n` explicitly.
+
+| Arm | Route | Plan | Search | Grade | Stop | Rewrite | What the answer call sees |
+|---|---|---|---|---|---|---|---|
+| `single-shot` | none | none | the question once | none | after one search | none | the top eight |
+| `single-shot-wide` | none | the question only (`expand_queries(q, 1)`) | the question once, through Deep Research's code | `grade_chunk` filter | after one search | none | every scratchpad item |
+| `retrieval-loop` (as built) | rule router | event only | the shared search | token overlap with the question | a hit passes, or three searches | appends path tokens | the graded hits of the last search, top eight |
+| `retrieval-loop+llm` | rule router | event only | the shared search | the LLM, over the last search's top eight | the LLM says enough, or three searches | the LLM writes one query | the LLM's relevant hits of the last search, top eight |
+| `deep-research` (as built) | none | heuristic expansion (keyword rules written for this fixture) | each query, RRF union, staleness once | `grade_chunk` filter | after one round | none | every scratchpad item |
+| `deep-research+llm` | none | the LLM writes alternative queries (the rule additions stay, as built) | as above | `grade_chunk` filter | after one round | none | every scratchpad item |
+
+The retrieval loop replaces evidence: its answer comes from the last search only (the CRAG shape). Deep Research accumulates it. The declared primary comparison is `deep-research+llm` against `single-shot-wide`: both run Deep Research's code with the same search, staleness, filter, scratchpad budget and answer prompt, so the difference is the LLM-planned multi-query union against one search with the question. It separates "the agent's searching helps" from "more context helps".
+
+**The prompts.** The grader and the rewriter are new (`app/agent/llm_nodes.py`); their texts are frozen by sha256 in the pre-registration and pinned by a test. The grader shows the last search's top eight in the answer prompt's own format and asks for `{"relevant": [...], "enough": ...}`; an unreadable reply reads as every source relevant and enough, and is counted (`grader_unparsed`), never silent. The rewriter asks for one search query of a few words; an empty reply stops the loop (`rewrite_empty`). The expander is the prompt already in `expand_queries`. Every query is recorded with its author (`question`, `llm`, `llm-preamble`, `rule-id`, `rule-current`, `question-pad`), because the as-built expander adds rule-written queries even when the LLM is on; the declared N rows neutralise those episodes.
+
+**The label rule and why.** Success is `correct`: bounded exact match on the simple-factual questions, and the gated judge's correctness verdict (gpt-oss:120b, `judge.correctness_prompt`) on every other question, the single-value multi-step golds included. The design read showed that bounded exact match marked wrong several single-value multi-step answers the judge correctly accepted (a number written as a word, an implied yes), so the judge decides there, exact match stays as a guard column (per arm in the results file: its kappa against the judge with every disagreement by question id, and whether every part of a composite gold appears in the answer), and the E rows show whether any verdict depends on this choice. Failures score zero and stay in the denominator: model-side failures, an uncited answer, a loop refusal, and NOT IN SOURCES alone. judge_stored's own mean leaves failures out; that mean is reported beside each arm, labelled, for comparison with M42. The scored text is the raw reply of the answer call, never the agent's displayed text (which can carry a low-confidence prefix).
+
+**The judge's gates.** The judge's labels are used only if it passes two gates in its own file: the calibration gate every judge in this repository passes (kappa against exact match on the stored calibration answers), and a new model-free sanity gate built from the gold file alone: each non-simple gold verbatim must read correct, the gold with its last part removed and another question's gold must not, by kappa and by a cap on truncated golds labelled correct. Each judge file is gated on its own, so a second file from the same judge (the queue contingency) needs its own two gates. If no gpt-oss:120b file passes, the declared fallback is read: gemma4:26b for the qwen sets and qwen2.5:7b for the gemma sets, each passing both gates in its own file, with only within-model verdicts published; otherwise exact match on the single-value multi-step golds only. One judge level holds for every model, so a model's rows never mix judges, and the file says which level was read. No answer takes a verdict from a judge of its own policy model's family, deduplicated answers included: an answer of one model whose text equals an earlier-exported answer of another reads that row's verdict from the judge its own family is assigned, and the assembler counts any refusal (`agent_loops.judged_verdict`).
+
+**Trials and statistics.** Trial zero is greedy (the committed request); trials one to five are sampled with every sampling key sent explicitly, at values resolved before the pilot by the declared precedence: the pinned model card's recommendation, else the model's params blob, else a neutral value (gemma's `min_p`, `presence_penalty` and `repeat_penalty` are neutral values; the pre-registration lists the source of each). A question's score is its mean success over the sampled trials (`pass^1`); `pass^5` is reported. Intervals are paired percentile bootstraps over questions with the repository's shared index matrix; the word is read off the raw bounds. Beside every verdict: the signs of the per-question deltas, the questions whose two answer prompts were byte-identical in every trial (structural ties), an exact sign-flip p, and the truncation and re-run counts. A committed simulation (`make bench-agent-loops-design`) shows how anti-conservative the percentile interval is at this n with mostly-zero deltas.
+
+**Cost.** Server token counts per call (prompt, output, any cached-prompt field), LLM calls, searches and LLM wall seconds within one job, reported per question and as ratios to the arm's control. The chart, the README's cost columns and the token multipliers in the reading sentences use the multi-step questions only, the population the success they sit beside is measured on, so a model that ran every question and one that ran the multi-step questions alone are compared on the same questions; the cost over every question an arm ran is kept beside it. Searches served from the cache cost no job time, so search time is charged at the preflight's median and labelled as a charge, not a measurement. Every arm of a question ran in the same job, so wall time compares arms within a model; the models ran on different GPUs, which the README's table headings name, so wall time does not compare models. For the context-matched comparisons the results file gives each arm's answer-prompt tokens, scratchpad tokens and chunks shown, so "context-matched" is checked with numbers.
+
+**Gemma's think mode.** gemma4:26b keeps `think: false` only if, on the pilot's development sample, no call returns thinking, nearly every answer is cited and most grader replies parse (the thresholds are in the pre-registration). Otherwise it runs the declared reasoning-on branch: single-shot, single-shot-wide, retrieval-loop+llm and deep-research+llm on the multi-step questions only, sampled trials only, with `think: true` and no output cap on any call. Its configs carry `-think` and every row says "reasoning on"; its comparisons with the as-built loops and its simple-lookup no-harm rows are not run. The assembler reads the branch off the stored calls (every call sent `think: true` without a cap), so no switch can relabel a run; the results header records each model's think setting, output cap and trials as its job segments ran them, and the "does not show" list and the README say which criterion of the rule failed. The criterion that failed was the share of empty or uncited answers, and almost all of those answers put several citation tags in one bracket, a form the committed citation parser does not read; so do all of gemma's uncited answers in the fixture runs. The declared rule scores such an answer uncited, so it was never judged. The results file counts them per arm and for the pilot, and the README and the "does not show" list give the counts; nothing was relabelled. A development-only probe of the branch supplies the timings for its budget rule: if the projection exceeds the declared budget, gemma drops out of the fixture runs and its rows say why.
+
+**Truncated calls.** A failed episode is still in the denominator, and a truncated call is one kind of failure, as the pre-registration defines it: a prompt the server cut, on any call, or an answer call that stopped at its length limit or filled the context. A grader, rewriter or expander call that ends at its limit, or whose generation fills the context, is parsed as it is and counted as `node_capped`; it is not a failure by itself. The assembler reads each call from what the client stored (`agent_loops.call_truncation`): the prompt alone reached the job's context (the server cut it), the prompt fit and the prompt and output tokens reached it (the generation filled it), or only the server log flagged it. The client sets that flag when the log written during the call shows Ollama's `truncating input prompt` warning or a llama-server release line with a non-zero `truncated` (`agent_loops.TRUNCATION_RE`). Matching the word alone is wrong: llama-server prints `truncated = 0` on every request, and the detector the pilot ran with flagged every call that way; the pilot summary recounts its truncations from the kept server logs. The runner commit that fixed the detector (53cb7ff, before F2) also failed an episode for any flagged or filled call, node calls included, a reading the pre-registration does not give and F2 did not list. After F2, while the fixture stage was running and before any fixture row was packed into the repository or judged, 93454d2 restored the pre-registered reading in the assembler. The stricter reading is kept as a labelled sensitivity: the results file counts, per arm, the episodes the two readings score differently, and recomputes every verdict over such an arm under it. The truncation count beside each verdict counts every episode with a truncated call under the pre-registered reading, whatever failure the episode is scored under: an answer that stopped at its length limit with an empty reply is scored as an empty reply and is counted.
+
+**The freeze.** F1 (`bench/prereg/agent_loops.md` and the design file) was committed before the pilot; F2 appends the pilot-decided values (dev corpora only) and changes nothing above them. The preflight and the pilot refuse to run unless HEAD descends from F1 with its pre-registration as a byte prefix; fixture generation and the judge refuse unless HEAD descends from F2 with the file unchanged. `make bench-agent-loops-check` and a test verify the ancestry from a clone, which needs the pull request merged with a merge commit (a squash merge would drop F1 and F2). The pilot's inputs are committed beside its summary (the pilot's and the development-only branch probe's trajectories, job segments, cache-count probes and the server-log lines the truncation recount reads), so `make bench-agent-loops-pilot-check` recomputes the values F2 froze from a clone, on a CPU.
+
+**Configuration checks.** The declared infrastructure defects that allow a re-run are checked by code, not by reading: each job's server context, thread count, Ollama version, model digest and search cache against the frozen values, and every call's options and think setting against what the protocol sends for its model, trial, role and branch. Offenders are listed in the results file. For the replication stage the assembler rebuilds each variant corpus from its seed, verifies it against its own manifest, and records the templates run, the constant-answer templates left out and the questions whose text equals a fixture question.
+
+**Re-scoring on a CPU.** `make bench-agent-loops-check` rebuilds every stored prompt from the chunk table and checks its sha256, re-parses every answer's citations against the context it was shown, recomputes every label, interval, word, sign-flip p and structural tie of the results file, re-runs the bootstrap simulation and runs `judge_stored --check` on each judge file; it exits non-zero on any difference.
+
+**How the runs went.** Every declared stage ran in full, and no sampled trial was dropped: the fixture stage with `qwen3.5:27b` and with `gemma4:26b` under its reasoning-on branch, the replication on the four variant corpora, and the scale point with `qwen3.5:122b`. One judge file holds every verdict. The judge ran in resumable segments on the dgxh lane, passed both of its gates in that file, and the run log (`bench/prereg/agent_loops.freeze.json`) lists every job. The fixture-stage results file and the declared primary were committed (d9a21b7) before the replication's verdicts were assembled, but not before every replication number had been seen, as the pre-registration asks: on resuming after a pause, the logs of two judge segments were read to confirm they had finished, and judge_stored prints there the mean correctness and label counts of some replication answer sets. No rule, prompt, parser, label or code changed after that: M47's code and the pre-registration are byte-identical from 92dfe6b, committed before the judge's first verdict on any model's answer, to c0ff0d7. The run log's `disclosures`, copied into the results file, record this with the times, and also the owner's pause, during which three judge segments and two scale-point jobs ran unattended from control files and dependency chains written before it, and the timing of the truncation reading described above. Two more things are recorded beside the numbers. First, a judge segment resumes from a file copied into a clean clone of the repository. That copy is an untracked file, and the freeze check refuses an unclean tree, so each later segment's control file hid untracked files from `git status` for that job only. Tracked changes are still refused. This is plumbing and changes no label. Second, two answer calls were truncated: one of `qwen3.5:122b`'s single-shot-wide answers filled the context, and one of gemma's reasoning-on deep-research+llm answers stopped at its length limit with an empty reply. Under the pre-registered reading each is a failure row that scores zero, in the denominator, and each is in the truncation count of the verdicts over its arm; no grader, rewriter or expander call was cut. After the final results file (01cac80), two reviews found reporting gaps, and the later commits close them without changing a verdict: the truncation count (it had missed gemma's empty reply), the guard columns, the mean without failures, the search-time charge, the context-match numbers, the call and wall-time ratios and the multipliers the reading rules declare, the citation-form counts, the disclosures, and a README block that shows every declared verdict. Every verdict's interval, word and sign-flip p equal 01cac80's. The declared primary's word, every exploratory word and the replication readings are in the README block; the PLAN rows of the retrieval loop and Deep Research state the words.
+
+**Found on the way (reported, not fixed).** `harness._retrieve` returns a result whose hits are the pre-staleness ones while its paths are post-staleness, so `llm_eval`'s answer context (the jury files) did not have staleness Tier 1 applied to the chunks although its configuration names it. On how many questions the context differs is in `bench/results/agent_loops_design.json` (`owner_note`). Fixing it changes what the committed jury files recompute, so it is the owner's decision.
+
+## Long context against RAG, and context rot (M53)
+
+Every answer number above puts a retriever in front of the model. M53 asks the obvious question for a model whose window holds the whole corpus: is the retriever still needed, and what happens to answers as the prompt fills with text that has nothing to do with the question? It runs on fixture v1 with the app's own answer prompt, and the bar was written, and its bytes hashed, before any M53 code or run existed (`bench/prereg/long_context.md`).
+
+**The cells.** Every prompt is `build_prompt(question, shown, n=len(shown))`, and every unit of `shown` is either one of the fixture's chunks or one distractor document that is exactly one chunk (a BEIR SciFact abstract, or a FiQA post as a sensitivity, written as `library/<source>-<docid>.md`). `rag` shows the top eight of the jury configuration's search with staleness Tier 1 applied, the context M47's single-shot arm showed. `full` shows the fixture block: all of the fixture's chunks, in index order. The padded cells add distractors around the block until the prompt reaches a nominal length in qwen3.5:27b's tokens, with the block at the start, in the middle or at the end. `rag-L` searches the same padded corpus, so it is RAG over the same haystack. `full-cold` re-issues every `full` prompt after a flush, so every reply is cold.
+
+**Why the block moves, not the gold.** The whole fixture block moves as one piece, so within a cell every question shares the same context and only the question line differs. That is what lets llama-server reuse the long prefix from one question to the next, and it keeps a question's own gold sources where the block puts them. A gold source's depth is recorded per question as data, not controlled.
+
+**Sizing and the fit check.** A length's character budget comes from the pilot's measured characters per token of qwen3.5:27b on padded development prompts (the development corpus v0201, never the fixture). Before any fixture call, F2 checks that every piloted model's token count of the budget, plus the answer cap, fits the server's context, and shrinks the budget by a fixed factor until it does. One budget, and one layout per length and position, serves every model. Lengths are labelled nominal; the server's own token counts are reported. The scale-point model (`qwen3.5:122b`) was piloted after F2, so it was checked against these fixed budgets: a length that did not fit would not have run there, and no budget could change (`bench/results/long_context_pilot_x.json`, made by `make bench-long-context-x-pilot`).
+
+**The cache and flush protocol.** Ollama's llama-server keeps a host-RAM prompt cache by default, so a call after a flush could be restored from RAM. The jobs turn it off (`LLAMA_ARG_CACHE_RAM=0`) and check the server log for its line. A cell starts with a flush prompt, and every call stores the server's cached-token count: a call is cold when that count is no more than the chat-template tokens it shares with the flush, and warm otherwise. Cold and warm are read from the server, never inferred from the order. A server that offloads part of a model to the CPU to fit the context is stopped at load (the full-offload gate).
+
+**The label rule.** Success on the simple-factual questions is bounded exact match on the reply with its citations stripped; on every other question it is the gated judge's correctness verdict. An empty reply, an uncited answer, an abstention and an answer that hit its cap or filled the context all score zero. A prompt the server cut, and a client timeout, are configuration defects, never zeros: scoring them would manufacture decay.
+
+**What the counts beside a reading mean.** Both label rules credit an answer that lists the gold among other values, so the results file counts this two ways, neither of them a verdict. The over-inclusion count, coded before any result, takes the answers labelled correct whose reply, citations stripped, splits on commas, semicolons and "and" into more parts than the gold: it counts ordinary multi-clause sentences as well as lists of candidate values. The distinct-values count, defined only after the results were seen, takes the answers labelled correct that name more distinct values of the gold's type than the gold (paths; else numbers, compared as numbers; else the answers to the questions worded the same way), leaving out anything the question itself contains. The README's cell tables also give each cell's difference from `full` and from `rag` with the declared rows' interval, word and established rule; those differences are descriptive, sit outside the declared comparisons and are not corrected for multiplicity.
+
+**The established rule.** Each comparison stores a paired bootstrap interval and its word, and also M47's exact two-sided sign-flip test. A difference is called established only when the word is directional and the sign-flip p is at most the declared level in the same direction; otherwise the results file says that the interval excludes zero but the exact test does not. The test is exact at every size: where M47's fixed-width integer counts would overflow (a comparison with many non-zero differences), the same count is made with unbounded integers. The primary comparisons also carry a declared margin, because "covers zero" is not "the same"; `full` against `rag` must clear it on both the bootstrap and Newcombe's paired score interval before the replacement reading applies.
+
+**The judge's gates.** The judge (gpt-oss:120b) sees the question, the gold and the answer, never the context. Its labels count only if it passes, in M53's own judge file, the calibration gate every judge here passes and M47's model-free sanity sets; the declared fallback order applies otherwise, and no answer is judged by a model of its own family. Until a judge has run, the judged labels read incomplete; the smaller simple-factual population applies only when every declared judge level has a complete file that failed its gates.
+
+**The freeze.** F1 (the pre-registration, the design reads and the GGUF extract) was committed before any M53 model call; F2 appends the pilot-decided values and commits the fixture layouts before any fixture call. The pilot refuses to run unless HEAD descends from F1 with its pre-registration as a byte prefix; fixture generation, the retrieval preflight and the judge refuse unless HEAD descends from F2 with the file unchanged. The freeze check is M53's own: M47's modules are used read-only.
+
+**What re-derives from a clone.** The computed parts of the pre-registration (its findings, its verdict list and the pilot-decided values) rebuild byte for byte from the committed design, pilot and layouts files (`make bench-long-context-prereg-check`). `make bench-long-context-check` recomputes every label, interval, word, count, reading sentence and cost, and the header's record of every job (the model digest, Ollama's version, threads, the GPU, the start and end gates, gemma's draft settings and acceptance counts), from the committed sidecars; it runs each judge file's own check, and checks that every decision on a re-run was committed before the first export or label of its model. With the pinned BEIR archives, `make bench-long-context-verify` re-reads every distractor of every layout (and of the development pilot's), compares its hash, applies the declared lexical filter to it, checks that no layout could have held one more document, and rebuilds every stored prompt; its summary is committed beside the results. Newcombe's interval is the paired score interval his paper numbers as its tenth method, with the adjusted correlation term, pinned to the paper's own table.
 
 ## Prototypes (not evaluated)
 

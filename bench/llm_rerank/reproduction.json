@@ -1,0 +1,115 @@
+{
+ "about": "the Reproduction gates (make llm-rerank-reproduce), decided before D1 and final for attempt 1",
+ "datasets": {
+  "fiqa": {
+   "dataset": "fiqa",
+   "n_queries": 648,
+   "p0_x1": {
+    "checks": [
+     {
+      "hash_target": "p0_sha256",
+      "queries_differ": {},
+      "queries_ordered_differently": 0,
+      "row": "hybrid@bge-small",
+      "scores_equal": true
+     },
+     {
+      "hash_target": "p1_sha256",
+      "queries_differ": {},
+      "queries_ordered_differently": 0,
+      "row": "hybrid+bge-rerank@bge-small/fp32-512/top20",
+      "scores_equal": true
+     }
+    ],
+    "reading": "reproduces",
+    "withheld": false
+   },
+   "x2": {
+    "gpu": "Quadro RTX 8000",
+    "m43_gpu": "NVIDIA GeForce RTX 2080 Ti",
+    "means_differ": {},
+    "means_equal": true,
+    "ndcg_queries_differ": 0,
+    "ranking_equal": true,
+    "reading": "reproduces",
+    "withheld": false
+   }
+  },
+  "fixture": {
+   "dataset": "fixture",
+   "n_queries": 136,
+   "p0_x1": {
+    "checks": [
+     {
+      "hash_target": "p0_sha256",
+      "queries_differ": {},
+      "queries_ordered_differently": 0,
+      "row": "hybrid@bge-small",
+      "scores_equal": true
+     },
+     {
+      "hash_target": "p1_sha256",
+      "queries_differ": {},
+      "queries_ordered_differently": 0,
+      "row": "hybrid+bge-rerank@bge-small/fp32-512/top20",
+      "scores_equal": true
+     }
+    ],
+    "reading": "reproduces",
+    "withheld": false
+   },
+   "x2": {
+    "gpu": "Quadro RTX 8000",
+    "m43_gpu": "NVIDIA GeForce RTX 2080 Ti",
+    "means_differ": {},
+    "means_equal": true,
+    "ndcg_queries_differ": 0,
+    "ranking_equal": null,
+    "reading": "reproduces",
+    "withheld": false
+   }
+  },
+  "scifact": {
+   "dataset": "scifact",
+   "n_queries": 300,
+   "p0_x1": {
+    "checks": [
+     {
+      "hash_target": "p0_sha256",
+      "queries_differ": {},
+      "queries_ordered_differently": 0,
+      "row": "hybrid@bge-small",
+      "scores_equal": true
+     },
+     {
+      "hash_target": "p1_sha256",
+      "queries_differ": {},
+      "queries_ordered_differently": 0,
+      "row": "hybrid+bge-rerank@bge-small/fp32-512/top20",
+      "scores_equal": true
+     }
+    ],
+    "reading": "reproduces",
+    "withheld": false
+   },
+   "x2": {
+    "gpu": "Quadro RTX 8000",
+    "m43_gpu": "NVIDIA GeForce RTX 2080 Ti",
+    "means_differ": {},
+    "means_equal": true,
+    "ndcg_queries_differ": 0,
+    "ranking_equal": true,
+    "reading": "reproduces",
+    "withheld": false
+   }
+  }
+ },
+ "gpu": "Quadro RTX 8000",
+ "parents_sha256": "8b362e8252d31becec72d705d95ab9749ce0a8fffd2cec3d98cf57d7315a47c1",
+ "rules": {
+  "final": "withheld is final for attempt 1; the readings are committed in bench/llm_rerank/reproduction.json before D1",
+  "p0_x1": "per dataset, per-query scores of every metric against M43's sidecars (|difference| <= REPRO_ABS_TOL) and per-query ranking hashes against bench/llm_query/parents.json.gz: all equal 'reproduces'; a hash differs but every score is equal 'reproduces in every metric; near-tied units ordered differently in N queries'; any score differs: the dataset is withheld for every reference and every attempt-1 row",
+  "x2": "per dataset, every rounded mean of M43's X2 row (every field of its retrieval block, in every fixture scope), the whole-run ranking hash where M43 recorded one, and the count of queries whose nDCG@10 differs from M43's sidecar: all equal 'reproduces'; every rounded mean equal but the hash or some per-query scores differ: labelled, not withheld; any rounded mean differs: X2's cells on that dataset are withheld"
+ },
+ "tolerance": 1e-12
+}

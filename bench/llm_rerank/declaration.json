@@ -1,0 +1,179 @@
+{
+ "D0": "279008be0478dac3186e15ddaa87a529aab976c1",
+ "D1": "9a34748554c7fe8ca21e9ee1ac3ed9f8f05c1e50",
+ "D0_time": "2026-11-26T07:37:25-08:00",
+ "D1_time": "2026-12-02T13:31:18-08:00",
+ "attempt": 1,
+ "d0_to_d1": {
+  "files": [
+   ".gitignore",
+   "Makefile",
+   "PLAN.md",
+   "README.md",
+   "app/eval/adapted_embedders.py",
+   "app/eval/beir.py",
+   "app/eval/embedder_train.py",
+   "app/eval/evidence.py",
+   "app/eval/harness.py",
+   "app/eval/index_loader.py",
+   "app/eval/llm_rerank_gen.py",
+   "app/eval/llm_rerank_report.py",
+   "app/eval/models_2026.py",
+   "app/eval/per_question.py",
+   "app/eval/report.py",
+   "app/retrieval/embedders.py",
+   "bench/distill/embedder_scale.json",
+   "bench/distill/embedder_twins.json",
+   "bench/distill/embedders.json",
+   "bench/llm_rerank/parents.json.gz",
+   "bench/llm_rerank/parents.meta.json",
+   "bench/llm_rerank/reproduction.json",
+   "bench/results/adapted_embedders.json",
+   "bench/results/adapted_embedders.per_query.json",
+   "bench/results/adapted_embedders_base.json",
+   "bench/results/adapted_embedders_base.per_query.json",
+   "bench/results/adapted_embedders_cpu.json",
+   "bench/results/adapted_embedders_cpu_rerun.json",
+   "bench/results/adapted_embedders_cpu_rerun.per_query.json",
+   "bench/results/beir_fiqa_adapted_embedders.json",
+   "bench/results/beir_fiqa_adapted_embedders.per_query.json",
+   "bench/results/beir_fiqa_adapted_embedders_base.json",
+   "bench/results/beir_fiqa_adapted_embedders_base.per_query.json",
+   "bench/results/beir_fiqa_adapted_embedders_trec/dense-bge-small-marginmse.run.gz",
+   "bench/results/beir_fiqa_adapted_embedders_trec/dense-bge-small.run.gz",
+   "bench/results/beir_fiqa_adapted_embedders_trec/hybrid-bge-small-marginmse.run.gz",
+   "bench/results/beir_fiqa_adapted_embedders_trec/hybrid-bge-small.run.gz",
+   "bench/results/beir_fiqa_adapted_embedders_trec/qrels.txt.gz",
+   "bench/results/beir_fiqa_adapted_embedders_trec/query_ids.json",
+   "bench/results/beir_scifact_adapted_embedders.json",
+   "bench/results/beir_scifact_adapted_embedders.per_query.json",
+   "bench/results/beir_scifact_adapted_embedders_base.json",
+   "bench/results/beir_scifact_adapted_embedders_base.per_query.json",
+   "bench/results/beir_scifact_adapted_embedders_trec/dense-bge-small-marginmse.run.gz",
+   "bench/results/beir_scifact_adapted_embedders_trec/dense-bge-small.run.gz",
+   "bench/results/beir_scifact_adapted_embedders_trec/hybrid-bge-small-marginmse.run.gz",
+   "bench/results/beir_scifact_adapted_embedders_trec/hybrid-bge-small.run.gz",
+   "bench/results/beir_scifact_adapted_embedders_trec/qrels.txt.gz",
+   "bench/results/beir_scifact_adapted_embedders_trec/query_ids.json",
+   "doc/engineering-reference.md",
+   "docs/RESUME_EVIDENCE.md",
+   "scripts/measure_embed_cpu.py",
+   "tests/eval/test_adapted_embedders.py",
+   "tests/eval/test_llm_rerank.py",
+   "tests/eval/test_measure_embed_cpu.py",
+   "tests/eval/test_plan_status.py"
+  ],
+  "problems": [],
+  "mutable": {
+   "NUM_PREDICT": {
+    "D0": {
+     "qwen3.5-27b": {
+      "listwise": 200,
+      "pointwise": 16
+     },
+     "gpt-oss-120b": {
+      "listwise": 4096
+     },
+     "qwen3.5-122b": {
+      "listwise": 200
+     },
+     "qwen2.5-7b": {
+      "listwise": 200
+     }
+    },
+    "D1": {
+     "qwen3.5-27b": {
+      "listwise": 200,
+      "pointwise": 16
+     },
+     "gpt-oss-120b": {
+      "listwise": 4096
+     },
+     "qwen3.5-122b": {
+      "listwise": 200
+     },
+     "qwen2.5-7b": {
+      "listwise": 200
+     }
+    }
+   },
+   "GPT_OSS_THINK": {
+    "D0": "low",
+    "D1": "low"
+   },
+   "POINTWISE_MODE": {
+    "D0": "logprob",
+    "D1": "logprob"
+   },
+   "NUM_CTX_SENT": {
+    "D0": {},
+    "D1": {}
+   },
+   "NORMALISE_STEPS": {
+    "D0": [],
+    "D1": []
+   }
+  }
+ },
+ "parents_sha256": "8b362e8252d31becec72d705d95ab9749ce0a8fffd2cec3d98cf57d7315a47c1",
+ "reproduction_sha256": "c676a1d8fc7f4485bca48aed950ae90e226d5f632332b1d2ab3f6722d2700faf",
+ "reproduction_run": {
+  "code_sha": "279008be0478dac3186e15ddaa87a529aab976c1",
+  "job": "22155330",
+  "command": "make llm-rerank-reproduce",
+  "problems": []
+ },
+ "pinned_modules_sha256": {
+  "app/retrieval/rankgpt.py": {
+   "D0": "33b88cb9db9f694008ad6c50dfe9bc1dfd8eb11c058e02e48caf07cf794776c1",
+   "D1": "33b88cb9db9f694008ad6c50dfe9bc1dfd8eb11c058e02e48caf07cf794776c1"
+  },
+  "app/eval/llm_query_spec.py": {
+   "D0": "8b0ed6a75a0430401c8070d8607851da9808ad5537be3229c261c2e0558b9b4f",
+   "D1": "8b0ed6a75a0430401c8070d8607851da9808ad5537be3229c261c2e0558b9b4f"
+  },
+  "app/eval/llm_query_parse.py": {
+   "D0": "3159e5b3ad17b0ff169800ec6b91e168c464c9aa741811382f47ac11b2300b58",
+   "D1": "3159e5b3ad17b0ff169800ec6b91e168c464c9aa741811382f47ac11b2300b58"
+  },
+  "app/eval/llm_query_bar.py": {
+   "D0": "d1598949a2e1bc5c89e2c666c570e465539dcf3cd3f3e57eae77c2fd365d3800",
+   "D1": "d1598949a2e1bc5c89e2c666c570e465539dcf3cd3f3e57eae77c2fd365d3800"
+  },
+  "app/eval/llm_query_arms.py": {
+   "D0": "c7c7e348f03e1b401c3c5338f3cec69c1f2d30ce10f221d1225857c8c1be40ff",
+   "D1": "c7c7e348f03e1b401c3c5338f3cec69c1f2d30ce10f221d1225857c8c1be40ff"
+  },
+  "app/eval/llm_query_gen.py": {
+   "D0": "8ad129fd9a7188042dee1700711a891e3fa0adc8ef6e56f4777d3b741a8f1d3f",
+   "D1": "8ad129fd9a7188042dee1700711a891e3fa0adc8ef6e56f4777d3b741a8f1d3f"
+  }
+ },
+ "pinned_modules_equal": true,
+ "minimum_detectable": {
+  "fixture": {
+   "mde": 0.0472,
+   "n": 68,
+   "source": "bench/results/small_rerankers.per_query.json",
+   "of": "X2 minus X1 per-query nDCG@10"
+  },
+  "scifact": {
+   "mde": 0.0313,
+   "n": 300,
+   "source": "bench/results/beir_scifact_small_rerankers.per_query.json",
+   "of": "X2 minus X1 per-query nDCG@10"
+  },
+  "fiqa": {
+   "mde": 0.0182,
+   "n": 648,
+   "source": "bench/results/beir_fiqa_small_rerankers.per_query.json",
+   "of": "X2 minus X1 per-query nDCG@10"
+  }
+ },
+ "families": {
+  "bar": 27,
+  "secondary": 151
+ },
+ "probe_b": "finished",
+ "rule": "between D0 and D1: (a) only the MUTABLE assignments by probe rules ii, iii, iv and vi; (b) only NORMALISE_STEPS by rule v; (c) byte-identical; (d) only a wiring bug with a failing test first; (e) plumbing. After D1 parts (a)-(d) are frozen"
+}

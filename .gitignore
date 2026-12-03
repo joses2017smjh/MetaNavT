@@ -180,6 +180,26 @@ bench/results/agent_injection_adaptive_tune/
 !bench/results/beir_fiqa_llm_query_arms_122b.json
 !bench/results/beir_fiqa_llm_query_arms_122b.per_query.json
 !bench/results/llm_query_audit.json
+# M52: prompted open LLMs as rerankers against the fine-tuned rerankers at the same depth, each results file with its
+# per-query sidecar (make bench-llm-rerank FAMILY=main|g120|extra DATASET=fixture|scifact|fiqa); caches in bench/llm_rerank/
+!bench/results/llm_rerank.json
+!bench/results/llm_rerank.per_query.json
+!bench/results/beir_scifact_llm_rerank.json
+!bench/results/beir_scifact_llm_rerank.per_query.json
+!bench/results/beir_fiqa_llm_rerank.json
+!bench/results/beir_fiqa_llm_rerank.per_query.json
+!bench/results/llm_rerank_g120.json
+!bench/results/llm_rerank_g120.per_query.json
+!bench/results/beir_scifact_llm_rerank_g120.json
+!bench/results/beir_scifact_llm_rerank_g120.per_query.json
+!bench/results/beir_fiqa_llm_rerank_g120.json
+!bench/results/beir_fiqa_llm_rerank_g120.per_query.json
+!bench/results/llm_rerank_extra.json
+!bench/results/llm_rerank_extra.per_query.json
+!bench/results/beir_scifact_llm_rerank_extra.json
+!bench/results/beir_scifact_llm_rerank_extra.per_query.json
+!bench/results/beir_fiqa_llm_rerank_extra.json
+!bench/results/beir_fiqa_llm_rerank_extra.per_query.json
 !bench/results/llm_query_audit_122b.json
 # M51: the same small rerankers at cheaper shapes (depth 5/10/20 x max_length 256/512; app/eval/small_rerankers_shapes.py):
 # which BEIR test queries the students' synthetic training documents touch (make small-rerankers-shapes-exposure).
@@ -239,6 +259,28 @@ bench/results/agent_injection_adaptive_tune/
 !bench/results/hier_summaries_variants.per_query.json
 !bench/results/hier_summaries_audit.json
 !bench/results/hier_design.json
+
+# M47: agent loops against single-shot RAG. The pre-registration is bench/prereg/agent_loops.md; the design reads
+# (make bench-agent-loops-design), the pilot summary, the results file and its judge files (make bench-agent-loops,
+# make bench-agent-loops-check recomputes it on a CPU). The .gz sidecars and the answers/ JSONL are not *.json.
+!bench/results/agent_loops.json
+!bench/results/agent_loops_design.json
+!bench/results/agent_loops_pilot.json
+!bench/results/agent_loops_judge_*.json
+!bench/results/agent_loops.segments.json
+
+# M53: long context against RAG. The pre-registration is bench/prereg/long_context.md; the design reads and the GGUF
+# extract (F1), the pilot summary and the layouts (F2), the results file and its judge files. The .gz sidecars and the
+# answers/ JSONL are not *.json.
+!bench/results/long_context.json
+!bench/results/long_context_design.json
+!bench/results/long_context_gguf.json
+!bench/results/long_context_pilot.json
+!bench/results/long_context_pilot_x.json
+!bench/results/long_context_layouts.json
+!bench/results/long_context_judge_*.json
+!bench/results/long_context.segments.json
+!bench/results/long_context_verify.json
 
 # Task-local service and Slurm logs stay out of the measured evidence commit.
 bench/results/revamp_20261007/**/*.log

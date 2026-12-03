@@ -40,6 +40,8 @@ FILES = {
     "chat_route_smoke": "bench/results/chat_route_smoke.json",
     "rrf_sweep": "bench/results/rrf_sweep.json",
     "search_policy": "bench/results/search_policy.json",  # M44: the RL search policy, trained once
+    "agent_loops": "bench/results/agent_loops.json",  # M47: agent loops against single-shot RAG, open LLMs as the policy
+    "long_context": "bench/results/long_context.json",  # M53: long context against RAG, and context rot
     "hybrid_drops": "bench/results/hybrid_drops_bge_base.json",
     "file_depth": "bench/results/file_depth.json",  # M37: the file-depth rows beside their chunk-cut parents
     # M41: the current open models beside their bge parents, recomputed in each run
@@ -186,6 +188,8 @@ def claims(root: Path = ROOT) -> list[dict]:
                             "not_shown": f"a tie because the reranker rescores {by[c['row']]['settings']['retrieve_k']} of {by[c['row']]['n_chunks']} chunks; it says nothing about corpora where the first stage is a real filter"})
     out += _rrf_sweep_claims(root)
     out += _search_policy_claims(root)
+    out += _agent_loops_claims(root)
+    out += _long_context_claims(root)
     out += _hybrid_drops_claims(root)
     out += _file_depth_claims(root)
     out += _models_2026_claims(root)
@@ -194,6 +198,7 @@ def claims(root: Path = ROOT) -> list[dict]:
     out += _late_interaction_claims(root)
     out += _adapted_embedder_claims(root)
     out += _llm_query_claims(root)
+    out += _llm_rerank_claims(root)  # M52: an outcome or answer an interval supports; ties, splits and mixed give none
     out += _hier_claims(root)
     beir = _load(FILES["beir"], root)
     if beir:
@@ -841,6 +846,68 @@ def _search_policy_claims(root: Path = ROOT) -> list[dict]:
              "command": "make search-policy-eval", "source": f"{FILES['search_policy']} @ {blob['git_sha']}", "not_shown": "; ".join(words)}]
 
 
+def _long_context_claims(root: Path = ROOT) -> list[dict]:
+    """M53: one row each for the two declared primaries, V0 and V1, whatever their verdicts, printing the stored reading
+    sentences (so a result that is not established says so) and the notes the results file stores beside them (what the
+    over-inclusion count measures; for V0 its discordant counts and S0's sentences); no exploratory row gets one."""
+    blob = _load(FILES["long_context"], root)
+    if not blob:
+        return []
+    src = f"{FILES['long_context']} @ {blob['git_sha']}"
+    what = {"V0": "the whole corpus in the prompt (`full`) minus RAG (`rag`, the jury configuration's top 8)",
+            "V1": ("128k of off-topic padding around the whole corpus (each question's mean over the three block positions) minus "
+                   "the whole corpus alone (`full`)")}
+    out = []
+    for v in blob["verdicts"]:
+        if v["id"] not in ("V0", "V1") or v.get("status") != "computed":
+            continue
+        words = ["reading: " + "; ".join(v["reading_sentences"]), *(blob.get("reading_notes") or {}).get(v["id"], []),
+                 "V0 and V1 are two separate claims, each at 95%, not corrected for each other", blob["does_not_show"][0]]
+        out.append({"claim": (f"Fixture v1 ({blob['bar_population']} questions), qwen3.5:27b reasoning off: {what[v['id']]}, paired delta "
+                              f"in answer success ({blob['bar_label_rule']}; {v['id']}, the bar declared before any run)"),
+                    "value": f"{v['delta']:+.4f}", "ci": f"[{v['lo']:+.4f}, {v['hi']:+.4f}]", "n": v["n"],
+                    "command": "make bench-long-context", "source": src, "not_shown": "; ".join(words)})
+    return out
+
+
+def _agent_loops_claims(root: Path = ROOT) -> list[dict]:
+    """M47: one row for the declared primary (V0), whatever its verdict, tie included; and, if the replication ran, one
+    row for R0 with the replication reading. No secondary gets a row: the "not shown" cell says in words that the other
+    comparisons are exploratory and uncorrected, and where they are."""
+    blob = _load(FILES["agent_loops"], root)
+    if not blob:
+        return []
+    v = {x["id"]: x for x in blob["verdicts"]}
+    src = f"{FILES['agent_loops']} @ {blob['git_sha']}"
+    others = (f"every other comparison ({blob['n_declared']} were declared) is exploratory and not corrected for multiplicity; "
+              "they are in the results file and the README block bench-agent-loops")
+    out = []
+    v0 = v.get("V0")
+    if v0 and v0.get("status") == "computed":
+        words = [f"verdict from the interval: {v0['word']}, on the bar declared before any run",
+                 f"exact sign-flip p {v0['sign_flip_p']}; per-question deltas {v0['per_question_deltas']['positive']} positive, "
+                 f"{v0['per_question_deltas']['negative']} negative, {v0['per_question_deltas']['zero']} zero; "
+                 f"{v0['structural_ties']} questions with byte-identical answer prompts in every sampled trial", others,
+                 "one synthetic corpus and its templates; open models at Q4_K_M through Ollama, reasoning off; the judge is gated on "
+                 "single values and constructed composite strings, not on paraphrased composite answers"]
+        if not blob["judge"]["judge_label_used"]:
+            words.insert(1, blob["judge"]["fallback"])
+        out.append({"claim": ("Fixture v1 multi-step questions, deep-research+llm minus single-shot-wide (the same context budget from one "
+                              "search) with qwen3.5:27b reasoning off, paired delta in success (pass^1 over five sampled trials; the bar "
+                              "declared before any run)"),
+                    "value": f"{v0['delta']:+.4f}", "ci": f"[{v0['lo']:+.4f}, {v0['hi']:+.4f}]", "n": v0["n"],
+                    "command": "make bench-agent-loops", "source": src, "not_shown": "; ".join(words)})
+    r0 = v.get("R0")
+    if r0 and r0.get("status") == "computed":
+        out.append({"claim": ("Variant corpora (seeds 101 to 104), replication of the declared primary: deep-research+llm minus "
+                              "single-shot-wide with qwen3.5:27b, paired delta in success over templates"),
+                    "value": f"{r0['delta']:+.4f}", "ci": f"[{r0['lo']:+.4f}, {r0['hi']:+.4f}]", "n": r0["n"],
+                    "command": "make bench-agent-loops", "source": src,
+                    "not_shown": "; ".join([f"replication of the declared primary: {(blob.get('replication') or {}).get('R0_vs_V0')}",
+                                            "the variant corpora share the fixture's templates: it replicates across corpora, not templates", others])})
+    return out
+
+
 def _hybrid_drops_claims(root: Path = ROOT) -> list[dict]:
     """The gold files hybrid@bge-base drops at Recall@50 against dense_only@bge-base: how many, and where they rank."""
     blob = _load(FILES["hybrid_drops"], root)
@@ -1117,6 +1184,14 @@ def _late_interaction_claims(root: Path = ROOT) -> list[dict]:
                             "not_shown": (f"verdict from the interval: {verdict(v)}; a stretch row, outside the declared bar: it never changes PLAN row 4.2; "
                                           f"chosen knowing its published BEIR scores; {stretch_multiplicity}; quality only")})
     return out
+
+
+def _llm_rerank_claims(root: Path = ROOT) -> list[dict]:
+    """M52: one row per (bar arm, reference) whose outcome is better, worse, or one of the two fixture-opposite outcomes,
+    and one per headline answer (b) to (e'); app/eval/llm_rerank_report.claims."""
+    from app.eval import llm_rerank_report
+
+    return llm_rerank_report.claims(root)
 
 
 def _adapted_embedder_claims(root: Path = ROOT) -> list[dict]:

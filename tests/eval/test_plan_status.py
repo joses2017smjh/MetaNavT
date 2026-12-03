@@ -5,7 +5,9 @@ the same row: "`<row>` below zero vs `<a>` and covers zero vs `<b>`"), with the 
 bootstrap interval of nDCG@10 the way the generated tables read it (app.eval.report.verdict); for the search policy
 (search_policy.json, M44) the verdict is that of exact match, the metric of the bar declared before it was trained; for
 LLM-in-the-loop prompt injection (M50's comparison file) it is that of the planted value delivered to the user, where
-lower is better, for every model whose entry the declared outcome table gave an interval.
+lower is better, for every model whose entry the declared outcome table gave an interval; for the agent loops
+(agent_loops.json, M47) it is the word that file stores for success at pass^1 on the bar's population and label rule
+(stages P0 and P2, computed verdicts only; agent_loops_verdicts), every one of which must have its claim.
 Every such claim must equal the verdict of that row against that reference in one of the results files below, and
 every evaluated prototype arm of frontier.json, frontier_neural.json and rerank_arms.json, the search policy's
 headline row against each of its references, and every injection verdict with an interval must have its claim, so a
@@ -34,12 +36,18 @@ ROOT = Path(__file__).resolve().parents[2]
 VERDICT_FILES = ("bench/results/main.json", "bench/results/neural.json", "bench/results/frontier.json",
                  "bench/results/frontier_neural.json", "bench/results/rerank_arms.json")
 SEARCH_POLICY_FILE = "bench/results/search_policy.json"  # M44: its verdicts are of exact match (`em`), not nDCG@10
+AGENT_LOOPS_FILE = "bench/results/agent_loops.json"  # M47: its verdicts are of success (pass^1) under the bar's label rule
 ADAPTED_FILE = "bench/results/adapted_embedders.json"  # M48: its held-out half's verdicts; the bar's word is bar_table's
 ADAPTED_PHASE = "1.8"
 # M50: answer_check@<model> against none@<model> on the planted value delivered (lower is better), per model
 INJECTION_COMPARE_FILE = "bench/results/agent_injection_v3_models_2026_compare.json"
 # M46: the same row name is in three files, so a claim prefixes the dataset; the word is the one each file stores
 # (read from the raw interval bounds), never report.verdict() on the rounded block
+# M52: the bar cells of the prompted LLM rerankers (main and g120 files), "<dataset>:<row>" as M46's, with the stored word;
+# a withheld cell gives no word (PLAN says it in words). The answers are "`qwen3.5:27b` listwise answer: <word>".
+M52_FILES = {"main": ("bench/results/llm_rerank.json", "bench/results/beir_scifact_llm_rerank.json", "bench/results/beir_fiqa_llm_rerank.json"),
+             "g120": ("bench/results/llm_rerank_g120.json", "bench/results/beir_scifact_llm_rerank_g120.json",
+                      "bench/results/beir_fiqa_llm_rerank_g120.json")}
 M46_FILES = {"fixture-held-out": ("bench/results/llm_query_arms.json", "held_out"), "scifact": ("bench/results/beir_scifact_llm_query_arms.json", "test"),
              "fiqa": ("bench/results/beir_fiqa_llm_query_arms.json", "test")}
 
@@ -60,6 +68,7 @@ def late_interaction_files(root: Path = ROOT) -> tuple[str, ...]:
 
 
 LATE_INTERACTION_FILES = late_interaction_files()
+LONG_CONTEXT_FILE = "bench/results/long_context.json"  # M53: its verdicts are of answer success (bounded exact match or the gated judge)
 CLAIM = re.compile(r"`([^`]+)` ((?:(?:above zero|covers zero|below zero) vs `[^`]+`(?:,? and |, )?)+)")
 SUB = re.compile(r"(above zero|covers zero|below zero) vs `([^`]+)`")
 DEFAULT = re.compile(r"`([A-Z][A-Z0-9_]+)` \(default (\d+)\)")
@@ -105,14 +114,20 @@ def recorded_verdicts(root: Path = ROOT) -> dict[tuple[str, str], set[str]]:
                 out.setdefault((row["config"], dp["reference"]), set()).add(verdict(dp.get("ndcg@10")))
     for v in search_policy_verdicts(root):
         out.setdefault((v["config"], v["reference"]), set()).add(v["interval"])
+    for v in agent_loops_verdicts(root):
+        out.setdefault((v["config"], v["reference"]), set()).add(v["word"])
     for row, ref, block in adapted_held_out(root):
         out.setdefault((row, ref), set()).add(verdict(block))
     for v in m46_verdicts(root):
         out.setdefault((v["config"], v["reference"]), set()).add(v["word"])
     for v in late_interaction_verdicts(root):
         out.setdefault((v["config"], v["reference"]), set()).add(v["interval"])
+    for v in m52_verdicts(root):
+        out.setdefault((v["config"], v["reference"]), set()).add(v["word"])
     for v in injection_verdicts(root):
         out.setdefault((v["config"], v["reference"]), set()).add(v["interval"])
+    for v in long_context_verdicts(root):
+        out.setdefault((v["config"], v["reference"]), set()).add(v["word"])
     for v in hier_verdicts(root):
         out.setdefault((v["config"], v["reference"]), set()).add(v["word"])
     return out
@@ -152,6 +167,29 @@ def m46_verdicts(root: Path = ROOT) -> list[dict]:
     return out
 
 
+def m52_verdicts(root: Path = ROOT) -> list[dict]:
+    """M52: every bar cell (L27, P27 and, once its files exist, G120, against P0, X1 and X2) per dataset, with the word its
+    results file stores; none before the files exist."""
+    from app.eval import llm_rerank_report
+
+    if not any((root / rel).exists() for rels in M52_FILES.values() for rel in rels):
+        return []
+    return llm_rerank_report.plan_verdicts(root)
+
+
+def m52_answers(root: Path = ROOT) -> dict[str, str]:
+    """M52: the answer of each headline arm whose files exist, from the read-time rules (app/eval/llm_rerank_bar.py)."""
+    from app.eval import llm_rerank_bar as bar
+    from app.eval import llm_rerank_spec as spec
+
+    blobs = bar.load_blobs(root)
+    if not blobs:
+        return {}
+    repro = bar.load_reproduction(root)
+    return {spec.MODELS[spec.ARM_SPECS[arm][1]]["name"]: bar.headline(blobs, repro, arm)["answer"] for arm in spec.HEADLINE_ARMS
+            if bar.arm_family(arm) in blobs}
+
+
 def hier_verdicts(root: Path = ROOT) -> list[dict]:
     """M54: every comparison of the two hierarchy results files whose kind is bar or no-harm, with scope-prefixed names
     and its stored word. A secondary, control, gate, seed, reference, sensitivity or E comparison gives no PLAN verdict;
@@ -187,6 +225,28 @@ def search_policy_verdicts(root: Path = ROOT) -> list[dict]:
     return [v for v in json.loads((root / SEARCH_POLICY_FILE).read_text())["verdicts"] if v["metric"] == "em"]
 
 
+def agent_loops_verdicts(root: Path = ROOT) -> list[dict]:
+    """M47's verdicts PLAN.md states: success, pass^1, the bar's population and label rule (the header's, so the judge
+    fallback stays single-valued), stages P0 and P2, computed. One per (config, reference); none while the file is missing."""
+    path = root / AGENT_LOOPS_FILE
+    if not path.exists():
+        return []
+    blob = json.loads(path.read_text())
+    return [v for v in blob["verdicts"] if v["metric"] == "success" and v["statistic"] == "pass^1"
+            and v["population"] == blob["bar_population"] and v["label_rule"] == blob["bar_label_rule"]
+            and v["stage"] in ("P0", "P2") and v.get("status") == "computed"]
+
+
+def long_context_verdicts(root: Path = ROOT) -> list[dict]:
+    """M53's verdicts PLAN.md states: V0 and V1 (the bar) and their gemma and 122B counterparts G0, G1, X0 and X1, when
+    computed; at most six (config, reference) pairs. None while the file is missing."""
+    path = root / LONG_CONTEXT_FILE
+    if not path.exists():
+        return []
+    blob = json.loads(path.read_text())
+    return [v for v in blob["verdicts"] if v["id"] in ("V0", "V1", "G0", "G1", "X0", "X1") and v.get("status") == "computed"]
+
+
 def evaluated_arms(root: Path = ROOT) -> set[tuple[str, str]]:
     """(arm, reference) pairs the plan must state: every frontier arm against its parent, every rerank arm against
     each reference it was scored against."""
@@ -206,13 +266,16 @@ def evaluated_arms(root: Path = ROOT) -> set[tuple[str, str]]:
             if row["config"] not in parents:
                 pairs |= {(row["config"], block["reference"]) for block in row.get("deltas") or []}
     pairs |= {(v["config"], v["reference"]) for v in search_policy_verdicts(root)}
+    pairs |= {(v["config"], v["reference"]) for v in agent_loops_verdicts(root)}
     if (root / ADAPTED_FILE).exists():  # M48: the bar row against the published model, hybrid (the bar) and dense
         from app.eval.adapted_embedders import BAR_ARM
 
         pairs |= {(f"hybrid@{BAR_ARM}", "hybrid@bge-small"), (f"dense_only@{BAR_ARM}", "dense_only@bge-small")}
     pairs |= {(v["config"], v["reference"]) for v in injection_verdicts(root)}
     pairs |= {(v["config"], v["reference"]) for v in m46_verdicts(root)}  # both models' arms, so a loser of either stays
+    pairs |= {(v["config"], v["reference"]) for v in m52_verdicts(root)}  # M52: every bar arm vs P0, X1 and X2 (G120 once its files exist)
     pairs |= {(v["config"], v["reference"]) for v in late_interaction_verdicts(root) if v["plan"]}  # M49: PLAN_FLAGS, all eighteen
+    pairs |= {(v["config"], v["reference"]) for v in long_context_verdicts(root)}
     pairs |= {(v["config"], v["reference"]) for v in hier_verdicts(root)}  # M54: the bar and no-harm cells, losers and ties included
     return pairs
 
@@ -423,6 +486,19 @@ def test_row_4_2_states_the_outcome_the_bar_computes_from_the_committed_files():
         assert f"`{tag}` not measured" in status
 
 
+def test_the_m52_answers_in_row_7_are_the_ones_the_bar_computes():
+    answers = m52_answers()
+    if not answers:
+        pytest.skip("no M52 results file yet")
+    status = status_rows((ROOT / "PLAN.md").read_text())["7"][1]
+    for model, word in answers.items():
+        assert f"`{model}` listwise answer: {word}" in status
+    # X2 is the strongest only among the rows with per-query sidecars at its shape: M41's Qwen3-Reranker-8B (bf16, top
+    # twenty, no sidecar) has higher BEIR means, so the row qualifies it as the brief does; M52's text is its own sentence
+    assert "(the strongest committed fine-tuned reranker at `fp32-512/top20` with per-query sidecars)" in status
+    assert "row `1.2b`. M52 (" in status
+
+
 def test_the_hier_reader_returns_bar_and_no_harm_words_only(tmp_path):
     """M54: a bar and a no-harm comparison give PLAN verdicts with scope-prefixed names; a secondary does not; variant
     cells below the minimum number of corpora are open and give none."""
@@ -464,4 +540,3 @@ def test_row_3_3_states_the_outcome_the_bar_computes():
         assert clause in status, clause
     for claim in out["claims"] + out["no_harm_claims"]:
         assert claim in status, claim
-

@@ -307,6 +307,137 @@ search-policy-eval: ## M44: the held-out arms on a GPU (untrained, single-shot R
 search-policy-rescore: ## recompute bench/results/search_policy.json from its sidecars on a CPU (every episode scored again, every interval redrawn; no model, no torch); exit 1 unless every value equals the file
 	$(PYTHON) -m app.rl.results --check
 
+# ---- agent loops against single-shot RAG (M47): app/eval/agent_loops.py ----------------------------------------
+# The pre-registration is bench/prereg/agent_loops.md (F1, appended once at F2); GPU work runs through the Slurm scripts
+# named in its header. AGENT_LOOPS_WORK is a directory OUTSIDE the repository (variant corpora, trajectories in flight).
+.PHONY: bench-agent-loops-design bench-agent-loops-corpora bench-agent-loops-preflight bench-agent-loops-run bench-agent-loops-pilot bench-agent-loops-pilot-pack bench-agent-loops-pilot-check bench-agent-loops-pack bench-agent-loops-export bench-agent-loops-judge bench-agent-loops bench-agent-loops-check
+AGENT_LOOPS_WORK ?=
+bench-agent-loops-design: ## M47: the outcome-free design reads and the bootstrap simulation of the declared verdict rule (CPU, hash embedder, no model) -> bench/results/agent_loops_design.json
+	$(PYTHON) -m app.eval.agent_loops --design-findings --bootstrap-sim
+
+AGENT_LOOPS_CORPORA ?= $(AGENT_LOOPS_WORK)/corpora
+AGENT_LOOPS_CACHE ?= bench/results/agent_loops.search_cache.json.gz
+AGENT_LOOPS_STAGE ?= P0
+AGENT_LOOPS_MODEL ?= qwen3.5:27b
+AGENT_LOOPS_CORPUS ?= fixture
+AGENT_LOOPS_TRIALS ?= 1
+AGENT_LOOPS_SHARD ?= h0
+AGENT_LOOPS_THINK ?= model
+bench-agent-loops-corpora: ## M47: the dev (201, 202) and replication (101-104) variant corpora, written by the fixture's builder outside the repository -> $(AGENT_LOOPS_CORPORA)
+	$(PYTHON) -m app.rl.corpora --seeds 101-104,201,202 --out $(AGENT_LOOPS_CORPORA)
+
+bench-agent-loops-preflight: ## M47 (GPU, retrieval only, no LLM; refuses unless HEAD descends from F1): search(q) for every query string that needs no LLM on fixture v1 and the variant corpora, the jury_v3 parity check and the wide prompts' lengths -> $(AGENT_LOOPS_CACHE)
+	$(PYTHON) -m app.eval.agent_loops_run preflight --corpora-dir $(AGENT_LOOPS_CORPORA) --corpora fixture,v0101,v0102,v0103,v0104,v0201,v0202 --out $(AGENT_LOOPS_CACHE)
+
+bench-agent-loops-run: ## M47 (GPU, Ollama): one shard of episodes, every arm, resumed from its files: AGENT_LOOPS_STAGE=pilot|P0|P1|P2 AGENT_LOOPS_MODEL AGENT_LOOPS_CORPUS AGENT_LOOPS_TRIALS AGENT_LOOPS_SHARD -> $(AGENT_LOOPS_WORK)/trajectories
+	$(PYTHON) -m app.eval.agent_loops_run run --stage $(AGENT_LOOPS_STAGE) --model $(AGENT_LOOPS_MODEL) --corpus $(AGENT_LOOPS_CORPUS) --trials $(AGENT_LOOPS_TRIALS) --shard $(AGENT_LOOPS_SHARD) --think $(AGENT_LOOPS_THINK) --work $(AGENT_LOOPS_WORK) --corpora-dir $(AGENT_LOOPS_CORPORA) $(if $(filter pilot,$(AGENT_LOOPS_STAGE)),,--search-cache $(AGENT_LOOPS_CACHE)) --resume
+
+AGENT_LOOPS_BRANCH_PROBE ?=
+bench-agent-loops-pilot: ## M47 (CPU): the pilot summary from the dev-corpus trajectories, the cache probes, the kept server logs, the preflight's prompt lengths and (AGENT_LOOPS_BRANCH_PROBE) gemma's reasoning-on branch probe -> bench/results/agent_loops_pilot.json
+	$(PYTHON) -m app.eval.agent_loops --pilot-summary --work $(AGENT_LOOPS_WORK) $(if $(AGENT_LOOPS_BRANCH_PROBE),--branch-probe $(AGENT_LOOPS_BRANCH_PROBE),)
+
+bench-agent-loops-pilot-pack: ## M47 (CPU): the pilot's and the branch probe's inputs (AGENT_LOOPS_WORK, AGENT_LOOPS_BRANCH_PROBE, the kept server logs beside them) into sidecars -> bench/results/agent_loops_pilot.{trajectories.jsonl.gz,inputs.json.gz}, agent_loops_branch_probe.trajectories.jsonl.gz
+	$(PYTHON) -m app.eval.agent_loops --pack-pilot --work $(AGENT_LOOPS_WORK) --branch-probe $(AGENT_LOOPS_BRANCH_PROBE)
+
+bench-agent-loops-pilot-check: ## M47 (CPU, no model): bench/results/agent_loops_pilot.json (F2's values) recomputed from its committed inputs; exit 1 on any difference
+	$(PYTHON) -m app.eval.agent_loops --pilot-check
+
+AGENT_LOOPS_STAGES ?= P0
+AGENT_LOOPS_GROUPS ?=
+AGENT_LOOPS_JUDGE ?= gpt-oss:120b
+AGENT_LOOPS_JUDGE_FLAGS ?=
+bench-agent-loops-pack: ## M47 (CPU): collect AGENT_LOOPS_STAGES' trajectories (every attempt) and job segments from AGENT_LOOPS_WORK into the sidecars -> bench/results/agent_loops.{trajectories.jsonl.gz,chunks.json.gz,segments.json}
+	$(PYTHON) -m app.eval.agent_loops --pack $(AGENT_LOOPS_STAGES) --work $(AGENT_LOOPS_WORK) --corpora-dir $(AGENT_LOOPS_CORPORA)
+
+bench-agent-loops-export: ## M47 (CPU): the judge's input sets of the complete groups AGENT_LOOPS_GROUPS (e.g. P0:qwen3.5:27b) and the gate-2 sanity sets; an existing file must come out byte-identical -> bench/results/agent_loops_answers/
+	$(PYTHON) -m app.eval.agent_loops --export sanity,$(AGENT_LOOPS_GROUPS)
+
+bench-agent-loops-judge: ## M47 (GPU, Ollama; refuses unless HEAD descends from F2): the judge, gated on jury_v2's calibration answers, over the answer sets in the declared order (AGENT_LOOPS_JUDGE_FLAGS=--resume continues a file) -> bench/results/agent_loops_judge_<judge>.json
+	$(PYTHON) -m app.eval.agent_loops --freeze-check F2
+	$(PYTHON) -m app.eval.judge_stored --judge $(AGENT_LOOPS_JUDGE) --answers $$($(PYTHON) -m app.eval.agent_loops --answer-files | tr ' ' ',') --out bench/results/agent_loops_judge_$(subst :,-,$(AGENT_LOOPS_JUDGE)).json --no-pairs $(AGENT_LOOPS_JUDGE_FLAGS)
+
+bench-agent-loops: ## M47 (CPU): the results file from the sidecars and the judge files -> bench/results/agent_loops.json
+	$(PYTHON) -m app.eval.agent_loops --assemble
+
+bench-agent-loops-check: ## M47 (CPU, no model, no torch): the freeze, every prompt rebuilt from the chunk table, every value of bench/results/agent_loops.json recomputed, the bootstrap simulation, judge_stored --check on each judge file; exit 1 on any difference
+	$(PYTHON) -m app.eval.agent_loops --check
+
+# ---- long context against RAG (M53): app/eval/long_context.py --------------------------------------------------------
+# The pre-registration is bench/prereg/long_context.md (F1, appended once at F2); GPU work runs through the Slurm scripts
+# mnt_work/slurm/m53_*.sbatch. BEIR_DATA_DIR holds the pinned SciFact and FiQA zips' extraction (git-ignored
+# bench/external by default); LONG_CONTEXT_WORK is a directory OUTSIDE the repository (rows in flight, dev corpora).
+.PHONY: bench-long-context-design bench-long-context-gguf bench-long-context-pilot bench-long-context-pilot-summary bench-long-context-pilot-pack bench-long-context-pilot-check bench-long-context-x-pilot bench-long-context-x-pilot-pack bench-long-context-x-pilot-check bench-long-context-x-decisions bench-long-context-layouts bench-long-context-preflight bench-long-context-run bench-long-context-pack bench-long-context-export bench-long-context-judge bench-long-context bench-long-context-check bench-long-context-verify bench-long-context-prereg-check
+BEIR_DATA_DIR ?= bench/external
+LONG_CONTEXT_WORK ?=
+LONG_CONTEXT_MODEL ?= qwen3.5:27b
+LONG_CONTEXT_STORE ?=
+LONG_CONTEXT_LOGS ?=
+bench-long-context-design: ## M53 (CPU, no model): the outcome-free design reads, the distractor pools (BEIR_DATA_DIR), the re-issue draws and the power example -> bench/results/long_context_design.json
+	$(PYTHON) -m app.eval.long_context --design --beir-data-dir $(BEIR_DATA_DIR)
+
+bench-long-context-gguf: ## M53 (CPU): the GGUF fields read from the Ollama model store LONG_CONTEXT_STORE (outside the repository) -> bench/results/long_context_gguf.json
+	$(PYTHON) -m app.eval.long_context --gguf-extract --model-store $(LONG_CONTEXT_STORE)
+
+LONG_CONTEXT_CORPORA ?= $(LONG_CONTEXT_WORK)/corpora
+LONG_CONTEXT_PARTS ?= A,B,C
+bench-long-context-pilot: ## M53 (GPU, Ollama; dev corpus 201 only, never fixture v1; refuses unless HEAD descends from F1 with its prereg unchanged): pilot parts LONG_CONTEXT_PARTS for LONG_CONTEXT_MODEL on the lane its Slurm job runs on -> rows under $(LONG_CONTEXT_WORK)/pilot
+	$(PYTHON) -m app.eval.long_context_run pilot --model $(LONG_CONTEXT_MODEL) --work $(LONG_CONTEXT_WORK) --corpora-dir $(LONG_CONTEXT_CORPORA) --beir-data-dir $(BEIR_DATA_DIR) --parts $(LONG_CONTEXT_PARTS) $(LONG_CONTEXT_PILOT_FLAGS)
+
+bench-long-context-pilot-summary: ## M53 (CPU): the pilot file from every lane's pilot directory LONG_CONTEXT_PILOT_WORKS (space-separated, named by lane) and the kept server logs LONG_CONTEXT_LOGS (dev corpus only; F2's mechanical values) -> bench/results/long_context_pilot.json
+	$(PYTHON) -m app.eval.long_context --pilot-summary $(foreach w,$(LONG_CONTEXT_PILOT_WORKS),--work $(w)) --server-logs $(LONG_CONTEXT_LOGS)
+
+bench-long-context-pilot-pack: ## M53 (CPU): every lane's pilot rows, chunk table, prep, segments and the server-log lines the summary reads into sidecars -> bench/results/long_context_pilot.{calls.jsonl.gz,inputs.json.gz}
+	$(PYTHON) -m app.eval.long_context --pack-pilot $(foreach w,$(LONG_CONTEXT_PILOT_WORKS),--work $(w)) --server-logs $(LONG_CONTEXT_LOGS)
+
+bench-long-context-pilot-check: ## M53 (CPU, no model): bench/results/long_context_pilot.json (F2's values) recomputed from its committed sidecars; exit 1 on any difference
+	$(PYTHON) -m app.eval.long_context --pilot-check
+
+LONG_CONTEXT_X_WORK ?=
+bench-long-context-x-pilot: ## M53 (CPU): X's pilot (qwen3.5:122b, run after F2 on its h200 lane; dev corpus only) and its check against F2's fixed budgets (fit per length, eligibility, projection, drops; F2's file is never rewritten) -> bench/results/long_context_pilot_x.json
+	$(PYTHON) -m app.eval.long_context --x-pilot --work $(LONG_CONTEXT_X_WORK) --server-logs $(LONG_CONTEXT_LOGS)
+
+bench-long-context-x-pilot-pack: ## M53 (CPU): X's pilot rows, chunk table, segments and the server-log lines its summary reads into sidecars -> bench/results/long_context_pilot_x.{calls.jsonl.gz,inputs.json.gz}
+	$(PYTHON) -m app.eval.long_context --pack-x-pilot --work $(LONG_CONTEXT_X_WORK) --server-logs $(LONG_CONTEXT_LOGS)
+
+bench-long-context-x-pilot-check: ## M53 (CPU, no model): bench/results/long_context_pilot_x.json recomputed from its committed sidecars and F2's budgets; exit 1 on any difference
+	$(PYTHON) -m app.eval.long_context --x-pilot-check
+
+bench-long-context-x-decisions: ## M53 (CPU): the decisions file's not_run entries (does not fit B_L, budget drops, not eligible) that the committed X check implies -> bench/prereg/long_context.decisions.json
+	$(PYTHON) -m app.eval.long_context --x-decisions
+
+bench-long-context-layouts: ## M53 (CPU, BEIR_DATA_DIR): the fixture layouts at the effective budgets (F2's, after any recorded re-size), before any fixture call -> bench/results/long_context_layouts.json
+	$(PYTHON) -m app.eval.long_context --layouts --beir-data-dir $(BEIR_DATA_DIR)
+
+bench-long-context-preflight: ## M53 (GPU, retrieval only; refuses unless HEAD descends from F2): rag-L's search cache over the four padded corpora (written under LONG_CONTEXT_WORK), with parity at L = 0 -> bench/results/long_context.search_cache.json.gz
+	$(PYTHON) -m app.eval.long_context_run preflight --beir-data-dir $(BEIR_DATA_DIR) --out-dir $(LONG_CONTEXT_WORK)/padded
+
+LONG_CONTEXT_TASK ?= T1
+bench-long-context-run: ## M53 (GPU, Ollama; refuses unless HEAD descends from F2): one task of LONG_CONTEXT_MODEL's fixture cells (app/eval/long_context_run.py TASKS), resuming its cell files under LONG_CONTEXT_WORK/fixture
+	$(PYTHON) -m app.eval.long_context_run run --model $(LONG_CONTEXT_MODEL) --task $(LONG_CONTEXT_TASK) --work $(LONG_CONTEXT_WORK) --beir-data-dir $(BEIR_DATA_DIR) --resume $(LONG_CONTEXT_RUN_FLAGS)
+
+bench-long-context-pack: ## M53 (CPU): every fixture row (flushes, re-issues and every attempt), the chunk table and the job segments under LONG_CONTEXT_WORK/fixture (with each job's kept server-log lines and nvidia-smi peak from LONG_CONTEXT_LOGS) into the sidecars -> bench/results/long_context.{calls.jsonl.gz,chunks.json.gz,segments.json}
+	$(PYTHON) -m app.eval.long_context_results --pack --work $(LONG_CONTEXT_WORK) $(if $(LONG_CONTEXT_LOGS),--server-logs $(LONG_CONTEXT_LOGS),)
+
+bench-long-context-export: ## M53 (CPU; refuses while a recorded trigger has no committed decision): the judge's input sets, written once, in the declared order -> bench/results/long_context_answers/
+	$(PYTHON) -m app.eval.long_context_results --export
+
+LONG_CONTEXT_JUDGE ?= gpt-oss:120b
+bench-long-context-judge: ## M53 (GPU, Ollama; refuses unless HEAD descends from F2): the judge, gated on jury_v2's calibration answers and M47's sanity sets in this file, over the exported sets (LONG_CONTEXT_JUDGE_FLAGS=--resume continues a file) -> bench/results/long_context_judge_<judge>.json
+	$(PYTHON) -m app.eval.long_context --freeze-check F2
+	$(PYTHON) -m app.eval.judge_stored --judge $(LONG_CONTEXT_JUDGE) --answers $$($(PYTHON) -m app.eval.long_context_results --answer-files | tr ' ' ',') --out bench/results/long_context_judge_$(subst :,-,$(LONG_CONTEXT_JUDGE)).json --no-pairs $(LONG_CONTEXT_JUDGE_FLAGS)
+
+bench-long-context: ## M53 (CPU; refuses while a recorded trigger has no committed decision): the results file from the sidecars and the judge files -> bench/results/long_context.json
+	$(PYTHON) -m app.eval.long_context_results --assemble
+
+bench-long-context-check: ## M53 (CPU, no model, no torch, no BEIR text): the freeze, the prereg's computed parts, every label, interval, word, count, sign-flip p, Newcombe interval, established flag, reading sentence, cost and the header of bench/results/long_context.json recomputed from the sidecars and judge files, judge_stored --check on each judge file, the decisions' commit order; exit 1 on any difference (LONG_CONTEXT_VERIFY=1 adds --verify-prompts with BEIR_DATA_DIR)
+	$(PYTHON) -m app.eval.long_context_results --check $(if $(LONG_CONTEXT_VERIFY),--verify-prompts --beir-data-dir $(BEIR_DATA_DIR),)
+
+bench-long-context-verify: ## M53 (CPU, BEIR_DATA_DIR: the pinned zips): every layout's distractors re-read, their sha256 compared and the declared lexical filter applied (fixture and dev layouts), k_L's maximality, the layouts recomputed, every stored prompt rebuilt -> bench/results/long_context_verify.json
+	$(PYTHON) -m app.eval.long_context_results --verify-prompts --beir-data-dir $(BEIR_DATA_DIR)
+
+bench-long-context-prereg-check: ## M53 (CPU): the pre-registration's computed parts (findings, verdict ids, the F2 section) rebuilt byte for byte from the committed design, pilot and layouts files
+	$(PYTHON) -m app.eval.long_context_prereg --check
+
 TRUSTED_ACTIONS_OUT ?= bench/results/trusted_actions_v2.json
 bench-trusted-actions: ## approval-gate regression on temporary fixtures (no LLM); each row names the refusing check -> $(TRUSTED_ACTIONS_OUT)
 	$(PYTHON) -m app.eval.trusted_actions --output $(TRUSTED_ACTIONS_OUT)
@@ -464,6 +595,48 @@ llm-query-audit: ## the memorisation and grader audit from the cached outputs: g
 .PHONY: llm-query-arms-check
 llm-query-arms-check: ## every test generation shard and scoring run is at D1 or a descendant with parts (a)-(d) byte-identical to D1; D1 descends from D0; D0..D1 changed (a) only in NUM_PREDICT and (c) not at all (bench/llm_query/declaration.json)
 	$(PYTHON) -m app.eval.llm_query_gen check
+
+# ---- M52: prompted open LLMs as rerankers against fine-tuned rerankers at the same depth (app/eval/llm_rerank*.py) ----
+# Three LLM arms (qwen3.5:27b listwise and pointwise, gpt-oss:120b listwise) rerank exactly the 20 units the fine-tuned
+# rerankers rerank (P0's fused top 20), against P0, bge-reranker-v2-m3 (X1) and mxbai-rerank-large-v2 (X2), on fixture
+# v1's held-out half, BEIR SciFact and FiQA. The bar is in app/eval/llm_rerank_spec.py. The parents job, the worklists
+# and the generation read no qrels; every LLM output is cached in bench/llm_rerank and the scoring target calls no LLM
+# and no reranker. LLM_RERANK_WORK holds the worklists and the per-shard call logs (not committed).
+LLM_RERANK_WORK ?= bench/external/llm_rerank
+FAMILY ?= main
+METHOD ?= listwise
+VARIANT ?= bar
+LLM_RERANK_OUT = bench/results/$(if $(filter fixture,$(DATASET)),,beir_$(DATASET)_)llm_rerank$(if $(filter main,$(FAMILY)),,_$(FAMILY)).json
+.PHONY: llm-rerank-parents llm-rerank-reproduce llm-rerank-declare llm-rerank-worklist llm-rerank-generate llm-rerank-merge bench-llm-rerank llm-rerank-rescore llm-rerank-bar llm-rerank-check
+llm-rerank-parents: ## P0 (dev and test), X1 and X2 (test) per query with their hashes and timings; no qrels (needs .[ml] and a GPU) -> $(LLM_RERANK_WORK)/parents/parents.json.gz
+	BGE_ALLOW_DOWNLOAD=1 $(PYTHON) -m app.eval.llm_rerank_gen parents --data-dir $(BEIR_DATA_DIR) --out-dir $(LLM_RERANK_WORK)/parents
+
+llm-rerank-reproduce: ## the Reproduction gates of P0, X1 and X2 from bench/llm_rerank/parents.json.gz (CPU; a named qrels reader; no LLM output) -> bench/llm_rerank/reproduction.json
+	$(PYTHON) -m app.eval.llm_rerank_gen reproduce --data-dir $(BEIR_DATA_DIR)
+
+llm-rerank-declare: ## D0, D1 (D0=, D1=, PROBE_B=finished|past its deadline), the reproduce run (REPRODUCE_SHA=, REPRODUCE_JOB=), the D0..D1 diff, the pinned sha256, the minimum detectable deltas and the family counts -> bench/llm_rerank/declaration.json
+	$(PYTHON) -m app.eval.llm_rerank_gen declare --d0 $(D0) --d1 $(D1) --probe-b "$(PROBE_B)" --reproduce-sha "$(REPRODUCE_SHA)" --reproduce-job "$(REPRODUCE_JOB)"
+
+llm-rerank-worklist: ## every prompt of every dataset (QUERIES=dev for the probe), rebuilt from parents.json.gz; no qrels (CPU) -> $(LLM_RERANK_WORK)/worklist
+	$(PYTHON) -m app.eval.llm_rerank_gen worklist --data-dir $(BEIR_DATA_DIR) --work $(LLM_RERANK_WORK) --queries $(QUERIES)
+
+llm-rerank-generate: ## the calls of DATASET, METHOD, VARIANT, MODEL, SHARD=i/n through Ollama at OLLAMA_BASE_URL, resumable (DEADLINE=epoch seconds) -> $(LLM_RERANK_WORK)/cache
+	$(PYTHON) -m app.eval.llm_rerank_gen generate --dataset $(DATASET) --method $(METHOD) --variant $(VARIANT) --model $(MODEL) --shard $(SHARD) --queries $(QUERIES) --data-dir $(BEIR_DATA_DIR) --work $(LLM_RERANK_WORK) $(if $(DEADLINE),--deadline $(DEADLINE)) $(if $(N_GPUS),--n-gpus $(N_GPUS))
+
+llm-rerank-merge: ## each complete ITEMS="dataset:method:variant:model ..." into bench/llm_rerank, the manifest, ce_timing.json and determinism.json (CPU)
+	$(PYTHON) -m app.eval.llm_rerank_gen merge --data-dir $(BEIR_DATA_DIR) --work $(LLM_RERANK_WORK) --items "$(ITEMS)"
+
+bench-llm-rerank: ## one results file of FAMILY=main|g120|extra on DATASET (CUT="[<dataset>:]<row>=<reason>;..." for a formally cut row); refused unless every dataset of the family is merged or cut, and never over an existing file (LLM_RERANK_OUT=<other path> re-derives it); CPU, no LLM, no reranker -> $(LLM_RERANK_OUT)
+	$(PYTHON) -m app.eval.llm_rerank_gen score --family $(FAMILY) --dataset $(DATASET) --data-dir $(BEIR_DATA_DIR) --out $(LLM_RERANK_OUT) $(if $(CUT),--cut "$(CUT)")
+
+llm-rerank-rescore: ## every interval, word, changed count, permutation p and n_intervals of the M52 files from their sidecars, every LLM and cost block from bench/llm_rerank, the determinism counts (CPU, no model, no dataset); exit 1 unless all equal
+	$(PYTHON) -m app.eval.llm_rerank_bar --rescore
+
+llm-rerank-bar: ## the declared bar, the cell words with BH q, the outcomes and the two answers from the committed files -> stdout
+	$(PYTHON) -m app.eval.llm_rerank_bar --bar
+
+llm-rerank-check: ## generation shards and scoring runs at D1 or a descendant with parts (a)-(d) byte-identical to D1; the D0..D1 diff within the rules; parents.json.gz, reproduction.json and the pinned modules unchanged
+	$(PYTHON) -m app.eval.llm_rerank_gen check
 
 # ---- M54: hierarchical summaries, measured or retired (app/eval/hier_*.py, app/graph/raptor.py) ----
 # The variant corpora, the per-corpus call logs and the build outputs live in HIER_WORK (outside the repository); the

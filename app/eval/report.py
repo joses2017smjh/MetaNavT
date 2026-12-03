@@ -19,10 +19,12 @@ from pathlib import Path
 FULL = "hybrid+rerank+router+staleness"
 ROUTER_OFF, ROUTER_ON = "hybrid+rerank", "hybrid+rerank+router"
 REFERENCE = "bm25_only"
-BLOCKS = ("bench-headline", "bench-table", "demo-stats", "bench-rrf-sweep-hash", "bench-neural", "bench-file-depth", "bench-models-2026", "bench-models-2026-cpu", "bench-beir", "bench-beir-bm25", "bench-beir-fiqa", "bench-beir-models-2026", "bench-beir-fiqa-models-2026", "bench-served-scale", "bench-pgvector-hnsw", "bench-parity", "api-latency", "bench-jury", "bench-jury-v3", "agent-injection", "agent-injection-v3", "agent-injection-v3-models-2026", "agent-injection-adaptive", "bench-frontier", "bench-frontier-neural", "bench-rerank-arms", "search-policy", "bench-small-rerankers", "bench-small-rerankers-shapes", "bench-late-interaction", "bench-adapted-embedders", "bench-llm-query-arms", "bench-hier-summaries")
-FILES = {"README.md": ("bench-headline", "bench-table", "bench-rrf-sweep-hash", "bench-neural", "bench-file-depth", "bench-models-2026", "bench-models-2026-cpu", "bench-beir", "bench-beir-bm25", "bench-beir-fiqa", "bench-beir-models-2026", "bench-beir-fiqa-models-2026", "bench-served-scale", "bench-pgvector-hnsw", "bench-parity", "api-latency", "bench-jury", "bench-jury-v3", "agent-injection", "agent-injection-v3", "agent-injection-v3-models-2026", "agent-injection-adaptive", "bench-frontier", "bench-frontier-neural", "bench-rerank-arms", "search-policy", "bench-small-rerankers", "bench-small-rerankers-shapes", "bench-late-interaction", "bench-adapted-embedders", "bench-llm-query-arms", "bench-hier-summaries"), "doc/demo.html": ("demo-stats",)}
+BLOCKS = ("bench-headline", "bench-table", "demo-stats", "bench-rrf-sweep-hash", "bench-neural", "bench-file-depth", "bench-models-2026", "bench-models-2026-cpu", "bench-beir", "bench-beir-bm25", "bench-beir-fiqa", "bench-beir-models-2026", "bench-beir-fiqa-models-2026", "bench-served-scale", "bench-pgvector-hnsw", "bench-parity", "api-latency", "bench-jury", "bench-jury-v3", "agent-injection", "agent-injection-v3", "agent-injection-v3-models-2026", "agent-injection-adaptive", "bench-frontier", "bench-frontier-neural", "bench-rerank-arms", "search-policy", "bench-small-rerankers", "bench-small-rerankers-shapes", "bench-late-interaction", "bench-adapted-embedders", "bench-llm-query-arms", "bench-agent-loops", "bench-llm-rerank", "bench-long-context", "bench-hier-summaries")
+FILES = {"README.md": ("bench-headline", "bench-table", "bench-rrf-sweep-hash", "bench-neural", "bench-file-depth", "bench-models-2026", "bench-models-2026-cpu", "bench-beir", "bench-beir-bm25", "bench-beir-fiqa", "bench-beir-models-2026", "bench-beir-fiqa-models-2026", "bench-served-scale", "bench-pgvector-hnsw", "bench-parity", "api-latency", "bench-jury", "bench-jury-v3", "agent-injection", "agent-injection-v3", "agent-injection-v3-models-2026", "agent-injection-adaptive", "bench-frontier", "bench-frontier-neural", "bench-rerank-arms", "search-policy", "bench-small-rerankers", "bench-small-rerankers-shapes", "bench-late-interaction", "bench-adapted-embedders", "bench-llm-query-arms", "bench-agent-loops", "bench-llm-rerank", "bench-long-context", "bench-hier-summaries"), "doc/demo.html": ("demo-stats",)}
 RERANK_ARMS_FILE = "bench/results/rerank_arms.json"
 SEARCH_POLICY_FILE = "bench/results/search_policy.json"  # M44: the RL search policy, trained once
+AGENT_LOOPS_FILE = "bench/results/agent_loops.json"  # M47: agent loops against single-shot RAG, open LLMs as the policy
+LONG_CONTEXT_FILE = "bench/results/long_context.json"  # M53: long context against RAG, and context rot with distractors
 FRONTIER_FILE = "bench/results/frontier.json"
 FRONTIER_NEURAL_FILE = "bench/results/frontier_neural.json"
 JURY_FILE = "bench/results/jury_v2.json"  # M29; bench/results/jury.json is the M4 run, linked from the block
@@ -120,6 +122,8 @@ SOURCES = {
     "bench-frontier-neural": FRONTIER_NEURAL_FILE,
     "bench-rerank-arms": RERANK_ARMS_FILE,
     "search-policy": SEARCH_POLICY_FILE,
+    "bench-agent-loops": f"{AGENT_LOOPS_FILE} and bench/prereg/agent_loops.md",
+    "bench-long-context": f"{LONG_CONTEXT_FILE} and bench/prereg/long_context.md",
     "bench-small-rerankers": f"{SMALL_RERANKERS_FILE}, {BEIR_SMALL_RERANKERS_FILE}, {BEIR_FIQA_SMALL_RERANKERS_FILE}, {SMALL_RERANKERS_CPU_FILE} and bench/distill/",
     "bench-small-rerankers-shapes": ("bench/results/small_rerankers_shapes_frontier.json, the three small_rerankers_shapes results files, "
                                      "small_rerankers_shapes_exposure.json and small_rerankers_shapes_replicate.json"),
@@ -128,6 +132,7 @@ SOURCES = {
                                 "bench/results/beir_fiqa_adapted_embedders.json, bench/results/adapted_embedders_cpu.json, the *_adapted_embedders_base.json "
                                 "files and bench/distill/"),
     "bench-llm-query-arms": f"{LLM_QUERY_FILE}, {BEIR_LLM_QUERY_FILE}, {BEIR_FIQA_LLM_QUERY_FILE}, the qwen3.5:122b stretch's *_122b.json files and bench/llm_query/",
+    "bench-llm-rerank": "bench/results/llm_rerank*.json, bench/results/beir_*_llm_rerank*.json and bench/llm_rerank/",
     "bench-hier-summaries": ("bench/results/hier_summaries.json, bench/results/hier_summaries_variants.json, bench/results/hier_summaries_audit.json "
                              "and bench/hier/"),
 }
@@ -2873,6 +2878,181 @@ def _jury_v3_judges(root: Path | None) -> dict[str, dict | None]:
     return out
 
 
+def _think_rule_why(blob: dict) -> str:
+    """Which criterion of the pilot's think-mode rule sent gemma to the reasoning-on branch (from the results file)."""
+    t = (blob.get("reasoning_on") or {}).get("think_rule") or {}
+    c = t.get("criteria") or {}
+    if not c:
+        return ""
+    eu, th, gr = c["answers_empty_or_uncited_below"], c["thinking_empty_on_every_call"], c["grader_parse_at_least"]
+    say = {"answers_empty_or_uncited_below": f"answers empty or uncited in {eu['count']} of {eu['n']} (think false is kept below {eu['threshold']})",
+           "thinking_empty_on_every_call": f"thinking returned on {th['calls_with_thinking']} of {th['calls']} think-false calls",
+           "grader_parse_at_least": f"grader replies parsed at {gr['parse_rate']} (at least {gr['threshold']} of {gr['min_calls']} or more)"}
+    out = "; the pilot's think-mode rule failed on " + "; ".join(say[k] for k in t.get("failed") or [])
+    return out + (", while thinking was empty on every think-false call" if th["holds"] else "")
+
+
+def _citation_form_why(blob: dict, model: str) -> str:
+    """For a model under the reasoning-on branch: how many of its uncited sampled answers, and of the pilot's empty or
+    uncited answers behind its think-mode outcome, put several citation tags in one bracket (from the results file)."""
+    got, n = 0, 0
+    for cfg, block in (blob.get("per_arm") or {}).items():
+        if cfg.split("@", 1)[1] == model:
+            c = (block.get("grounding") or {}).get("uncited_multi_tag_bracket") or {}
+            got, n = got + c.get("with_a_multi_tag_bracket", 0), n + c.get("uncited", 0)
+    forms = ((blob.get("reasoning_on") or {}).get("pilot_answer_forms") or {}).get("by_model") or {}
+    pilot = forms.get(model.removesuffix("-think")) or {}
+    if not got and not pilot.get("uncited_with_a_multi_tag_bracket"):
+        return ""
+    ac = next((x["id"] for x in blob["verdicts"] if x["config"] == f"deep-research+llm@{model}"
+               and x["reference"].split("@")[0] == "single-shot-wide" and x["statistic"] == "pass^1" and x["label_rule"] == blob["bar_label_rule"]), None)
+    out = (f"; {got} of its {n} uncited sampled answers put several citation tags in one bracket, a form the committed citation "
+           "parser scores as uncited")
+    if pilot.get("uncited_with_a_multi_tag_bracket"):
+        out += f" (as do {pilot['uncited_with_a_multi_tag_bracket']} of the {pilot['empty_or_uncited']} pilot answers above)"
+    return out + "; its rows" + (f", {ac} among them," if ac else "") + " count those answers as failures, as declared"
+
+
+def _gpus(blob: dict, model: str) -> list[str]:
+    """The GPUs a model's fixture-stage jobs ran on, from the results file's job segments."""
+    base = model.removesuffix("-think")
+    return sorted({str(s["gpu"]) for s in blob.get("segments") or [] if s.get("model") == base and s.get("stage") in ("P0", "P2") and s.get("gpu")})
+
+
+def long_context_table(root: Path | None = None) -> str:
+    """M53: long context against RAG, from bench/results/long_context.json and nothing else (app/eval/long_context.py
+    writes the block's text with the results file: the readings follow the bar's decision table, so this renderer
+    prints the stored lines and computes no word or sentence of its own)."""
+    blob = _load(root, LONG_CONTEXT_FILE)
+    if not blob:
+        return (f"_{LONG_CONTEXT_FILE} is missing; the runs are `make bench-long-context-run` on a GPU, then "
+                "`make bench-long-context`. The bar was declared before any run: bench/prereg/long_context.md._")
+    return "\n".join(blob["readme_block"])
+
+
+def agent_loops_table(blob: dict | None) -> str:
+    """M47: the agent loops against single-shot RAG, one table per model, from bench/results/agent_loops.json and nothing
+    else: multi-step success with its interval, the delta against the context-matched control, against the as-built
+    loop and against single-shot with the stored words, pass^5 and the simple-factual no-harm delta, grounding, cost and
+    each table's GPU; the declared primary marked, every other verdict labelled exploratory with the count; the judge
+    and its gates; per-category intervals; the retrieval loops' search counts; the generated reading sentences; the
+    replication and sensitivity rows; the rows not run; the chart; what the result does not show. Every declared
+    verdict appears by its id."""
+    if not blob:
+        return f"_{AGENT_LOOPS_FILE} is missing; the runs are `make bench-agent-loops-run` on a GPU, then `make bench-agent-loops`._"
+    v = {x["id"]: x for x in blob["verdicts"]}
+    by_cfg: dict[tuple[str, str, str, str], dict] = {}
+    for x in blob["verdicts"]:
+        by_cfg.setdefault((x["config"], x["reference"].split("@")[0], x["statistic"], x["label_rule"]), x)
+
+    def iv(x: dict | None, word: bool = True) -> str:
+        if not x:
+            return "—"
+        if x.get("status") != "computed":
+            return f"{x.get('status', '—')} ({x['id']})"
+        tag = "" if x["role"] in ("primary", "replication of the primary") else f" ({x['id']})"
+        tag = f" (**{x['id']}, declared primary**)" if x["role"] == "primary" else tag
+        return f"{x['delta']:+.3f} [{x['lo']:+.3f}, {x['hi']:+.3f}]" + (f" {x['word']}" if word else "") + tag
+
+    def ci(b: dict | None) -> str:
+        if not b or b.get("mean") is None:
+            return "—"
+        return f"{b['mean']:.3f} [{b['lo']:.3f}, {b['hi']:.3f}]"
+
+    rule, pop = blob["bar_label_rule"], blob["bar_population"]
+    judges = []
+    for f in (blob["judge"].get("files") or []) if blob["judge"].get("judge_label_used") else []:
+        g1, g2 = f.get("gate") or {}, f.get("gate2") or {}
+        judges.append(f"{f.get('judge')} (`{f.get('file')}`, {f.get('segments')} segments): gate 1, calibration on {g1.get('n')} stored "
+                      f"answers against exact match, kappa {g1.get('kappa')}, {'passes' if g1.get('passes') else 'fails'}; gate 2, "
+                      f"model-free sanity sets built from the gold file, binary kappa {g2.get('kappa_binary')} on {g2.get('n')} with "
+                      f"{g2.get('truncated_labelled_correct')} of {g2.get('n_truncated')} truncated golds labelled correct (at most "
+                      f"{g2.get('truncated_correct_allowed')} allowed), {'passes' if g2.get('passes') else 'fails'}; it labels "
+                      f"{g2.get('over_inclusion_rate_correct')} of the over-inclusion set (a gold plus one part of another gold) "
+                      "correct, reported, not gated")
+    lines = [f"The bar and all {blob['n_declared']} comparisons were declared in "
+             f"[bench/prereg/agent_loops.md](bench/prereg/agent_loops.md) before any run (F1 `{(blob['freeze']['F1'] or '')[:7]}`, "
+             f"F2 `{(blob['freeze']['F2'] or '')[:7]}`). Success is pass^1 over sampled trials 1 to 5; "
+             f"label rule `{rule}` on `{pop}`" + ("" if blob["judge"]["judge_label_used"] else f" ({blob['judge']['fallback']})") + ". "
+             + (f"The multi-step labels are the judge's: {'; and '.join(judges)}. " if judges else "")
+             + (f"Judge: {blob['judge']['published']}. " if blob["judge"].get("published") else "")
+             + f"Every verdict except V0 and R0 is {blob['exploratory_label']}. LLM seconds compare the arms within one table: "
+             "every arm of a question ran in the same job (same node, GPU and threads); the tables ran on the GPUs their headings "
+             "name, so that column does not compare models."]
+    # a model under gemma's reasoning-on branch carries the -think label in its configs
+    for model in (m + sfx for m in ("qwen3.5:27b", "gemma4:26b", "qwen3.5:122b") for sfx in ("", "-think")):
+        arms = [a for a in ("single-shot", "single-shot-wide", "retrieval-loop", "retrieval-loop+llm", "deep-research", "deep-research+llm")
+                if f"{a}@{model}" in blob["per_arm"]]
+        if not arms:
+            continue
+        notes = (["P2, exploratory scale point"] if model == "qwen3.5:122b" else []) + (
+            ["reasoning on: four arms on the multi-step questions; its simple-factual rows were not run" + _think_rule_why(blob)
+             + _citation_form_why(blob, model)] if model.endswith("-think") else [])
+        gpus = _gpus(blob, model)
+        notes += [f"ran on {', '.join(gpus)}"] if gpus else []
+        lines += ["", f"**{model}**" + (f" ({'; '.join(notes)})" if notes else ""), "",
+                  "| arm | multi-step success | vs context-matched control (single-shot-wide) | vs as-built loop | vs single-shot | pass^5 | simple-factual vs single-shot | uncited | low-confidence | cited in shown | calls / multi-step q | tokens / multi-step q | LLM s / multi-step q |",
+                  "|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
+        for a in arms:
+            pa = blob["per_arm"][f"{a}@{model}"]
+            ms = pa.get(pop if pop in pa else "multi_step") or {}
+            vc = by_cfg.get((f"{a}@{model}", "single-shot-wide", "pass^1", rule)) if a == "deep-research+llm" else None
+            built = {"retrieval-loop+llm": "retrieval-loop", "deep-research+llm": "deep-research"}.get(a)
+            vb = by_cfg.get((f"{a}@{model}", built, "pass^1", rule)) if built else None
+            vp = by_cfg.get((f"{a}@{model}", "single-shot", "pass^1", rule)) if a != "single-shot" else None
+            v5 = by_cfg.get((f"{a}@{model}", "single-shot", "pass^5", rule))
+            vh = by_cfg.get((f"{a}@{model}", "single-shot", "pass^1", "em_bounded"))
+            g, c = pa.get("grounding", {}), pa.get("cost_per_question_multi_step") or {}  # cost on the success's population
+            label = f"{a} (as built)" if a in ("retrieval-loop", "deep-research") else a
+            lines.append(f"| {label} | {ci(ms.get('success_pass1'))} | {iv(vc)} | {iv(vb)} | {iv(vp)} | {iv(v5)} | {iv(vh)} | "
+                         f"{g.get('uncited_rate')} | {pa.get('low_confidence_rate')} | {g.get('cited_in_retrieved')} | "
+                         f"{c.get('llm_calls')} | {(c.get('prompt_tokens') or 0) + (c.get('output_tokens') or 0):.0f} | {c.get('llm_seconds')} |")
+    cats = blob.get("per_category") or {}
+    if cats:
+        lines += ["", "Per category (descriptive, intervals only; n = 8 to 10 each):", "",
+                  "| config | aggregation | comparative | conditional | multi_hop |", "|---|---|---|---|---|"]
+        for cfg, block in cats.items():
+            lines.append(f"| {cfg} | " + " | ".join(ci(block.get(c)) for c in ("aggregation", "comparative", "conditional", "multi_hop")) + " |")
+    loops = [(cfg, block["loop"]) for cfg, block in blob["per_arm"].items() if cfg.split("@")[0] in ("retrieval-loop", "retrieval-loop+llm") and block.get("loop")]
+    if loops:
+        lines += ["", "Searches before the answer in the retrieval loops (sampled trials, every question the arm ran; the loop stops "
+                  "when its grader says the sources are enough, or after three searches):", ""]
+        for cfg, lp in loops:
+            it = lp.get("iterations") or {}
+            lines.append(f"- {cfg}: " + ", ".join(f"{k} search{'es' if str(k) != '1' else ''} in {n}" for k, n in it.items())
+                         + f" of {sum(it.values())} episodes; stop reasons " + ", ".join(f"{k} {n}" for k, n in (lp.get("stop") or {}).items()))
+    if blob.get("reading"):
+        lines += ["", "Reading (generated from the declared rules; LLM-policy arms only):", ""]
+        lines += [f"- {r['sentence']}" for r in blob["reading"]]
+    rep = blob.get("replication") or {}
+    if rep.get("R0_vs_V0"):
+        lines += ["", f"Replication of the primary on the variant corpora (R0): {iv(v.get('R0'))}; {rep['R0_vs_V0']}."]
+    r1 = [(r, s) for r, s in (("R1.1", "S1.1"), ("R1.2", "S1.2")) if r in v]
+    if r1:
+        lines += ["", "Replication of S1 on the variant corpora (qwen3.5:27b, the same template-level bootstrap):", ""]
+        lines += [f"- {v[r]['config'].split('@')[0]} vs single-shot: {iv(v[r])}; replication of {s}: {rep.get(f'{r}_vs_{s}') or 'not read'}"
+                  for r, s in r1]
+    sens = [x for x in blob["verdicts"] if x["id"].split(".")[0] in ("E", "N")]
+    if sens:
+        lines += ["", "Sensitivity rows (E: bounded exact match replaces the judge on the single-value multi-step golds; N: an "
+                  "episode with a rule-written query takes the control's success):", ""]
+        lines += [f"- {x['config']} vs {x['reference'].split('@')[0]}: {iv(x)}"
+                  + (f"; {x['neutralised_share']} of the episodes neutralised" if x.get("neutralised_share") is not None else "")
+                  for x in sens]
+    absent: dict[str, list[str]] = {}
+    for x in blob["verdicts"]:
+        if x.get("status") != "computed":
+            absent.setdefault(str(x.get("reason") or x.get("status")), []).append(x["id"])
+    if absent:
+        lines += ["", "Declared rows without a value:", ""] + [f"- {', '.join(ids)}: {why}" for why, ids in absent.items()]
+    lines += ["", "![success against tokens per question](doc/figures/agent-loops.svg)", "",
+              "What this does not show: " + "; ".join(blob["does_not_show"]) + ".", "",
+              f"Results: [{AGENT_LOOPS_FILE}]({AGENT_LOOPS_FILE}) (commit `{blob['git_sha']}`) · every episode: "
+              f"[agent_loops.trajectories.jsonl.gz](bench/results/agent_loops.trajectories.jsonl.gz) · "
+              "`make bench-agent-loops-check` re-scores it on a CPU."]
+    return "\n".join(lines)
+
+
 def _load(root: Path | None, rel: str) -> dict | None:
     if root is None:
         return None
@@ -4837,12 +5017,22 @@ def render(blob: dict, root: Path | None = None) -> dict[str, str]:
         "bench-rerank-arms": rerank_arms_table(_load(root, RERANK_ARMS_FILE)),
         "search-policy": search_policy_table(_load(root, SEARCH_POLICY_FILE)),
         "bench-small-rerankers": small_rerankers_table(root),
+        "bench-agent-loops": agent_loops_table(_load(root, AGENT_LOOPS_FILE)),
         "bench-small-rerankers-shapes": small_rerankers_shapes_table(root),
         "bench-late-interaction": late_interaction_table(root),
         "bench-adapted-embedders": adapted_embedders_table(root),
         "bench-llm-query-arms": llm_query_arms_table(root),
+        "bench-llm-rerank": _llm_rerank_table(root),
+        "bench-long-context": long_context_table(root),
         "bench-hier-summaries": hier_summaries_table(root),
     }
+
+
+def _llm_rerank_table(root: Path | None) -> str:
+    """M52: prompted open LLMs as rerankers against the fine-tuned rerankers at the same depth (app/eval/llm_rerank_report.py)."""
+    from app.eval import llm_rerank_report
+
+    return llm_rerank_report.table(root)
 
 
 def wrap(name: str, body: str) -> str:
