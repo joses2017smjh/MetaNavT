@@ -1,6 +1,6 @@
 {
- "git_sha": "7054cad",
- "git_head": "7054cad9f55ff4cfcb32055eba4f04f1ea85628b",
+ "git_sha": "dc2e93f",
+ "git_head": "dc2e93fd32fa4e5432f11c0158e12ad70194ced1",
  "working_tree_dirty": false,
  "source_sha256": {
   "app/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
@@ -33,8 +33,9 @@
   "app/eval/llm_eval.py": "f39aa602f87026d418a758d3e3535af28ebd8ca62576d24e1a8bc102763edba2",
   "app/eval/llm_query_bar.py": "d1598949a2e1bc5c89e2c666c570e465539dcf3cd3f3e57eae77c2fd365d3800",
   "app/eval/llm_query_spec.py": "8b0ed6a75a0430401c8070d8607851da9808ad5537be3229c261c2e0558b9b4f",
-  "app/eval/long_context.py": "f4a6640d11d0779af9e9b2ab62e0a18a8513c7c4d55f110c94d4a454c6cf7a7e",
-  "app/eval/long_context_results.py": "d3c908586ef0349dd70aff47ce8dedc555ad05e7966173c4157d3ef4d671b284",
+  "app/eval/long_context.py": "7450275814d08a1667c4bc84eae274728a7333a19bcd2687db562794ccd7c066",
+  "app/eval/long_context_results.py": "95acf6be83515534109084ab05a909b115f6e1423a4f09accf032467ed94eb26",
+  "app/eval/long_context_run.py": "8e9a8afc4447a5f8850ac1995506173b7f1782780e59f39b7d889bc902ce1524",
   "app/eval/m4_provenance.py": "5337d2c45cd6501e6db73dc47f0ffaafff8e8fcff5f52fb3e1444c95251f0193",
   "app/eval/metrics.py": "e7b028d54a4ae05785d4a82de39377b652d9ce51361dffe59f06a65fb32e80d6",
   "app/eval/per_question.py": "f486fe371330916d485ba945315541430696be25abad8bd8760af1130adf629a",
@@ -77,7 +78,7 @@
   "app/rl/reward.py": "8ba518f393c9f8993b2d45623bf4dccd3df4f03458b6211d246a09052455a1a3",
   "app/rl/search_r1.py": "8989e59c0ec88b4f833a5bc3e0139b190e4411ddf8ddf46b1e13478105802934"
  },
- "timestamp": "2026-11-26T21:43:15.293610+00:00",
+ "timestamp": "2026-12-03T07:07:06.866506+00:00",
  "command": "python -m app.eval.long_context_results --verify-prompts --beir-data-dir <path>/beir_external",
  "what": "M53 --verify-prompts: the layouts' distractors re-read from the pinned BEIR zips, their sha256 compared, the declared lexical filter applied (fixture and dev layouts), k_L's maximality, the layouts recomputed, and every stored prompt rebuilt",
  "does_not_show": [
@@ -204,6 +205,10 @@
   "sha256_mismatches": 0,
   "filter_hits": []
  },
- "prompts": "no fixture rows yet",
+ "prompts": {
+  "rows": 7458,
+  "differ": [],
+  "n_differ": 0
+ },
  "ok": true
 }
