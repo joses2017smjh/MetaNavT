@@ -913,3 +913,14 @@ def test_the_committed_chart_is_what_make_figures_draws():
         written = figures.write_llm_rerank_figure(ROOT, Path(out))
         assert written and written[0].read_text() == (ROOT / "doc" / "figures" / figures.LLM_RERANK_FIGURE).read_text(), "run `make figures`"
     assert f"](doc/figures/{figures.LLM_RERANK_FIGURE})" in (ROOT / "README.md").read_text()
+
+
+def test_the_evidence_command_rederives_each_file_beside_the_committed_one():
+    """Each results file is scored once, so the pre-flight refuses `make bench-llm-rerank` over a committed file; the
+    command an evidence row prints writes the re-derivation to an ignored path instead, so it runs on a clone."""
+    from app.eval import llm_rerank_report as rep
+
+    for (family, dataset), command in rep.COMMANDS.items():
+        out = command.split("LLM_RERANK_OUT=")[1]
+        assert out != spec.RESULTS[family][dataset] and out.startswith("bench/external/") and out.endswith(Path(spec.RESULTS[family][dataset]).name)
+        assert command.startswith(f"make bench-llm-rerank FAMILY={family} DATASET={dataset} ")

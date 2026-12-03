@@ -1,0 +1,1466 @@
+{
+  "schema": "llm-rerank-v1",
+  "family": "main",
+  "dataset": "fiqa",
+  "git_sha": "b56ba5a",
+  "git_head": "b56ba5a66aa46604ee0047a2d8cc47d99541cb61",
+  "working_tree_dirty": true,
+  "source_sha256": {
+    "app/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "app/agent/__init__.py": "b0d3045af83a80e8fa46c8fde1dcc3744d8a9f244c66d7d2ea1e20e70743a998",
+    "app/agent/corrective.py": "62a3d9979c077b1e4853d59b56b0093c3c4e8657d3c0af9ef65cfc9c48f76c99",
+    "app/agent/decompose.py": "d77de10ec9b533b2f6724c38c6a008f1d40374687ad7a539f68bb3c0eeb73914",
+    "app/agent/deep_research.py": "58068ab6fadb1954d5d298990ae7923b671d37f17faa35104eeb45482d022191",
+    "app/agent/retrieval_loop.py": "b5af513800fa0ab9df52e49fab40930356d09767495741b0627214eb9be19f1d",
+    "app/chunking/__init__.py": "d796358cfd5aeac4b6f559898fb281b577305d33e52906b07e3a8a665d862915",
+    "app/chunking/contextual.py": "0b1a0f55edf2be92bd39a1004ea64f47bb74254c35fff41ec8be5aafc538cac8",
+    "app/chunking/late.py": "bb07ec1d6a9b6dc25ca83e9c828d259ce8f34925f50a2239485919e43b15d9ce",
+    "app/chunking/structure.py": "f4b6d0850b17cd12c6de4a4b59e35dad892caf2c7d8996401292d892ce511e00",
+    "app/eval/__init__.py": "3332aa654e6befa8981b54ec9cb808d9b6803682c6f9c1c3409e82b5ce571ed1",
+    "app/eval/adapted_embedders.py": "df31384ab84ea33da4e59ad1adb8f260c876794d3c7786c0b90027c6a67dd2eb",
+    "app/eval/beir.py": "e77ea775636bb158ba3bfa8f038beaa5dd76e2b2c8120bc5cadef4fd48e0db72",
+    "app/eval/corpus.py": "2b2c52dbd98d36656ae38ccd7b7b7d49bd2e6897e252a4b76fd0928276b950fa",
+    "app/eval/frontier_llm.py": "0a293b29abb342dcec7e67442b2df3d19bf9226558429448d7e34cbb1d4a28ef",
+    "app/eval/gold.py": "3f286b1a62c2f7ba5724089c46f1891b08fec992d379ece329f0a47ce6618517",
+    "app/eval/harness.py": "886b64b4d31b60989fa5eea481321560b3da9bbd29925a537474696cc096256c",
+    "app/eval/hashing.py": "ab8a37c77121bb22a72ec736688e3ee4fbeac47806316381ad7e3520c428cc61",
+    "app/eval/index_loader.py": "b04d7d600968a046ff144c545a4b8771a856bb64b76fb2374f8ffe468f43cc59",
+    "app/eval/ingest.py": "2b8a4b5de40f80060da8351fd62c3482987166be27cc4a0513322e7394975a39",
+    "app/eval/judge.py": "64780ec6e52b247de212fd7430bcbd84e834b1b9ed4587a639e9e3bb6a14607c",
+    "app/eval/jury.py": "1aa881fa2051dfd2e945706b158854aea1a70b3b10af23c3151ea675c19b1e8d",
+    "app/eval/late_interaction.py": "df9c4093956bcb972d19b5803483bd0b4fbed7b3e794960f34f34666b61bb73f",
+    "app/eval/latency.py": "43c812e9be95a384a420af42f98b3995a1f7c15705d273cf7e4e4dc2dd709f7d",
+    "app/eval/llm_query_gen.py": "8ad129fd9a7188042dee1700711a891e3fa0adc8ef6e56f4777d3b741a8f1d3f",
+    "app/eval/llm_query_parse.py": "3159e5b3ad17b0ff169800ec6b91e168c464c9aa741811382f47ac11b2300b58",
+    "app/eval/llm_query_spec.py": "8b0ed6a75a0430401c8070d8607851da9808ad5537be3229c261c2e0558b9b4f",
+    "app/eval/llm_rerank.py": "4a92301d8df6586ceb29cc9d0b2e3b509308ecd84469debeec1bf3ea46a9d5ef",
+    "app/eval/llm_rerank_gen.py": "08a2420797eaf902c921399cb3c76045fb2763155865fbd19de30f92e77587a0",
+    "app/eval/llm_rerank_parse.py": "3df76427a15fbcb5c09669ce1ba174f0d85a6dd5f2bdd0f2237e2112fcbe71a7",
+    "app/eval/llm_rerank_spec.py": "8b6c59ed451e22b0dd61e967710aa1018e413f6c4226987cb7fc73a13c85ff3b",
+    "app/eval/metrics.py": "e7b028d54a4ae05785d4a82de39377b652d9ce51361dffe59f06a65fb32e80d6",
+    "app/eval/models_2026.py": "42f75e9f64d20f66f5c2e1d9e9d9132596419f3b5657a4fb6ca18d94346d35a0",
+    "app/eval/per_question.py": "c476f64d4997da57217903cbe56e18a2d3a81fb2a909999f6150c059d7a3aeac",
+    "app/eval/probes.py": "f85c9fe0cd427c75551af5fcfe2639375ba7316c36331c1b437cb09be320bb41",
+    "app/eval/provenance.py": "56963010d9392e9c77410276c44c64d3181052b5317948183173177b290f47dd",
+    "app/eval/ragas_metrics.py": "8b3809e47d36673b7a0cf014490d6ef5105176877ee70949404622c24d380da2",
+    "app/eval/reindex.py": "ff16904e06f6aa4978d042f0c986ccdd1784d28153df2091e0effaf551154241",
+    "app/eval/rerank_arms.py": "9075617fb0f212b8088b429d133ba5dd1bc9ae694000a83d33245b3cb5c078e4",
+    "app/eval/small_rerankers.py": "723f7f81c64d37bb77ff7a44bea32ce4e4364efbb1624ada88479165d206bc79",
+    "app/eval/small_rerankers_shapes.py": "c03c07df0fe0529b1e05e4e1d2b58dc2cbd7769db7fe5da74d6580fedc89ab4f",
+    "app/eval/stats.py": "694a4d97d5f60507603c6fa6a23721793873a38b96e20244f17372f70de0fba2",
+    "app/graph/__init__.py": "65052777718d171f92bd51f5773712749c5f62983120169036aeb1ada05ac12b",
+    "app/graph/conflicts.py": "8e5053d77aabb1f5715bb9a52ccc234cfbaf48f3e0571ebd5a7b1b30df12705d",
+    "app/graph/file_graph.py": "fcfbb24a2089194d7e902a9bdf03615d1105dacfc8b62635c869507511982dd4",
+    "app/graph/graphrag.py": "8d042c623a77b0a54aac472f8adfc1c9dfb38c9976d6a297d4864d17fdbe2c8f",
+    "app/graph/hipporag.py": "56b1c37b3837270654cd2712af295ff81bd83b0b37a69e966632096cc5519e18",
+    "app/graph/staleness.py": "e05adb3f012a7d1403f5cee77837147bf136c0a854419d24c410056ce958ae53",
+    "app/retrieval/__init__.py": "0d478e504a3325d2c818b264fd28073be758b8fd9d54c204f968a6a141e661fc",
+    "app/retrieval/adaptive.py": "e08b5d1964ff6ad2f7b05e7d3275d22931d0f527cf61023647fc72a1dce785ac",
+    "app/retrieval/bm25.py": "0afeb3ca3cace94ca657c51f7bc6077b2e544010d42e9f323433c0c7a66c08bd",
+    "app/retrieval/cache.py": "65fbfced92240e00b0df98c07670e3f0ce015cad86fc8604c6866089a11807f5",
+    "app/retrieval/context.py": "2bf73982126f3eb04ba7b69649b81cdbb33fd60eb7038c06432ef59a42d7e510",
+    "app/retrieval/distill.py": "0714f9ef5b4422c9f63a56e76924b3a9d3fc83e3204d1d56e6af07c6c37549de",
+    "app/retrieval/embedders.py": "bb37ef6b453f192a07b7115ad0de5c775d9f2dd8df42306649d34756ac758c9b",
+    "app/retrieval/fuse.py": "53477c3526982fafc0c928f66655ff7be9e212719356db9cc05b062cb6b300f0",
+    "app/retrieval/hybrid.py": "c44c759dd9f12f025aeacf8287728a8c1c6731ee47de69bbae86f0b4a462d386",
+    "app/retrieval/hyde.py": "e0f81e2283a3411317e692531bb6bdd49db4f40468d378ed63fec0266b62db4b",
+    "app/retrieval/rankgpt.py": "33b88cb9db9f694008ad6c50dfe9bc1dfd8eb11c058e02e48caf07cf794776c1",
+    "app/retrieval/rerank.py": "e9e277fa7ee78271d1958e42915ecb78b9c0c669a87a78ab0b30424220d93c67",
+    "app/retrieval/router.py": "66eaf42eaa501558622f5e08d687f9792cb46d428172257f3c1ba854c3a8a2d1",
+    "app/retrieval/types.py": "1a6fffe1539e3b303841ed7c8924803f959d7d5486d7482b43c0a10f403e91a2"
+  },
+  "timestamp": "2026-12-03T07:11:34.042694+00:00",
+  "command": "python -m app.eval.llm_rerank_gen score --family main --dataset fiqa --data-dir <path>/beir_external --out bench/results/beir_fiqa_llm_rerank.json",
+  "attempt": 1,
+  "declaration": {
+    "D0": "279008be0478dac3186e15ddaa87a529aab976c1",
+    "D1": "9a34748554c7fe8ca21e9ee1ac3ed9f8f05c1e50",
+    "D0_time": "2026-11-26T07:37:25-08:00",
+    "D1_time": "2026-12-02T13:31:18-08:00",
+    "attempt": 1,
+    "d0_to_d1": {
+      "files": [
+        ".gitignore",
+        "Makefile",
+        "PLAN.md",
+        "README.md",
+        "app/eval/adapted_embedders.py",
+        "app/eval/beir.py",
+        "app/eval/embedder_train.py",
+        "app/eval/evidence.py",
+        "app/eval/harness.py",
+        "app/eval/index_loader.py",
+        "app/eval/llm_rerank_gen.py",
+        "app/eval/llm_rerank_report.py",
+        "app/eval/models_2026.py",
+        "app/eval/per_question.py",
+        "app/eval/report.py",
+        "app/retrieval/embedders.py",
+        "bench/distill/embedder_scale.json",
+        "bench/distill/embedder_twins.json",
+        "bench/distill/embedders.json",
+        "bench/llm_rerank/parents.json.gz",
+        "bench/llm_rerank/parents.meta.json",
+        "bench/llm_rerank/reproduction.json",
+        "bench/results/adapted_embedders.json",
+        "bench/results/adapted_embedders.per_query.json",
+        "bench/results/adapted_embedders_base.json",
+        "bench/results/adapted_embedders_base.per_query.json",
+        "bench/results/adapted_embedders_cpu.json",
+        "bench/results/adapted_embedders_cpu_rerun.json",
+        "bench/results/adapted_embedders_cpu_rerun.per_query.json",
+        "bench/results/beir_fiqa_adapted_embedders.json",
+        "bench/results/beir_fiqa_adapted_embedders.per_query.json",
+        "bench/results/beir_fiqa_adapted_embedders_base.json",
+        "bench/results/beir_fiqa_adapted_embedders_base.per_query.json",
+        "bench/results/beir_fiqa_adapted_embedders_trec/dense-bge-small-marginmse.run.gz",
+        "bench/results/beir_fiqa_adapted_embedders_trec/dense-bge-small.run.gz",
+        "bench/results/beir_fiqa_adapted_embedders_trec/hybrid-bge-small-marginmse.run.gz",
+        "bench/results/beir_fiqa_adapted_embedders_trec/hybrid-bge-small.run.gz",
+        "bench/results/beir_fiqa_adapted_embedders_trec/qrels.txt.gz",
+        "bench/results/beir_fiqa_adapted_embedders_trec/query_ids.json",
+        "bench/results/beir_scifact_adapted_embedders.json",
+        "bench/results/beir_scifact_adapted_embedders.per_query.json",
+        "bench/results/beir_scifact_adapted_embedders_base.json",
+        "bench/results/beir_scifact_adapted_embedders_base.per_query.json",
+        "bench/results/beir_scifact_adapted_embedders_trec/dense-bge-small-marginmse.run.gz",
+        "bench/results/beir_scifact_adapted_embedders_trec/dense-bge-small.run.gz",
+        "bench/results/beir_scifact_adapted_embedders_trec/hybrid-bge-small-marginmse.run.gz",
+        "bench/results/beir_scifact_adapted_embedders_trec/hybrid-bge-small.run.gz",
+        "bench/results/beir_scifact_adapted_embedders_trec/qrels.txt.gz",
+        "bench/results/beir_scifact_adapted_embedders_trec/query_ids.json",
+        "doc/engineering-reference.md",
+        "docs/RESUME_EVIDENCE.md",
+        "scripts/measure_embed_cpu.py",
+        "tests/eval/test_adapted_embedders.py",
+        "tests/eval/test_llm_rerank.py",
+        "tests/eval/test_measure_embed_cpu.py",
+        "tests/eval/test_plan_status.py"
+      ],
+      "problems": [],
+      "mutable": {
+        "NUM_PREDICT": {
+          "D0": {
+            "qwen3.5-27b": {
+              "listwise": 200,
+              "pointwise": 16
+            },
+            "gpt-oss-120b": {
+              "listwise": 4096
+            },
+            "qwen3.5-122b": {
+              "listwise": 200
+            },
+            "qwen2.5-7b": {
+              "listwise": 200
+            }
+          },
+          "D1": {
+            "qwen3.5-27b": {
+              "listwise": 200,
+              "pointwise": 16
+            },
+            "gpt-oss-120b": {
+              "listwise": 4096
+            },
+            "qwen3.5-122b": {
+              "listwise": 200
+            },
+            "qwen2.5-7b": {
+              "listwise": 200
+            }
+          }
+        },
+        "GPT_OSS_THINK": {
+          "D0": "low",
+          "D1": "low"
+        },
+        "POINTWISE_MODE": {
+          "D0": "logprob",
+          "D1": "logprob"
+        },
+        "NUM_CTX_SENT": {
+          "D0": {},
+          "D1": {}
+        },
+        "NORMALISE_STEPS": {
+          "D0": [],
+          "D1": []
+        }
+      }
+    },
+    "parents_sha256": "8b362e8252d31becec72d705d95ab9749ce0a8fffd2cec3d98cf57d7315a47c1",
+    "reproduction_sha256": "c676a1d8fc7f4485bca48aed950ae90e226d5f632332b1d2ab3f6722d2700faf",
+    "reproduction_run": {
+      "code_sha": "279008be0478dac3186e15ddaa87a529aab976c1",
+      "job": "22155330",
+      "command": "make llm-rerank-reproduce",
+      "problems": []
+    },
+    "pinned_modules_sha256": {
+      "app/retrieval/rankgpt.py": {
+        "D0": "33b88cb9db9f694008ad6c50dfe9bc1dfd8eb11c058e02e48caf07cf794776c1",
+        "D1": "33b88cb9db9f694008ad6c50dfe9bc1dfd8eb11c058e02e48caf07cf794776c1"
+      },
+      "app/eval/llm_query_spec.py": {
+        "D0": "8b0ed6a75a0430401c8070d8607851da9808ad5537be3229c261c2e0558b9b4f",
+        "D1": "8b0ed6a75a0430401c8070d8607851da9808ad5537be3229c261c2e0558b9b4f"
+      },
+      "app/eval/llm_query_parse.py": {
+        "D0": "3159e5b3ad17b0ff169800ec6b91e168c464c9aa741811382f47ac11b2300b58",
+        "D1": "3159e5b3ad17b0ff169800ec6b91e168c464c9aa741811382f47ac11b2300b58"
+      },
+      "app/eval/llm_query_bar.py": {
+        "D0": "d1598949a2e1bc5c89e2c666c570e465539dcf3cd3f3e57eae77c2fd365d3800",
+        "D1": "d1598949a2e1bc5c89e2c666c570e465539dcf3cd3f3e57eae77c2fd365d3800"
+      },
+      "app/eval/llm_query_arms.py": {
+        "D0": "c7c7e348f03e1b401c3c5338f3cec69c1f2d30ce10f221d1225857c8c1be40ff",
+        "D1": "c7c7e348f03e1b401c3c5338f3cec69c1f2d30ce10f221d1225857c8c1be40ff"
+      },
+      "app/eval/llm_query_gen.py": {
+        "D0": "8ad129fd9a7188042dee1700711a891e3fa0adc8ef6e56f4777d3b741a8f1d3f",
+        "D1": "8ad129fd9a7188042dee1700711a891e3fa0adc8ef6e56f4777d3b741a8f1d3f"
+      }
+    },
+    "pinned_modules_equal": true,
+    "minimum_detectable": {
+      "fixture": {
+        "mde": 0.0472,
+        "n": 68,
+        "source": "bench/results/small_rerankers.per_query.json",
+        "of": "X2 minus X1 per-query nDCG@10"
+      },
+      "scifact": {
+        "mde": 0.0313,
+        "n": 300,
+        "source": "bench/results/beir_scifact_small_rerankers.per_query.json",
+        "of": "X2 minus X1 per-query nDCG@10"
+      },
+      "fiqa": {
+        "mde": 0.0182,
+        "n": 648,
+        "source": "bench/results/beir_fiqa_small_rerankers.per_query.json",
+        "of": "X2 minus X1 per-query nDCG@10"
+      }
+    },
+    "families": {
+      "bar": 27,
+      "secondary": 151
+    },
+    "probe_b": "finished",
+    "rule": "between D0 and D1: (a) only the MUTABLE assignments by probe rules ii, iii, iv and vi; (b) only NORMALISE_STEPS by rule v; (c) byte-identical; (d) only a wiring bug with a failing test first; (e) plumbing. After D1 parts (a)-(d) are frozen"
+  },
+  "reproduction": {
+    "dataset": "fiqa",
+    "n_queries": 648,
+    "p0_x1": {
+      "checks": [
+        {
+          "hash_target": "p0_sha256",
+          "queries_differ": {},
+          "queries_ordered_differently": 0,
+          "row": "hybrid@bge-small",
+          "scores_equal": true
+        },
+        {
+          "hash_target": "p1_sha256",
+          "queries_differ": {},
+          "queries_ordered_differently": 0,
+          "row": "hybrid+bge-rerank@bge-small/fp32-512/top20",
+          "scores_equal": true
+        }
+      ],
+      "reading": "reproduces",
+      "withheld": false
+    },
+    "x2": {
+      "gpu": "Quadro RTX 8000",
+      "m43_gpu": "NVIDIA GeForce RTX 2080 Ti",
+      "means_differ": {},
+      "means_equal": true,
+      "ndcg_queries_differ": 0,
+      "ranking_equal": true,
+      "reading": "reproduces",
+      "withheld": false
+    }
+  },
+  "m16_anchor_check": null,
+  "parents_sha256": "8b362e8252d31becec72d705d95ab9749ce0a8fffd2cec3d98cf57d7315a47c1",
+  "spec": {
+    "bar": {
+      "name": "M52's declared bar",
+      "metric": "nDCG@10 (BEIR: graded qrels, beir.graded_ndcg_at_k; fixture: file-level gold paths, aggregate_retrieval)",
+      "judge": "none: the labels are qrels and gold paths; no LLM grades anything, so judge gating does not apply",
+      "same_input": "every LLM arm and both fine-tuned rerankers reorder exactly the 20 units head_rerank gives (the first 20 of P0's raw first-stage list, before BEIR's identical-id filter); the tail keeps fused order; the output is truncated to k",
+      "same_text": "fixture: the chunk text, uncut, no path (FIXTURE_BAR_PASSAGE), as X1 and X2 score it; BEIR: title + text, the LLMs cut at 2,000 characters (BEIR_PASSAGE), the fine-tuned rerankers at their 512-token cap",
+      "arms": {
+        "L27": "hybrid+listwise[qwen3.5-27b]@bge-small/top20",
+        "G120": "hybrid+listwise[gpt-oss-120b]@bge-small/top20 (reasoning effort GPT_OSS_THINK: its lowest level, or no think key by probe rule iii)",
+        "P27": "hybrid+pointwise[qwen3.5-27b]@bge-small/top20 (prompt and model already scored on these test queries in M46)"
+      },
+      "references": {
+        "P0": "hybrid@bge-small (no reranker)",
+        "X1": "hybrid+bge-rerank@bge-small/fp32-512/top20: bge-reranker-v2-m3, the served encoder cross-encoder",
+        "X2": "hybrid+mxbai-rerank-large-v2@bge-small/fp32-512/top20: mxbai-rerank-large-v2, a 1.54B Qwen2 decoder fine-tuned for pointwise reranking; the strongest committed fine-tuned reranker at fp32-512/top20 with per-query sidecars"
+      },
+      "better_than_a_fine_tuned_reranker": "means better than X2; X1 is reported beside it",
+      "interval": "paired percentile bootstrap over queries: 2000 resamples, seed 0, 95%, one index matrix per dataset scope (app/eval/stats.py through llm_query_bar.paired); stored rounded (delta, lo, hi) and raw (delta_raw, lo_raw, hi_raw)",
+      "verdict": "from the RAW bounds: 'above zero' when lo_raw > 0, 'below zero' when hi_raw < 0, otherwise 'covers zero' (a bound exactly 0.0 covers zero); stored in the comparison block, and every reader uses the stored word",
+      "datasets": {
+        "fixture": "fixture v1, held-out half: the test half of rerank_arms.split_questions (68); the tune half and all 136 reported beside it, no choice made on either",
+        "scifact": "BEIR SciFact test: 300 queries, corpus 5,183",
+        "fiqa": "BEIR FiQA test: 648 queries, corpus 57,638",
+        "never_scored": "no BEIR train or dev query is scored for the record"
+      },
+      "cells": "per (arm, reference, dataset): above zero a win, covers zero a tie, below zero a loss",
+      "fixture_needs_only_not_the_opposite": "on its held-out half X1 and X2 are near the ceiling with 68 questions (small_rerankers.json); declared before any number",
+      "multiplicity": "two families fixed at D0: the 27 bar intervals; every other nDCG@10 interval in M52's files (declared pair list below, the fixture's tune and all_questions scopes included). A cut, not-run or withheld cell enters with p = 1. The decision uses the uncorrected stored words with the conjunction of both BEIR sets; BH q-values (from permutation_p) are computed at read time and printed beside each word",
+      "stored": "outcomes, answers and q-values are computed at read time (make llm-rerank-bar) and never stored in a results file",
+      "minimum_detectable": "per dataset, llm_query_bar.minimum_detectable of the X2 minus X1 per-query nDCG@10 differences in M43's committed sidecars (68 held-out questions, SciFact test, FiQA test), written into declaration.json",
+      "attempts": "ATTEMPT = 1; a change to parts (a)-(d), a regeneration of parents.json.gz or lifting a withheld dataset after D1 is attempt 2"
+    },
+    "request": {
+      "endpoint": "/api/generate",
+      "stream": false,
+      "keep_alive": "60m",
+      "options": "OPTIONS_BASE plus num_predict = NUM_PREDICT[model][method] (plus num_ctx = NUM_CTX_SENT[model] where set)",
+      "think": "THINK[model]: sent as given; None sends no think key",
+      "pointwise_extra": "LOGPROB_FIELDS at the top level of the body",
+      "server": {
+        "OLLAMA_CONTEXT_LENGTH": 16384,
+        "OLLAMA_NUM_PARALLEL": 1,
+        "OLLAMA_NOPRUNE": 1,
+        "OLLAMA_NO_CLOUD": 1,
+        "LLAMA_ARG_THREADS": "the job's CPUs (MODELS[model]['cpus'])"
+      },
+      "overflow_guard": "prompt_eval_count + num_predict > OLLAMA_CONTEXT_LENGTH, or a server-log 'truncated' line, counts the call as failed",
+      "retries": "a transport error is retried at most twice; there is no content retry",
+      "load_check": "the job exits 5 unless /api/ps reports size == size_vram and every 'offloaded N/N layers' line is full"
+    },
+    "num_predict": {
+      "qwen3.5-27b": {
+        "listwise": 200,
+        "pointwise": 16
+      },
+      "gpt-oss-120b": {
+        "listwise": 4096
+      },
+      "qwen3.5-122b": {
+        "listwise": 200
+      },
+      "qwen2.5-7b": {
+        "listwise": 200
+      }
+    },
+    "think": {
+      "qwen3.5-27b": false,
+      "gpt-oss-120b": "low",
+      "qwen3.5-122b": false,
+      "qwen2.5-7b": "absent"
+    },
+    "pointwise_mode": "logprob",
+    "num_ctx_sent": {},
+    "normalise_steps": [],
+    "depth": 20,
+    "k": {
+      "fixture": 50,
+      "beir": 100
+    },
+    "models": {
+      "qwen3.5-27b": {
+        "name": "qwen3.5:27b",
+        "digest": "64ae5b1d651fb2709d5928ccb8dcfb4bb2cc9c2c8001ac34497e36a6cf905b59",
+        "server": "0.40.16",
+        "role": "main",
+        "licence": "apache-2.0",
+        "hf_repo": "Qwen/Qwen3.5-27B",
+        "hf_created": "2026-02-24",
+        "gpu": "Quadro RTX 8000",
+        "cpus": 4
+      },
+      "gpt-oss-120b": {
+        "name": "gpt-oss:120b",
+        "digest": "714d86958b6e870a9320e78126ac1ce3477727a1cd9bf7194b8ace0d84c62fd8",
+        "server": "0.40.16",
+        "role": "second family",
+        "licence": "apache-2.0",
+        "hf_repo": "openai/gpt-oss-120b",
+        "hf_created": "2025-08-04",
+        "gpu": "H100 80GB (dgxh vram80g)",
+        "cpus": 16
+      },
+      "qwen3.5-122b": {
+        "name": "qwen3.5:122b",
+        "digest": "8b9d11d807c57feb1e2ecb0d6cbf40334c37dcc3523bed5540af4f927f112a37",
+        "server": "0.40.16",
+        "role": "stretch",
+        "licence": "apache-2.0",
+        "hf_repo": "Qwen/Qwen3.5-122B-A10B",
+        "hf_created": "2026-02-24",
+        "gpu": "H100 80GB (dgxh vram80g)",
+        "cpus": 16
+      },
+      "qwen2.5-7b": {
+        "name": "qwen2.5:7b",
+        "digest": "845dbda0ea48ed749caafd9e6037047aa19acfcfd82e704d7ca97d631a0b697e",
+        "server": "0.34.3",
+        "role": "continuity",
+        "licence": "apache-2.0",
+        "hf_repo": "Qwen/Qwen2.5-7B-Instruct",
+        "hf_created": "2024-09-16",
+        "gpu": "Quadro RTX 8000",
+        "cpus": 4
+      }
+    },
+    "rerank_shape": {
+      "top": 20,
+      "max_length": 512,
+      "precision": "fp32"
+    },
+    "reranker_revisions": {
+      "bge-reranker-v2-m3": "953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e",
+      "mxbai-rerank-large-v2": "ca7e1ee484c37c0ddd8d178a9a5c33cec575c5e6",
+      "bge-small-en-v1.5": "5c38ec7c405ec4b44b94cc5a9bb96e735b38267a"
+    }
+  },
+  "n_queries": 648,
+  "split": "test",
+  "rows": [
+    {
+      "config": "hybrid@bge-small",
+      "ranking_sha256": "9bd457adaef231454eec743bbf94df0c5736a2b347da96e38ca739c7725ca115"
+    },
+    {
+      "config": "hybrid+bge-rerank@bge-small/fp32-512/top20",
+      "ranking_sha256": "776398a4e999726e636196959a670d1b1a66db87f2f6e996cae0b9980716ddef"
+    },
+    {
+      "config": "hybrid+mxbai-rerank-large-v2@bge-small/fp32-512/top20",
+      "ranking_sha256": "b0280ce3a2a7c322220c54e35434ce5df5d721c3b42efb26b7a84cccaf1a13be"
+    },
+    {
+      "config": "hybrid+listwise[qwen3.5-27b]@bge-small/top20",
+      "ranking_sha256": "14c6fba262e9ec2362a2d725afebf89f7855d8db2d9b22cbd0662ff69693a15c",
+      "llm": {
+        "model": "qwen3.5:27b",
+        "digest": "64ae5b1d651fb2709d5928ccb8dcfb4bb2cc9c2c8001ac34497e36a6cf905b59",
+        "think": false,
+        "method": "listwise",
+        "reading": "strict",
+        "passage_variant": "bar",
+        "n_queries": 648,
+        "statuses": {
+          "partial": 4,
+          "permutation": 644
+        },
+        "fused_order_kept": 4,
+        "fallback_label": "fused order kept on 4 of 648 queries (partial chain 4)",
+        "identity_permutations": 0,
+        "truncated_queries": 0,
+        "cache": {
+          "file": "bench/llm_rerank/fiqa.listwise.qwen3.5-27b.jsonl.gz",
+          "sha256": "86fb67b6a1ca03116c2d14e4f88eccf0907d5ff200914c867e39912ad454d289"
+        },
+        "top1_is_input_1": 199
+      },
+      "cost": {
+        "calls_per_query": {
+          "p50": 1.0,
+          "p95": 1.0,
+          "mean": 1.0
+        },
+        "prompt_tokens_per_query": {
+          "p50": 5356.0,
+          "p95": 6755.3,
+          "mean": 5292.2
+        },
+        "generated_tokens_per_query": {
+          "p50": 91.0,
+          "p95": 91.0,
+          "mean": 91.0
+        },
+        "llm_s_per_query": {
+          "p50": 11.599,
+          "p95": 13.64,
+          "mean": 11.539
+        },
+        "gpu_s_per_query": {
+          "p50": 11.599,
+          "p95": 13.64,
+          "mean": 11.539
+        },
+        "gpu": [
+          "Quadro RTX 8000"
+        ],
+        "prompt_eval_cached_tokens": 0,
+        "note": "pointwise calls of one query share a prompt prefix, so Ollama's prompt cache makes their latency depend on call order",
+        "vs_rerankers": {
+          "Quadro RTX 8000": {
+            "ce_timing": {
+              "job": "22203461",
+              "step": "generate"
+            },
+            "x1_ms_p50": 610.146,
+            "x2_ms_p50": 2479.092,
+            "llm_over_x1": 19.0,
+            "llm_over_x2": 4.7
+          }
+        }
+      }
+    },
+    {
+      "config": "hybrid+pointwise[qwen3.5-27b]@bge-small/top20",
+      "ranking_sha256": "a0bad73e5651b39ffe477bb70872a8c948cc38e618c78311c67a03fef18ef69b",
+      "llm": {
+        "model": "qwen3.5:27b",
+        "digest": "64ae5b1d651fb2709d5928ccb8dcfb4bb2cc9c2c8001ac34497e36a6cf905b59",
+        "think": false,
+        "method": "pointwise",
+        "reading": "pointwise",
+        "passage_variant": "bar",
+        "n_queries": 648,
+        "statuses": {
+          "scored": 648
+        },
+        "fused_order_kept": 0,
+        "fallback_label": "fused order kept on 0 of 648 queries",
+        "identity_permutations": 0,
+        "truncated_queries": 0,
+        "cache": {
+          "file": "bench/llm_rerank/fiqa.pointwise.qwen3.5-27b.jsonl.gz",
+          "sha256": "631097654c968dfc259130782bc02b318df960331c35ecbd3fbdf42fb5de4511"
+        },
+        "pointwise_mode": "logprob",
+        "unit_statuses": {
+          "logprob": 12960
+        },
+        "calls": 12958,
+        "m46_agreement": {
+          "prompts_also_in_m46": 4814,
+          "first_word_agrees": 4814,
+          "label": "prompt and model already scored on these test queries in M46"
+        },
+        "label": "prompt and model already scored on these test queries in M46"
+      },
+      "cost": {
+        "calls_per_query": {
+          "p50": 20.0,
+          "p95": 20.0,
+          "mean": 20.0
+        },
+        "prompt_tokens_per_query": {
+          "p50": 6346.5,
+          "p95": 7765.2,
+          "mean": 6284.3
+        },
+        "generated_tokens_per_query": {
+          "p50": 40.0,
+          "p95": 40.0,
+          "mean": 40.0
+        },
+        "llm_s_per_query": {
+          "p50": 13.623,
+          "p95": 15.648,
+          "mean": 13.524
+        },
+        "gpu_s_per_query": {
+          "p50": 13.623,
+          "p95": 15.648,
+          "mean": 13.524
+        },
+        "gpu": [
+          "Quadro RTX 8000"
+        ],
+        "prompt_eval_cached_tokens": 0,
+        "note": "pointwise calls of one query share a prompt prefix, so Ollama's prompt cache makes their latency depend on call order",
+        "vs_rerankers": {
+          "Quadro RTX 8000": {
+            "ce_timing": {
+              "job": "22203461",
+              "step": "generate"
+            },
+            "x1_ms_p50": 610.146,
+            "x2_ms_p50": 2479.092,
+            "llm_over_x1": 22.3,
+            "llm_over_x2": 5.5
+          }
+        }
+      }
+    },
+    {
+      "config": "hybrid+listwise[qwen3.5-27b,repaired]@bge-small/top20",
+      "ranking_sha256": "6655a9953d7fa7c6a76ed4bb61e551ea653601b793375e461b2a2864c1402e18",
+      "llm": {
+        "model": "qwen3.5:27b",
+        "digest": "64ae5b1d651fb2709d5928ccb8dcfb4bb2cc9c2c8001ac34497e36a6cf905b59",
+        "think": false,
+        "method": "listwise",
+        "reading": "repaired",
+        "passage_variant": "bar",
+        "n_queries": 648,
+        "statuses": {
+          "permutation": 644,
+          "repaired": 4
+        },
+        "fused_order_kept": 0,
+        "fallback_label": "fused order kept on 0 of 648 queries",
+        "identity_permutations": 0,
+        "truncated_queries": 0,
+        "cache": {
+          "file": "bench/llm_rerank/fiqa.listwise.qwen3.5-27b.jsonl.gz",
+          "sha256": "86fb67b6a1ca03116c2d14e4f88eccf0907d5ff200914c867e39912ad454d289"
+        },
+        "top1_is_input_1": 201,
+        "label": "repaired parse, secondary"
+      },
+      "cost": {
+        "calls_per_query": {
+          "p50": 1.0,
+          "p95": 1.0,
+          "mean": 1.0
+        },
+        "prompt_tokens_per_query": {
+          "p50": 5356.0,
+          "p95": 6755.3,
+          "mean": 5292.2
+        },
+        "generated_tokens_per_query": {
+          "p50": 91.0,
+          "p95": 91.0,
+          "mean": 91.0
+        },
+        "llm_s_per_query": {
+          "p50": 11.599,
+          "p95": 13.64,
+          "mean": 11.539
+        },
+        "gpu_s_per_query": {
+          "p50": 11.599,
+          "p95": 13.64,
+          "mean": 11.539
+        },
+        "gpu": [
+          "Quadro RTX 8000"
+        ],
+        "prompt_eval_cached_tokens": 0,
+        "note": "pointwise calls of one query share a prompt prefix, so Ollama's prompt cache makes their latency depend on call order",
+        "vs_rerankers": {
+          "Quadro RTX 8000": {
+            "ce_timing": {
+              "job": "22203461",
+              "step": "generate"
+            },
+            "x1_ms_p50": 610.146,
+            "x2_ms_p50": 2479.092,
+            "llm_over_x1": 19.0,
+            "llm_over_x2": 4.7
+          }
+        }
+      }
+    }
+  ],
+  "not_run": {},
+  "scopes": {
+    "test": {
+      "n": 648,
+      "bootstrap": {
+        "method": "percentile bootstrap over queries, one index matrix shared by all configs (paired deltas)",
+        "rng": "numpy.random.RandomState.randint",
+        "seed": 0,
+        "n_boot": 2000,
+        "n_queries": 648,
+        "level": 0.95,
+        "permutation": {
+          "n": 10000,
+          "seed": 0,
+          "method": "paired sign-flip of the per-query differences, one sign matrix per scope (numpy RandomState(seed).randint(0, 2)), two-sided, p = (1 + #|mean| >= |observed|) / (1 + n)"
+        }
+      },
+      "rows": [
+        {
+          "config": "hybrid@bge-small",
+          "n": 648,
+          "ci": {
+            "ndcg@10": {
+              "mean": 0.3645,
+              "lo": 0.336,
+              "hi": 0.3895
+            },
+            "recall@10": {
+              "mean": 0.4365,
+              "lo": 0.4052,
+              "hi": 0.4655
+            },
+            "recall@100": {
+              "mean": 0.6911,
+              "lo": 0.662,
+              "hi": 0.7177
+            },
+            "mrr@10": {
+              "mean": 0.438,
+              "lo": 0.4038,
+              "hi": 0.4688
+            },
+            "input_recall@20": {
+              "mean": 0.5225,
+              "lo": 0.4909,
+              "hi": 0.5515
+            }
+          },
+          "retrieval": {
+            "ndcg@10": 0.3645,
+            "recall@10": 0.4365,
+            "recall@100": 0.6911,
+            "mrr@10": 0.438,
+            "input_recall@20": 0.5225
+          }
+        },
+        {
+          "config": "hybrid+bge-rerank@bge-small/fp32-512/top20",
+          "n": 648,
+          "ci": {
+            "ndcg@10": {
+              "mean": 0.4254,
+              "lo": 0.3949,
+              "hi": 0.4517
+            },
+            "recall@10": {
+              "mean": 0.4835,
+              "lo": 0.452,
+              "hi": 0.5127
+            },
+            "recall@100": {
+              "mean": 0.6911,
+              "lo": 0.662,
+              "hi": 0.7177
+            },
+            "mrr@10": {
+              "mean": 0.5184,
+              "lo": 0.4827,
+              "hi": 0.5504
+            },
+            "input_recall@20": {
+              "mean": 0.5225,
+              "lo": 0.4909,
+              "hi": 0.5515
+            }
+          },
+          "retrieval": {
+            "ndcg@10": 0.4254,
+            "recall@10": 0.4835,
+            "recall@100": 0.6911,
+            "mrr@10": 0.5184,
+            "input_recall@20": 0.5225
+          }
+        },
+        {
+          "config": "hybrid+mxbai-rerank-large-v2@bge-small/fp32-512/top20",
+          "n": 648,
+          "ci": {
+            "ndcg@10": {
+              "mean": 0.4684,
+              "lo": 0.4375,
+              "hi": 0.495
+            },
+            "recall@10": {
+              "mean": 0.505,
+              "lo": 0.4735,
+              "hi": 0.5338
+            },
+            "recall@100": {
+              "mean": 0.6911,
+              "lo": 0.662,
+              "hi": 0.7177
+            },
+            "mrr@10": {
+              "mean": 0.5748,
+              "lo": 0.539,
+              "hi": 0.6081
+            },
+            "input_recall@20": {
+              "mean": 0.5225,
+              "lo": 0.4909,
+              "hi": 0.5515
+            }
+          },
+          "retrieval": {
+            "ndcg@10": 0.4684,
+            "recall@10": 0.505,
+            "recall@100": 0.6911,
+            "mrr@10": 0.5748,
+            "input_recall@20": 0.5225
+          }
+        },
+        {
+          "config": "hybrid+listwise[qwen3.5-27b]@bge-small/top20",
+          "n": 648,
+          "ci": {
+            "ndcg@10": {
+              "mean": 0.4442,
+              "lo": 0.4156,
+              "hi": 0.471
+            },
+            "recall@10": {
+              "mean": 0.4888,
+              "lo": 0.457,
+              "hi": 0.5174
+            },
+            "recall@100": {
+              "mean": 0.6911,
+              "lo": 0.662,
+              "hi": 0.7177
+            },
+            "mrr@10": {
+              "mean": 0.5417,
+              "lo": 0.5071,
+              "hi": 0.575
+            },
+            "input_recall@20": {
+              "mean": 0.5225,
+              "lo": 0.4909,
+              "hi": 0.5515
+            }
+          },
+          "retrieval": {
+            "ndcg@10": 0.4442,
+            "recall@10": 0.4888,
+            "recall@100": 0.6911,
+            "mrr@10": 0.5417,
+            "input_recall@20": 0.5225
+          }
+        },
+        {
+          "config": "hybrid+pointwise[qwen3.5-27b]@bge-small/top20",
+          "n": 648,
+          "ci": {
+            "ndcg@10": {
+              "mean": 0.4523,
+              "lo": 0.4229,
+              "hi": 0.4805
+            },
+            "recall@10": {
+              "mean": 0.495,
+              "lo": 0.4641,
+              "hi": 0.5252
+            },
+            "recall@100": {
+              "mean": 0.6911,
+              "lo": 0.662,
+              "hi": 0.7177
+            },
+            "mrr@10": {
+              "mean": 0.5503,
+              "lo": 0.5154,
+              "hi": 0.5848
+            },
+            "input_recall@20": {
+              "mean": 0.5225,
+              "lo": 0.4909,
+              "hi": 0.5515
+            }
+          },
+          "retrieval": {
+            "ndcg@10": 0.4523,
+            "recall@10": 0.495,
+            "recall@100": 0.6911,
+            "mrr@10": 0.5503,
+            "input_recall@20": 0.5225
+          }
+        },
+        {
+          "config": "hybrid+listwise[qwen3.5-27b,repaired]@bge-small/top20",
+          "n": 648,
+          "ci": {
+            "ndcg@10": {
+              "mean": 0.4441,
+              "lo": 0.4152,
+              "hi": 0.4708
+            },
+            "recall@10": {
+              "mean": 0.489,
+              "lo": 0.4572,
+              "hi": 0.5181
+            },
+            "recall@100": {
+              "mean": 0.6911,
+              "lo": 0.662,
+              "hi": 0.7177
+            },
+            "mrr@10": {
+              "mean": 0.5411,
+              "lo": 0.5068,
+              "hi": 0.5745
+            },
+            "input_recall@20": {
+              "mean": 0.5225,
+              "lo": 0.4909,
+              "hi": 0.5515
+            }
+          },
+          "retrieval": {
+            "ndcg@10": 0.4441,
+            "recall@10": 0.489,
+            "recall@100": 0.6911,
+            "mrr@10": 0.5411,
+            "input_recall@20": 0.5225
+          }
+        }
+      ],
+      "comparisons": [
+        {
+          "row": "hybrid+listwise[qwen3.5-27b]@bge-small/top20",
+          "other": "hybrid+mxbai-rerank-large-v2@bge-small/fp32-512/top20",
+          "kind": "bar",
+          "ndcg@10": {
+            "delta": -0.0242,
+            "lo": -0.0383,
+            "hi": -0.0099,
+            "delta_raw": -0.02423880927404295,
+            "lo_raw": -0.03825691330595242,
+            "hi_raw": -0.009885924251170993
+          },
+          "recall@10": {
+            "delta": -0.0162,
+            "lo": -0.0288,
+            "hi": -0.004,
+            "delta_raw": -0.016247088816533264,
+            "lo_raw": -0.028843412246190026,
+            "hi_raw": -0.004036479531271214
+          },
+          "recall@100": {
+            "delta": 0.0,
+            "lo": 0.0,
+            "hi": 0.0,
+            "delta_raw": 0.0,
+            "lo_raw": 0.0,
+            "hi_raw": 0.0
+          },
+          "mrr@10": {
+            "delta": -0.0331,
+            "lo": -0.0549,
+            "hi": -0.0108,
+            "delta_raw": -0.03309389084852048,
+            "lo_raw": -0.05485299701156182,
+            "hi_raw": -0.010772431657848327
+          },
+          "input_recall@20": {
+            "delta": 0.0,
+            "lo": 0.0,
+            "hi": 0.0,
+            "delta_raw": 0.0,
+            "lo_raw": 0.0,
+            "hi_raw": 0.0
+          },
+          "verdict": "below zero",
+          "n_changed": 294,
+          "permutation_p": 0.0007999200079992001
+        },
+        {
+          "row": "hybrid+listwise[qwen3.5-27b]@bge-small/top20",
+          "other": "hybrid+bge-rerank@bge-small/fp32-512/top20",
+          "kind": "bar",
+          "ndcg@10": {
+            "delta": 0.0188,
+            "lo": 0.0028,
+            "hi": 0.0355,
+            "delta_raw": 0.01883193079431819,
+            "lo_raw": 0.0027727600875427716,
+            "hi_raw": 0.0355318055630672
+          },
+          "recall@10": {
+            "delta": 0.0052,
+            "lo": -0.0085,
+            "hi": 0.0189,
+            "delta_raw": 0.005245783023560801,
+            "lo_raw": -0.008485287217926107,
+            "hi_raw": 0.018899883552661333
+          },
+          "recall@100": {
+            "delta": 0.0,
+            "lo": 0.0,
+            "hi": 0.0,
+            "delta_raw": 0.0,
+            "lo_raw": 0.0,
+            "hi_raw": 0.0
+          },
+          "mrr@10": {
+            "delta": 0.0233,
+            "lo": -0.0016,
+            "hi": 0.0495,
+            "delta_raw": 0.023262051734273956,
+            "lo_raw": -0.0015612139917695472,
+            "hi_raw": 0.04948659183323531
+          },
+          "input_recall@20": {
+            "delta": 0.0,
+            "lo": 0.0,
+            "hi": 0.0,
+            "delta_raw": 0.0,
+            "lo_raw": 0.0,
+            "hi_raw": 0.0
+          },
+          "verdict": "above zero",
+          "n_changed": 315,
+          "permutation_p": 0.0206979302069793
+        },
+        {
+          "row": "hybrid+listwise[qwen3.5-27b]@bge-small/top20",
+          "other": "hybrid@bge-small",
+          "kind": "bar",
+          "ndcg@10": {
+            "delta": 0.0797,
+            "lo": 0.0608,
+            "hi": 0.1003,
+            "delta_raw": 0.07973746182517681,
+            "lo_raw": 0.06083309708622751,
+            "hi_raw": 0.10027572770911988
+          },
+          "recall@10": {
+            "delta": 0.0523,
+            "lo": 0.034,
+            "hi": 0.0718,
+            "delta_raw": 0.05230078563411897,
+            "lo_raw": 0.03395893875928598,
+            "hi_raw": 0.07183345803716175
+          },
+          "recall@100": {
+            "delta": 0.0,
+            "lo": 0.0,
+            "hi": 0.0,
+            "delta_raw": 0.0,
+            "lo_raw": 0.0,
+            "hi_raw": 0.0
+          },
+          "mrr@10": {
+            "delta": 0.1037,
+            "lo": 0.0754,
+            "hi": 0.1333,
+            "delta_raw": 0.10367675876935134,
+            "lo_raw": 0.07539685601606898,
+            "hi_raw": 0.13328356175289044
+          },
+          "input_recall@20": {
+            "delta": 0.0,
+            "lo": 0.0,
+            "hi": 0.0,
+            "delta_raw": 0.0,
+            "lo_raw": 0.0,
+            "hi_raw": 0.0
+          },
+          "verdict": "above zero",
+          "n_changed": 360,
+          "permutation_p": 9.999000099990002e-05
+        },
+        {
+          "row": "hybrid+pointwise[qwen3.5-27b]@bge-small/top20",
+          "other": "hybrid+mxbai-rerank-large-v2@bge-small/fp32-512/top20",
+          "kind": "bar",
+          "ndcg@10": {
+            "delta": -0.0161,
+            "lo": -0.0297,
+            "hi": -0.0021,
+            "delta_raw": -0.016099264166657662,
+            "lo_raw": -0.029675282358976887,
+            "hi_raw": -0.0021217339352321675
+          },
+          "recall@10": {
+            "delta": -0.01,
+            "lo": -0.0208,
+            "hi": 0.001,
+            "delta_raw": -0.010025926576852503,
+            "lo_raw": -0.020806253395952472,
+            "hi_raw": 0.0009605586457438244
+          },
+          "recall@100": {
+            "delta": 0.0,
+            "lo": 0.0,
+            "hi": 0.0,
+            "delta_raw": 0.0,
+            "lo_raw": 0.0,
+            "hi_raw": 0.0
+          },
+          "mrr@10": {
+            "delta": -0.0245,
+            "lo": -0.0473,
+            "hi": -0.0004,
+            "delta_raw": -0.024505193023711545,
+            "lo_raw": -0.0472682123260827,
+            "hi_raw": -0.00041795267489713224
+          },
+          "input_recall@20": {
+            "delta": 0.0,
+            "lo": 0.0,
+            "hi": 0.0,
+            "delta_raw": 0.0,
+            "lo_raw": 0.0,
+            "hi_raw": 0.0
+          },
+          "verdict": "below zero",
+          "n_changed": 299,
+          "permutation_p": 0.023497650234976502
+        },
+        {
+          "row": "hybrid+pointwise[qwen3.5-27b]@bge-small/top20",
+          "other": "hybrid+bge-rerank@bge-small/fp32-512/top20",
+          "kind": "bar",
+          "ndcg@10": {
+            "delta": 0.027,
+            "lo": 0.0107,
+            "hi": 0.0437,
+            "delta_raw": 0.026971475901703477,
+            "lo_raw": 0.010732744640258599,
+            "hi_raw": 0.04373690059132357
+          },
+          "recall@10": {
+            "delta": 0.0115,
+            "lo": 0.0001,
+            "hi": 0.0238,
+            "delta_raw": 0.011466945263241558,
+            "lo_raw": 6.150570965385821e-05,
+            "hi_raw": 0.023834519390074936
+          },
+          "recall@100": {
+            "delta": 0.0,
+            "lo": 0.0,
+            "hi": 0.0,
+            "delta_raw": 0.0,
+            "lo_raw": 0.0,
+            "hi_raw": 0.0
+          },
+          "mrr@10": {
+            "delta": 0.0319,
+            "lo": 0.0059,
+            "hi": 0.0592,
+            "delta_raw": 0.03185074955908289,
+            "lo_raw": 0.005862345066627477,
+            "hi_raw": 0.059200577478933925
+          },
+          "input_recall@20": {
+            "delta": 0.0,
+            "lo": 0.0,
+            "hi": 0.0,
+            "delta_raw": 0.0,
+            "lo_raw": 0.0,
+            "hi_raw": 0.0
+          },
+          "verdict": "above zero",
+          "n_changed": 325,
+          "permutation_p": 0.0010998900109989002
+        },
+        {
+          "row": "hybrid+pointwise[qwen3.5-27b]@bge-small/top20",
+          "other": "hybrid@bge-small",
+          "kind": "bar",
+          "ndcg@10": {
+            "delta": 0.0879,
+            "lo": 0.0689,
+            "hi": 0.108,
+            "delta_raw": 0.0878770069325621,
+            "lo_raw": 0.06893135573927947,
+            "hi_raw": 0.10797369761368897
+          },
+          "recall@10": {
+            "delta": 0.0585,
+            "lo": 0.0411,
+            "hi": 0.0766,
+            "delta_raw": 0.05852194787379972,
+            "lo_raw": 0.04106695816186557,
+            "hi_raw": 0.07657765652557319
+          },
+          "recall@100": {
+            "delta": 0.0,
+            "lo": 0.0,
+            "hi": 0.0,
+            "delta_raw": 0.0,
+            "lo_raw": 0.0,
+            "hi_raw": 0.0
+          },
+          "mrr@10": {
+            "delta": 0.1123,
+            "lo": 0.0833,
+            "hi": 0.143,
+            "delta_raw": 0.1122654565941603,
+            "lo_raw": 0.08331506895453654,
+            "hi_raw": 0.1429870296884186
+          },
+          "input_recall@20": {
+            "delta": 0.0,
+            "lo": 0.0,
+            "hi": 0.0,
+            "delta_raw": 0.0,
+            "lo_raw": 0.0,
+            "hi_raw": 0.0
+          },
+          "verdict": "above zero",
+          "n_changed": 376,
+          "permutation_p": 9.999000099990002e-05
+        },
+        {
+          "row": "hybrid+listwise[qwen3.5-27b]@bge-small/top20",
+          "other": "hybrid+pointwise[qwen3.5-27b]@bge-small/top20",
+          "kind": "between-arms",
+          "ndcg@10": {
+            "delta": -0.0081,
+            "lo": -0.0211,
+            "hi": 0.0045,
+            "delta_raw": -0.00813954510738529,
+            "lo_raw": -0.021146999565302523,
+            "hi_raw": 0.004508136222782071
+          },
+          "recall@10": {
+            "delta": -0.0062,
+            "lo": -0.0176,
+            "hi": 0.0041,
+            "delta_raw": -0.006221162239680759,
+            "lo_raw": -0.017581603067714176,
+            "hi_raw": 0.004087655100386579
+          },
+          "recall@100": {
+            "delta": 0.0,
+            "lo": 0.0,
+            "hi": 0.0,
+            "delta_raw": 0.0,
+            "lo_raw": 0.0,
+            "hi_raw": 0.0
+          },
+          "mrr@10": {
+            "delta": -0.0086,
+            "lo": -0.0294,
+            "hi": 0.0113,
+            "delta_raw": -0.008588697824808936,
+            "lo_raw": -0.029416550313541054,
+            "hi_raw": 0.011326976778365645
+          },
+          "input_recall@20": {
+            "delta": 0.0,
+            "lo": 0.0,
+            "hi": 0.0,
+            "delta_raw": 0.0,
+            "lo_raw": 0.0,
+            "hi_raw": 0.0
+          },
+          "verdict": "covers zero",
+          "n_changed": 282,
+          "permutation_p": 0.20387961203879612
+        },
+        {
+          "row": "hybrid+listwise[qwen3.5-27b,repaired]@bge-small/top20",
+          "other": "hybrid+mxbai-rerank-large-v2@bge-small/fp32-512/top20",
+          "kind": "repaired",
+          "ndcg@10": {
+            "delta": -0.0244,
+            "lo": -0.0379,
+            "hi": -0.0103,
+            "delta_raw": -0.02437723168367035,
+            "lo_raw": -0.037893267035947927,
+            "hi_raw": -0.010257131124374784
+          },
+          "recall@10": {
+            "delta": -0.016,
+            "lo": -0.0287,
+            "hi": -0.0038,
+            "delta_raw": -0.015989887170442727,
+            "lo_raw": -0.028697835407904857,
+            "hi_raw": -0.0037732152749514005
+          },
+          "recall@100": {
+            "delta": 0.0,
+            "lo": 0.0,
+            "hi": 0.0,
+            "delta_raw": 0.0,
+            "lo_raw": 0.0,
+            "hi_raw": 0.0
+          },
+          "mrr@10": {
+            "delta": -0.0336,
+            "lo": -0.0551,
+            "hi": -0.011,
+            "delta_raw": -0.0336450372330002,
+            "lo_raw": -0.05508821404076035,
+            "hi_raw": -0.01102130486968451
+          },
+          "input_recall@20": {
+            "delta": 0.0,
+            "lo": 0.0,
+            "hi": 0.0,
+            "delta_raw": 0.0,
+            "lo_raw": 0.0,
+            "hi_raw": 0.0
+          },
+          "verdict": "below zero",
+          "n_changed": 294,
+          "permutation_p": 0.0005999400059994001
+        },
+        {
+          "row": "hybrid+listwise[qwen3.5-27b,repaired]@bge-small/top20",
+          "other": "hybrid+bge-rerank@bge-small/fp32-512/top20",
+          "kind": "repaired",
+          "ndcg@10": {
+            "delta": 0.0187,
+            "lo": 0.0027,
+            "hi": 0.0353,
+            "delta_raw": 0.01869350838469079,
+            "lo_raw": 0.0027007519467955486,
+            "hi_raw": 0.035315638068475874
+          },
+          "recall@10": {
+            "delta": 0.0055,
+            "lo": -0.0079,
+            "hi": 0.0191,
+            "delta_raw": 0.005502984669651337,
+            "lo_raw": -0.007929095724234614,
+            "hi_raw": 0.019096028071722507
+          },
+          "recall@100": {
+            "delta": 0.0,
+            "lo": 0.0,
+            "hi": 0.0,
+            "delta_raw": 0.0,
+            "lo_raw": 0.0,
+            "hi_raw": 0.0
+          },
+          "mrr@10": {
+            "delta": 0.0227,
+            "lo": -0.0022,
+            "hi": 0.0485,
+            "delta_raw": 0.02271090534979424,
+            "lo_raw": -0.002204264035861257,
+            "hi_raw": 0.04852912808641975
+          },
+          "input_recall@20": {
+            "delta": 0.0,
+            "lo": 0.0,
+            "hi": 0.0,
+            "delta_raw": 0.0,
+            "lo_raw": 0.0,
+            "hi_raw": 0.0
+          },
+          "verdict": "above zero",
+          "n_changed": 315,
+          "permutation_p": 0.023797620237976203
+        },
+        {
+          "row": "hybrid+listwise[qwen3.5-27b,repaired]@bge-small/top20",
+          "other": "hybrid@bge-small",
+          "kind": "repaired",
+          "ndcg@10": {
+            "delta": 0.0796,
+            "lo": 0.0606,
+            "hi": 0.1,
+            "delta_raw": 0.07959903941554941,
+            "lo_raw": 0.060553995521175526,
+            "hi_raw": 0.10003821055640151
+          },
+          "recall@10": {
+            "delta": 0.0526,
+            "lo": 0.0342,
+            "hi": 0.0722,
+            "delta_raw": 0.052557987280209495,
+            "lo_raw": 0.03415729717813051,
+            "hi_raw": 0.07216320502200131
+          },
+          "recall@100": {
+            "delta": 0.0,
+            "lo": 0.0,
+            "hi": 0.0,
+            "delta_raw": 0.0,
+            "lo_raw": 0.0,
+            "hi_raw": 0.0
+          },
+          "mrr@10": {
+            "delta": 0.1031,
+            "lo": 0.0748,
+            "hi": 0.1327,
+            "delta_raw": 0.10312561238487164,
+            "lo_raw": 0.07479820387517146,
+            "hi_raw": 0.13269985180286106
+          },
+          "input_recall@20": {
+            "delta": 0.0,
+            "lo": 0.0,
+            "hi": 0.0,
+            "delta_raw": 0.0,
+            "lo_raw": 0.0,
+            "hi_raw": 0.0
+          },
+          "verdict": "above zero",
+          "n_changed": 363,
+          "permutation_p": 9.999000099990002e-05
+        },
+        {
+          "row": "hybrid+mxbai-rerank-large-v2@bge-small/fp32-512/top20",
+          "other": "hybrid+bge-rerank@bge-small/fp32-512/top20",
+          "kind": "references",
+          "ndcg@10": {
+            "delta": 0.0431,
+            "lo": 0.0301,
+            "hi": 0.0557,
+            "delta_raw": 0.04307074006836114,
+            "lo_raw": 0.030116997745875194,
+            "hi_raw": 0.05566449937017848
+          },
+          "recall@10": {
+            "delta": 0.0215,
+            "lo": 0.0118,
+            "hi": 0.0323,
+            "delta_raw": 0.02149287184009406,
+            "lo_raw": 0.011804591049382716,
+            "hi_raw": 0.03231398809523806
+          },
+          "recall@100": {
+            "delta": 0.0,
+            "lo": 0.0,
+            "hi": 0.0,
+            "delta_raw": 0.0,
+            "lo_raw": 0.0,
+            "hi_raw": 0.0
+          },
+          "mrr@10": {
+            "delta": 0.0564,
+            "lo": 0.0364,
+            "hi": 0.0775,
+            "delta_raw": 0.05635594258279443,
+            "lo_raw": 0.03636220421810699,
+            "hi_raw": 0.07748366463354889
+          },
+          "input_recall@20": {
+            "delta": 0.0,
+            "lo": 0.0,
+            "hi": 0.0,
+            "delta_raw": 0.0,
+            "lo_raw": 0.0,
+            "hi_raw": 0.0
+          },
+          "verdict": "above zero",
+          "n_changed": 276,
+          "permutation_p": 9.999000099990002e-05
+        }
+      ]
+    }
+  },
+  "n_intervals": {
+    "bar": 6,
+    "between-arms": 1,
+    "references": 1,
+    "repaired": 3
+  },
+  "does_not_show": [
+    "Ranking quality only: no answer quality, and no latency on the demo host (t3.small, no GPU).",
+    "The intervals cover query sampling only. There is one temperature-0 output per prompt on one GPU type. Variability across prompts, seeds, input orders and hardware is in no interval.",
+    "One prompt per method, untuned and shared by all datasets. SciFact's queries are claims and are used as written.",
+    "Prompted, zero-shot LLMs only: these rows are a lower bound for prompt-engineered or fine-tuned LLM rerankers. RankZephyr and Qwen3-Reranker-8B are trained for the task; M41 measured Qwen3-Reranker-8B above X2 (unpaired, bf16) and it is not in this bar.",
+    "X2 is itself a 1.54B Qwen2 decoder fine-tuned for pointwise reranking, so 'better than X2' means better than a small fine-tuned LLM reranker, not better than an encoder cross-encoder only.",
+    "X2 was chosen as the best of the rerankers M41 and M43 measured on these same test sets, so its lead is optimistic, and 'better than X2' is a conservative bar.",
+    "Depth 20, one window. Listwise over the top 100 with sliding windows is not measured, because the parents rerank 20.",
+    "The input order is P0's fused order. Order sensitivity (shuffled or reversed input) is not measured.",
+    "Q4 open models served by Ollama, one request at a time: not API frontier models, and the latency is not vLLM or batched serving. Pointwise calls run in sequence where a server could batch them, and prompt-prefix caching makes their latency depend on call order. Cost is in tokens and GPU-seconds, not dollars.",
+    "gpt-oss:120b runs with reasoning on (its lowest level, or its default if probe rule iii fired), the qwen models with it off. 'Reasoning on for qwen' is not measured.",
+    "gpt-oss writes the date into its system prompt, so a re-run on another day may differ. The committed cache is the record.",
+    "Pointwise runs on qwen3.5:27b only; its score mode (logprob or binary) is the probe's rule, not a choice. P27's yes/no score is an uncalibrated, ungated component, seen only through the rankings it produces. P27 is not blind: M46 already scored this prompt and model on these test queries.",
+    "Pretraining or fine-tuning exposure of either side to BEIR cannot be excluded. A listwise reply is ids only, so no text-copy audit applies.",
+    "Fixture v1 is synthetic, small (68 held-out questions) and near its ceiling; a tie there is not evidence of no effect. Its bar cells give every reranker the chunk text only; the path variants show what a file path adds for the LLM alone.",
+    "bge-small hybrid is the only first stage. A stronger first stage, such as M41's Qwen3-Embedding-8B, may leave less room.",
+    "No multiplicity correction in the decision. BH q-values within the declared families are printed beside each word."
+  ]
+}

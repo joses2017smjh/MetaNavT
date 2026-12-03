@@ -18,7 +18,10 @@ ROOT = Path(__file__).resolve().parents[2]
 NAMES = {"fixture": "fixture v1, held-out half", "scifact": "BEIR SciFact test", "fiqa": "BEIR FiQA test"}
 SHORT = {"fixture": "fixture held-out", "scifact": "SciFact", "fiqa": "FiQA"}
 EVERY = {"fixture": "fixture v1, all questions", "scifact": "SciFact", "fiqa": "FiQA"}  # cost and fallbacks: every query generated
-COMMANDS = {(f, d): f"make bench-llm-rerank FAMILY={f} DATASET={d}" for f in spec.FAMILIES for d in spec.DATASETS}
+# each results file is scored once, so the pre-flight refuses the bare target over a committed file: the command a reader
+# runs re-derives the file beside it, under the ignored bench/external/ (compare it with the committed one)
+COMMANDS = {(f, d): f"make bench-llm-rerank FAMILY={f} DATASET={d} LLM_RERANK_OUT=bench/external/llm_rerank/{Path(spec.RESULTS[f][d]).name}"
+            for f in spec.FAMILIES for d in spec.DATASETS}
 REF_SHORT = {spec.X2: "X2", spec.X1: "X1", spec.P0: "P0"}
 
 
