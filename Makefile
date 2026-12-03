@@ -520,6 +520,48 @@ llm-query-audit: ## the memorisation and grader audit from the cached outputs: g
 llm-query-arms-check: ## every test generation shard and scoring run is at D1 or a descendant with parts (a)-(d) byte-identical to D1; D1 descends from D0; D0..D1 changed (a) only in NUM_PREDICT and (c) not at all (bench/llm_query/declaration.json)
 	$(PYTHON) -m app.eval.llm_query_gen check
 
+# ---- M52: prompted open LLMs as rerankers against fine-tuned rerankers at the same depth (app/eval/llm_rerank*.py) ----
+# Three LLM arms (qwen3.5:27b listwise and pointwise, gpt-oss:120b listwise) rerank exactly the 20 units the fine-tuned
+# rerankers rerank (P0's fused top 20), against P0, bge-reranker-v2-m3 (X1) and mxbai-rerank-large-v2 (X2), on fixture
+# v1's held-out half, BEIR SciFact and FiQA. The bar is in app/eval/llm_rerank_spec.py. The parents job, the worklists
+# and the generation read no qrels; every LLM output is cached in bench/llm_rerank and the scoring target calls no LLM
+# and no reranker. LLM_RERANK_WORK holds the worklists and the per-shard call logs (not committed).
+LLM_RERANK_WORK ?= bench/external/llm_rerank
+FAMILY ?= main
+METHOD ?= listwise
+VARIANT ?= bar
+LLM_RERANK_OUT = bench/results/$(if $(filter fixture,$(DATASET)),,beir_$(DATASET)_)llm_rerank$(if $(filter main,$(FAMILY)),,_$(FAMILY)).json
+.PHONY: llm-rerank-parents llm-rerank-reproduce llm-rerank-declare llm-rerank-worklist llm-rerank-generate llm-rerank-merge bench-llm-rerank llm-rerank-rescore llm-rerank-bar llm-rerank-check
+llm-rerank-parents: ## P0 (dev and test), X1 and X2 (test) per query with their hashes and timings; no qrels (needs .[ml] and a GPU) -> $(LLM_RERANK_WORK)/parents/parents.json.gz
+	BGE_ALLOW_DOWNLOAD=1 $(PYTHON) -m app.eval.llm_rerank_gen parents --data-dir $(BEIR_DATA_DIR) --out-dir $(LLM_RERANK_WORK)/parents
+
+llm-rerank-reproduce: ## the Reproduction gates of P0, X1 and X2 from bench/llm_rerank/parents.json.gz (CPU; a named qrels reader; no LLM output) -> bench/llm_rerank/reproduction.json
+	$(PYTHON) -m app.eval.llm_rerank_gen reproduce --data-dir $(BEIR_DATA_DIR)
+
+llm-rerank-declare: ## D0, D1 (D0=, D1=, PROBE_B=finished|past its deadline), the reproduce run (REPRODUCE_SHA=, REPRODUCE_JOB=), the D0..D1 diff, the pinned sha256, the minimum detectable deltas and the family counts -> bench/llm_rerank/declaration.json
+	$(PYTHON) -m app.eval.llm_rerank_gen declare --d0 $(D0) --d1 $(D1) --probe-b "$(PROBE_B)" --reproduce-sha "$(REPRODUCE_SHA)" --reproduce-job "$(REPRODUCE_JOB)"
+
+llm-rerank-worklist: ## every prompt of every dataset (QUERIES=dev for the probe), rebuilt from parents.json.gz; no qrels (CPU) -> $(LLM_RERANK_WORK)/worklist
+	$(PYTHON) -m app.eval.llm_rerank_gen worklist --data-dir $(BEIR_DATA_DIR) --work $(LLM_RERANK_WORK) --queries $(QUERIES)
+
+llm-rerank-generate: ## the calls of DATASET, METHOD, VARIANT, MODEL, SHARD=i/n through Ollama at OLLAMA_BASE_URL, resumable (DEADLINE=epoch seconds) -> $(LLM_RERANK_WORK)/cache
+	$(PYTHON) -m app.eval.llm_rerank_gen generate --dataset $(DATASET) --method $(METHOD) --variant $(VARIANT) --model $(MODEL) --shard $(SHARD) --queries $(QUERIES) --data-dir $(BEIR_DATA_DIR) --work $(LLM_RERANK_WORK) $(if $(DEADLINE),--deadline $(DEADLINE)) $(if $(N_GPUS),--n-gpus $(N_GPUS))
+
+llm-rerank-merge: ## each complete ITEMS="dataset:method:variant:model ..." into bench/llm_rerank, the manifest, ce_timing.json and determinism.json (CPU)
+	$(PYTHON) -m app.eval.llm_rerank_gen merge --data-dir $(BEIR_DATA_DIR) --work $(LLM_RERANK_WORK) --items "$(ITEMS)"
+
+bench-llm-rerank: ## one results file of FAMILY=main|g120|extra on DATASET (CUT="[<dataset>:]<row>=<reason>;..." for a formally cut row); refused unless every dataset of the family is merged or cut, and never over an existing file (LLM_RERANK_OUT=<other path> re-derives it); CPU, no LLM, no reranker -> $(LLM_RERANK_OUT)
+	$(PYTHON) -m app.eval.llm_rerank_gen score --family $(FAMILY) --dataset $(DATASET) --data-dir $(BEIR_DATA_DIR) --out $(LLM_RERANK_OUT) $(if $(CUT),--cut "$(CUT)")
+
+llm-rerank-rescore: ## every interval, word, changed count, permutation p and n_intervals of the M52 files from their sidecars, every LLM and cost block from bench/llm_rerank, the determinism counts (CPU, no model, no dataset); exit 1 unless all equal
+	$(PYTHON) -m app.eval.llm_rerank_bar --rescore
+
+llm-rerank-bar: ## the declared bar, the cell words with BH q, the outcomes and the two answers from the committed files -> stdout
+	$(PYTHON) -m app.eval.llm_rerank_bar --bar
+
+llm-rerank-check: ## generation shards and scoring runs at D1 or a descendant with parts (a)-(d) byte-identical to D1; the D0..D1 diff within the rules; parents.json.gz, reproduction.json and the pinned modules unchanged
+	$(PYTHON) -m app.eval.llm_rerank_gen check
+
 .PHONY: distill-train distill-manifest
 distill-train: ## train one student by the declared recipe: STUDENT=student-minilm-l6|student-minilm-l12, CHECKPOINTS=<dir>; TRAIN_MICRO=n accumulates over chunks of n lists for a GPU under 16 GB (needs .[ml] and a GPU) -> $(CHECKPOINTS)/$(STUDENT)/ (not committed)
 	BGE_ALLOW_DOWNLOAD=1 $(PYTHON) -m app.eval.distill_train train --student $(STUDENT) --data-dir $(BEIR_DATA_DIR) --checkpoint-dir $(CHECKPOINTS) $(if $(TRAIN_MICRO),--micro-lists $(TRAIN_MICRO))

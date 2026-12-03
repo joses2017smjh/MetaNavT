@@ -196,6 +196,7 @@ def claims(root: Path = ROOT) -> list[dict]:
     out += _late_interaction_claims(root)
     out += _adapted_embedder_claims(root)
     out += _llm_query_claims(root)
+    out += _llm_rerank_claims(root)  # M52: an outcome or answer an interval supports; ties, splits and mixed give none
     beir = _load(FILES["beir"], root)
     if beir:
         by = _rows(beir)
@@ -1156,6 +1157,14 @@ def _late_interaction_claims(root: Path = ROOT) -> list[dict]:
                             "not_shown": (f"verdict from the interval: {verdict(v)}; a stretch row, outside the declared bar: it never changes PLAN row 4.2; "
                                           f"chosen knowing its published BEIR scores; {stretch_multiplicity}; quality only")})
     return out
+
+
+def _llm_rerank_claims(root: Path = ROOT) -> list[dict]:
+    """M52: one row per (bar arm, reference) whose outcome is better, worse, or one of the two fixture-opposite outcomes,
+    and one per headline answer (b) to (e'); app/eval/llm_rerank_report.claims."""
+    from app.eval import llm_rerank_report
+
+    return llm_rerank_report.claims(root)
 
 
 def _adapted_embedder_claims(root: Path = ROOT) -> list[dict]:
