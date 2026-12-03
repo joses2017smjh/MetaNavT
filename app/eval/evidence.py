@@ -199,6 +199,7 @@ def claims(root: Path = ROOT) -> list[dict]:
     out += _adapted_embedder_claims(root)
     out += _llm_query_claims(root)
     out += _llm_rerank_claims(root)  # M52: an outcome or answer an interval supports; ties, splits and mixed give none
+    out += _hier_claims(root)
     beir = _load(FILES["beir"], root)
     if beir:
         by = _rows(beir)
@@ -523,7 +524,15 @@ def _jury_v2_claims(blob: dict, file: str) -> list[dict]:
     for name, p in (s.get("pairwise_llm_vs_extractive") or {}).items():
         out.append({"claim": f"Judge {name}: position gap in AB/BA pairwise comparison (LLM answer vs extractive)", "value": f"{p['position_gap_mean']}", "ci": "—", "n": p["n"],
                     "command": cmd, "source": src, "not_shown": "a measure of order bias, not of answer quality"})
-    return out
+    return [_staleness_paths_only(row, file) for row in out]
+
+
+def _staleness_paths_only(row: dict, file: str | None) -> dict:
+    """An evidence row built from answers stored in `file`: when report.STALENESS_PATHS_ONLY names it (generated before the
+    harness._retrieve fix, staleness Tier 1 on the paths only), what the row does not show says so."""
+    from app.eval.report import STALENESS_PATHS_ONLY, STALENESS_PATHS_ONLY_CLAUSE
+
+    return {**row, "not_shown": f"{row['not_shown']}; {STALENESS_PATHS_ONLY_CLAUSE}"} if file in STALENESS_PATHS_ONLY else row
 
 
 def _jury_v3_claims(root: Path = ROOT) -> list[dict]:
@@ -557,7 +566,7 @@ def _jury_v3_claims(root: Path = ROOT) -> list[dict]:
         def interval(key: str) -> str:
             return f"[{ci[key]['lo']}, {ci[key]['hi']}]" if ci.get(key) else "—"
 
-        out += [
+        out += [_staleness_paths_only(row, file) for row in [
             {"claim": f"Generated answers ({model} via Ollama, fixture v1): answers with no valid citation (failed loud)", "value": f"{c['uncited_answers']['count']} of {c['uncited_answers']['n']}",
              "ci": "—", "n": c["uncited_answers"]["n"], "command": cmd, "source": src,
              "not_shown": f"a deterministic check of the citation contract, not answer quality; {_count(len(blob.get('generation_errors') or []), 'generation call')} failed and "
@@ -572,7 +581,7 @@ def _jury_v3_claims(root: Path = ROOT) -> list[dict]:
             {"claim": f"Generated answers ({model}): exact match vs gold (bounded, numeric-equivalent), simple_factual", "value": f"{c['exact_match_simple_factual']['rate']}",
              "ci": interval("exact_match_simple_factual"), "n": c["exact_match_simple_factual"]["n"], "command": cmd, "source": src,
              "not_shown": f"string / numeric match on single-value questions; paraphrased correct answers count as non-matches; {one_run}"},
-        ]
+        ]]
     for model in JURY_V3_JUDGES:
         file = jury_v3_judge_file(model)
         blob = _load(file, root)
@@ -597,12 +606,13 @@ def _jury_v3_claims(root: Path = ROOT) -> list[dict]:
             status = (f"passes the {gate['threshold']} gate; its correctness scores of the stored answers are published" if gate["passes"] else
                       f"below the {gate['threshold']} gate; this judge's scores are not published")
         r = gate["replies"]
-        out.append({"claim": f"Judge {model}: Cohen's kappa of its correctness verdicts vs exact-match labels, the calibration answers stored in {cal['file'].rsplit('/', 1)[-1]}",
+        out.append(_staleness_paths_only({"claim": f"Judge {model}: Cohen's kappa of its correctness verdicts vs exact-match labels, the calibration answers stored in {cal['file'].rsplit('/', 1)[-1]}",
                     "value": f"{gate['kappa']}", "ci": f"[{gate['interval']['lo']}, {gate['interval']['hi']}]" if gate.get("interval") else "—", "n": gate["n"],
                     "command": cmd, "source": src,
                     "not_shown": f"{status}; the reference is {(cal.get('generator') or {}).get('model')}'s stored answers to the simple-factual questions from retrieved and from planted "
                                  "contexts, so a pass shows gold comparison on single-value answers, not general correctness; "
-                                 f"{r['empty']} empty, {r['unparsed']} unreadable and {r['errors']} failed replies of {r['n']}; one run on {devices}; {gate['interval_method']}"})
+                                 f"{r['empty']} empty, {r['unparsed']} unreadable and {r['errors']} failed replies of {r['n']}; one run on {devices}; {gate['interval_method']}"},
+                                         cal["file"]))
         for answers in blob.get("answer_sets") or []:
             block = answers.get("generator") or {}
             s_, gen = answers.get("summary") or {}, (block.get("model") or "the stored answers") + (" with reasoning off" if block.get("think") == "off" else "")
@@ -613,11 +623,12 @@ def _jury_v3_claims(root: Path = ROOT) -> list[dict]:
                      "the judge is another model than the generator")
             agree = "; ".join(f"same verdict as {other} (stored in that file) on {a['agree']} of {a['n']} answers both were asked about, kappa {a['kappa']}"
                               for other, a in (s_.get("agreement_with_stored_judges") or {}).items())
-            out.append({"claim": f"Judge {model} (passed the gate): mean correctness of the answers of {gen} in {answers['file'].rsplit('/', 1)[-1]} (correct 1, partial 0.5, wrong 0)",
+            out.append(_staleness_paths_only({"claim": f"Judge {model} (passed the gate): mean correctness of the answers of {gen} in {answers['file'].rsplit('/', 1)[-1]} (correct 1, partial 0.5, wrong 0)",
                         "value": f"{m['mean']}", "ci": f"[{m['interval']['lo']}, {m['interval']['hi']}]", "n": m["n"], "command": cmd, "source": src,
                         "not_shown": f"{s_['abstention_only']['count']} of the {m['n']} labels come from the abstention rule (wrong), not from the judge; an LLM judge validated only on "
                                      f"single-value answers, while these answers also include multi-part, comparative, aggregate and path answers; {whose}"
-                                     + (f"; {agree}" if agree else "") + "; the interval is a bootstrap over this set's answers, not a paired test against another generator or judge"})
+                                     + (f"; {agree}" if agree else "") + "; the interval is a bootstrap over this set's answers, not a paired test against another generator or judge"},
+                                             answers["file"]))
     out += _self_preference_claims(root)
     return out
 
@@ -647,7 +658,7 @@ def _self_preference_claims(root: Path = ROOT) -> list[dict]:
                     "not_shown": f"reading: {r['reading']}; lead (its score minus {name}'s on the same answers) {o['mean']} on its own answers and {x['mean']} on the "
                                  "other generators' answers; both judges validated on single-value answers only; the gaps sit in multi-part, comparative, "
                                  "aggregate and path answers; an interval over questions, one run per judge"})
-    return out
+    return [_staleness_paths_only(row, JURY_FILE) for row in out]  # its own answers are the committed run's
 
 
 def _served_scale_claims(root: Path = ROOT) -> list[dict]:
@@ -1305,6 +1316,76 @@ def _adapted_embedder_rows(root: Path, table: dict, small: dict) -> list[dict]:
                             "value": value, "ci": ci, "n": meta["n"], "command": commands[d], "source": f"{meta['file']} @ {meta['git_sha']}",
                             "not_shown": "; ".join(parts)})
     return out
+
+
+def _hier_gpu_phrase(gpus: list[str] | None) -> str:
+    """M54: where a row's LLM latency was measured. A dataset whose corpora ran on two GPU types (each corpus on one) has
+    one p50 over both: it is labelled pooled, never read as one GPU's."""
+    gpus = list(gpus or ["?"])
+    return f"on {gpus[0]}" if len(gpus) == 1 else f"pooled over {' and '.join(gpus)} (each corpus on one)"
+
+
+def _hier_claims(root: Path = ROOT) -> list[dict]:
+    """M54: one row per (bar arm, role) of the declared bar whose chance is decided (passes or fails), at most four, whatever
+    the outcome: what was measured, the four cells with their stored words (ties as "covers zero: not shown at this n"),
+    the Bonferroni-width word of a variant cell when it differs, the E-label / builder-constant words that differ (role A),
+    the attempt clause, "k of 4", "1 of N uncorrected intervals", the n of each scope (as its interval resamples it), the
+    cost the role pays (routing: building the arm's summaries; answer: that and the reader, latency per GPU type, from the
+    audit file's generation block), the fallback counts.
+    An open chance gives no row; no secondary, control, gate, seed, reference or E row gives one."""
+    from app.eval import hier_bar as bar
+    from app.eval import hier_spec as spec
+    from app.eval import hier_tools as tools
+
+    blobs = bar.load_blobs(root)
+    if not blobs:
+        return []
+    gen = tools.load_generation(root)
+    audit = json.loads((root / tools.AUDIT).read_text()) if gen else {}
+    out_bar = bar.plan_outcome(blobs)
+    total = sum((b.get("n_intervals") or {}).get("total", 0) + int(b.get("n_intervals_display") or 0) for b in blobs.values())
+    rows = []
+    for key, ch in out_bar["bar"]["chances"].items():
+        if ch["state"] == "open":
+            continue
+        arm, role = ch["arm"], ch["role"]
+        cells, ns = [], []
+        for c in ch["cells"]:
+            blob = bar.blob_for(c["scope"], blobs) or {}
+            if c["block"] is None:
+                cells.append(f"{c['scope']} vs `{spec.row_name(c['other'])}`: missing ({c['reason']})")
+                continue
+            b = c["block"]
+            text = f"{c['scope']} vs `{spec.row_name(c['other'])}`: {bar.fmt_block(b)} {bar.display_word(b['word'])}"
+            if c["scope"].startswith("variants") and b.get("word_bonferroni4") and b["word_bonferroni4"] != b["word"]:
+                text += f" (at the Bonferroni width over the four chances: {b['word_bonferroni4']})"
+            if role == "A":
+                for metric, pop in (("e0", "A"), ("e1", "A"), ("e2", "A")) + ((("em", "A+q104"),) if c["scope"] == "variants" else ()):
+                    s = bar.find(blob, c["scope"], c["row"], c["other"], metric, pop)
+                    if s and s.get("word") and s["word"] != b["word"]:
+                        label = spec.SENSITIVITY_LABELS["em_q104" if pop == "A+q104" else metric]
+                        text += f" (under {label}: {s['word']})"
+            cells.append(text)
+            ns.append(f"{c['scope']}: {tools.resampling_units_text(blob, c['scope'], role)}")
+        desc_rows = {d: (b.get("descriptive") or {}).get("rows", {}).get(arm) or {} for d, b in blobs.items()}
+        reader = "; ".join(f"{d}: mean prompt {r.get('mean_prompt_tokens')} tokens, "
+                           + (tools.reader_latency_text(gen, d, arm) or f"LLM p50 {((r.get('llm_ms') or {}).get('p50') or 0) / 1000:.2f} s per answer "
+                                                                     f"{_hier_gpu_phrase(r.get('gpu'))}")
+                           for d, r in desc_rows.items() if r.get("llm_ms"))
+        cost = tools.build_cost_text(gen, arm) + (f"; the reader (role A only): {reader}" if role == "A" and reader else "")
+        fallbacks = "; ".join(f"{d}: answers failed {r.get('failed', 0)}, overflowed {r.get('overflowed', 0)}" for d, r in desc_rows.items() if r)
+        rows.append({
+            "claim": (f"{spec.WHAT_MEASURED_SHORT[arm]} (`{spec.row_name(arm)}`) against plain hybrid@bge-small (no reranker, no router, no staleness), "
+                      f"role {role} ({spec.ROLE_NAMES[role]}{', ' + spec.PROVENANCE_QUALIFIER if role == 'R' else ''}): M54's declared bar"),
+            "value": "passes the bar" if ch["state"] == "passes" else "does not pass",
+            "ci": "; ".join(cells), "n": "; ".join(ns),
+            "command": ", ".join(c for d, c in (("fixture", "make bench-hier"), ("variants", "make bench-hier-variants")) if d in blobs),
+            "source": "; ".join([f"{bar.RESULTS[d]} @ {b.get('git_sha')}" for d, b in blobs.items()]
+                                + ([f"{tools.AUDIT} @ {audit.get('git_sha')}"] if gen else [])),
+            "not_shown": (f"{out_bar['k']} of {spec.BAR_CHANCES} declared (arm, role) chances pass; 1 of {total} uncorrected intervals in the M54 files; "
+                          f"cost: {cost or '—'}; fallbacks: {fallbacks or '—'}; a tie is not evidence of no effect; the corpora are synthetic and "
+                          "share the fixture's templates; RAPTOR's long-document setting is not tested (the whole corpus fits one reader prompt)")})
+    return rows
 
 
 def _llm_query_claims(root: Path = ROOT) -> list[dict]:

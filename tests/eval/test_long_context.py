@@ -270,8 +270,9 @@ def test_newcombe_paired_interval_is_the_papers_method_10(table, limits):
 
 
 def test_the_sign_flip_p_equals_m47s_and_stays_exact_past_int64():
-    """M47's counts are int64; at 63 or more non-zero deltas they overflow (D24: a gemma row read p = -0.114). Up to 62
-    the function is M47's; past it, the same exact count in Python integers, checked against binomial sums."""
+    """M47's counts were int64 when M53 ran; from 63 non-zero deltas on they could overflow (wrong when p * 2^m >= 2^63;
+    D24: a gemma row read p = -0.114). Up to 62 the function is M47's; past it, the same exact count in Python
+    integers, checked against binomial sums."""
     rng = np.random.RandomState(0)
     for units in (1, 3):
         for m in (1, 5, 20, 62):
@@ -285,6 +286,9 @@ def test_the_sign_flip_p_equals_m47s_and_stays_exact_past_int64():
     assert lc.sign_flip_p(np.array([1.0, -1.0] * 40), 1) == 1.0
     thirds = np.array([2 / 3] * 40 + [-1 / 3] * 30)  # units 3, 70 non-zero
     assert 0 < lc.sign_flip_p(thirds, 3) < 1
+    # M47's function counts in Python integers since its overflow fix: the two now agree, bit for bit, past 62 too.
+    for d, units in ((lopsided, 1), (np.ones(100), 1), (np.array([1.0, -1.0] * 40), 1), (thirds, 3)):
+        assert lc.sign_flip_p(d, units).hex() == al.sign_flip_p(d, units).hex()
 
 
 def test_newcombe_paired_interval_is_symmetric_under_swapping_the_arms():

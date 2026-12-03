@@ -268,7 +268,7 @@ def test_the_readme_note_marks_only_the_audited_judges_rows_and_states_the_count
     answers = {c: json.loads((root / report.jury_v3_answers_file(*c)).read_text()) for c in report.JURY_V3_ANSWERS}
     files = [s["file"] for s in judges["gemma4:26b"]["answer_sets"] if (s.get("summary") or {}).get("pairwise_llm_vs_extractive")]
     plain = report.jury_v3_table(None, answers, judges)
-    text = report.jury_v3_table(None, answers, judges, _audit_blob(files))
+    text = report.jury_v3_table(None, answers, judges, trunc_audit=_audit_blob(files))
     marked = [ln for ln in text.splitlines() if "calls cut at the context: note below" in ln]
     assert len(marked) == len(files) == 4 and all(ln.startswith("| gemma4:26b (11 of its 270 calls cut") or ln.startswith("| gemma4:26b (11 of its 272 calls cut")
                                                     for ln in marked)

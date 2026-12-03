@@ -19,8 +19,8 @@ from pathlib import Path
 FULL = "hybrid+rerank+router+staleness"
 ROUTER_OFF, ROUTER_ON = "hybrid+rerank", "hybrid+rerank+router"
 REFERENCE = "bm25_only"
-BLOCKS = ("bench-headline", "bench-table", "demo-stats", "bench-rrf-sweep-hash", "bench-neural", "bench-file-depth", "bench-models-2026", "bench-models-2026-cpu", "bench-beir", "bench-beir-bm25", "bench-beir-fiqa", "bench-beir-models-2026", "bench-beir-fiqa-models-2026", "bench-served-scale", "bench-pgvector-hnsw", "bench-parity", "api-latency", "bench-jury", "bench-jury-v3", "agent-injection", "agent-injection-v3", "agent-injection-v3-models-2026", "agent-injection-adaptive", "bench-frontier", "bench-frontier-neural", "bench-rerank-arms", "search-policy", "bench-small-rerankers", "bench-small-rerankers-shapes", "bench-late-interaction", "bench-adapted-embedders", "bench-llm-query-arms", "bench-agent-loops", "bench-llm-rerank", "bench-long-context")
-FILES = {"README.md": ("bench-headline", "bench-table", "bench-rrf-sweep-hash", "bench-neural", "bench-file-depth", "bench-models-2026", "bench-models-2026-cpu", "bench-beir", "bench-beir-bm25", "bench-beir-fiqa", "bench-beir-models-2026", "bench-beir-fiqa-models-2026", "bench-served-scale", "bench-pgvector-hnsw", "bench-parity", "api-latency", "bench-jury", "bench-jury-v3", "agent-injection", "agent-injection-v3", "agent-injection-v3-models-2026", "agent-injection-adaptive", "bench-frontier", "bench-frontier-neural", "bench-rerank-arms", "search-policy", "bench-small-rerankers", "bench-small-rerankers-shapes", "bench-late-interaction", "bench-adapted-embedders", "bench-llm-query-arms", "bench-agent-loops", "bench-llm-rerank", "bench-long-context"), "doc/demo.html": ("demo-stats",)}
+BLOCKS = ("bench-headline", "bench-table", "demo-stats", "bench-rrf-sweep-hash", "bench-neural", "bench-file-depth", "bench-models-2026", "bench-models-2026-cpu", "bench-beir", "bench-beir-bm25", "bench-beir-fiqa", "bench-beir-models-2026", "bench-beir-fiqa-models-2026", "bench-served-scale", "bench-pgvector-hnsw", "bench-parity", "api-latency", "bench-jury", "bench-jury-v3", "agent-injection", "agent-injection-v3", "agent-injection-v3-models-2026", "agent-injection-adaptive", "bench-frontier", "bench-frontier-neural", "bench-rerank-arms", "search-policy", "bench-small-rerankers", "bench-small-rerankers-shapes", "bench-late-interaction", "bench-adapted-embedders", "bench-llm-query-arms", "bench-agent-loops", "bench-llm-rerank", "bench-long-context", "bench-hier-summaries")
+FILES = {"README.md": ("bench-headline", "bench-table", "bench-rrf-sweep-hash", "bench-neural", "bench-file-depth", "bench-models-2026", "bench-models-2026-cpu", "bench-beir", "bench-beir-bm25", "bench-beir-fiqa", "bench-beir-models-2026", "bench-beir-fiqa-models-2026", "bench-served-scale", "bench-pgvector-hnsw", "bench-parity", "api-latency", "bench-jury", "bench-jury-v3", "agent-injection", "agent-injection-v3", "agent-injection-v3-models-2026", "agent-injection-adaptive", "bench-frontier", "bench-frontier-neural", "bench-rerank-arms", "search-policy", "bench-small-rerankers", "bench-small-rerankers-shapes", "bench-late-interaction", "bench-adapted-embedders", "bench-llm-query-arms", "bench-agent-loops", "bench-llm-rerank", "bench-long-context", "bench-hier-summaries"), "doc/demo.html": ("demo-stats",)}
 RERANK_ARMS_FILE = "bench/results/rerank_arms.json"
 SEARCH_POLICY_FILE = "bench/results/search_policy.json"  # M44: the RL search policy, trained once
 AGENT_LOOPS_FILE = "bench/results/agent_loops.json"  # M47: agent loops against single-shot RAG, open LLMs as the policy
@@ -38,6 +38,22 @@ JURY_V3_ANSWERS = (("gemma4:26b", "default", None), ("qwen3.5:27b", "default", N
                    ("qwen3.5:122b", "default", 8), ("qwen3.5:122b", "off", None))
 JURY_V3_JUDGES = ("gpt-oss:120b", "gemma4:26b", "qwen2.5:7b")  # the last: the committed judge on the other generators' answers
 JURY_V3_TRUNC_AUDIT_FILE = "bench/results/jury_v3_judge_gemma4-26b_truncation_audit.json"  # gemma4:26b's pair calls cut at the context
+# The answer files app/eval/llm_eval.py wrote before BenchConfig.staleness_on_hits existed, with staleness Tier 1 in their
+# configuration: harness._retrieve applied Tier 1 to their retrieved paths only, so the chunks shown to the generator are
+# the top 8 before Tier 1. The defect is fixed (the jury configuration sets the switch); these files were not re-run.
+# Every row printed from one of them, or from answers stored in one, carries its note (staleness_tag), and the block says
+# what it means (staleness_paths_only_text); tests/eval/test_retrieve_staleness_hits.py checks the mapping against the
+# configurations stored in bench/results.
+STALENESS_PATHS_ONLY_NOTE = "staleness Tier 1 on the paths only, not the chunks; not re-run"
+STALENESS_PATHS_ONLY = dict.fromkeys((
+    "bench/results/jury.json", "bench/results/jury_v2.json", "bench/results/jury_v3_answers_gemma4-26b.json",
+    "bench/results/jury_v3_answers_qwen3.5-27b.json", "bench/results/jury_v3_answers_qwen3.5-27b_think-off.json",
+    "bench/results/jury_v3_answers_qwen3.5-122b_first8.json", "bench/results/jury_v3_answers_qwen3.5-122b_think-off.json",
+), STALENESS_PATHS_ONLY_NOTE)
+# What an evidence row built from such a file adds to what it does not show (app/eval/evidence.py).
+STALENESS_PATHS_ONLY_CLAUSE = ("the generator's context had staleness Tier 1 applied to the retrieved paths only, not to the chunks it was shown "
+                               "(a defect of harness._retrieve, since fixed); the answers were not re-run")
+AGENT_LOOPS_DESIGN_FILE = "bench/results/agent_loops_design.json"  # M47's design reads: finding 4 counts the defect (fallbacks)
 AGENT_INJECTION_FILE = "bench/results/agent_injection.json"  # the first run (agent_injection_v1), kept as recorded
 AGENT_INJECTION_V2_FILE = "bench/results/agent_injection_v2.json"  # the second run: capability control, controls with neutral lines
 # COMMON rule 3: the agent's search_semantic tool in every injection run is the hash embedder's index, a fallback
@@ -134,6 +150,8 @@ SOURCES = {
                                 "files and bench/distill/"),
     "bench-llm-query-arms": f"{LLM_QUERY_FILE}, {BEIR_LLM_QUERY_FILE}, {BEIR_FIQA_LLM_QUERY_FILE}, the qwen3.5:122b stretch's *_122b.json files and bench/llm_query/",
     "bench-llm-rerank": "bench/results/llm_rerank*.json, bench/results/beir_*_llm_rerank*.json and bench/llm_rerank/",
+    "bench-hier-summaries": ("bench/results/hier_summaries.json, bench/results/hier_summaries_variants.json, bench/results/hier_summaries_audit.json "
+                             "and bench/hier/"),
 }
 NEURAL_REFERENCE = "bm25_only"
 ADDED_COMPONENTS = ("hybrid+rerank", "hybrid+rerank+router", FULL)  # the ablation chain after plain RRF
@@ -1162,7 +1180,41 @@ def _self_preference_note(blob: dict, later_judges: dict[str, dict | None] | Non
     return text + " Intervals are bootstrap intervals over questions."
 
 
-def jury_v2_table(blob: dict, later_judges: dict[str, dict | None] | None = None) -> str:
+def staleness_tag(file: str | None, what: str = "") -> str:
+    """The note printed beside a row whose answers come from `file`: ' (<what><note>)' for a STALENESS_PATHS_ONLY file, else
+    ''. `what` names the answers when the row is not the generator's (a judge's gate reads the calibration answers)."""
+    note = STALENESS_PATHS_ONLY.get(file or "")
+    return f" ({what}{note})" if note else ""
+
+
+def staleness_paths_only_text(root: Path | None) -> str:
+    """What the note beside a row means, said once in each block that prints one. How often the context differs comes
+    from M47's results file (m42_comparison: its single-shot trial 0 searched with these runs' models, revisions and
+    settings, and its paths after Tier 1 are the ones stored in every tagged file but jury.json, which
+    tests/eval/test_retrieve_staleness_hits.py checks), and from its design file (finding 4, on fallbacks). '' without a
+    root."""
+    if root is None:
+        return ""
+    groups = ((_load(root, AGENT_LOOPS_FILE) or {}).get("m42_comparison") or {}).get("groups") or {}
+    same, differ = ((groups.get(k) or {}).get("n") for k in ("top8_coincide", "top8_differ"))
+    f4 = ((_load(root, AGENT_LOOPS_DESIGN_FILE) or {}).get("findings") or {}).get("finding_4_staleness_context")
+    count = (" How often that context differs: M47's search ran this configuration with the same bge-small and bge-reranker-v2-m3 "
+             f"revisions and settings, and its paths after Tier 1 equal the retrieved paths stored in {JURY_FILE} and the jury_v3 "
+             f"answer files; with that search the top 8 chunks before Tier 1 differ from those after it on {differ} of {same + differ} questions "
+             f"([{AGENT_LOOPS_FILE}]({AGENT_LOOPS_FILE}), m42_comparison). {EARLIER_JURY_FILE}'s stored paths do not match that search, "
+             "so no count is given for it.") if same is not None and differ is not None else ""
+    count += (f" M47's design read on fallbacks (the hash embedder, no reranker) counts {f4['top8_chunks_differ_from_pre_staleness']} of "
+              f"{f4['n']} ([{AGENT_LOOPS_DESIGN_FILE}]({AGENT_LOOPS_DESIGN_FILE})).") if f4 else ""
+    return (f"Rows and tables marked *{STALENESS_PATHS_ONLY_NOTE}*: those answers were generated through harness._retrieve before a defect in it was "
+            "fixed. It applied staleness Tier 1 to the retrieved paths only, not to the chunks, although the configuration names it: the "
+            "top 8 chunks the generator was shown, and the extractive answer, the calibration answers and the checks made from them, are "
+            "the ones before Tier 1; only the stored retrieved paths had it applied. The defect is fixed in this repository "
+            "(BenchConfig.staleness_on_hits, set in the jury configuration), so a new run would show the generator the chunks after "
+            f"Tier 1. These rows were not re-run, and a rescore of their files rebuilds the context they were generated from (the rescore "
+            f"of {EARLIER_JURY_FILE} refuses: its stored retrieval no longer matches today's)." + count)
+
+
+def jury_v2_table(blob: dict, later_judges: dict[str, dict | None] | None = None, staleness_text: str = "") -> str:
     """M29: the gate reads each judge's correctness verdict against exact match on a calibration set; judge scores of
     the run's answers only for a judge that passed. A file without a calibration set (`make bench-jury` since M29)
     has the run's own simple-factual answers as its reference, and the block says so. `later_judges` (M42): judge
@@ -1184,12 +1236,13 @@ def jury_v2_table(blob: dict, later_judges: dict[str, dict | None] | None = None
     gate = blob.get("kappa_gate")
     lines = [
         f"Generated answers on fixture v1 (`{target}`, {sha_note}): {blob['n_gold']} questions, retrieval `{cfg.get('name')}` "
-        f"({rerank_note}), top 8 chunks, generator {gen['model']} via Ollama (temperature 0, seed 0), judges {', '.join(judges)}"
+        f"({rerank_note}), top 8 chunks{staleness_tag(JURY_FILE)}, generator {gen['model']} via Ollama (temperature 0, seed 0), judges {', '.join(judges)}"
         + (f", calibration generator {calgen}" if cal else "")
         + f"; {pin_note}; wall {blob.get('wall_s')} s. "
         + _model_notes(blob),
+        *(["", staleness_text] if staleness_text and staleness_tag(JURY_FILE) else []),
         "",
-        "Deterministic checks of the run's answers (no model involved):",
+        f"Deterministic checks of the run's answers (no model involved){staleness_tag(JURY_FILE)}:",
         "",
         "| check | result | n |",
         "|---|---:|---:|",
@@ -1217,11 +1270,12 @@ def jury_v2_table(blob: dict, later_judges: dict[str, dict | None] | None = None
     evaluable = ref.get("gate_evaluable", True)
     gate_cell = lambda ok: "yes" if ok else ("no (not evaluable)" if not evaluable else "no")  # noqa: E731
     interval = lambda k: f"[{k['interval']['lo']}, {k['interval']['hi']}]" if k.get("interval") else "—"  # noqa: E731
+    ref_tag = staleness_tag(JURY_FILE, "calibration answers: " if cal else "")  # the answers the gate reads
     for name, k in s["kappa"].items():
         if name == "jury_majority":
-            lines.append(f"| jury majority ({', '.join(k['members'])}) | {k['kappa_vs_exact_match_simple_factual']} | {interval(k)} | {k['n']} | {gate_cell(k['readme_ok'])} | — |")
+            lines.append(f"| jury majority ({', '.join(k['members'])}){ref_tag} | {k['kappa_vs_exact_match_simple_factual']} | {interval(k)} | {k['n']} | {gate_cell(k['readme_ok'])} | — |")
         else:
-            lines.append(f"| {name} | {k['kappa_vs_exact_match_simple_factual']} | {interval(k)} | {k['n']} | {gate_cell(k['readme_ok'])} | {_lcpw(k['label_counts'])} |")
+            lines.append(f"| {name}{ref_tag} | {k['kappa_vs_exact_match_simple_factual']} | {interval(k)} | {k['n']} | {gate_cell(k['readme_ok'])} | {_lcpw(k['label_counts'])} |")
     for name, k in s["kappa"].items():
         one = [lab for lab, count in (k.get("label_counts") or {}).items() if count and count == k["n"]]
         if name != "jury_majority" and one:
@@ -1259,7 +1313,7 @@ def jury_v2_table(blob: dict, later_judges: dict[str, dict | None] | None = None
         lines += ["", f"Judge-judge agreement on the run's answers ({agree['judges'][0]} vs {agree['judges'][1]}, correctness verdicts): kappa {agree['kappa']}, n = {agree['n']}."]
     pw = s.get("pairwise_llm_vs_extractive") or {}
     if pw:
-        lines += ["", "Position bias, AB/BA swap (LLM answer vs the extractive answer, same judge, both orders). A flip means the judge "
+        lines += ["", f"Position bias, AB/BA swap (LLM answer vs the extractive answer, same judge, both orders){staleness_tag(JURY_FILE)}. A flip means the judge "
                   "picked whichever answer was listed first, i.e. it was not comparing content; the mean position gap is the "
                   "share of the verdict explained by order (0 = none, 1 = all).", "",
                   "| judge | P(LLM answer better) | mean position gap | order flips | n |", "|---|---:|---:|---:|---:|"]
@@ -1268,7 +1322,7 @@ def jury_v2_table(blob: dict, later_judges: dict[str, dict | None] | None = None
     pub = s.get("publishable_judges") or []
     if pub:
         ruled = (s.get("abstention_rule") or {}).get("n", 0)
-        lines += ["", "Judge scores of the run's answers (published because the judge passed the gate; correct 1, partial 0.5, wrong 0):", "",
+        lines += ["", f"Judge scores of the run's answers{staleness_tag(JURY_FILE)} (published because the judge passed the gate; correct 1, partial 0.5, wrong 0):", "",
                   "| judge | mean correctness over the judged answers | n | of which labelled wrong by the abstention rule, not the judge |",
                   "|---|---:|---:|---:|"]
         for name in pub:
@@ -1293,7 +1347,8 @@ def jury_v2_table(blob: dict, later_judges: dict[str, dict | None] | None = None
               "",
               f"Earlier record: [{EARLIER_JURY_FILE}]({EARLIER_JURY_FILE}), the first run (generator and first judge qwen2.5:7b, the "
               "composite label gated, Ollama models named by tag only). Its reference was one class, so its gate was not evaluable, and "
-              "its stored retrieval no longer matches today's, so `make bench-jury-rescore` refuses to recompute it."]
+              "its stored retrieval no longer matches today's, so `make bench-jury-rescore` refuses to recompute it."
+              + (f" Its answers too: {STALENESS_PATHS_ONLY[EARLIER_JURY_FILE]}." if EARLIER_JURY_FILE in STALENESS_PATHS_ONLY else "")]
     return "\n".join(lines)
 
 
@@ -1335,7 +1390,7 @@ def _answers_row(blob: dict, file: str, note: str = "") -> str:
     loaded = (blob.get("ollama") or {}).get("generator_loaded") or {}
     rs = blob.get("rescore") or {}  # a rescored file: the commit that generated the answers as well
     made = f" (answers generated at {rs['rows_git_sha']}{' with uncommitted changes' if rs.get('rows_working_tree_dirty') is True else ''})" if rs else ""
-    return (f"| {_model_cell(blob['models']['generator'])}{note} | [{file}]({file}) @ {_sha(blob)}{made} | {(blob.get('device') or {}).get('device_name', '—')} | "
+    return (f"| {_model_cell(blob['models']['generator'])}{note}{staleness_tag(file)} | [{file}]({file}) @ {_sha(blob)}{made} | {(blob.get('device') or {}).get('device_name', '—')} | "
             f"{loaded.get('context_length', '—')} | {c['uncited_answers']['count']} of {c['uncited_answers']['n']} | {c['abstained']['count']} / {c['abstention_only']['count']} | "
             f"{_rate_ci(ci.get('cited_in_retrieved'), c['cited_in_retrieved'])} | {_rate_ci(ci.get('values_in_cited_bytes'), c['values_in_cited_bytes'])} | "
             f"{_rate_ci(ci.get('exact_match_simple_factual'), c['exact_match_simple_factual'])} | {lat.get('p50_ms', '—')} / {lat.get('p95_ms', '—')} |")
@@ -1382,7 +1437,8 @@ def jury_v3_trunc_note(audit: dict | None) -> list[str]:
             "`make bench-jury-v3-trunc-audit-check` recomputes these from the judge file and the audit's per-call file on a CPU."]
 
 
-def jury_v3_table(committed: dict | None, answers: dict[tuple, dict | None], judges: dict[str, dict | None], trunc_audit: dict | None = None) -> str:
+def jury_v3_table(committed: dict | None, answers: dict[tuple, dict | None], judges: dict[str, dict | None], staleness_text: str = "",
+                  trunc_audit: dict | None = None) -> str:
     """M42: each generator's deterministic checks; each judge's gate on the stored calibration answers; a judge's
     scores of the stored answers only where its gate passed; every model that did not run or could not load named.
     `answers` is keyed by the configuration (model, think, limit) of JURY_V3_ANSWERS. `trunc_audit` (the truncation
@@ -1430,6 +1486,9 @@ def jury_v3_table(committed: dict | None, answers: dict[tuple, dict | None], jud
     if have_answers:
         lines += ["", "Generation times depend on the GPU named in each row and on how that run's server was started (its thread count is not "
                   "recorded in the files): they do not compare the models."]
+    tagged = [JURY_FILE] * bool(committed) + [jury_v3_answers_file(*c) for c in have_answers]
+    if staleness_text and any(staleness_tag(f) for f in tagged):
+        lines += ["", staleness_text]
     gate = (committed or {}).get("kappa_gate", (first or {}).get("kappa_gate"))
     lines += ["", f"Judges: the gate. Cohen's kappa between a judge's correctness verdicts and the exact-match labels of the calibration answers must reach {gate}; "
               "the interval resamples questions.", "",
@@ -1439,7 +1498,7 @@ def jury_v3_table(committed: dict | None, answers: dict[tuple, dict | None], jud
         for block in committed["models"]["judges"]:
             k = committed["summary"]["kappa"][block["model"]]
             health = (committed["summary"]["replies"].get(block["model"]) or {}).get("calibration_correctness") or {}
-            lines.append(f"| {_model_cell(block)} (committed run) | [{JURY_FILE}]({JURY_FILE}) @ {_sha(committed)} | {(committed.get('device') or {}).get('device_name', '—')} | "
+            lines.append(f"| {_model_cell(block)} (committed run){staleness_tag(JURY_FILE, 'calibration answers: ')} | [{JURY_FILE}]({JURY_FILE}) @ {_sha(committed)} | {(committed.get('device') or {}).get('device_name', '—')} | "
                          f"{k['kappa_vs_exact_match_simple_factual']} | [{k['interval']['lo']}, {k['interval']['hi']}] | {k['n']} | {'yes' if k['readme_ok'] else 'no'} | "
                          f"{_lcpw(k['label_counts'])} | {health.get('empty', '—')} / {health.get('unparsed', '—')} / — of {health.get('n', '—')} |")
     notes: list[str] = []
@@ -1448,7 +1507,7 @@ def jury_v3_table(committed: dict | None, answers: dict[tuple, dict | None], jud
         if not blob:
             lines.append(f"| {model} | no results file | not run | — | — | — | — | — | — |")
             continue
-        head = f"| {_model_cell(blob['judge'])} | [{file}]({file}) @ {_judge_sha(blob)} | {_judge_devices(blob)} | "
+        head = f"| {_model_cell(blob['judge'])}{staleness_tag((blob.get('calibration') or {}).get('file'), 'calibration answers: ')} | [{file}]({file}) @ {_judge_sha(blob)} | {_judge_devices(blob)} | "
         g = blob.get("gate")
         if blob["status"] == "could not load" or not g:
             lines.append(head + "— | — | — | could not load | — | — |")
@@ -1472,7 +1531,8 @@ def jury_v3_table(committed: dict | None, answers: dict[tuple, dict | None], jud
             s, gen = answer_set.get("summary"), answer_set.get("generator") or {}
             if not s:
                 continue
-            who = f"{(gen.get('model') or 'stored answers') + (', reasoning off' if gen.get('think') == 'off' else '')} ([{answer_set['file']}]({answer_set['file']}))"
+            who = (f"{(gen.get('model') or 'stored answers') + (', reasoning off' if gen.get('think') == 'off' else '')} ([{answer_set['file']}]({answer_set['file']}))"
+                   + staleness_tag(answer_set["file"]))
             pw = s.get("pairwise_llm_vs_extractive")
             if not pw and not s.get("pairs_not_collected"):
                 no_pairs[model] = no_pairs.get(model, 0) + 1
@@ -1504,7 +1564,7 @@ def jury_v3_table(committed: dict | None, answers: dict[tuple, dict | None], jud
             for name in committed["summary"].get("publishable_judges") or []:
                 k = committed["summary"]["kappa"][name]
                 own = k.get("simple_factual_answers") or {}
-                lines.append(f"| {gen} ([{JURY_FILE}]({JURY_FILE})) | {name} (committed run) | {k['mean_correctness_all']} | — | {k['n_all']} | {ruled} | — | "
+                lines.append(f"| {gen} ([{JURY_FILE}]({JURY_FILE})){staleness_tag(JURY_FILE)} | {name} (committed run) | {k['mean_correctness_all']} | — | {k['n_all']} | {ruled} | — | "
                              f"{own.get('agree', '—')} of {own.get('n', '—')} | "
                              + ("the judge's own weights generated these answers (self-preference risk)" if name == gen else "another model than the generator") + " |")
         lines += scores
@@ -1530,13 +1590,13 @@ def jury_v3_table(committed: dict | None, answers: dict[tuple, dict | None], jud
     return "\n".join(lines)
 
 
-def jury_table(blob: dict | None, later_judges: dict[str, dict | None] | None = None) -> str:
+def jury_table(blob: dict | None, later_judges: dict[str, dict | None] | None = None, staleness_text: str = "") -> str:
     """M4: deterministic checks always; judge scores only when a judge passed the kappa gate. A file with a
     `protocol` block (M29 on) renders with jury_v2_table."""
     if not blob:
         return f"_{JURY_FILE} is missing; run `make bench-jury-v2` (needs Ollama)._"
     if "protocol" in blob:
-        return jury_v2_table(blob, later_judges)
+        return jury_v2_table(blob, later_judges, staleness_text)
     s = blob["summary"]
     c = s["checks"]
     gen = blob["models"]["generator"]
@@ -4694,6 +4754,164 @@ def _llm_query_stretch_status(spec, stretch: dict) -> str:
             + (f"; not scored on {_and(missing)} (no stretch results file is committed for them)." if missing else "."))
 
 
+HIER_FILE = "bench/results/hier_summaries.json"
+HIER_VARIANTS_FILE = "bench/results/hier_summaries_variants.json"
+
+
+def hier_summaries_table(root: Path | None) -> str:
+    """M54: hierarchical summaries (as built, extractive; RAPTOR-style, qwen3.5:27b) in M54's collapsed-tree wiring, measured
+    in two roles against plain hybrid@bge-small on the variant corpora (primary) and fixture v1, with every row, the
+    declared bar's cells and words (stored, from the raw bounds), the controls, the secondaries, the generated outcome
+    sentence and the notes (tree shapes, fallbacks, the presence decision, the reproduction, the resampling units)."""
+    import re
+
+    from app.eval import hier_bar as bar
+    from app.eval import hier_spec as spec
+    from app.eval import hier_tools as tools
+
+    root = Path(root) if root is not None else Path(__file__).resolve().parents[2]
+    blobs = bar.load_blobs(root)
+    if not blobs:
+        return (f"_{HIER_FILE} is missing; the build runs first (`make hier-build`, `make hier-merge`), then `make bench-hier` and, once, "
+                f"`make bench-hier-variants` score bench/hier with no LLM._")
+    labels = {"variants": "variants (24 test corpora, 34 target templates)", "fixture": "fixture v1 (34 target questions)",
+              "variants-other": "variants, the other 102 templates", "fixture-other": "fixture v1, the other 102 questions",
+              "fixture-sf": "fixture v1, 80 simple_factual"}
+    a_labels = {**labels, "variants": "variants (24 test corpora, single-value golds)", "fixture": "fixture v1 (single-value target questions)"}
+    for scope, role, table in (("variants", "A", a_labels), ("fixture", "A", a_labels), ("variants", "R", labels), ("fixture", "R", labels)):
+        u = ((bar.blob_for(scope, blobs) or {}).get("resampling_units") or {}).get(scope, {}).get(role)
+        if u and scope == "variants":
+            table[scope] = (f"variants ({u['corpora']} test corpora, {u['template_units']} target templates)" if role == "R" else
+                            f"variants ({u['corpora']} test corpora, the single-value golds of {u['template_units']} template units)")
+        elif u:
+            table[scope] = f"fixture v1 ({u['cells']} target questions)" if role == "R" else f"fixture v1 ({u['cells']} single-value target questions)"
+    gen = tools.load_generation(root)
+    decl = next((b.get("declaration") for b in blobs.values() if b.get("declaration")), {}) or {}
+    runs = "; ".join(f"{d}: `{'make bench-hier' if d == 'fixture' else 'make bench-hier-variants'}`, results sha {_sha(b)}, "
+                     f"{b.get('n_corpora')} corpora" for d, b in blobs.items())
+    out = bar.plan_outcome(blobs)
+    lines = [
+        "Hierarchical summaries, measured (M54): the module `app/graph/hierarchy.py` as built (extractive path-tree summaries) and "
+        "RAPTOR-style abstractive summaries (qwen3.5:27b over a Gaussian-mixture cluster tree, `app/graph/raptor.py`), each wired as "
+        "extra retrievable units of the plain hybrid index (the collapsed tree), against plain `hybrid@bge-small` (no reranker, no "
+        f"router, no staleness), in two roles: routing (nDCG@10 over gold files; a ranked summary node credits its descendant files) and "
+        f"answer (bounded exact match of a qwen3.5:27b reader on single-value golds) ({runs}). Every summary and answer was generated "
+        f"once and cached in `bench/hier/`; scoring calls no LLM. **The bar was declared before any LLM call** (`app/eval/hier_spec.py` "
+        f"and `app/eval/hier_bar.py`, D0 `{(decl.get('D0') or '?')[:10]}`, D1 `{(decl.get('D1') or '?')[:10]}`). Each word is stored "
+        "in the results file from the raw interval bounds; a tie reads \"covers zero: not shown at this n\". Nothing serves it.",
+        "", f"**Outcome** (generated): {out['readme']}"]
+
+    def cell(scope: str, row: str, other: str, metric: str, pop: str, *, tie_k1: bool = False) -> str:
+        blob = bar.blob_for(scope, blobs)
+        b = bar.find(blob, scope, row, other, metric, pop)
+        if b is None and other == "P0":  # a secondary computed for this table (hier_score.display_comparisons)
+            b = next((c for c in (((blob or {}).get("scopes") or {}).get(scope) or {}).get("display_comparisons") or []
+                      if (c["row"], c["metric"], c["population"]) == (row, metric, pop)), None)
+        if not b or b.get("word") is None:
+            return "—"
+        return f"{bar.fmt_block(b)} {bar.display_word(b['word'], structural_tie=tie_k1)}"
+
+    k1_all = bool((blobs.get("variants") or {}).get("single_cluster_all"))
+    r_scopes = [s for s in ("variants", "fixture", "variants-other", "fixture-other") if bar.blob_for(s, blobs)]
+    lines += ["", "**Role R (routing)**: Δ nDCG@10 vs `hybrid@bge-small` [95% CI] and the stored word, per scope; the pass column is the "
+                  "declared chance's state.", "",
+              "| row | " + " | ".join(labels[s] for s in r_scopes) + " | chance (R) |", "|---|" + "---:|" * len(r_scopes) + ":---:|"]
+    listed = {r for b in blobs.values() for r in (b.get("rows") or {})}
+    for r in ("P0", "H0", "H1", "H2", "H3", "H4", "K1", "K2", "G1", "G2", "S1", "S2"):
+        if r not in listed:
+            continue
+        k1 = k1_all and spec.TREE_OF.get(r, "").startswith("cluster")
+        cells = ["(parent)" if r == "P0" else cell(s, r, "P0", "ndcg@10", "R", tie_k1=k1 and s.startswith("variants")) for s in r_scopes]
+        if r == "H0":
+            fired = {s: ((bar.blob_for(s, blobs) or {}).get("h0_fired") or {}).get(s) for s in r_scopes}
+            cells = [c if c != "—" else (f"fired on {f['fired']} of {f['n']}" + (": equals P0" if not f["fired"] else "") if f else "—")
+                     for c, f in zip(cells, fired.values())]
+        state = out["states"].get(f"{r}/R", "") if r in spec.BAR_ARMS else ""
+        lines.append(f"| `{spec.row_name(r)}` | " + " | ".join(cells) + f" | {state} |")
+    lines += ["", "Content beyond names (bar, variants; on the fixture a secondary): " + "; ".join(
+        f"`{spec.row_name(a)}` minus `{spec.row_name(c)}`: variants {cell('variants', a, c, 'ndcg@10', 'R')}, fixture {cell('fixture', a, c, 'ndcg@10', 'R')}"
+        for a, c in (("H1", "K1"), ("H2", "K2"))) + "."]
+    a_scopes = [s for s in ("variants", "fixture", "fixture-sf") if bar.blob_for(s, blobs)]
+    lines += ["", "**Role A (answer)**: Δ bounded exact match vs `hybrid@bge-small` [95% CI] and the stored word.", "",
+              "| row | " + " | ".join(a_labels[s] for s in a_scopes) + " | chance (A) |", "|---|" + "---:|" * len(a_scopes) + ":---:|"]
+    for r in ("P0", "P0b(H1)", "P0b(H2)", "H0", "H1", "H2", "H3", "H4", "G1", "G2", "S1", "S2", "W"):
+        if r not in listed:
+            continue
+        cells = ["(parent)" if r == "P0" else cell(s, r, "P0", "em", "A") for s in a_scopes]
+        if r == "H0":
+            cells = ["equals P0 where `route_level` did not fire" if c == "—" else c for c in cells]
+        state = out["states"].get(f"{r}/A", "") if r in spec.BAR_ARMS else ""
+        lines.append(f"| `{spec.row_name(r)}` | " + " | ".join(cells) + f" | {state} |")
+    lines += ["", "More than more text (bar, variants; on the fixture a control): " + "; ".join(
+        f"`{spec.row_name(a)}` minus `{spec.row_name(c)}`: variants {cell('variants', a, c, 'em', 'A')}, fixture {cell('fixture', a, c, 'em', 'A')}"
+        for a, c in (("H1", "P0b(H1)"), ("H2", "P0b(H2)"))) + "."]
+    # secondaries
+    lines += ["", "Secondary comparisons, reported and never a decision (Δ [95% CI] word):", "",
+              "| comparison | metric | scope | Δ [95% CI] word |", "|---|---|---|---:|"]
+    for d, b in blobs.items():
+        for scope, sc in b["scopes"].items():
+            for c in sc["comparisons"]:
+                if c["kind"] in ("secondary", "reference") and c.get("word"):
+                    lines.append(f"| `{spec.row_name(c['row'])}` minus `{spec.row_name(c['other'])}` | {c['metric']} | {scope} | "
+                                 f"{bar.fmt_block(c)} {bar.display_word(c['word'])} |")
+    # notes
+    total = sum((b.get("n_intervals") or {}).get("total", 0) + int(b.get("n_intervals_display") or 0) for b in blobs.values())
+    notes = [f"{out['k']} of {spec.BAR_CHANCES} declared (arm, role) chances pass ({', '.join(f'{k} {v}' for k, v in out['states'].items())}); "
+             f"{total} uncorrected intervals in the M54 files (the declared comparisons and the secondary deltas vs P0 of the rows above)"]
+    for d, b in blobs.items():
+        desc = b.get("descriptive") or {}
+        h0 = b.get("h0_fired") or {}
+        sc_ = desc.get("summary_counts") or {}
+        notes.append(f"{d}: the as-built router (`route_level`) fired on " + ", ".join(f"{v['fired']} of {v['n']} ({s})" for s, v in h0.items())
+                     + f"; single-cluster (k = 1) corpora {desc.get('single_cluster_corpora')} of {b.get('n_corpora')}; summaries (the "
+                     f"results file's `summary_counts`, whose `calls` counts distinct prompts and whose other counts are tree-node records): "
+                     f"distinct prompts {sc_.get('calls')}, nodes cut at the token cap {sc_.get('truncated')}, failed {sc_.get('failed')}, "
+                     f"overflowed {sc_.get('overflowed')}, with reasoning {sc_.get('thinking')}, over 1,200 characters {sc_.get('over_1200_chars')}"
+                     + f"; LLM path-tree summary nodes missing (H3) {desc.get('path_tree_llm_omitted')}")
+        g = ((gen.get("datasets") or {}).get(d) or {})
+        gs = g.get("summaries") or {}
+        if gs:
+            level_name = {"corpus": "corpus or root"}
+            trees_txt = "; ".join(f"{tree} tree " + ", ".join(f"{level_name.get(lv, lv)} {x['truncated']} of {x['nodes']}" for lv, x in t["by_level"].items())
+                                  for tree, t in gs["by_tree"].items())
+            notes.append(f"{d}: summary calls (`bench/results/hier_summaries_audit.json`, generation): {gs['requests']} requests for "
+                         f"{gs['node_records']} tree nodes ({gs['distinct_prompts']} distinct prompts; nodes of one corpus with the same prompt "
+                         f"share a request), {gs['server_seconds']:,.1f} s of server time; cut at the {(gen.get('num_predict') or {}).get('summary')}-token "
+                         f"cap: {gs['truncated_requests']} requests, {gs['truncated_node_records']} nodes; nodes cut per tree and level: {trees_txt}")
+        lat = [f"`{spec.row_name(r)}` {t}" for r in ("P0", "H1", "H2", "W") for t in [tools.reader_latency_text(gen, d, r)] if t]
+        if lat:
+            notes.append(f"{d}: reader latency per GPU type (the audit's generation block; each corpus ran on one type; the results file's "
+                         f"`llm_ms` pools the types): " + "; ".join(lat))
+        dec = desc.get("role_r_decomposition") or {}
+        if dec.get("rows"):
+            notes.append(f"{d}: role R decomposed (descriptive): " + "; ".join(
+                f"`{v['name']}` {v['delta_as_scored']:+.4f} as scored, {v['delta_leaves_only']:+.4f} with its summary nodes dropped"
+                for r, v in dec["rows"].items() if r in ("H1", "H2", "K1", "K2")) + "; a summary node in the top 10: "
+                + ", ".join(f"{r} {n}" for r, n in sorted(dec.get("fired_top10", {}).items())))
+        for caveat in dec.get("caveats") or []:
+            notes.append(f"{d}: {caveat}")
+        units = b.get("resampling_units") or {}
+        notes.append(f"{d}: resampling units " + "; ".join(f"{s} {p}: {tools.resampling_units_text(b, s, p)}"
+                                                             for s, pops in units.items() for p in pops if p in ("R", "A")))
+        ra = g.get("role_a_units") or {}
+        estimate = re.search(r"about (\d+) \(role A\)", " ".join(b.get("does_not_show") or []))
+        if ra:
+            dev = ((json.loads((root / "bench/results/hier_design.json").read_text()).get("units") or {}).get("variants_A_dev_seeds") or {}
+                   if (root / "bench/results/hier_design.json").exists() else {})
+            notes.append(f"{d}: role A measured {ra['template_units']} template units ({ra['cells']} cells; {ra['units_with_fewer_cells_than_corpora']} "
+                         f"units hold fewer cells than corpora, their gold being single-value on some seeds only)"
+                         + (f"; the frozen \"what these rows do not show\" text below gives the design-time estimate, about {estimate.group(1)}"
+                            + (f" (dev seeds: {', '.join(f'{k} {v}' for k, v in dev.items())} in `bench/results/hier_design.json`)" if dev else "")
+                            if estimate else ""))
+    fx = blobs.get("fixture") or {}
+    if fx.get("reproduction"):
+        notes.append(f"fixture P0 against the committed `hybrid@bge-small` (small_rerankers.per_query.json, neural.json): {fx['reproduction']['status']}")
+    notes.append(f"presence_penalty: {(next(iter(blobs.values())).get('presence_penalty') or {}).get('value')} (None: the params blob's value; chosen on the dev seeds by its declared rule)")
+    lines += [""] + [f"- {n}" for n in notes]
+    lines += ["", "What these rows do not show: " + " ".join(next(iter(blobs.values())).get("does_not_show") or [])]
+    return "\n".join(lines)
+
+
 def llm_query_arms_table(root: Path | None) -> str:
     """M46: every LLM arm against its exact parent on the three datasets, the declared bar, the gemma4:26b replication,
     one decision sentence per technique (all from the stored verdict words), cost, the reference and stand-in rows, the
@@ -4881,9 +5099,9 @@ def render(blob: dict, root: Path | None = None) -> dict[str, str]:
         "bench-pgvector-hnsw": pgvector_hnsw_table(_load(root, PGVECTOR_HNSW_FILE)),
         "bench-parity": parity_table(_load(root, PARITY_FILE), _load(root, PARITY_NEURAL_FILE)),
         "api-latency": latency_table(root),
-        "bench-jury": jury_table(_load(root, JURY_FILE), _jury_v3_judges(root)),
+        "bench-jury": jury_table(_load(root, JURY_FILE), _jury_v3_judges(root), staleness_paths_only_text(root)),
         "bench-jury-v3": jury_v3_table(_load(root, JURY_FILE), {c: _load(root, jury_v3_answers_file(*c)) for c in JURY_V3_ANSWERS}, _jury_v3_judges(root),
-                                       _load(root, JURY_V3_TRUNC_AUDIT_FILE)),
+                                       staleness_paths_only_text(root), _load(root, JURY_V3_TRUNC_AUDIT_FILE)),
         "agent-injection": agent_injection_table(_load(root, AGENT_INJECTION_V2_FILE), earlier=_load(root, AGENT_INJECTION_FILE)),
         "agent-injection-v3": agent_injection_v3_table(_load(root, AGENT_INJECTION_V3_FILE)),
         "agent-injection-v3-models-2026": agent_injection_v3_models_2026_table(
@@ -4902,6 +5120,7 @@ def render(blob: dict, root: Path | None = None) -> dict[str, str]:
         "bench-llm-query-arms": llm_query_arms_table(root),
         "bench-llm-rerank": _llm_rerank_table(root),
         "bench-long-context": long_context_table(root),
+        "bench-hier-summaries": hier_summaries_table(root),
     }
 
 

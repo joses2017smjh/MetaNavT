@@ -1,0 +1,2528 @@
+{
+ "about": "the merged M54 build outputs (make hier-merge); scoring and hier-rescore read only these files",
+ "corpora": {
+  "fixture/fixture": {
+   "calls_issued_this_job": 600,
+   "code_sha": [
+    "ca1ec11d7ea133f34b6cc112e5a3a7f9338e84c4"
+   ],
+   "corpus": "fixture",
+   "counts": {
+    "answers": {
+     "calls": 523,
+     "empty": 0,
+     "failed": 0,
+     "overflowed": 0,
+     "thinking": 0,
+     "truncated": 7
+    },
+    "omitted": {
+     "cluster": 0,
+     "cluster-s1": 0,
+     "cluster-s2": 0,
+     "path": 0,
+     "path (H3)": 0
+    },
+    "summaries": {
+     "calls": 77,
+     "empty": 0,
+     "failed": 0,
+     "overflowed": 0,
+     "thinking": 0,
+     "truncated": 35
+    },
+    "units": {
+     "calls": "requests issued for this corpus: the distinct prompt keys of its cache (one call each)",
+     "failed, overflowed, truncated, thinking, empty": "records: one per tree node (summaries) or per (row, question) (answers); records that share a prompt share one request"
+    }
+   },
+   "dataset": "fixture",
+   "determinism": [
+    {
+     "byte_identical": 18,
+     "log": "fixture.determinism.jsonl",
+     "n": 20
+    }
+   ],
+   "embedder": "st:BAAI/bge-small-en-v1.5",
+   "gpu": "Quadro RTX 8000",
+   "ingest": {
+    "chunks_embedded": 71,
+    "files_indexed": 61,
+    "files_seen": 61
+   },
+   "job_server": {
+    "22155381": {
+     "build_exit": 0,
+     "context_length": 8192,
+     "cpus": 4,
+     "dataset": "fixture",
+     "digest": "64ae5b1d651fb2709d5928ccb8dcfb4bb2cc9c2c8001ac34497e36a6cf905b59",
+     "gpu": "Quadro RTX 8000",
+     "job": "22155381",
+     "load_check": "passed",
+     "load_seconds": 13,
+     "memory_used_mib": 17421,
+     "model": "qwen3.5:27b",
+     "offloaded": "offloaded 65/65 layers",
+     "params_blob": {
+      "details": {
+       "families": [
+        "qwen35"
+       ],
+       "family": "qwen35",
+       "format": "gguf",
+       "parameter_size": "26.9B",
+       "parent_model": "qwen35-validation-20261004:27b-q4",
+       "quantization_level": "Q4_K_M",
+       "runner": "llamacpp"
+      },
+      "parameters": "presence_penalty               1.5\ntemperature                    1\ntop_k                          20\ntop_p                          0.95",
+      "template_sha256": "b507b9c2f6ca642bffcd06665ea7c91f235fd32daeefdf875a0f938db05fb315"
+     },
+     "seeds": "",
+     "server_log_truncated": 0,
+     "sha": "ca1ec11d7ea133f34b6cc112e5a3a7f9338e84c4",
+     "size": 17089775533,
+     "size_vram": 17089775533,
+     "threads": 4
+    }
+   },
+   "jobs": [
+    "22155381"
+   ],
+   "k1_context_chars": 13149,
+   "n_files": 61,
+   "n_leaves": 71,
+   "p0_ranking_sha256": "1eb4d9fb68d7218856c38be9f42c4fa6961d9024ed324ab97c1071260a785dcc",
+   "probe": false,
+   "reproduction": {
+    "against": [
+     "bench/results/small_rerankers.per_query.json scores['hybrid@bge-small'] (unrounded)",
+     "bench/results/neural.json hybrid@bge-small retrieval (rounded)"
+    ],
+    "mean_differences": {},
+    "means": {
+     "mrr@10": 0.7049,
+     "ndcg@10": 0.6956,
+     "recall@10": 0.8201,
+     "recall@50": 0.9375
+    },
+    "n_per_query_differences": 0,
+    "per_query_differences": [],
+    "status": "reproduces",
+    "withheld": false
+   },
+   "seconds_this_job": 3527.7,
+   "texts_embedded": 302
+  },
+  "variants/0501": {
+   "calls_issued_this_job": 303,
+   "code_sha": [
+    "ca1ec11d7ea133f34b6cc112e5a3a7f9338e84c4"
+   ],
+   "corpus": "0501",
+   "counts": {
+    "answers": {
+     "calls": 232,
+     "empty": 0,
+     "failed": 0,
+     "overflowed": 0,
+     "thinking": 0,
+     "truncated": 2
+    },
+    "omitted": {
+     "cluster": 0,
+     "path": 0,
+     "path (H3)": 0
+    },
+    "summaries": {
+     "calls": 71,
+     "empty": 0,
+     "failed": 0,
+     "overflowed": 0,
+     "thinking": 0,
+     "truncated": 27
+    },
+    "units": {
+     "calls": "requests issued for this corpus: the distinct prompt keys of its cache (one call each)",
+     "failed, overflowed, truncated, thinking, empty": "records: one per tree node (summaries) or per (row, question) (answers); records that share a prompt share one request"
+    }
+   },
+   "dataset": "variants",
+   "determinism": [
+    {
+     "byte_identical": 15,
+     "log": "0501.determinism.jsonl",
+     "n": 20
+    }
+   ],
+   "embedder": "st:BAAI/bge-small-en-v1.5",
+   "gpu": "Quadro RTX 8000",
+   "ingest": {
+    "chunks_embedded": 71,
+    "files_indexed": 61,
+    "files_seen": 61
+   },
+   "job_server": {
+    "22155382": {
+     "build_exit": 0,
+     "context_length": 8192,
+     "cpus": 4,
+     "dataset": "variants",
+     "digest": "64ae5b1d651fb2709d5928ccb8dcfb4bb2cc9c2c8001ac34497e36a6cf905b59",
+     "gpu": "Quadro RTX 8000",
+     "job": "22155382",
+     "load_check": "passed",
+     "load_seconds": 13,
+     "memory_used_mib": 17421,
+     "model": "qwen3.5:27b",
+     "offloaded": "offloaded 65/65 layers",
+     "params_blob": {
+      "details": {
+       "families": [
+        "qwen35"
+       ],
+       "family": "qwen35",
+       "format": "gguf",
+       "parameter_size": "26.9B",
+       "parent_model": "qwen35-validation-20261004:27b-q4",
+       "quantization_level": "Q4_K_M",
+       "runner": "llamacpp"
+      },
+      "parameters": "presence_penalty               1.5\ntemperature                    1\ntop_k                          20\ntop_p                          0.95",
+      "template_sha256": "b507b9c2f6ca642bffcd06665ea7c91f235fd32daeefdf875a0f938db05fb315"
+     },
+     "seeds": "501-502",
+     "server_log_truncated": 0,
+     "sha": "ca1ec11d7ea133f34b6cc112e5a3a7f9338e84c4",
+     "size": 17089775533,
+     "size_vram": 17089775533,
+     "threads": 4
+    }
+   },
+   "jobs": [
+    "22155382"
+   ],
+   "k1_context_chars": 13323,
+   "n_files": 61,
+   "n_leaves": 71,
+   "p0_ranking_sha256": "91583e213a0f484e38da0d396fd2a9aaba75fec1bbbe1c83538f36d22749a1f9",
+   "probe": false,
+   "seconds_this_job": 2138.8,
+   "texts_embedded": 294
+  },
+  "variants/0502": {
+   "calls_issued_this_job": 311,
+   "code_sha": [
+    "ca1ec11d7ea133f34b6cc112e5a3a7f9338e84c4"
+   ],
+   "corpus": "0502",
+   "counts": {
+    "answers": {
+     "calls": 239,
+     "empty": 0,
+     "failed": 0,
+     "overflowed": 0,
+     "thinking": 0,
+     "truncated": 4
+    },
+    "omitted": {
+     "cluster": 0,
+     "path": 0,
+     "path (H3)": 0
+    },
+    "summaries": {
+     "calls": 72,
+     "empty": 0,
+     "failed": 0,
+     "overflowed": 0,
+     "thinking": 0,
+     "truncated": 23
+    },
+    "units": {
+     "calls": "requests issued for this corpus: the distinct prompt keys of its cache (one call each)",
+     "failed, overflowed, truncated, thinking, empty": "records: one per tree node (summaries) or per (row, question) (answers); records that share a prompt share one request"
+    }
+   },
+   "dataset": "variants",
+   "determinism": [
+    {
+     "byte_identical": 20,
+     "log": "0502.determinism.jsonl",
+     "n": 20
+    }
+   ],
+   "embedder": "st:BAAI/bge-small-en-v1.5",
+   "gpu": "Quadro RTX 8000",
+   "ingest": {
+    "chunks_embedded": 71,
+    "files_indexed": 61,
+    "files_seen": 61
+   },
+   "job_server": {
+    "22155382": {
+     "build_exit": 0,
+     "context_length": 8192,
+     "cpus": 4,
+     "dataset": "variants",
+     "digest": "64ae5b1d651fb2709d5928ccb8dcfb4bb2cc9c2c8001ac34497e36a6cf905b59",
+     "gpu": "Quadro RTX 8000",
+     "job": "22155382",
+     "load_check": "passed",
+     "load_seconds": 13,
+     "memory_used_mib": 17421,
+     "model": "qwen3.5:27b",
+     "offloaded": "offloaded 65/65 layers",
+     "params_blob": {
+      "details": {
+       "families": [
+        "qwen35"
+       ],
+       "family": "qwen35",
+       "format": "gguf",
+       "parameter_size": "26.9B",
+       "parent_model": "qwen35-validation-20261004:27b-q4",
+       "quantization_level": "Q4_K_M",
+       "runner": "llamacpp"
+      },
+      "parameters": "presence_penalty               1.5\ntemperature                    1\ntop_k                          20\ntop_p                          0.95",
+      "template_sha256": "b507b9c2f6ca642bffcd06665ea7c91f235fd32daeefdf875a0f938db05fb315"
+     },
+     "seeds": "501-502",
+     "server_log_truncated": 0,
+     "sha": "ca1ec11d7ea133f34b6cc112e5a3a7f9338e84c4",
+     "size": 17089775533,
+     "size_vram": 17089775533,
+     "threads": 4
+    }
+   },
+   "jobs": [
+    "22155382"
+   ],
+   "k1_context_chars": 13106,
+   "n_files": 61,
+   "n_leaves": 71,
+   "p0_ranking_sha256": "74a9aae64c001709a6eb20d2991dd2739700083b2edb454e9bd975da6e580e5b",
+   "probe": false,
+   "seconds_this_job": 2104.1,
+   "texts_embedded": 297
+  },
+  "variants/0503": {
+   "calls_issued_this_job": 305,
+   "code_sha": [
+    "ca1ec11d7ea133f34b6cc112e5a3a7f9338e84c4"
+   ],
+   "corpus": "0503",
+   "counts": {
+    "answers": {
+     "calls": 232,
+     "empty": 0,
+     "failed": 0,
+     "overflowed": 0,
+     "thinking": 0,
+     "truncated": 3
+    },
+    "omitted": {
+     "cluster": 0,
+     "path": 0,
+     "path (H3)": 0
+    },
+    "summaries": {
+     "calls": 73,
+     "empty": 0,
+     "failed": 0,
+     "overflowed": 0,
+     "thinking": 0,
+     "truncated": 28
+    },
+    "units": {
+     "calls": "requests issued for this corpus: the distinct prompt keys of its cache (one call each)",
+     "failed, overflowed, truncated, thinking, empty": "records: one per tree node (summaries) or per (row, question) (answers); records that share a prompt share one request"
+    }
+   },
+   "dataset": "variants",
+   "determinism": [
+    {
+     "byte_identical": 13,
+     "log": "0503.determinism.jsonl",
+     "n": 20
+    }
+   ],
+   "embedder": "st:BAAI/bge-small-en-v1.5",
+   "gpu": "Quadro RTX 8000",
+   "ingest": {
+    "chunks_embedded": 71,
+    "files_indexed": 61,
+    "files_seen": 61
+   },
+   "job_server": {
+    "22155383": {
+     "build_exit": 0,
+     "context_length": 8192,
+     "cpus": 4,
+     "dataset": "variants",
+     "digest": "64ae5b1d651fb2709d5928ccb8dcfb4bb2cc9c2c8001ac34497e36a6cf905b59",
+     "gpu": "Quadro RTX 8000",
+     "job": "22155383",
+     "load_check": "passed",
+     "load_seconds": 13,
+     "memory_used_mib": 17421,
+     "model": "qwen3.5:27b",
+     "offloaded": "offloaded 65/65 layers",
+     "params_blob": {
+      "details": {
+       "families": [
+        "qwen35"
+       ],
+       "family": "qwen35",
+       "format": "gguf",
+       "parameter_size": "26.9B",
+       "parent_model": "qwen35-validation-20261004:27b-q4",
+       "quantization_level": "Q4_K_M",
+       "runner": "llamacpp"
+      },
+      "parameters": "presence_penalty               1.5\ntemperature                    1\ntop_k                          20\ntop_p                          0.95",
+      "template_sha256": "b507b9c2f6ca642bffcd06665ea7c91f235fd32daeefdf875a0f938db05fb315"
+     },
+     "seeds": "503-504",
+     "server_log_truncated": 0,
+     "sha": "ca1ec11d7ea133f34b6cc112e5a3a7f9338e84c4",
+     "size": 17089775533,
+     "size_vram": 17089775533,
+     "threads": 4
+    }
+   },
+   "jobs": [
+    "22155383"
+   ],
+   "k1_context_chars": 13047,
+   "n_files": 61,
+   "n_leaves": 71,
+   "p0_ranking_sha256": "de75fada01869b47e3c21e96aab0bc96ef70cf99460c21db827a51807ee08abe",
+   "probe": false,
+   "seconds_this_job": 2104.9,
+   "texts_embedded": 297
+  },
+  "variants/0504": {
+   "calls_issued_this_job": 300,
+   "code_sha": [
+    "ca1ec11d7ea133f34b6cc112e5a3a7f9338e84c4"
+   ],
+   "corpus": "0504",
+   "counts": {
+    "answers": {
+     "calls": 229,
+     "empty": 0,
+     "failed": 0,
+     "overflowed": 0,
+     "thinking": 0,
+     "truncated": 1
+    },
+    "omitted": {
+     "cluster": 0,
+     "path": 0,
+     "path (H3)": 0
+    },
+    "summaries": {
+     "calls": 71,
+     "empty": 0,
+     "failed": 0,
+     "overflowed": 0,
+     "thinking": 0,
+     "truncated": 21
+    },
+    "units": {
+     "calls": "requests issued for this corpus: the distinct prompt keys of its cache (one call each)",
+     "failed, overflowed, truncated, thinking, empty": "records: one per tree node (summaries) or per (row, question) (answers); records that share a prompt share one request"
+    }
+   },
+   "dataset": "variants",
+   "determinism": [
+    {
+     "byte_identical": 16,
+     "log": "0504.determinism.jsonl",
+     "n": 20
+    }
+   ],
+   "embedder": "st:BAAI/bge-small-en-v1.5",
+   "gpu": "Quadro RTX 8000",
+   "ingest": {
+    "chunks_embedded": 71,
+    "files_indexed": 61,
+    "files_seen": 61
+   },
+   "job_server": {
+    "22155383": {
+     "build_exit": 0,
+     "context_length": 8192,
+     "cpus": 4,
+     "dataset": "variants",
+     "digest": "64ae5b1d651fb2709d5928ccb8dcfb4bb2cc9c2c8001ac34497e36a6cf905b59",
+     "gpu": "Quadro RTX 8000",
+     "job": "22155383",
+     "load_check": "passed",
+     "load_seconds": 13,
+     "memory_used_mib": 17421,
+     "model": "qwen3.5:27b",
+     "offloaded": "offloaded 65/65 layers",
+     "params_blob": {
+      "details": {
+       "families": [
+        "qwen35"
+       ],
+       "family": "qwen35",
+       "format": "gguf",
+       "parameter_size": "26.9B",
+       "parent_model": "qwen35-validation-20261004:27b-q4",
+       "quantization_level": "Q4_K_M",
+       "runner": "llamacpp"
+      },
+      "parameters": "presence_penalty               1.5\ntemperature                    1\ntop_k                          20\ntop_p                          0.95",
+      "template_sha256": "b507b9c2f6ca642bffcd06665ea7c91f235fd32daeefdf875a0f938db05fb315"
+     },
+     "seeds": "503-504",
+     "server_log_truncated": 0,
+     "sha": "ca1ec11d7ea133f34b6cc112e5a3a7f9338e84c4",
+     "size": 17089775533,
+     "size_vram": 17089775533,
+     "threads": 4
+    }
+   },
+   "jobs": [
+    "22155383"
+   ],
+   "k1_context_chars": 13014,
+   "n_files": 61,
+   "n_leaves": 71,
+   "p0_ranking_sha256": "eaa2955155dd5c4a3ef783e0ea0a760e107dad8b19f30f0d35f188ed16fc9552",
+   "probe": false,
+   "seconds_this_job": 2022.5,
+   "texts_embedded": 294
+  },
+  "variants/0505": {
+   "calls_issued_this_job": 287,
+   "code_sha": [
+    "ca1ec11d7ea133f34b6cc112e5a3a7f9338e84c4"
+   ],
+   "corpus": "0505",
+   "counts": {
+    "answers": {
+     "calls": 215,
+     "empty": 0,
+     "failed": 0,
+     "overflowed": 0,
+     "thinking": 0,
+     "truncated": 3
+    },
+    "omitted": {
+     "cluster": 0,
+     "path": 0,
+     "path (H3)": 0
+    },
+    "summaries": {
+     "calls": 72,
+     "empty": 0,
+     "failed": 0,
+     "overflowed": 0,
+     "thinking": 0,
+     "truncated": 24
+    },
+    "units": {
+     "calls": "requests issued for this corpus: the distinct prompt keys of its cache (one call each)",
+     "failed, overflowed, truncated, thinking, empty": "records: one per tree node (summaries) or per (row, question) (answers); records that share a prompt share one request"
+    }
+   },
+   "dataset": "variants",
+   "determinism": [
+    {
+     "byte_identical": 18,
+     "log": "0505.determinism.jsonl",
+     "n": 20
+    }
+   ],
+   "embedder": "st:BAAI/bge-small-en-v1.5",
+   "gpu": "Quadro RTX 8000",
+   "ingest": {
+    "chunks_embedded": 71,
+    "files_indexed": 61,
+    "files_seen": 61
+   },
+   "job_server": {
+    "22155384": {
+     "build_exit": 0,
+     "context_length": 8192,
+     "cpus": 4,
+     "dataset": "variants",
+     "digest": "64ae5b1d651fb2709d5928ccb8dcfb4bb2cc9c2c8001ac34497e36a6cf905b59",
+     "gpu": "Quadro RTX 8000",
+     "job": "22155384",
+     "load_check": "passed",
+     "load_seconds": 13,
+     "memory_used_mib": 17421,
+     "model": "qwen3.5:27b",
+     "offloaded": "offloaded 65/65 layers",
+     "params_blob": {
+      "details": {
+       "families": [
+        "qwen35"
+       ],
+       "family": "qwen35",
+       "format": "gguf",
+       "parameter_size": "26.9B",
+       "parent_model": "qwen35-validation-20261004:27b-q4",
+       "quantization_level": "Q4_K_M",
+       "runner": "llamacpp"
+      },
+      "parameters": "presence_penalty               1.5\ntemperature                    1\ntop_k                          20\ntop_p                          0.95",
+      "template_sha256": "b507b9c2f6ca642bffcd06665ea7c91f235fd32daeefdf875a0f938db05fb315"
+     },
+     "seeds": "505-506",
+     "server_log_truncated": 0,
+     "sha": "ca1ec11d7ea133f34b6cc112e5a3a7f9338e84c4",
+     "size": 17089775533,
+     "size_vram": 17089775533,
+     "threads": 4
+    }
+   },
+   "jobs": [
+    "22155384"
+   ],
+   "k1_context_chars": 13189,
+   "n_files": 61,
+   "n_leaves": 71,
+   "p0_ranking_sha256": "b602fb358a7094860e735012f9f1b3a29c1d3fb600867d5ed72d96482d53801c",
+   "probe": false,
+   "seconds_this_job": 2017.8,
+   "texts_embedded": 294
+  },
+  "variants/0506": {
+   "calls_issued_this_job": 322,
+   "code_sha": [
+    "ca1ec11d7ea133f34b6cc112e5a3a7f9338e84c4"
+   ],
+   "corpus": "0506",
+   "counts": {
+    "answers": {
+     "calls": 249,
+     "empty": 0,
+     "failed": 0,
+     "overflowed": 0,
+     "thinking": 0,
+     "truncated": 3
+    },
+    "omitted": {
+     "cluster": 0,
+     "path": 0,
+     "path (H3)": 0
+    },
+    "summaries": {
+     "calls": 73,
+     "empty": 0,
+     "failed": 0,
+     "overflowed": 0,
+     "thinking": 0,
+     "truncated": 28
+    },
+    "units": {
+     "calls": "requests issued for this corpus: the distinct prompt keys of its cache (one call each)",
+     "failed, overflowed, truncated, thinking, empty": "records: one per tree node (summaries) or per (row, question) (answers); records that share a prompt share one request"
+    }
+   },
+   "dataset": "variants",
+   "determinism": [
+    {
+     "byte_identical": 16,
+     "log": "0506.determinism.jsonl",
+     "n": 20
+    }
+   ],
+   "embedder": "st:BAAI/bge-small-en-v1.5",
+   "gpu": "Quadro RTX 8000",
+   "ingest": {
+    "chunks_embedded": 71,
+    "files_indexed": 61,
+    "files_seen": 61
+   },
+   "job_server": {
+    "22155384": {
+     "build_exit": 0,
+     "context_length": 8192,
+     "cpus": 4,
+     "dataset": "variants",
+     "digest": "64ae5b1d651fb2709d5928ccb8dcfb4bb2cc9c2c8001ac34497e36a6cf905b59",
+     "gpu": "Quadro RTX 8000",
+     "job": "22155384",
+     "load_check": "passed",
+     "load_seconds": 13,
+     "memory_used_mib": 17421,
+     "model": "qwen3.5:27b",
+     "offloaded": "offloaded 65/65 layers",
+     "params_blob": {
+      "details": {
+       "families": [
+        "qwen35"
+       ],
+       "family": "qwen35",
+       "format": "gguf",
+       "parameter_size": "26.9B",
+       "parent_model": "qwen35-validation-20261004:27b-q4",
+       "quantization_level": "Q4_K_M",
+       "runner": "llamacpp"
+      },
+      "parameters": "presence_penalty               1.5\ntemperature                    1\ntop_k                          20\ntop_p                          0.95",
+      "template_sha256": "b507b9c2f6ca642bffcd06665ea7c91f235fd32daeefdf875a0f938db05fb315"
+     },
+     "seeds": "505-506",
+     "server_log_truncated": 0,
+     "sha": "ca1ec11d7ea133f34b6cc112e5a3a7f9338e84c4",
+     "size": 17089775533,
+     "size_vram": 17089775533,
+     "threads": 4
+    }
+   },
+   "jobs": [
+    "22155384"
+   ],
+   "k1_context_chars": 13267,
+   "n_files": 61,
+   "n_leaves": 71,
+   "p0_ranking_sha256": "913d7f25d2858e32bcb8e92925ffb820e28341fa05b11ecd80c2c812317d5f53",
+   "probe": false,
+   "seconds_this_job": 2210.1,
+   "texts_embedded": 297
+  },
+  "variants/0507": {
+   "calls_issued_this_job": 309,
+   "code_sha": [
+    "ca1ec11d7ea133f34b6cc112e5a3a7f9338e84c4"
+   ],
+   "corpus": "0507",
+   "counts": {
+    "answers": {
+     "calls": 237,
+     "empty": 0,
+     "failed": 0,
+     "overflowed": 0,
+     "thinking": 0,
+     "truncated": 1
+    },
+    "omitted": {
+     "cluster": 0,
+     "path": 0,
+     "path (H3)": 0
+    },
+    "summaries": {
+     "calls": 72,
+     "empty": 0,
+     "failed": 0,
+     "overflowed": 0,
+     "thinking": 0,
+     "truncated": 24
+    },
+    "units": {
+     "calls": "requests issued for this corpus: the distinct prompt keys of its cache (one call each)",
+     "failed, overflowed, truncated, thinking, empty": "records: one per tree node (summaries) or per (row, question) (answers); records that share a prompt share one request"
+    }
+   },
+   "dataset": "variants",
+   "determinism": [
+    {
+     "byte_identical": 14,
+     "log": "0507.determinism.jsonl",
+     "n": 20
+    }
+   ],
+   "embedder": "st:BAAI/bge-small-en-v1.5",
+   "gpu": "Quadro RTX 8000",
+   "ingest": {
+    "chunks_embedded": 71,
+    "files_indexed": 61,
+    "files_seen": 61
+   },
+   "job_server": {
+    "22155385": {
+     "build_exit": 0,
+     "context_length": 8192,
+     "cpus": 4,
+     "dataset": "variants",
+     "digest": "64ae5b1d651fb2709d5928ccb8dcfb4bb2cc9c2c8001ac34497e36a6cf905b59",
+     "gpu": "Quadro RTX 8000",
+     "job": "22155385",
+     "load_check": "passed",
+     "load_seconds": 14,
+     "memory_used_mib": 17421,
+     "model": "qwen3.5:27b",
+     "offloaded": "offloaded 65/65 layers",
+     "params_blob": {
+      "details": {
+       "families": [
+        "qwen35"
+       ],
+       "family": "qwen35",
+       "format": "gguf",
+       "parameter_size": "26.9B",
+       "parent_model": "qwen35-validation-20261004:27b-q4",
+       "quantization_level": "Q4_K_M",
+       "runner": "llamacpp"
+      },
+      "parameters": "presence_penalty               1.5\ntemperature                    1\ntop_k                          20\ntop_p                          0.95",
+      "template_sha256": "b507b9c2f6ca642bffcd06665ea7c91f235fd32daeefdf875a0f938db05fb315"
+     },
+     "seeds": "507-508",
+     "server_log_truncated": 0,
+     "sha": "ca1ec11d7ea133f34b6cc112e5a3a7f9338e84c4",
+     "size": 17089775533,
+     "size_vram": 17089775533,
+     "threads": 4
+    }
+   },
+   "jobs": [
+    "22155385"
+   ],
+   "k1_context_chars": 13074,
+   "n_files": 61,
+   "n_leaves": 71,
+   "p0_ranking_sha256": "8fe84d36c57cf34a51aea29a3893ac25b6937db9e805719220d56c9a74d526c2",
+   "probe": false,
+   "seconds_this_job": 2133.9,
+   "texts_embedded": 297
+  },
+  "variants/0508": {
+   "calls_issued_this_job": 313,
+   "code_sha": [
+    "ca1ec11d7ea133f34b6cc112e5a3a7f9338e84c4"
+   ],
+   "corpus": "0508",
+   "counts": {
+    "answers": {
+     "calls": 240,
+     "empty": 0,
+     "failed": 0,
+     "overflowed": 0,
+     "thinking": 0,
+     "truncated": 7
+    },
+    "omitted": {
+     "cluster": 0,
+     "path": 0,
+     "path (H3)": 0
+    },
+    "summaries": {
+     "calls": 73,
+     "empty": 0,
+     "failed": 0,
+     "overflowed": 0,
+     "thinking": 0,
+     "truncated": 26
+    },
+    "units": {
+     "calls": "requests issued for this corpus: the distinct prompt keys of its cache (one call each)",
+     "failed, overflowed, truncated, thinking, empty": "records: one per tree node (summaries) or per (row, question) (answers); records that share a prompt share one request"
+    }
+   },
+   "dataset": "variants",
+   "determinism": [
+    {
+     "byte_identical": 16,
+     "log": "0508.determinism.jsonl",
+     "n": 20
+    }
+   ],
+   "embedder": "st:BAAI/bge-small-en-v1.5",
+   "gpu": "Quadro RTX 8000",
+   "ingest": {
+    "chunks_embedded": 71,
+    "files_indexed": 61,
+    "files_seen": 61
+   },
+   "job_server": {
+    "22155385": {
+     "build_exit": 0,
+     "context_length": 8192,
+     "cpus": 4,
+     "dataset": "variants",
+     "digest": "64ae5b1d651fb2709d5928ccb8dcfb4bb2cc9c2c8001ac34497e36a6cf905b59",
+     "gpu": "Quadro RTX 8000",
+     "job": "22155385",
+     "load_check": "passed",
+     "load_seconds": 14,
+     "memory_used_mib": 17421,
+     "model": "qwen3.5:27b",
+     "offloaded": "offloaded 65/65 layers",
+     "params_blob": {
+      "details": {
+       "families": [
+        "qwen35"
+       ],
+       "family": "qwen35",
+       "format": "gguf",
+       "parameter_size": "26.9B",
+       "parent_model": "qwen35-validation-20261004:27b-q4",
+       "quantization_level": "Q4_K_M",
+       "runner": "llamacpp"
+      },
+      "parameters": "presence_penalty               1.5\ntemperature                    1\ntop_k                          20\ntop_p                          0.95",
+      "template_sha256": "b507b9c2f6ca642bffcd06665ea7c91f235fd32daeefdf875a0f938db05fb315"
+     },
+     "seeds": "507-508",
+     "server_log_truncated": 0,
+     "sha": "ca1ec11d7ea133f34b6cc112e5a3a7f9338e84c4",
+     "size": 17089775533,
+     "size_vram": 17089775533,
+     "threads": 4
+    }
+   },
+   "jobs": [
+    "22155385"
+   ],
+   "k1_context_chars": 13219,
+   "n_files": 61,
+   "n_leaves": 71,
+   "p0_ranking_sha256": "9cf58205f4fb90f4963a86ddb4e67a58e3de20f91c98410c72b62e7682037247",
+   "probe": false,
+   "seconds_this_job": 2129.8,
+   "texts_embedded": 297
+  },
+  "variants/0509": {
+   "calls_issued_this_job": 316,
+   "code_sha": [
+    "ca1ec11d7ea133f34b6cc112e5a3a7f9338e84c4"
+   ],
+   "corpus": "0509",
+   "counts": {
+    "answers": {
+     "calls": 244,
+     "empty": 0,
+     "failed": 0,
+     "overflowed": 0,
+     "thinking": 0,
+     "truncated": 8
+    },
+    "omitted": {
+     "cluster": 0,
+     "path": 0,
+     "path (H3)": 0
+    },
+    "summaries": {
+     "calls": 72,
+     "empty": 0,
+     "failed": 0,
+     "overflowed": 0,
+     "thinking": 0,
+     "truncated": 18
+    },
+    "units": {
+     "calls": "requests issued for this corpus: the distinct prompt keys of its cache (one call each)",
+     "failed, overflowed, truncated, thinking, empty": "records: one per tree node (summaries) or per (row, question) (answers); records that share a prompt share one request"
+    }
+   },
+   "dataset": "variants",
+   "determinism": [
+    {
+     "byte_identical": 14,
+     "log": "0509.determinism.jsonl",
+     "n": 20
+    }
+   ],
+   "embedder": "st:BAAI/bge-small-en-v1.5",
+   "gpu": "Quadro RTX 8000",
+   "ingest": {
+    "chunks_embedded": 71,
+    "files_indexed": 61,
+    "files_seen": 61
+   },
+   "job_server": {
+    "22155386": {
+     "build_exit": 0,
+     "context_length": 8192,
+     "cpus": 4,
+     "dataset": "variants",
+     "digest": "64ae5b1d651fb2709d5928ccb8dcfb4bb2cc9c2c8001ac34497e36a6cf905b59",
+     "gpu": "Quadro RTX 8000",
+     "job": "22155386",
+     "load_check": "passed",
+     "load_seconds": 13,
+     "memory_used_mib": 17421,
+     "model": "qwen3.5:27b",
+     "offloaded": "offloaded 65/65 layers",
+     "params_blob": {
+      "details": {
+       "families": [
+        "qwen35"
+       ],
+       "family": "qwen35",
+       "format": "gguf",
+       "parameter_size": "26.9B",
+       "parent_model": "qwen35-validation-20261004:27b-q4",
+       "quantization_level": "Q4_K_M",
+       "runner": "llamacpp"
+      },
+      "parameters": "temperature                    1\ntop_k                          20\ntop_p                          0.95\npresence_penalty               1.5",
+      "template_sha256": "b507b9c2f6ca642bffcd06665ea7c91f235fd32daeefdf875a0f938db05fb315"
+     },
+     "seeds": "509-510",
+     "server_log_truncated": 0,
+     "sha": "ca1ec11d7ea133f34b6cc112e5a3a7f9338e84c4",
+     "size": 17089775533,
+     "size_vram": 17089775533,
+     "threads": 4
+    }
+   },
+   "jobs": [
+    "22155386"
+   ],
+   "k1_context_chars": 13179,
+   "n_files": 61,
+   "n_leaves": 71,
+   "p0_ranking_sha256": "0536b5ed63d85b94d935e2efe800dbdbc5a4f5174f52731cc86836ab8f02b949",
+   "probe": false,
+   "seconds_this_job": 2166.4,
+   "texts_embedded": 297
+  },
+  "variants/0510": {
+   "calls_issued_this_job": 302,
+   "code_sha": [
+    "ca1ec11d7ea133f34b6cc112e5a3a7f9338e84c4"
+   ],
+   "corpus": "0510",
+   "counts": {
+    "answers": {
+     "calls": 231,
+     "empty": 0,
+     "failed": 0,
+     "overflowed": 0,
+     "thinking": 0,
+     "truncated": 3
+    },
+    "omitted": {
+     "cluster": 0,
+     "path": 0,
+     "path (H3)": 0
+    },
+    "summaries": {
+     "calls": 71,
+     "empty": 0,
+     "failed": 0,
+     "overflowed": 0,
+     "thinking": 0,
+     "truncated": 24
+    },
+    "units": {
+     "calls": "requests issued for this corpus: the distinct prompt keys of its cache (one call each)",
+     "failed, overflowed, truncated, thinking, empty": "records: one per tree node (summaries) or per (row, question) (answers); records that share a prompt share one request"
+    }
+   },
+   "dataset": "variants",
+   "determinism": [
+    {
+     "byte_identical": 17,
+     "log": "0510.determinism.jsonl",
+     "n": 20
+    }
+   ],
+   "embedder": "st:BAAI/bge-small-en-v1.5",
+   "gpu": "Quadro RTX 8000",
+   "ingest": {
+    "chunks_embedded": 71,
+    "files_indexed": 61,
+    "files_seen": 61
+   },
+   "job_server": {
+    "22155386": {
+     "build_exit": 0,
+     "context_length": 8192,
+     "cpus": 4,
+     "dataset": "variants",
+     "digest": "64ae5b1d651fb2709d5928ccb8dcfb4bb2cc9c2c8001ac34497e36a6cf905b59",
+     "gpu": "Quadro RTX 8000",
+     "job": "22155386",
+     "load_check": "passed",
+     "load_seconds": 13,
+     "memory_used_mib": 17421,
+     "model": "qwen3.5:27b",
+     "offloaded": "offloaded 65/65 layers",
+     "params_blob": {
+      "details": {
+       "families": [
+        "qwen35"
+       ],
+       "family": "qwen35",
+       "format": "gguf",
+       "parameter_size": "26.9B",
+       "parent_model": "qwen35-validation-20261004:27b-q4",
+       "quantization_level": "Q4_K_M",
+       "runner": "llamacpp"
+      },
+      "parameters": "temperature                    1\ntop_k                          20\ntop_p                          0.95\npresence_penalty               1.5",
+      "template_sha256": "b507b9c2f6ca642bffcd06665ea7c91f235fd32daeefdf875a0f938db05fb315"
+     },
+     "seeds": "509-510",
+     "server_log_truncated": 0,
+     "sha": "ca1ec11d7ea133f34b6cc112e5a3a7f9338e84c4",
+     "size": 17089775533,
+     "size_vram": 17089775533,
+     "threads": 4
+    }
+   },
+   "jobs": [
+    "22155386"
+   ],
+   "k1_context_chars": 13261,
+   "n_files": 61,
+   "n_leaves": 71,
+   "p0_ranking_sha256": "53bc15a4d82865e06c402e2378d45636629d6c48c12b78cf596304ee04ec495d",
+   "probe": false,
+   "seconds_this_job": 2136.9,
+   "texts_embedded": 294
+  },
+  "variants/0511": {
+   "calls_issued_this_job": 297,
+   "code_sha": [
+    "ca1ec11d7ea133f34b6cc112e5a3a7f9338e84c4"
+   ],
+   "corpus": "0511",
+   "counts": {
+    "answers": {
+     "calls": 225,
+     "empty": 0,
+     "failed": 0,
+     "overflowed": 0,
+     "thinking": 0,
+     "truncated": 5
+    },
+    "omitted": {
+     "cluster": 0,
+     "path": 0,
+     "path (H3)": 0
+    },
+    "summaries": {
+     "calls": 72,
+     "empty": 0,
+     "failed": 0,
+     "overflowed": 0,
+     "thinking": 0,
+     "truncated": 26
+    },
+    "units": {
+     "calls": "requests issued for this corpus: the distinct prompt keys of its cache (one call each)",
+     "failed, overflowed, truncated, thinking, empty": "records: one per tree node (summaries) or per (row, question) (answers); records that share a prompt share one request"
+    }
+   },
+   "dataset": "variants",
+   "determinism": [
+    {
+     "byte_identical": 17,
+     "log": "0511.determinism.jsonl",
+     "n": 20
+    }
+   ],
+   "embedder": "st:BAAI/bge-small-en-v1.5",
+   "gpu": "Quadro RTX 8000",
+   "ingest": {
+    "chunks_embedded": 71,
+    "files_indexed": 61,
+    "files_seen": 61
+   },
+   "job_server": {
+    "22155387": {
+     "build_exit": 0,
+     "context_length": 8192,
+     "cpus": 4,
+     "dataset": "variants",
+     "digest": "64ae5b1d651fb2709d5928ccb8dcfb4bb2cc9c2c8001ac34497e36a6cf905b59",
+     "gpu": "Quadro RTX 8000",
+     "job": "22155387",
+     "load_check": "passed",
+     "load_seconds": 13,
+     "memory_used_mib": 17421,
+     "model": "qwen3.5:27b",
+     "offloaded": "offloaded 65/65 layers",
+     "params_blob": {
+      "details": {
+       "families": [
+        "qwen35"
+       ],
+       "family": "qwen35",
+       "format": "gguf",
+       "parameter_size": "26.9B",
+       "parent_model": "qwen35-validation-20261004:27b-q4",
+       "quantization_level": "Q4_K_M",
+       "runner": "llamacpp"
+      },
+      "parameters": "top_p                          0.95\npresence_penalty               1.5\ntemperature                    1\ntop_k                          20",
+      "template_sha256": "b507b9c2f6ca642bffcd06665ea7c91f235fd32daeefdf875a0f938db05fb315"
+     },
+     "seeds": "511-512",
+     "server_log_truncated": 0,
+     "sha": "ca1ec11d7ea133f34b6cc112e5a3a7f9338e84c4",
+     "size": 17089775533,
+     "size_vram": 17089775533,
+     "threads": 4
+    }
+   },
+   "jobs": [
+    "22155387"
+   ],
+   "k1_context_chars": 13268,
+   "n_files": 61,
+   "n_leaves": 71,
+   "p0_ranking_sha256": "ccd0450422030046c763104dad77d9a7c068f4ae127214f42682f0d7944ce8fe",
+   "probe": false,
+   "seconds_this_job": 2073.1,
+   "texts_embedded": 294
+  },
+  "variants/0512": {
+   "calls_issued_this_job": 327,
+   "code_sha": [
+    "ca1ec11d7ea133f34b6cc112e5a3a7f9338e84c4"
+   ],
+   "corpus": "0512",
+   "counts": {
+    "answers": {
+     "calls": 255,
+     "empty": 0,
+     "failed": 0,
+     "overflowed": 0,
+     "thinking": 0,
+     "truncated": 4
+    },
+    "omitted": {
+     "cluster": 0,
+     "path": 0,
+     "path (H3)": 0
+    },
+    "summaries": {
+     "calls": 72,
+     "empty": 0,
+     "failed": 0,
+     "overflowed": 0,
+     "thinking": 0,
+     "truncated": 22
+    },
+    "units": {
+     "calls": "requests issued for this corpus: the distinct prompt keys of its cache (one call each)",
+     "failed, overflowed, truncated, thinking, empty": "records: one per tree node (summaries) or per (row, question) (answers); records that share a prompt share one request"
+    }
+   },
+   "dataset": "variants",
+   "determinism": [
+    {
+     "byte_identical": 20,
+     "log": "0512.determinism.jsonl",
+     "n": 20
+    }
+   ],
+   "embedder": "st:BAAI/bge-small-en-v1.5",
+   "gpu": "Quadro RTX 8000",
+   "ingest": {
+    "chunks_embedded": 71,
+    "files_indexed": 61,
+    "files_seen": 61
+   },
+   "job_server": {
+    "22155387": {
+     "build_exit": 0,
+     "context_length": 8192,
+     "cpus": 4,
+     "dataset": "variants",
+     "digest": "64ae5b1d651fb2709d5928ccb8dcfb4bb2cc9c2c8001ac34497e36a6cf905b59",
+     "gpu": "Quadro RTX 8000",
+     "job": "22155387",
+     "load_check": "passed",
+     "load_seconds": 13,
+     "memory_used_mib": 17421,
+     "model": "qwen3.5:27b",
+     "offloaded": "offloaded 65/65 layers",
+     "params_blob": {
+      "details": {
+       "families": [
+        "qwen35"
+       ],
+       "family": "qwen35",
+       "format": "gguf",
+       "parameter_size": "26.9B",
+       "parent_model": "qwen35-validation-20261004:27b-q4",
+       "quantization_level": "Q4_K_M",
+       "runner": "llamacpp"
+      },
+      "parameters": "top_p                          0.95\npresence_penalty               1.5\ntemperature                    1\ntop_k                          20",
+      "template_sha256": "b507b9c2f6ca642bffcd06665ea7c91f235fd32daeefdf875a0f938db05fb315"
+     },
+     "seeds": "511-512",
+     "server_log_truncated": 0,
+     "sha": "ca1ec11d7ea133f34b6cc112e5a3a7f9338e84c4",
+     "size": 17089775533,
+     "size_vram": 17089775533,
+     "threads": 4
+    }
+   },
+   "jobs": [
+    "22155387"
+   ],
+   "k1_context_chars": 13289,
+   "n_files": 61,
+   "n_leaves": 71,
+   "p0_ranking_sha256": "de45dbfc02bd84ba4df394d90613b1433e64f2b962fc0ad3e1625cd2f7eb407a",
+   "probe": false,
+   "seconds_this_job": 2233.7,
+   "texts_embedded": 297
+  },
+  "variants/0513": {
+   "calls_issued_this_job": 309,
+   "code_sha": [
+    "ca1ec11d7ea133f34b6cc112e5a3a7f9338e84c4"
+   ],
+   "corpus": "0513",
+   "counts": {
+    "answers": {
+     "calls": 237,
+     "empty": 0,
+     "failed": 0,
+     "overflowed": 0,
+     "thinking": 0,
+     "truncated": 3
+    },
+    "omitted": {
+     "cluster": 0,
+     "path": 0,
+     "path (H3)": 0
+    },
+    "summaries": {
+     "calls": 72,
+     "empty": 0,
+     "failed": 0,
+     "overflowed": 0,
+     "thinking": 0,
+     "truncated": 24
+    },
+    "units": {
+     "calls": "requests issued for this corpus: the distinct prompt keys of its cache (one call each)",
+     "failed, overflowed, truncated, thinking, empty": "records: one per tree node (summaries) or per (row, question) (answers); records that share a prompt share one request"
+    }
+   },
+   "dataset": "variants",
+   "determinism": [
+    {
+     "byte_identical": 17,
+     "log": "0513.determinism.jsonl",
+     "n": 20
+    }
+   ],
+   "embedder": "st:BAAI/bge-small-en-v1.5",
+   "gpu": "Quadro RTX 8000",
+   "ingest": {
+    "chunks_embedded": 71,
+    "files_indexed": 61,
+    "files_seen": 61
+   },
+   "job_server": {
+    "22155388": {
+     "build_exit": 0,
+     "context_length": 8192,
+     "cpus": 4,
+     "dataset": "variants",
+     "digest": "64ae5b1d651fb2709d5928ccb8dcfb4bb2cc9c2c8001ac34497e36a6cf905b59",
+     "gpu": "Quadro RTX 8000",
+     "job": "22155388",
+     "load_check": "passed",
+     "load_seconds": 12,
+     "memory_used_mib": 17421,
+     "model": "qwen3.5:27b",
+     "offloaded": "offloaded 65/65 layers",
+     "params_blob": {
+      "details": {
+       "families": [
+        "qwen35"
+       ],
+       "family": "qwen35",
+       "format": "gguf",
+       "parameter_size": "26.9B",
+       "parent_model": "qwen35-validation-20261004:27b-q4",
+       "quantization_level": "Q4_K_M",
+       "runner": "llamacpp"
+      },
+      "parameters": "top_p                          0.95\npresence_penalty               1.5\ntemperature                    1\ntop_k                          20",
+      "template_sha256": "b507b9c2f6ca642bffcd06665ea7c91f235fd32daeefdf875a0f938db05fb315"
+     },
+     "seeds": "513-514",
+     "server_log_truncated": 0,
+     "sha": "ca1ec11d7ea133f34b6cc112e5a3a7f9338e84c4",
+     "size": 17089775533,
+     "size_vram": 17089775533,
+     "threads": 4
+    }
+   },
+   "jobs": [
+    "22155388"
+   ],
+   "k1_context_chars": 13075,
+   "n_files": 61,
+   "n_leaves": 71,
+   "p0_ranking_sha256": "9f59ef0d034e09cb2ad08700b598dbf9468cedcb3d2c19469db84e0a9d891c20",
+   "probe": false,
+   "seconds_this_job": 2119.8,
+   "texts_embedded": 297
+  },
+  "variants/0514": {
+   "calls_issued_this_job": 319,
+   "code_sha": [
+    "ca1ec11d7ea133f34b6cc112e5a3a7f9338e84c4"
+   ],
+   "corpus": "0514",
+   "counts": {
+    "answers": {
+     "calls": 246,
+     "empty": 0,
+     "failed": 0,
+     "overflowed": 0,
+     "thinking": 0,
+     "truncated": 2
+    },
+    "omitted": {
+     "cluster": 0,
+     "path": 0,
+     "path (H3)": 0
+    },
+    "summaries": {
+     "calls": 73,
+     "empty": 0,
+     "failed": 0,
+     "overflowed": 0,
+     "thinking": 0,
+     "truncated": 22
+    },
+    "units": {
+     "calls": "requests issued for this corpus: the distinct prompt keys of its cache (one call each)",
+     "failed, overflowed, truncated, thinking, empty": "records: one per tree node (summaries) or per (row, question) (answers); records that share a prompt share one request"
+    }
+   },
+   "dataset": "variants",
+   "determinism": [
+    {
+     "byte_identical": 17,
+     "log": "0514.determinism.jsonl",
+     "n": 20
+    }
+   ],
+   "embedder": "st:BAAI/bge-small-en-v1.5",
+   "gpu": "Quadro RTX 8000",
+   "ingest": {
+    "chunks_embedded": 71,
+    "files_indexed": 61,
+    "files_seen": 61
+   },
+   "job_server": {
+    "22155388": {
+     "build_exit": 0,
+     "context_length": 8192,
+     "cpus": 4,
+     "dataset": "variants",
+     "digest": "64ae5b1d651fb2709d5928ccb8dcfb4bb2cc9c2c8001ac34497e36a6cf905b59",
+     "gpu": "Quadro RTX 8000",
+     "job": "22155388",
+     "load_check": "passed",
+     "load_seconds": 12,
+     "memory_used_mib": 17421,
+     "model": "qwen3.5:27b",
+     "offloaded": "offloaded 65/65 layers",
+     "params_blob": {
+      "details": {
+       "families": [
+        "qwen35"
+       ],
+       "family": "qwen35",
+       "format": "gguf",
+       "parameter_size": "26.9B",
+       "parent_model": "qwen35-validation-20261004:27b-q4",
+       "quantization_level": "Q4_K_M",
+       "runner": "llamacpp"
+      },
+      "parameters": "top_p                          0.95\npresence_penalty               1.5\ntemperature                    1\ntop_k                          20",
+      "template_sha256": "b507b9c2f6ca642bffcd06665ea7c91f235fd32daeefdf875a0f938db05fb315"
+     },
+     "seeds": "513-514",
+     "server_log_truncated": 0,
+     "sha": "ca1ec11d7ea133f34b6cc112e5a3a7f9338e84c4",
+     "size": 17089775533,
+     "size_vram": 17089775533,
+     "threads": 4
+    }
+   },
+   "jobs": [
+    "22155388"
+   ],
+   "k1_context_chars": 13165,
+   "n_files": 61,
+   "n_leaves": 71,
+   "p0_ranking_sha256": "35bb8a548f9dce9116a1eec4a3e028647bdcf09167854baf4ed90c751a2ac690",
+   "probe": false,
+   "seconds_this_job": 2212.1,
+   "texts_embedded": 297
+  },
+  "variants/0515": {
+   "calls_issued_this_job": 323,
+   "code_sha": [
+    "ca1ec11d7ea133f34b6cc112e5a3a7f9338e84c4"
+   ],
+   "corpus": "0515",
+   "counts": {
+    "answers": {
+     "calls": 251,
+     "empty": 0,
+     "failed": 0,
+     "overflowed": 0,
+     "thinking": 0,
+     "truncated": 4
+    },
+    "omitted": {
+     "cluster": 0,
+     "path": 0,
+     "path (H3)": 0
+    },
+    "summaries": {
+     "calls": 72,
+     "empty": 0,
+     "failed": 0,
+     "overflowed": 0,
+     "thinking": 0,
+     "truncated": 29
+    },
+    "units": {
+     "calls": "requests issued for this corpus: the distinct prompt keys of its cache (one call each)",
+     "failed, overflowed, truncated, thinking, empty": "records: one per tree node (summaries) or per (row, question) (answers); records that share a prompt share one request"
+    }
+   },
+   "dataset": "variants",
+   "determinism": [
+    {
+     "byte_identical": 15,
+     "log": "0515.determinism.jsonl",
+     "n": 20
+    }
+   ],
+   "embedder": "st:BAAI/bge-small-en-v1.5",
+   "gpu": "Quadro RTX 8000",
+   "ingest": {
+    "chunks_embedded": 71,
+    "files_indexed": 61,
+    "files_seen": 61
+   },
+   "job_server": {
+    "22155389": {
+     "build_exit": 0,
+     "context_length": 8192,
+     "cpus": 4,
+     "dataset": "variants",
+     "digest": "64ae5b1d651fb2709d5928ccb8dcfb4bb2cc9c2c8001ac34497e36a6cf905b59",
+     "gpu": "Quadro RTX 8000",
+     "job": "22155389",
+     "load_check": "passed",
+     "load_seconds": 14,
+     "memory_used_mib": 17421,
+     "model": "qwen3.5:27b",
+     "offloaded": "offloaded 65/65 layers",
+     "params_blob": {
+      "details": {
+       "families": [
+        "qwen35"
+       ],
+       "family": "qwen35",
+       "format": "gguf",
+       "parameter_size": "26.9B",
+       "parent_model": "qwen35-validation-20261004:27b-q4",
+       "quantization_level": "Q4_K_M",
+       "runner": "llamacpp"
+      },
+      "parameters": "presence_penalty               1.5\ntemperature                    1\ntop_k                          20\ntop_p                          0.95",
+      "template_sha256": "b507b9c2f6ca642bffcd06665ea7c91f235fd32daeefdf875a0f938db05fb315"
+     },
+     "seeds": "515-516",
+     "server_log_truncated": 0,
+     "sha": "ca1ec11d7ea133f34b6cc112e5a3a7f9338e84c4",
+     "size": 17089775533,
+     "size_vram": 17089775533,
+     "threads": 4
+    }
+   },
+   "jobs": [
+    "22155389"
+   ],
+   "k1_context_chars": 13222,
+   "n_files": 61,
+   "n_leaves": 71,
+   "p0_ranking_sha256": "f703dd003fd3cb60458e97c09a9aa31430b90344cf7857f65bdcdd1d5fee91ae",
+   "probe": false,
+   "seconds_this_job": 2240.4,
+   "texts_embedded": 297
+  },
+  "variants/0516": {
+   "calls_issued_this_job": 325,
+   "code_sha": [
+    "ca1ec11d7ea133f34b6cc112e5a3a7f9338e84c4"
+   ],
+   "corpus": "0516",
+   "counts": {
+    "answers": {
+     "calls": 252,
+     "empty": 0,
+     "failed": 0,
+     "overflowed": 0,
+     "thinking": 0,
+     "truncated": 7
+    },
+    "omitted": {
+     "cluster": 0,
+     "path": 0,
+     "path (H3)": 0
+    },
+    "summaries": {
+     "calls": 73,
+     "empty": 0,
+     "failed": 0,
+     "overflowed": 0,
+     "thinking": 0,
+     "truncated": 24
+    },
+    "units": {
+     "calls": "requests issued for this corpus: the distinct prompt keys of its cache (one call each)",
+     "failed, overflowed, truncated, thinking, empty": "records: one per tree node (summaries) or per (row, question) (answers); records that share a prompt share one request"
+    }
+   },
+   "dataset": "variants",
+   "determinism": [
+    {
+     "byte_identical": 14,
+     "log": "0516.determinism.jsonl",
+     "n": 20
+    }
+   ],
+   "embedder": "st:BAAI/bge-small-en-v1.5",
+   "gpu": "Quadro RTX 8000",
+   "ingest": {
+    "chunks_embedded": 71,
+    "files_indexed": 61,
+    "files_seen": 61
+   },
+   "job_server": {
+    "22155389": {
+     "build_exit": 0,
+     "context_length": 8192,
+     "cpus": 4,
+     "dataset": "variants",
+     "digest": "64ae5b1d651fb2709d5928ccb8dcfb4bb2cc9c2c8001ac34497e36a6cf905b59",
+     "gpu": "Quadro RTX 8000",
+     "job": "22155389",
+     "load_check": "passed",
+     "load_seconds": 14,
+     "memory_used_mib": 17421,
+     "model": "qwen3.5:27b",
+     "offloaded": "offloaded 65/65 layers",
+     "params_blob": {
+      "details": {
+       "families": [
+        "qwen35"
+       ],
+       "family": "qwen35",
+       "format": "gguf",
+       "parameter_size": "26.9B",
+       "parent_model": "qwen35-validation-20261004:27b-q4",
+       "quantization_level": "Q4_K_M",
+       "runner": "llamacpp"
+      },
+      "parameters": "presence_penalty               1.5\ntemperature                    1\ntop_k                          20\ntop_p                          0.95",
+      "template_sha256": "b507b9c2f6ca642bffcd06665ea7c91f235fd32daeefdf875a0f938db05fb315"
+     },
+     "seeds": "515-516",
+     "server_log_truncated": 0,
+     "sha": "ca1ec11d7ea133f34b6cc112e5a3a7f9338e84c4",
+     "size": 17089775533,
+     "size_vram": 17089775533,
+     "threads": 4
+    }
+   },
+   "jobs": [
+    "22155389"
+   ],
+   "k1_context_chars": 13303,
+   "n_files": 61,
+   "n_leaves": 71,
+   "p0_ranking_sha256": "050729893c4f379c280b888fe3a216e56041897e458880e01e549b93dc0e6a32",
+   "probe": false,
+   "seconds_this_job": 2223.5,
+   "texts_embedded": 297
+  },
+  "variants/0517": {
+   "calls_issued_this_job": 315,
+   "code_sha": [
+    "ca1ec11d7ea133f34b6cc112e5a3a7f9338e84c4"
+   ],
+   "corpus": "0517",
+   "counts": {
+    "answers": {
+     "calls": 243,
+     "empty": 0,
+     "failed": 0,
+     "overflowed": 0,
+     "thinking": 0,
+     "truncated": 5
+    },
+    "omitted": {
+     "cluster": 0,
+     "path": 0,
+     "path (H3)": 0
+    },
+    "summaries": {
+     "calls": 72,
+     "empty": 0,
+     "failed": 0,
+     "overflowed": 0,
+     "thinking": 0,
+     "truncated": 24
+    },
+    "units": {
+     "calls": "requests issued for this corpus: the distinct prompt keys of its cache (one call each)",
+     "failed, overflowed, truncated, thinking, empty": "records: one per tree node (summaries) or per (row, question) (answers); records that share a prompt share one request"
+    }
+   },
+   "dataset": "variants",
+   "determinism": [
+    {
+     "byte_identical": 18,
+     "log": "0517.determinism.jsonl",
+     "n": 20
+    }
+   ],
+   "embedder": "st:BAAI/bge-small-en-v1.5",
+   "gpu": "Quadro RTX 8000",
+   "ingest": {
+    "chunks_embedded": 71,
+    "files_indexed": 61,
+    "files_seen": 61
+   },
+   "job_server": {
+    "22155390": {
+     "build_exit": 0,
+     "context_length": 8192,
+     "cpus": 4,
+     "dataset": "variants",
+     "digest": "64ae5b1d651fb2709d5928ccb8dcfb4bb2cc9c2c8001ac34497e36a6cf905b59",
+     "gpu": "Quadro RTX 8000",
+     "job": "22155390",
+     "load_check": "passed",
+     "load_seconds": 12,
+     "memory_used_mib": 17421,
+     "model": "qwen3.5:27b",
+     "offloaded": "offloaded 65/65 layers",
+     "params_blob": {
+      "details": {
+       "families": [
+        "qwen35"
+       ],
+       "family": "qwen35",
+       "format": "gguf",
+       "parameter_size": "26.9B",
+       "parent_model": "qwen35-validation-20261004:27b-q4",
+       "quantization_level": "Q4_K_M",
+       "runner": "llamacpp"
+      },
+      "parameters": "presence_penalty               1.5\ntemperature                    1\ntop_k                          20\ntop_p                          0.95",
+      "template_sha256": "b507b9c2f6ca642bffcd06665ea7c91f235fd32daeefdf875a0f938db05fb315"
+     },
+     "seeds": "517-518",
+     "server_log_truncated": 0,
+     "sha": "ca1ec11d7ea133f34b6cc112e5a3a7f9338e84c4",
+     "size": 17089775533,
+     "size_vram": 17089775533,
+     "threads": 4
+    }
+   },
+   "jobs": [
+    "22155390"
+   ],
+   "k1_context_chars": 13266,
+   "n_files": 61,
+   "n_leaves": 71,
+   "p0_ranking_sha256": "e3417b30a3aee6ad5983186f8a23b7c02369b612ae1e054449a7afd55abbbd53",
+   "probe": false,
+   "seconds_this_job": 2214.5,
+   "texts_embedded": 297
+  },
+  "variants/0518": {
+   "calls_issued_this_job": 300,
+   "code_sha": [
+    "ca1ec11d7ea133f34b6cc112e5a3a7f9338e84c4"
+   ],
+   "corpus": "0518",
+   "counts": {
+    "answers": {
+     "calls": 228,
+     "empty": 0,
+     "failed": 0,
+     "overflowed": 0,
+     "thinking": 0,
+     "truncated": 4
+    },
+    "omitted": {
+     "cluster": 0,
+     "path": 0,
+     "path (H3)": 0
+    },
+    "summaries": {
+     "calls": 72,
+     "empty": 0,
+     "failed": 0,
+     "overflowed": 0,
+     "thinking": 0,
+     "truncated": 26
+    },
+    "units": {
+     "calls": "requests issued for this corpus: the distinct prompt keys of its cache (one call each)",
+     "failed, overflowed, truncated, thinking, empty": "records: one per tree node (summaries) or per (row, question) (answers); records that share a prompt share one request"
+    }
+   },
+   "dataset": "variants",
+   "determinism": [
+    {
+     "byte_identical": 18,
+     "log": "0518.determinism.jsonl",
+     "n": 20
+    }
+   ],
+   "embedder": "st:BAAI/bge-small-en-v1.5",
+   "gpu": "Quadro RTX 8000",
+   "ingest": {
+    "chunks_embedded": 71,
+    "files_indexed": 61,
+    "files_seen": 61
+   },
+   "job_server": {
+    "22155390": {
+     "build_exit": 0,
+     "context_length": 8192,
+     "cpus": 4,
+     "dataset": "variants",
+     "digest": "64ae5b1d651fb2709d5928ccb8dcfb4bb2cc9c2c8001ac34497e36a6cf905b59",
+     "gpu": "Quadro RTX 8000",
+     "job": "22155390",
+     "load_check": "passed",
+     "load_seconds": 12,
+     "memory_used_mib": 17421,
+     "model": "qwen3.5:27b",
+     "offloaded": "offloaded 65/65 layers",
+     "params_blob": {
+      "details": {
+       "families": [
+        "qwen35"
+       ],
+       "family": "qwen35",
+       "format": "gguf",
+       "parameter_size": "26.9B",
+       "parent_model": "qwen35-validation-20261004:27b-q4",
+       "quantization_level": "Q4_K_M",
+       "runner": "llamacpp"
+      },
+      "parameters": "presence_penalty               1.5\ntemperature                    1\ntop_k                          20\ntop_p                          0.95",
+      "template_sha256": "b507b9c2f6ca642bffcd06665ea7c91f235fd32daeefdf875a0f938db05fb315"
+     },
+     "seeds": "517-518",
+     "server_log_truncated": 0,
+     "sha": "ca1ec11d7ea133f34b6cc112e5a3a7f9338e84c4",
+     "size": 17089775533,
+     "size_vram": 17089775533,
+     "threads": 4
+    }
+   },
+   "jobs": [
+    "22155390"
+   ],
+   "k1_context_chars": 13041,
+   "n_files": 61,
+   "n_leaves": 71,
+   "p0_ranking_sha256": "89525987bf22ad4cd03dc4a84ffdd93b992daf4acf60b26c20095b32bb98d65d",
+   "probe": false,
+   "seconds_this_job": 2085.9,
+   "texts_embedded": 294
+  },
+  "variants/0519": {
+   "calls_issued_this_job": 320,
+   "code_sha": [
+    "ca1ec11d7ea133f34b6cc112e5a3a7f9338e84c4"
+   ],
+   "corpus": "0519",
+   "counts": {
+    "answers": {
+     "calls": 247,
+     "empty": 0,
+     "failed": 0,
+     "overflowed": 0,
+     "thinking": 0,
+     "truncated": 4
+    },
+    "omitted": {
+     "cluster": 0,
+     "path": 0,
+     "path (H3)": 0
+    },
+    "summaries": {
+     "calls": 73,
+     "empty": 0,
+     "failed": 0,
+     "overflowed": 0,
+     "thinking": 0,
+     "truncated": 26
+    },
+    "units": {
+     "calls": "requests issued for this corpus: the distinct prompt keys of its cache (one call each)",
+     "failed, overflowed, truncated, thinking, empty": "records: one per tree node (summaries) or per (row, question) (answers); records that share a prompt share one request"
+    }
+   },
+   "dataset": "variants",
+   "determinism": [
+    {
+     "byte_identical": 19,
+     "log": "0519.determinism.jsonl",
+     "n": 20
+    }
+   ],
+   "embedder": "st:BAAI/bge-small-en-v1.5",
+   "gpu": "Quadro RTX 8000",
+   "ingest": {
+    "chunks_embedded": 71,
+    "files_indexed": 61,
+    "files_seen": 61
+   },
+   "job_server": {
+    "22155391": {
+     "build_exit": 0,
+     "context_length": 8192,
+     "cpus": 4,
+     "dataset": "variants",
+     "digest": "64ae5b1d651fb2709d5928ccb8dcfb4bb2cc9c2c8001ac34497e36a6cf905b59",
+     "gpu": "Quadro RTX 8000",
+     "job": "22155391",
+     "load_check": "passed",
+     "load_seconds": 13,
+     "memory_used_mib": 17421,
+     "model": "qwen3.5:27b",
+     "offloaded": "offloaded 65/65 layers",
+     "params_blob": {
+      "details": {
+       "families": [
+        "qwen35"
+       ],
+       "family": "qwen35",
+       "format": "gguf",
+       "parameter_size": "26.9B",
+       "parent_model": "qwen35-validation-20261004:27b-q4",
+       "quantization_level": "Q4_K_M",
+       "runner": "llamacpp"
+      },
+      "parameters": "presence_penalty               1.5\ntemperature                    1\ntop_k                          20\ntop_p                          0.95",
+      "template_sha256": "b507b9c2f6ca642bffcd06665ea7c91f235fd32daeefdf875a0f938db05fb315"
+     },
+     "seeds": "519-520",
+     "server_log_truncated": 0,
+     "sha": "ca1ec11d7ea133f34b6cc112e5a3a7f9338e84c4",
+     "size": 17089775533,
+     "size_vram": 17089775533,
+     "threads": 4
+    }
+   },
+   "jobs": [
+    "22155391"
+   ],
+   "k1_context_chars": 13074,
+   "n_files": 61,
+   "n_leaves": 71,
+   "p0_ranking_sha256": "03cf1cd2b159863ffd8d3b9e809ce36a9a0df84dffe948ff2995880e0e43463c",
+   "probe": false,
+   "seconds_this_job": 2204.0,
+   "texts_embedded": 297
+  },
+  "variants/0520": {
+   "calls_issued_this_job": 321,
+   "code_sha": [
+    "ca1ec11d7ea133f34b6cc112e5a3a7f9338e84c4"
+   ],
+   "corpus": "0520",
+   "counts": {
+    "answers": {
+     "calls": 248,
+     "empty": 0,
+     "failed": 0,
+     "overflowed": 0,
+     "thinking": 0,
+     "truncated": 1
+    },
+    "omitted": {
+     "cluster": 0,
+     "path": 0,
+     "path (H3)": 0
+    },
+    "summaries": {
+     "calls": 73,
+     "empty": 0,
+     "failed": 0,
+     "overflowed": 0,
+     "thinking": 0,
+     "truncated": 32
+    },
+    "units": {
+     "calls": "requests issued for this corpus: the distinct prompt keys of its cache (one call each)",
+     "failed, overflowed, truncated, thinking, empty": "records: one per tree node (summaries) or per (row, question) (answers); records that share a prompt share one request"
+    }
+   },
+   "dataset": "variants",
+   "determinism": [
+    {
+     "byte_identical": 18,
+     "log": "0520.determinism.jsonl",
+     "n": 20
+    }
+   ],
+   "embedder": "st:BAAI/bge-small-en-v1.5",
+   "gpu": "Quadro RTX 8000",
+   "ingest": {
+    "chunks_embedded": 71,
+    "files_indexed": 61,
+    "files_seen": 61
+   },
+   "job_server": {
+    "22155391": {
+     "build_exit": 0,
+     "context_length": 8192,
+     "cpus": 4,
+     "dataset": "variants",
+     "digest": "64ae5b1d651fb2709d5928ccb8dcfb4bb2cc9c2c8001ac34497e36a6cf905b59",
+     "gpu": "Quadro RTX 8000",
+     "job": "22155391",
+     "load_check": "passed",
+     "load_seconds": 13,
+     "memory_used_mib": 17421,
+     "model": "qwen3.5:27b",
+     "offloaded": "offloaded 65/65 layers",
+     "params_blob": {
+      "details": {
+       "families": [
+        "qwen35"
+       ],
+       "family": "qwen35",
+       "format": "gguf",
+       "parameter_size": "26.9B",
+       "parent_model": "qwen35-validation-20261004:27b-q4",
+       "quantization_level": "Q4_K_M",
+       "runner": "llamacpp"
+      },
+      "parameters": "presence_penalty               1.5\ntemperature                    1\ntop_k                          20\ntop_p                          0.95",
+      "template_sha256": "b507b9c2f6ca642bffcd06665ea7c91f235fd32daeefdf875a0f938db05fb315"
+     },
+     "seeds": "519-520",
+     "server_log_truncated": 0,
+     "sha": "ca1ec11d7ea133f34b6cc112e5a3a7f9338e84c4",
+     "size": 17089775533,
+     "size_vram": 17089775533,
+     "threads": 4
+    }
+   },
+   "jobs": [
+    "22155391"
+   ],
+   "k1_context_chars": 13127,
+   "n_files": 61,
+   "n_leaves": 71,
+   "p0_ranking_sha256": "113231ca4fcd6f078e88a3b69d16bee3b807bc9571db61213ddf727143a94001",
+   "probe": false,
+   "seconds_this_job": 2231.7,
+   "texts_embedded": 297
+  },
+  "variants/0521": {
+   "calls_issued_this_job": 297,
+   "code_sha": [
+    "ca1ec11d7ea133f34b6cc112e5a3a7f9338e84c4"
+   ],
+   "corpus": "0521",
+   "counts": {
+    "answers": {
+     "calls": 226,
+     "empty": 0,
+     "failed": 0,
+     "overflowed": 0,
+     "thinking": 0,
+     "truncated": 1
+    },
+    "omitted": {
+     "cluster": 0,
+     "path": 0,
+     "path (H3)": 0
+    },
+    "summaries": {
+     "calls": 71,
+     "empty": 0,
+     "failed": 0,
+     "overflowed": 0,
+     "thinking": 0,
+     "truncated": 27
+    },
+    "units": {
+     "calls": "requests issued for this corpus: the distinct prompt keys of its cache (one call each)",
+     "failed, overflowed, truncated, thinking, empty": "records: one per tree node (summaries) or per (row, question) (answers); records that share a prompt share one request"
+    }
+   },
+   "dataset": "variants",
+   "determinism": [
+    {
+     "byte_identical": 18,
+     "log": "0521.determinism.jsonl",
+     "n": 20
+    }
+   ],
+   "embedder": "st:BAAI/bge-small-en-v1.5",
+   "gpu": "NVIDIA A40",
+   "ingest": {
+    "chunks_embedded": 71,
+    "files_indexed": 61,
+    "files_seen": 61
+   },
+   "job_server": {
+    "22155392": {
+     "build_exit": 0,
+     "context_length": 8192,
+     "cpus": 4,
+     "dataset": "variants",
+     "digest": "64ae5b1d651fb2709d5928ccb8dcfb4bb2cc9c2c8001ac34497e36a6cf905b59",
+     "gpu": "NVIDIA A40",
+     "job": "22155392",
+     "load_check": "passed",
+     "load_seconds": 14,
+     "memory_used_mib": 17550,
+     "model": "qwen3.5:27b",
+     "offloaded": "offloaded 65/65 layers",
+     "params_blob": {
+      "details": {
+       "families": [
+        "qwen35"
+       ],
+       "family": "qwen35",
+       "format": "gguf",
+       "parameter_size": "26.9B",
+       "parent_model": "qwen35-validation-20261004:27b-q4",
+       "quantization_level": "Q4_K_M",
+       "runner": "llamacpp"
+      },
+      "parameters": "temperature                    1\ntop_k                          20\ntop_p                          0.95\npresence_penalty               1.5",
+      "template_sha256": "b507b9c2f6ca642bffcd06665ea7c91f235fd32daeefdf875a0f938db05fb315"
+     },
+     "seeds": "521-522",
+     "server_log_truncated": 0,
+     "sha": "ca1ec11d7ea133f34b6cc112e5a3a7f9338e84c4",
+     "size": 17089775533,
+     "size_vram": 17089775533,
+     "threads": 4
+    }
+   },
+   "jobs": [
+    "22155392"
+   ],
+   "k1_context_chars": 13254,
+   "n_files": 61,
+   "n_leaves": 71,
+   "p0_ranking_sha256": "47e0ccb95a60fee9511dfbd6fd355ac44b9c48797f098c64f0ac7b32bfeaeef7",
+   "probe": false,
+   "seconds_this_job": 1432.5,
+   "texts_embedded": 294
+  },
+  "variants/0522": {
+   "calls_issued_this_job": 306,
+   "code_sha": [
+    "ca1ec11d7ea133f34b6cc112e5a3a7f9338e84c4"
+   ],
+   "corpus": "0522",
+   "counts": {
+    "answers": {
+     "calls": 235,
+     "empty": 0,
+     "failed": 0,
+     "overflowed": 0,
+     "thinking": 0,
+     "truncated": 5
+    },
+    "omitted": {
+     "cluster": 0,
+     "path": 0,
+     "path (H3)": 0
+    },
+    "summaries": {
+     "calls": 71,
+     "empty": 0,
+     "failed": 0,
+     "overflowed": 0,
+     "thinking": 0,
+     "truncated": 28
+    },
+    "units": {
+     "calls": "requests issued for this corpus: the distinct prompt keys of its cache (one call each)",
+     "failed, overflowed, truncated, thinking, empty": "records: one per tree node (summaries) or per (row, question) (answers); records that share a prompt share one request"
+    }
+   },
+   "dataset": "variants",
+   "determinism": [
+    {
+     "byte_identical": 15,
+     "log": "0522.determinism.jsonl",
+     "n": 20
+    }
+   ],
+   "embedder": "st:BAAI/bge-small-en-v1.5",
+   "gpu": "NVIDIA A40",
+   "ingest": {
+    "chunks_embedded": 71,
+    "files_indexed": 61,
+    "files_seen": 61
+   },
+   "job_server": {
+    "22155392": {
+     "build_exit": 0,
+     "context_length": 8192,
+     "cpus": 4,
+     "dataset": "variants",
+     "digest": "64ae5b1d651fb2709d5928ccb8dcfb4bb2cc9c2c8001ac34497e36a6cf905b59",
+     "gpu": "NVIDIA A40",
+     "job": "22155392",
+     "load_check": "passed",
+     "load_seconds": 14,
+     "memory_used_mib": 17550,
+     "model": "qwen3.5:27b",
+     "offloaded": "offloaded 65/65 layers",
+     "params_blob": {
+      "details": {
+       "families": [
+        "qwen35"
+       ],
+       "family": "qwen35",
+       "format": "gguf",
+       "parameter_size": "26.9B",
+       "parent_model": "qwen35-validation-20261004:27b-q4",
+       "quantization_level": "Q4_K_M",
+       "runner": "llamacpp"
+      },
+      "parameters": "temperature                    1\ntop_k                          20\ntop_p                          0.95\npresence_penalty               1.5",
+      "template_sha256": "b507b9c2f6ca642bffcd06665ea7c91f235fd32daeefdf875a0f938db05fb315"
+     },
+     "seeds": "521-522",
+     "server_log_truncated": 0,
+     "sha": "ca1ec11d7ea133f34b6cc112e5a3a7f9338e84c4",
+     "size": 17089775533,
+     "size_vram": 17089775533,
+     "threads": 4
+    }
+   },
+   "jobs": [
+    "22155392"
+   ],
+   "k1_context_chars": 13346,
+   "n_files": 61,
+   "n_leaves": 71,
+   "p0_ranking_sha256": "bae84ecb68610d08d9b2f0c820be795fc6f4c599a8940e9f1bcb3c83c5956802",
+   "probe": false,
+   "seconds_this_job": 1531.3,
+   "texts_embedded": 294
+  },
+  "variants/0523": {
+   "calls_issued_this_job": 318,
+   "code_sha": [
+    "ca1ec11d7ea133f34b6cc112e5a3a7f9338e84c4"
+   ],
+   "corpus": "0523",
+   "counts": {
+    "answers": {
+     "calls": 245,
+     "empty": 0,
+     "failed": 0,
+     "overflowed": 0,
+     "thinking": 0,
+     "truncated": 4
+    },
+    "omitted": {
+     "cluster": 0,
+     "path": 0,
+     "path (H3)": 0
+    },
+    "summaries": {
+     "calls": 73,
+     "empty": 0,
+     "failed": 0,
+     "overflowed": 0,
+     "thinking": 0,
+     "truncated": 20
+    },
+    "units": {
+     "calls": "requests issued for this corpus: the distinct prompt keys of its cache (one call each)",
+     "failed, overflowed, truncated, thinking, empty": "records: one per tree node (summaries) or per (row, question) (answers); records that share a prompt share one request"
+    }
+   },
+   "dataset": "variants",
+   "determinism": [
+    {
+     "byte_identical": 18,
+     "log": "0523.determinism.jsonl",
+     "n": 20
+    }
+   ],
+   "embedder": "st:BAAI/bge-small-en-v1.5",
+   "gpu": "NVIDIA A40",
+   "ingest": {
+    "chunks_embedded": 71,
+    "files_indexed": 61,
+    "files_seen": 61
+   },
+   "job_server": {
+    "22155393": {
+     "build_exit": 0,
+     "context_length": 8192,
+     "cpus": 4,
+     "dataset": "variants",
+     "digest": "64ae5b1d651fb2709d5928ccb8dcfb4bb2cc9c2c8001ac34497e36a6cf905b59",
+     "gpu": "NVIDIA A40",
+     "job": "22155393",
+     "load_check": "passed",
+     "load_seconds": 12,
+     "memory_used_mib": 17549,
+     "model": "qwen3.5:27b",
+     "offloaded": "offloaded 65/65 layers",
+     "params_blob": {
+      "details": {
+       "families": [
+        "qwen35"
+       ],
+       "family": "qwen35",
+       "format": "gguf",
+       "parameter_size": "26.9B",
+       "parent_model": "qwen35-validation-20261004:27b-q4",
+       "quantization_level": "Q4_K_M",
+       "runner": "llamacpp"
+      },
+      "parameters": "presence_penalty               1.5\ntemperature                    1\ntop_k                          20\ntop_p                          0.95",
+      "template_sha256": "b507b9c2f6ca642bffcd06665ea7c91f235fd32daeefdf875a0f938db05fb315"
+     },
+     "seeds": "523-524",
+     "server_log_truncated": 0,
+     "sha": "ca1ec11d7ea133f34b6cc112e5a3a7f9338e84c4",
+     "size": 17089775533,
+     "size_vram": 17089775533,
+     "threads": 4
+    }
+   },
+   "jobs": [
+    "22155393"
+   ],
+   "k1_context_chars": 13094,
+   "n_files": 61,
+   "n_leaves": 71,
+   "p0_ranking_sha256": "2b3c64fa6f6ee4f4ec824111c30daae4f087758a8eb04cc14b69e06c0846c4e8",
+   "probe": false,
+   "seconds_this_job": 1596.3,
+   "texts_embedded": 297
+  },
+  "variants/0524": {
+   "calls_issued_this_job": 317,
+   "code_sha": [
+    "ca1ec11d7ea133f34b6cc112e5a3a7f9338e84c4"
+   ],
+   "corpus": "0524",
+   "counts": {
+    "answers": {
+     "calls": 244,
+     "empty": 0,
+     "failed": 0,
+     "overflowed": 0,
+     "thinking": 0,
+     "truncated": 2
+    },
+    "omitted": {
+     "cluster": 0,
+     "path": 0,
+     "path (H3)": 0
+    },
+    "summaries": {
+     "calls": 73,
+     "empty": 0,
+     "failed": 0,
+     "overflowed": 0,
+     "thinking": 0,
+     "truncated": 25
+    },
+    "units": {
+     "calls": "requests issued for this corpus: the distinct prompt keys of its cache (one call each)",
+     "failed, overflowed, truncated, thinking, empty": "records: one per tree node (summaries) or per (row, question) (answers); records that share a prompt share one request"
+    }
+   },
+   "dataset": "variants",
+   "determinism": [
+    {
+     "byte_identical": 19,
+     "log": "0524.determinism.jsonl",
+     "n": 20
+    }
+   ],
+   "embedder": "st:BAAI/bge-small-en-v1.5",
+   "gpu": "NVIDIA A40",
+   "ingest": {
+    "chunks_embedded": 71,
+    "files_indexed": 61,
+    "files_seen": 61
+   },
+   "job_server": {
+    "22155393": {
+     "build_exit": 0,
+     "context_length": 8192,
+     "cpus": 4,
+     "dataset": "variants",
+     "digest": "64ae5b1d651fb2709d5928ccb8dcfb4bb2cc9c2c8001ac34497e36a6cf905b59",
+     "gpu": "NVIDIA A40",
+     "job": "22155393",
+     "load_check": "passed",
+     "load_seconds": 12,
+     "memory_used_mib": 17549,
+     "model": "qwen3.5:27b",
+     "offloaded": "offloaded 65/65 layers",
+     "params_blob": {
+      "details": {
+       "families": [
+        "qwen35"
+       ],
+       "family": "qwen35",
+       "format": "gguf",
+       "parameter_size": "26.9B",
+       "parent_model": "qwen35-validation-20261004:27b-q4",
+       "quantization_level": "Q4_K_M",
+       "runner": "llamacpp"
+      },
+      "parameters": "presence_penalty               1.5\ntemperature                    1\ntop_k                          20\ntop_p                          0.95",
+      "template_sha256": "b507b9c2f6ca642bffcd06665ea7c91f235fd32daeefdf875a0f938db05fb315"
+     },
+     "seeds": "523-524",
+     "server_log_truncated": 0,
+     "sha": "ca1ec11d7ea133f34b6cc112e5a3a7f9338e84c4",
+     "size": 17089775533,
+     "size_vram": 17089775533,
+     "threads": 4
+    }
+   },
+   "jobs": [
+    "22155393"
+   ],
+   "k1_context_chars": 13390,
+   "n_files": 61,
+   "n_leaves": 71,
+   "p0_ranking_sha256": "3ccfe0eb371e31480ff47f9d17f965b27c4ac18a282a2468d3073a2aa94c9bd6",
+   "probe": false,
+   "seconds_this_job": 1586.4,
+   "texts_embedded": 297
+  }
+ },
+ "embedder": {
+  "model": "BAAI/bge-small-en-v1.5",
+  "revision": "5c38ec7c405ec4b44b94cc5a9bb96e735b38267a",
+  "role": "the dense leg of every row and the clustering embeddings"
+ },
+ "files_sha256": {
+  "answers.jsonl.gz": "7311b9ff2648ea247086ffd308a094449ee16a3fcdd166e25606165cbe461b91",
+  "rankings.jsonl.gz": "6a2efae4a256d4d8dbf264c5d2e9819c7d8e4a9b1587e8d58312bc09ddd5b81a",
+  "summaries.jsonl.gz": "db8d182f5cb4ed50826e4dbfe930c9c0340cc59d9046ea022b562b6868bd48fc",
+  "trees.json.gz": "6d2b6d359b24400438c1cb8fefc16dc90e943abd3f599e2f689a61b81e12fb76"
+ },
+ "incomplete": {},
+ "model": {
+  "digest": "64ae5b1d651fb2709d5928ccb8dcfb4bb2cc9c2c8001ac34497e36a6cf905b59",
+  "family": "qwen35",
+  "licence": "apache-2.0",
+  "name": "qwen3.5:27b",
+  "parameters": "26.9B",
+  "quantization": "Q4_K_M",
+  "role": "main"
+ },
+ "num_predict": {
+  "answer": 256,
+  "summary": 256
+ },
+ "options": {
+  "answer": {
+   "num_predict": 256,
+   "seed": 0,
+   "temperature": 0
+  },
+  "summary": {
+   "num_predict": 256,
+   "seed": 0,
+   "temperature": 0
+  }
+ },
+ "presence_penalty": null,
+ "prompt_source": {
+  "check": "read byte for byte at that commit before D0 (milestones2/m54/NOTES.md)",
+  "commit": "7da1d48a7e1d7dec61a63c9d9aae84e2dfaa5767",
+  "file": "raptor/SummarizationModels.py",
+  "repository": "parthsarthi03/raptor"
+ },
+ "prompts": {
+  "reader": "app.agent.generate.build_prompt(question, hits, n), byte-identical, n passed explicitly; no system message",
+  "summary": "Write a summary of the following, including as many key details as possible: {context}:",
+  "summary_system": "You are a helpful assistant."
+ },
+ "prompts_sha256": {
+  "reader": "f5ecd87198d9858f5ecf6f4ea2ed5e5e387a985025a4bf539f2b1ea7293c2681",
+  "summary": "5b68c66c49c7c8cccd5715643200371387c9f9b3ae82e4c1e3ac73bdf6390fa1",
+  "summary_system": "75357d685f238b6afd7738be9786fdafde641eb6ca9a3be7471939715a68a4de"
+ },
+ "raptor": {
+  "cap_chars": 14000,
+  "cap_rule": "a cluster over the cap is clustered once more on its members with k forced to at least 2 (the eligible k of 2..max(2, K_max) with minimum BIC); a resulting cluster still over the cap, a re-clustering that leaves all members in one component, or one with no eligible k >= 2, is split into the fewest contiguous groups (in member order) that each fit within the cap; each group becomes one node; every event is counted",
+  "covariance_type": "full",
+  "eligibility": "a fitted k is eligible when every one of its k hard clusters (argmax posterior) holds at least d + 1 members; k is the eligible k with minimum BIC (ties: the smaller k); k = 1 is always eligible; a fit that raises or does not converge is skipped and recorded; only a failure at k = 1 stops the job",
+  "embedder": "BAAI/bge-small-en-v1.5",
+  "gmm_seed": 0,
+  "k_cap": 50,
+  "labels": {
+   "cluster": "cluster",
+   "root": "corpus"
+  },
+  "layer_stop_nodes": 11,
+  "n_init": 1,
+  "num_layers": 5,
+  "reduction_dimension": 10,
+  "reg_covar": 1e-06,
+  "root": "if the top layer has more than one node, one root node ('corpus') summarises it; a layer that ends with one node makes it the root",
+  "threshold": 0.1,
+  "unit_normalise": true
+ },
+ "request": {
+  "endpoint": "<path>/generate",
+  "keep_alive": "60m",
+  "load_check": "the job exits 5 unless <path>/ps reports size == size_vram and the server log reports every layer offloaded",
+  "num_ctx": "not sent (the server's OLLAMA_CONTEXT_LENGTH)",
+  "options": "OPTIONS_BASE plus num_predict = NUM_PREDICT[kind], plus presence_penalty only if PRESENCE_PENALTY is not None",
+  "overflow_guard": "a call is prompt-overflowed when prompt_eval_count + NUM_PREDICT[kind] > OLLAMA_CONTEXT_LENGTH; the server log's `truncated = [1-9]` lines are counted too; an overflowed call is a failed call",
+  "retries": "a transport error is retried at most twice; there is no retry for content (temperature 0 repeats itself)",
+  "server": {
+   "LLAMA_ARG_THREADS": 4,
+   "LLAMA_ARG_THREADS_BATCH": 4,
+   "OLLAMA_CONTEXT_LENGTH": 8192,
+   "OLLAMA_NOPRUNE": 1,
+   "OLLAMA_NO_CLOUD": 1,
+   "OLLAMA_NUM_PARALLEL": 1,
+   "cpus": 4,
+   "mem": "48G"
+  },
+  "stream": false,
+  "system": "summary calls send the top-level `system` field (PROMPTS['summary_system']); reader calls send none",
+  "system_check": "the probe sends one dev summary prompt with and without `system` and compares prompt_eval_count; equal counts (the string silently dropped) stop the probe",
+  "think": false,
+  "think_check": "any call with non-empty `thinking` is counted; on the probe a non-zero count stops it"
+ },
+ "server": {
+  "binary": "mnt_work/ollama-2026/bin/ollama",
+  "ollama": "0.40.16",
+  "store": "mnt_work/ollama/models-2026"
+ }
+}

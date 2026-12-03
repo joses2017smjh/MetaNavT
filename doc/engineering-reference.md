@@ -1826,6 +1826,138 @@ pretraining or fine-tuning exposure to BEIR not excluded; a small, synthetic
 fixture near its ceiling; bge-small hybrid as the only first stage; no
 multiplicity correction in the decision.
 
+## Hierarchical summaries, measured
+
+`app/graph/hierarchy.py` was built as a demo: `build_hierarchy` makes chunk,
+file, folder and corpus nodes by path, `extractive_summary` writes a node's
+summary from the first lines of its first chunks, and `route_level` is a keyword
+gate meant to send broad questions to folder or corpus summaries and specific
+ones to chunks. Until M54 nothing called it but one test, and PLAN.md said "built
+(extractive), not evaluated". This section measures it, as built and with
+RAPTOR-style abstractive summaries (Sarthi et al.) written by qwen3.5:27b,
+in the role it was built for (aggregation and multi-step questions), in both
+places a summary can act: the ranked file list and the reader's context. The rows
+are in [the generated block](../README.md#bench-hier-summaries). Nothing here
+changes a served default; the live demo is as it was.
+
+**The bar, declared before any LLM call.** `app/eval/hier_spec.py` holds every
+pinned value and `app/eval/hier_bar.py` the rules that apply them, committed at
+the pre-probe commit D0 and frozen at the declaration commit D1 (`make
+hier-check` proves that every build shard and scoring run holds them). Two
+roles, one primary metric each: routing (nDCG@10 over gold files) and answer
+(bounded exact match on single-value golds, with an abstention, a failed or an
+overflowed call scoring zero). Two bar arms: the extractive path tree as built
+and the qwen3.5:27b cluster tree, each in M54's collapsed-tree wiring, against
+plain `hybrid@bge-small` (no reranker, no router, no staleness). A chance (arm,
+role) passes when its four cells hold: on the variant corpora, above zero
+against the parent and above zero against its control; on fixture v1, not below
+zero; and not below zero on a no-harm scope (the other templates for routing,
+the simple factual questions for answers). Each interval's word is computed from
+its raw bounds and stored, and every reader uses the stored word. Four chances
+are declared, so the outcome sentence says how many of the four pass, and a
+Bonferroni-width word is stored beside each variant cell.
+
+**The datasets.** The decision rests on the seeded variant corpora of the test
+seeds (`hier_spec.TEST_SEEDS`, written by the fixture's own builder at run time,
+outside the repository, never before D1); fixture v1 has been public since August and is a check, not
+the decision. A variant shares the fixture's target templates and many
+question texts, so the resampling unit is the template: the variants' intervals
+come from a two-way bootstrap over template units and corpora, not over the
+cells. One builder-constant template (the number of ablation rows, the same gold
+on every corpus) is left out of the answer role on the variants and reported
+with it included as a sensitivity.
+
+**The two trees.** The path tree is `build_hierarchy` itself (file, folder and
+corpus nodes, one structure whose bodies are swapped: extractive as built,
+qwen3.5:27b, or a paths-only control). The cluster tree
+(`app/graph/raptor.py`) embeds the leaves with bge-small, reduces them with PCA,
+fits a Gaussian mixture per number of clusters with full covariance, keeps a
+number of clusters only if every cluster holds at least one point more than the
+reduced dimension (a full covariance is otherwise singular without
+regularisation), takes the eligible one with the lowest BIC, assigns each leaf
+softly, splits an oversized cluster, summarises each cluster with RAPTOR's own
+prompt and adds a root. The departures from RAPTOR's code (PCA for UMAP, one
+stage, the eligibility rule, a character cap, the root) are listed in
+`hier_spec.RAPTOR_DEPARTURES` and in every results file. The extractive and
+paths bodies sit on the qwen3.5:27b tree object, so the arm and its controls
+differ in content only.
+
+**The wiring, and how a routing hit is credited.** Summary nodes join the
+leaves in the same index (RAPTOR's collapsed tree): BM25 and the dense leg read
+them like chunks, RRF fuses, nothing gates. A summary node in the ranked list
+credits its descendant files, ordered by their best leaf rank, then by path;
+this is credit by provenance, so the paths-only control (the same node, its
+file paths as its text) is part of the routing pass, and the answer role is the
+content check. The as-built keyword router is its own row; it fires on none of
+the target questions (the design findings, `bench/results/hier_design.json`).
+
+**The reader, and the context-volume control.** qwen3.5:27b, reasoning off,
+reads `build_prompt` with eight sources at the same character cut as every
+other reader, the served reader's prompt shape (the retrieval under it is not
+the served stack; see what this does not show). A summary is longer than a leaf, so an answer gain could be more text,
+not better text: the control fills the same rendered character budget with the
+parent's own next leaves, per question, and the answer pass needs the arm above
+that control too.
+
+**What is cached, and how it re-scores.** Every summary and every answer is one
+request to Ollama at temperature zero, cached by a key over the model digest, the
+options, the system string and the prompt. The merged outputs (rankings as node
+indices, trees, summaries, answers, corpus identities, a manifest) are committed
+in `bench/hier/`; `make bench-hier` and, once, `make bench-hier-variants` score
+them with no LLM; `make hier-rescore` recomputes every value on a CPU from that
+directory, the gold and the per-query sidecars, with no corpus file; `make
+hier-audit` rebuilds every reader prompt from the committed rankings and checks
+each answer's prompt hash and cache key, then reports, descriptively, how often a
+correct answer's context lacked the gold value.
+Re-scoring reproduces every value exactly on an x86-64 CPU: the variants' bootstrap multiplies matrices through OpenBLAS, whose kernel depends on the CPU and can move a raw bound in its last bit, so `make hier-rescore` pins the kernel the values were computed with. Where OpenBLAS is not the BLAS, `python -m app.eval.hier_bar --rescore --tolerance 1e-12` compares raw bounds to that tolerance and every word exactly; the committed-sidecar test in the eval suite uses the same tolerance, a departure from the plan's "any difference". Re-generation is not claimed: when each variant corpus re-issued 20 cached calls at the end of its job, between 13 and 20 of them came back byte-identical, so the cache, not a re-run, is the record.<!-- num: bench/results/hier_summaries_audit.json#/generation/datasets/variants/determinism/n_per_corpus/0; #/generation/datasets/variants/determinism/byte_identical_min; #/generation/datasets/variants/determinism/byte_identical_max -->
+
+**The result: measured, not adopted, labelled a demo.** The variant corpora decide: every test seed was merged before their one scoring run (logged in `bench/hier/declaration.json`), and no chance of the four passes, none is open. The fixture's P0 reproduces the committed `hybrid@bge-small` row in every per-query score, so the fixture cells stand as a check.
+In routing, the qwen3.5:27b cluster tree is below zero on the variants' target questions, -0.0419 [-0.0778, -0.0112] nDCG@10 against the parent, and below zero against its paths-only control on the same tree, -0.0405 [-0.0768, -0.0102]; it is below zero on the fixture too, -0.1087 [-0.1852, -0.0402].<!-- num: bench/results/hier_summaries_variants.json#/scopes/variants/comparisons/2/delta; #/scopes/variants/comparisons/2/lo; #/scopes/variants/comparisons/2/hi; #/scopes/variants/comparisons/3/delta; #/scopes/variants/comparisons/3/lo; #/scopes/variants/comparisons/3/hi; bench/results/hier_summaries.json#/scopes/fixture/comparisons/1/delta; #/scopes/fixture/comparisons/1/lo; #/scopes/fixture/comparisons/1/hi -->
+With its summary nodes dropped from the same ranked lists its variant delta is +0.0002, so the loss comes from summary nodes taking ranks above the leaves, not from a different leaf order.<!-- num: bench/results/hier_summaries_variants.json#/descriptive/role_r_decomposition/rows/H2/delta_leaves_only -->
+Every summary of the cluster tree stopped at the 256-token cap: 112 of its 112 nodes on the variants and 5 of 5 on the fixture, against 273 of the path tree's 1,464 file nodes; each is used as written.<!-- num: bench/results/hier_summaries_audit.json#/generation/num_predict/summary; #/generation/datasets/variants/summaries/by_tree/cluster/truncated; #/generation/datasets/variants/summaries/by_tree/cluster/nodes; #/generation/datasets/fixture/summaries/by_tree/cluster/truncated; #/generation/datasets/fixture/summaries/by_tree/cluster/nodes; #/generation/datasets/variants/summaries/by_tree/path/by_level/file/truncated; #/generation/datasets/variants/summaries/by_tree/path/by_level/file/nodes -->
+The cap was kept at 256 by choice at D1, where the declared rule allowed one raise to 512, because every dev summary already fit the reader's 1,200-character cut (the longest was 1,188 characters) and RAPTOR's own summaries are capped at 100 tokens.<!-- num: app/eval/hier_spec.py:"NUM_PREDICT = {\"summary\": {},"; app/eval/hier_spec.py:"May be raised once, to {}, between D0"; app/eval/hier_spec.py:"READER_CUT = {}"; bench/hier/probe.json#/corpora/1001/summary_chars/max; app/eval/hier_spec.py:"summarization_length {} as max_tokens" -->
+This is a limitation, not a cause found: whether a longer cap would change the loss is not measured.
+The extractive path tree as built covers zero, -0.0315 [-0.0811, +0.0192] against the parent and -0.0311 [-0.0767, +0.0176] against its paths control: not shown at this n.<!-- num: bench/results/hier_summaries_variants.json#/scopes/variants/comparisons/0/delta; #/scopes/variants/comparisons/0/lo; #/scopes/variants/comparisons/0/hi; #/scopes/variants/comparisons/1/delta; #/scopes/variants/comparisons/1/lo; #/scopes/variants/comparisons/1/hi -->
+On the other variant templates (the routing pass's no-harm condition) both arms cover zero, +0.0238 [-0.0095, +0.1045] and +0.0037 [-0.0060, +0.0190]; on the fixture's other questions the extractive tree is above zero, +0.0552 [+0.0090, +0.1057], a no-harm cell outside its role.<!-- num: bench/results/hier_summaries_variants.json#/scopes/variants-other/comparisons/0/delta; #/scopes/variants-other/comparisons/0/lo; #/scopes/variants-other/comparisons/0/hi; #/scopes/variants-other/comparisons/1/delta; #/scopes/variants-other/comparisons/1/lo; #/scopes/variants-other/comparisons/1/hi; bench/results/hier_summaries.json#/scopes/fixture-other/comparisons/0/delta; #/scopes/fixture-other/comparisons/0/lo; #/scopes/fixture-other/comparisons/0/hi -->
+The paths-only controls put a summary node in the top ten on far fewer questions than their arms (286 and 223 against 3,213 and 1,516, summed over the variant corpora), so "content beyond names" is not separated from how readily a node ranks.<!-- num: bench/results/hier_summaries_variants.json#/descriptive/role_r_decomposition/fired_top10/K1; #/descriptive/role_r_decomposition/fired_top10/K2; #/descriptive/role_r_decomposition/fired_top10/H1; #/descriptive/role_r_decomposition/fired_top10/H2 -->
+In answers, both arms cover zero on the variants' single-value golds against the parent, +0.0138 [-0.0329, +0.0687] for the extractive tree and +0.0276 [-0.0194, +0.0887] for the cluster tree, and against their context-volume controls, -0.0046 [-0.0427, +0.0313] and -0.0161 [-0.0823, +0.0546]; a pass needed above zero on both.<!-- num: bench/results/hier_summaries_variants.json#/scopes/variants/comparisons/21/delta; #/scopes/variants/comparisons/21/lo; #/scopes/variants/comparisons/21/hi; #/scopes/variants/comparisons/23/delta; #/scopes/variants/comparisons/23/lo; #/scopes/variants/comparisons/23/hi; #/scopes/variants/comparisons/22/delta; #/scopes/variants/comparisons/22/lo; #/scopes/variants/comparisons/22/hi; #/scopes/variants/comparisons/24/delta; #/scopes/variants/comparisons/24/lo; #/scopes/variants/comparisons/24/hi -->
+The reader with the whole corpus in its prompt, a reference and not an arm, is +0.1567 [-0.0305, +0.3441] against the parent: it covers zero too.<!-- num: bench/results/hier_summaries_variants.json#/scopes/variants/comparisons/32/delta; #/scopes/variants/comparisons/32/lo; #/scopes/variants/comparisons/32/hi -->
+The number-word and first-new-number readings, and the builder-constant template put back, give the same word as bounded match on every answer bar cell; strict exact match credits no reply of any row (the reader answers in sentences), so its word carries no information. The as-built keyword router fires on none of the variant questions either, and no corpus produced a single-cluster tree.
+On the fixture's 80 simple factual questions neither arm changes an exact-match label (0 and 0 questions), although the extractive tree changes 76 of the replies and the cluster tree 43.<!-- num: bench/results/hier_summaries.json#/resampling_units/fixture-sf/A/cells; #/scopes/fixture-sf/comparisons/0/n_changed; #/scopes/fixture-sf/comparisons/1/n_changed; bench/results/hier_summaries_audit.json#/generation/datasets/fixture/simple_factual_vs_p0/H1/reply_differs; #/generation/datasets/fixture/simple_factual_vs_p0/H2/reply_differs -->
+
+**Cost.** Every summary and every answer is one request to qwen3.5:27b (Q4_K_M)
+under Ollama, one at a time, with four CPU threads on one GPU. The fixture and
+the first twenty variant seeds ran on a `Quadro RTX 8000` and the last four on an
+`NVIDIA A40`; the GPU is recorded per corpus, and every paired delta stays within one
+corpus, so within one GPU type. The extractive and paths bodies of the cluster
+tree cost no call: they sit on the LLM tree object.
+On the variants the summaries took 1,732 requests for 1,816 tree nodes (1,658 distinct prompts; nodes of one corpus with the same prompt share a request), and 538 of those requests, 598 nodes, stopped at the 256-token summary cap; none failed, overflowed or returned reasoning. Each reader row answered 816 questions.<!-- num: bench/results/hier_summaries_audit.json#/generation/datasets/variants/summaries/requests; #/generation/datasets/variants/summaries/node_records; #/generation/datasets/variants/summaries/distinct_prompts; #/generation/datasets/variants/summaries/truncated_requests; #/generation/datasets/variants/summaries/truncated_node_records; #/generation/num_predict/summary; bench/results/hier_summaries_variants.json#/descriptive/rows/P0/answers -->
+The cluster tree's own summaries were 112 of those requests (36 shared with a node of the qwen3.5:27b path tree), about 1,391.2 s of server time over the 24 corpora; the extractive bodies cost no call.<!-- num: bench/results/hier_summaries_audit.json#/generation/datasets/variants/summaries/by_tree/cluster/requests; #/generation/datasets/variants/summaries/by_tree/cluster/requests_shared_with_another_tree; #/generation/datasets/variants/summaries/by_tree/cluster/server_seconds; bench/results/hier_summaries_variants.json#/n_corpora -->
+A reader prompt averaged 923.7 tokens for the parent, 985.2 with the extractive nodes, 1,116.4 with the cluster tree's and 6,702.7 for the whole corpus.<!-- num: bench/results/hier_summaries_variants.json#/descriptive/rows/P0/mean_prompt_tokens; #/descriptive/rows/H1/mean_prompt_tokens; #/descriptive/rows/H2/mean_prompt_tokens; #/descriptive/rows/W/mean_prompt_tokens -->
+Latency is compared within one GPU type: for those four rows the median answer took 5.07 s, 5.06 s, 5.28 s and 6.59 s on the `Quadro RTX 8000` (680 answers per row) and 3.59 s, 3.54 s, 3.71 s and 4.66 s on the `NVIDIA A40` (136).<!-- num: bench/results/hier_summaries_audit.json#/generation/datasets/variants/answers/by_row/P0/by_gpu/quadro-rtx-8000/latency_ms_p50|/1000; #/generation/datasets/variants/answers/by_row/H1/by_gpu/quadro-rtx-8000/latency_ms_p50|/1000; #/generation/datasets/variants/answers/by_row/H2/by_gpu/quadro-rtx-8000/latency_ms_p50|/1000; #/generation/datasets/variants/answers/by_row/W/by_gpu/quadro-rtx-8000/latency_ms_p50|/1000; #/generation/datasets/variants/answers/by_row/P0/by_gpu/quadro-rtx-8000/answers; #/generation/datasets/variants/answers/by_row/P0/by_gpu/nvidia-a40/latency_ms_p50|/1000; #/generation/datasets/variants/answers/by_row/H1/by_gpu/nvidia-a40/latency_ms_p50|/1000; #/generation/datasets/variants/answers/by_row/H2/by_gpu/nvidia-a40/latency_ms_p50|/1000; #/generation/datasets/variants/answers/by_row/W/by_gpu/nvidia-a40/latency_ms_p50|/1000; #/generation/datasets/variants/answers/by_row/P0/by_gpu/nvidia-a40/answers -->
+The variants results file stores one median per row pooled over both types (`llm_ms`), a departure from the declared plan, which compares latency within a type only; the per-type figures are in the audit file's generation block, and the pooled ones are not quoted here.
+
+**The audit.** `make hier-audit` rebuilds every reader and summary prompt from
+the committed rankings, trees, summaries and leaves (the variant leaves
+regenerated from their seeds and checked against `bench/hier/corpora.json`) and
+checks each record's prompt hash and cache key; it finds no mismatch. It then
+reports, descriptively, how often the gold value reached the reader's sources,
+split by whether a question's text and answer repeat the fixture's.
+On the variants' single-value cells the gold value is in the sources of 0.7555 of the parent's prompts, 0.7817 of the cluster tree's, 0.8275 of its context-volume control's and 0.8952 of the whole corpus's.<!-- num: bench/results/hier_summaries_audit.json#/memorisation/variants/P0/all/share_gold_in_context; #/memorisation/variants/H2/all/share_gold_in_context; #/memorisation/variants/P0b(H2)/all/share_gold_in_context; #/memorisation/variants/W/all/share_gold_in_context -->
+Correct answers without the gold value in their sources are almost all comparatives: 23 of the parent's 23 and 22 of the cluster tree's 25.<!-- num: bench/results/hier_summaries_audit.json#/memorisation/variants/P0/category=comparative/correct_without_evidence; #/memorisation/variants/P0/all/correct_without_evidence; #/memorisation/variants/H2/category=comparative/correct_without_evidence; #/memorisation/variants/H2/all/correct_without_evidence -->
+
+**What this does not show.** Not RAPTOR's setting: the whole corpus fits one
+reader prompt, so a tie does not say RAPTOR fails at scale and a win does not say
+it scales; the whole-corpus row shows the reader's headroom. Only the collapsed
+tree, not tree traversal. No corpus-level question exists in fixture v1 or the
+variant templates. The variants are synthetic and templated, not unseen text.
+One open model as summariser and reader, one generation per prompt. Bounded exact
+match only (with strict, number-word and first-new-number readings as
+sensitivities); citations are not scored. The served shape is approximated, not
+reproduced. SciFact and FiQA are excluded with the reason in
+`bench/results/hier_design.json`. No multiplicity correction in the pass.
+The answer role's width is set by 22 template units (434 cells, 6 of the units single-value on some seeds only), not the about 17 that the frozen "does not show" text estimated from the dev seeds (17 on each).<!-- num: bench/results/hier_summaries_variants.json#/resampling_units/variants/A/template_units; #/resampling_units/variants/A/cells; bench/results/hier_summaries_audit.json#/generation/datasets/variants/role_a_units/units_with_fewer_cells_than_corpora; bench/results/hier_design.json#/units/variants_A_dev_seeds/1001; #/units/variants_A_dev_seeds/1002 -->
+
 ## The API serves the benchmarked pipeline
 
 `POST /api/retrieve/` is the same hybrid pipeline over Postgres + pgvector:
@@ -2061,6 +2193,29 @@ or the same number written in another format; plain containment had found the
 gold `8` inside `48`. An answer that carries no valid `[path:start-end]`
 citation fails loudly and is excluded from judging.
 
+**Which chunks the generator saw (a defect fixed after these runs).** Every answer
+file in this section (`jury.json`, `jury_v2.json` with its calibration answers, and
+the stage-one files below) was generated through `harness._retrieve` while it
+applied staleness Tier 1 to the retrieved paths it returned but not to the hits.
+The chunks shown to the generator, and the extractive answer, the calibration
+answers and the checks made from them, are therefore the chunks before Tier 1,
+although the configuration names it; only the stored `retrieved_paths` had Tier 1
+applied. The calibration answers are also the stored reference of every later
+judge's gate (the jury_v3 judges below, and the judge files of M47 and M53): a gate
+compares a judge's verdicts with exact match on those stored answers as they were
+generated, and the M47 and M53 blocks do not mark it. M47 found the defect
+([Agent loops](#agent-loops-against-single-shot-rag-m47)).
+It is fixed: `BenchConfig.staleness_on_hits` writes the post-staleness list back
+to the result, the jury configuration sets it, and a file written since records
+it in its configuration. The committed files were not re-run (that needs the GPU
+models), and every README row printed from one of them carries the note
+*staleness Tier 1 on the paths only, not the chunks; not re-run*, from the list
+in `app/eval/report.py` (`STALENESS_PATHS_ONLY`), as do their rows of
+[the evidence table](../docs/RESUME_EVIDENCE.md). A configuration without the
+switch, as each committed file stores it, still returns the old hits, so the
+rescores below rebuild the context the answers were generated from (the first
+run's rescore refuses, as said there).
+
 Each judge model then gives three things per answer. The gated label is a
 correctness verdict: the judge sees the question, the gold answer and the
 answer, and no retrieved context, and replies correct, partial or wrong. An
@@ -2253,7 +2408,13 @@ judge file and the audit's per-call file.
 The heuristic token-overlap judge is kept as a labelled column for comparison
 and is never an LLM result. The e2e columns of the older result files
 (faithfulness, answer relevancy) are the same heuristic and are not on this
-page.
+page. The defect above reaches them too: the `hybrid+rerank+router+staleness`
+row of `main.json`, and the same row of `latest.json` and of the older
+`520699a.json`, built its extractive answer from the hits before Tier 1, which
+is why its faithfulness and answer relevancy equal its parent's. Those rows stay
+as recorded: `make bench-check` reproduces `main.json` field by field, and their
+configuration does not set `staleness_on_hits`; their retrieval metrics come from
+the paths and are not affected.
 
 ---
 
@@ -2839,9 +3000,15 @@ The retrieval loop replaces evidence: its answer comes from the last search only
 
 **Re-scoring on a CPU.** `make bench-agent-loops-check` rebuilds every stored prompt from the chunk table and checks its sha256, re-parses every answer's citations against the context it was shown, recomputes every label, interval, word, sign-flip p and structural tie of the results file, re-runs the bootstrap simulation and runs `judge_stored --check` on each judge file; it exits non-zero on any difference.
 
+**A bug fix after the results, with no result change.** `sign_flip_p` counted the sign patterns in `int64`, which can overflow once a comparison has sixty-three or more non-zero per-question differences: the p came out wrong, even negative, whenever the patterns at least as extreme as the observed one numbered two to the sixty-third or more, and such a p could pass the test; M53, whose comparisons are larger, found it and made its own exact count past that point. The function now counts in Python's unbounded integers and returns the same float, bit for bit, wherever the old counts could not overflow (a test compares the two). No M47 comparison came near that size: `make bench-agent-loops-check` recomputes every sign-flip p and word of the results file unchanged, and M53's check does the same for its file.
+
 **How the runs went.** Every declared stage ran in full, and no sampled trial was dropped: the fixture stage with `qwen3.5:27b` and with `gemma4:26b` under its reasoning-on branch, the replication on the four variant corpora, and the scale point with `qwen3.5:122b`. One judge file holds every verdict. The judge ran in resumable segments on the dgxh lane, passed both of its gates in that file, and the run log (`bench/prereg/agent_loops.freeze.json`) lists every job. The fixture-stage results file and the declared primary were committed (d9a21b7) before the replication's verdicts were assembled, but not before every replication number had been seen, as the pre-registration asks: on resuming after a pause, the logs of two judge segments were read to confirm they had finished, and judge_stored prints there the mean correctness and label counts of some replication answer sets. No rule, prompt, parser, label or code changed after that: M47's code and the pre-registration are byte-identical from 92dfe6b, committed before the judge's first verdict on any model's answer, to c0ff0d7. The run log's `disclosures`, copied into the results file, record this with the times, and also the owner's pause, during which three judge segments and two scale-point jobs ran unattended from control files and dependency chains written before it, and the timing of the truncation reading described above. Two more things are recorded beside the numbers. First, a judge segment resumes from a file copied into a clean clone of the repository. That copy is an untracked file, and the freeze check refuses an unclean tree, so each later segment's control file hid untracked files from `git status` for that job only. Tracked changes are still refused. This is plumbing and changes no label. Second, two answer calls were truncated: one of `qwen3.5:122b`'s single-shot-wide answers filled the context, and one of gemma's reasoning-on deep-research+llm answers stopped at its length limit with an empty reply. Under the pre-registered reading each is a failure row that scores zero, in the denominator, and each is in the truncation count of the verdicts over its arm; no grader, rewriter or expander call was cut. After the final results file (01cac80), two reviews found reporting gaps, and the later commits close them without changing a verdict: the truncation count (it had missed gemma's empty reply), the guard columns, the mean without failures, the search-time charge, the context-match numbers, the call and wall-time ratios and the multipliers the reading rules declare, the citation-form counts, the disclosures, and a README block that shows every declared verdict. Every verdict's interval, word and sign-flip p equal 01cac80's. The declared primary's word, every exploratory word and the replication readings are in the README block; the PLAN rows of the retrieval loop and Deep Research state the words.
 
-**Found on the way (reported, not fixed).** `harness._retrieve` returns a result whose hits are the pre-staleness ones while its paths are post-staleness, so `llm_eval`'s answer context (the jury files) did not have staleness Tier 1 applied to the chunks although its configuration names it. On how many questions the context differs is in `bench/results/agent_loops_design.json` (`owner_note`). Fixing it changes what the committed jury files recompute, so it is the owner's decision.
+**Found on the way (reported here, fixed since).** `harness._retrieve` returned a result whose hits were the pre-staleness ones while its paths were post-staleness, so `llm_eval`'s answer context (the jury files) did not have staleness Tier 1 applied to the chunks although its configuration names it. M47's design read counted on how many questions the context differs with the hash embedder and no reranker (fallbacks, not the jury runs' models), in `bench/results/agent_loops_design.json` (`owner_note`):
+the top 8<!-- num: app/eval/llm_eval.py:"TOP_N = {}" --> chunks before Tier 1 differ from the shared search's on 94 of 136 questions.<!-- num: bench/results/agent_loops_design.json#/findings/finding_4_staleness_context/top8_chunks_differ_from_pre_staleness; #/findings/finding_4_staleness_context/n -->
+The jury runs' own count is in `bench/results/agent_loops.json` (`m42_comparison`): M47's single-shot searches ran the jury configuration with the same bge-small and bge-reranker-v2-m3 revisions and settings, and their paths after Tier 1 equal the retrieved paths stored in `jury_v2.json` and the `jury_v3` answer files (`jury.json`'s do not match, so it has no count; `tests/eval/test_retrieve_staleness_hits.py` checks both). With that search
+the top 8<!-- num: app/eval/llm_eval.py:"TOP_N = {}" --> chunks before Tier 1 differ from those after it on 59 questions and coincide on the other 77.<!-- num: bench/results/agent_loops.json#/m42_comparison/groups/top8_differ/n; #/m42_comparison/groups/top8_coincide/n -->
+M47 reported it without fixing it, because a fix changes what the committed jury files recompute. It was then fixed for future runs, and the rows measured with it were relabelled: `BenchConfig.staleness_on_hits` writes the post-staleness list back, the jury configuration sets it, and a configuration without it (every committed file) still returns the old hits, so every committed result reproduces. The jury files were not re-run; their rows are labelled ([the judge section](#does-the-judge-agree-with-the-gold-labels)). The design file's count (`finding_4_staleness_context`) measures the old context on purpose, so it runs without the switch and is unchanged.
 
 ## Long context against RAG, and context rot (M53)
 
@@ -2859,7 +3026,7 @@ Every answer number above puts a retriever in front of the model. M53 asks the o
 
 **What the counts beside a reading mean.** Both label rules credit an answer that lists the gold among other values, so the results file counts this two ways, neither of them a verdict. The over-inclusion count, coded before any result, takes the answers labelled correct whose reply, citations stripped, splits on commas, semicolons and "and" into more parts than the gold: it counts ordinary multi-clause sentences as well as lists of candidate values. The distinct-values count, defined only after the results were seen, takes the answers labelled correct that name more distinct values of the gold's type than the gold (paths; else numbers, compared as numbers; else the answers to the questions worded the same way), leaving out anything the question itself contains. The README's cell tables also give each cell's difference from `full` and from `rag` with the declared rows' interval, word and established rule; those differences are descriptive, sit outside the declared comparisons and are not corrected for multiplicity.
 
-**The established rule.** Each comparison stores a paired bootstrap interval and its word, and also M47's exact two-sided sign-flip test. A difference is called established only when the word is directional and the sign-flip p is at most the declared level in the same direction; otherwise the results file says that the interval excludes zero but the exact test does not. The test is exact at every size: where M47's fixed-width integer counts would overflow (a comparison with many non-zero differences), the same count is made with unbounded integers. The primary comparisons also carry a declared margin, because "covers zero" is not "the same"; `full` against `rag` must clear it on both the bootstrap and Newcombe's paired score interval before the replacement reading applies.
+**The established rule.** Each comparison stores a paired bootstrap interval and its word, and also M47's exact two-sided sign-flip test. A difference is called established only when the word is directional and the sign-flip p is at most the declared level in the same direction; otherwise the results file says that the interval excludes zero but the exact test does not. The test is exact at every size: where M47's counts, fixed-width integers when M53 ran, could overflow (a comparison with many non-zero differences), the same count is made with unbounded integers, as M47's function has done itself since a later fix that moved no p. The primary comparisons also carry a declared margin, because "covers zero" is not "the same"; `full` against `rag` must clear it on both the bootstrap and Newcombe's paired score interval before the replacement reading applies.
 
 **The judge's gates.** The judge (gpt-oss:120b) sees the question, the gold and the answer, never the context. Its labels count only if it passes, in M53's own judge file, the calibration gate every judge here passes and M47's model-free sanity sets; the declared fallback order applies otherwise, and no answer is judged by a model of its own family. Until a judge has run, the judged labels read incomplete; the smaller simple-factual population applies only when every declared judge level has a complete file that failed its gates.
 
@@ -2981,8 +3148,9 @@ row's `teacher` field says which). It records no dense or BM25 score and no
 rank after the rerank, so it cannot leak the label into a feature.
 
 Still without a benchmark row: GraphRAG with LLM extraction or modularity
-clustering, Tier 2 conflict notes (`app/graph/conflicts.py`), hierarchy
-summaries and citation verification.
+clustering, Tier 2 conflict notes (`app/graph/conflicts.py`) and citation
+verification. Hierarchy summaries have theirs since M54 ([Hierarchical
+summaries, measured](#hierarchical-summaries-measured)).
 
 ### Modules with no measured result
 

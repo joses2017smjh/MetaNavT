@@ -250,6 +250,15 @@ bench/results/agent_injection_adaptive_tune/
 !bench/results/beir_scifact_adapted_embedders_base.per_query.json
 !bench/results/beir_fiqa_adapted_embedders_base.json
 !bench/results/beir_fiqa_adapted_embedders_base.per_query.json
+# M54: hierarchical summaries measured or retired: the fixture and variant results with their per-query sidecars (make
+# bench-hier, bench-hier-variants), the prompt-binding and memorisation audit (make hier-audit) and the design findings
+# (make hier-design-findings). bench/hier/ (the merged build outputs) is not ignored.
+!bench/results/hier_summaries.json
+!bench/results/hier_summaries.per_query.json
+!bench/results/hier_summaries_variants.json
+!bench/results/hier_summaries_variants.per_query.json
+!bench/results/hier_summaries_audit.json
+!bench/results/hier_design.json
 
 # M47: agent loops against single-shot RAG. The pre-registration is bench/prereg/agent_loops.md; the design reads
 # (make bench-agent-loops-design), the pilot summary, the results file and its judge files (make bench-agent-loops,
