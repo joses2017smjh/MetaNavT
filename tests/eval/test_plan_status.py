@@ -5,7 +5,9 @@ the same row: "`<row>` below zero vs `<a>` and covers zero vs `<b>`"), with the 
 bootstrap interval of nDCG@10 the way the generated tables read it (app.eval.report.verdict); for the search policy
 (search_policy.json, M44) the verdict is that of exact match, the metric of the bar declared before it was trained; for
 LLM-in-the-loop prompt injection (M50's comparison file) it is that of the planted value delivered to the user, where
-lower is better, for every model whose entry the declared outcome table gave an interval.
+lower is better, for every model whose entry the declared outcome table gave an interval; for the agent loops
+(agent_loops.json, M47) it is the word that file stores for success at pass^1 on the bar's population and label rule
+(stages P0 and P2, computed verdicts only; agent_loops_verdicts), every one of which must have its claim.
 Every such claim must equal the verdict of that row against that reference in one of the results files below, and
 every evaluated prototype arm of frontier.json, frontier_neural.json and rerank_arms.json, the search policy's
 headline row against each of its references, and every injection verdict with an interval must have its claim, so a
