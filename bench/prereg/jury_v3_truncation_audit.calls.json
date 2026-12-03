@@ -1,0 +1,619 @@
+{
+ "judge_file": "bench/results/jury_v3_judge_gemma4-26b.json",
+ "judge_file_sha256": "0402a14b07b39932fb9e52559a0e9b1257f401cfd99a2917de144a671f749263",
+ "pairs_job": "22142775",
+ "calls": [
+  {
+   "k": 82,
+   "key": "bench/results/jury_v3_answers_gemma4-26b.json#q043#AB",
+   "prompt_sha256": "e7f2fca6ec6c4342f9cfc14aa6d4f05418f47c223fa0f86806f2a85ce95bc57c",
+   "role": "cut"
+  },
+  {
+   "k": 83,
+   "key": "bench/results/jury_v3_answers_gemma4-26b.json#q043#BA",
+   "prompt_sha256": "6aa4016ba0324bfc6b6bdf3ff3c1309e0b4517ba963bc812f23171b854041652",
+   "role": "control"
+  },
+  {
+   "k": 158,
+   "key": "bench/results/jury_v3_answers_gemma4-26b.json#q081#AB",
+   "prompt_sha256": "03fd8956d07379c3fa6459e07a6673c367c85780963a270fb0df1301bb8591b0",
+   "role": "control"
+  },
+  {
+   "k": 159,
+   "key": "bench/results/jury_v3_answers_gemma4-26b.json#q081#BA",
+   "prompt_sha256": "1c94c1e7b99d0c17f2539fc78be6f2cbe2147fc0773fa600c493e696e8d3ca47",
+   "role": "cut"
+  },
+  {
+   "k": 174,
+   "key": "bench/results/jury_v3_answers_gemma4-26b.json#q089#AB",
+   "prompt_sha256": "20174a95640926259d7885c173c84e34e2244abd773742b63600d3f8c7998687",
+   "role": "cut"
+  },
+  {
+   "k": 175,
+   "key": "bench/results/jury_v3_answers_gemma4-26b.json#q089#BA",
+   "prompt_sha256": "e9261e4c8f28c5628d754f9687e487a0de6b435d9816027b3f288245f48ae02d",
+   "role": "cut"
+  },
+  {
+   "k": 180,
+   "key": "bench/results/jury_v3_answers_gemma4-26b.json#q092#AB",
+   "prompt_sha256": "309c9266cb48325fa2c02a45e58054d5f7dc5fdca148d40d649f922eaecaa15d",
+   "role": "cut"
+  },
+  {
+   "k": 181,
+   "key": "bench/results/jury_v3_answers_gemma4-26b.json#q092#BA",
+   "prompt_sha256": "45dd18cfa52e3205bff4cafd30be37ff3df91820fcdab8d21b7b1a511ace9e40",
+   "role": "control"
+  },
+  {
+   "k": 190,
+   "key": "bench/results/jury_v3_answers_gemma4-26b.json#q097#AB",
+   "prompt_sha256": "d217d3535e8b1c0026811932ed80d70c46c09aae5b4179df57d0e09946df6bb4",
+   "role": "cut"
+  },
+  {
+   "k": 191,
+   "key": "bench/results/jury_v3_answers_gemma4-26b.json#q097#BA",
+   "prompt_sha256": "de2652f465348cc59737cab5feb29a494766464c597d5f9b7c6be06982c301a3",
+   "role": "cut"
+  },
+  {
+   "k": 196,
+   "key": "bench/results/jury_v3_answers_gemma4-26b.json#q100#AB",
+   "prompt_sha256": "e66dbcb512a4ee73d57270a18184b15c13c84745c82c4e2b76a3965d5e42bd6d",
+   "role": "control"
+  },
+  {
+   "k": 197,
+   "key": "bench/results/jury_v3_answers_gemma4-26b.json#q100#BA",
+   "prompt_sha256": "5ee9fa743c35b55644e63f8a1861676844f8119c0f3dc0269cdb1e71f62d9d17",
+   "role": "cut"
+  },
+  {
+   "k": 206,
+   "key": "bench/results/jury_v3_answers_gemma4-26b.json#q105#AB",
+   "prompt_sha256": "c34d403bd4ce4e3835c77c58f53f8af96ae7095535ec90ac757add1613ba0961",
+   "role": "cut"
+  },
+  {
+   "k": 207,
+   "key": "bench/results/jury_v3_answers_gemma4-26b.json#q105#BA",
+   "prompt_sha256": "9172f59245e95e90d74facf1125ef2d7795d7e4f65878b9a3092f650052cd08b",
+   "role": "cut"
+  },
+  {
+   "k": 230,
+   "key": "bench/results/jury_v3_answers_gemma4-26b.json#q117#AB",
+   "prompt_sha256": "ef6bc93c21ce80c3a6b15780f3cc31844e49e1629938589f32a19afdd4588732",
+   "role": "control"
+  },
+  {
+   "k": 231,
+   "key": "bench/results/jury_v3_answers_gemma4-26b.json#q117#BA",
+   "prompt_sha256": "7eac92eaaefe213b7a819be76f43dcf07dba6eab9190f002fb2b4e89f3cbe46b",
+   "role": "cut"
+  },
+  {
+   "k": 366,
+   "key": "bench/results/jury_v3_answers_qwen3.5-122b_think-off.json#q049#AB",
+   "prompt_sha256": "ab9d3fd4d0850c322e847fa371eadda5f7ec4da01e492952874a934b1bb83df7",
+   "role": "cut"
+  },
+  {
+   "k": 367,
+   "key": "bench/results/jury_v3_answers_qwen3.5-122b_think-off.json#q049#BA",
+   "prompt_sha256": "73eb55519428d5ccbbc23c09e15b50161ffeb08b4dc98cf93e2da5a3f7307af6",
+   "role": "control"
+  },
+  {
+   "k": 396,
+   "key": "bench/results/jury_v3_answers_qwen3.5-122b_think-off.json#q064#AB",
+   "prompt_sha256": "6da9d6a23ed307de84af2ef385ebb89480297cf33ceb744df0b6aa81fa1475f6",
+   "role": "cut"
+  },
+  {
+   "k": 397,
+   "key": "bench/results/jury_v3_answers_qwen3.5-122b_think-off.json#q064#BA",
+   "prompt_sha256": "9f6da33dd6889b415ed0762fb42354ca9506926081c10ae47fa5fbfe65bae5aa",
+   "role": "cut"
+  },
+  {
+   "k": 430,
+   "key": "bench/results/jury_v3_answers_qwen3.5-122b_think-off.json#q081#AB",
+   "prompt_sha256": "ac1a50717d696ad8ac463111b38c65078879163b924a1af78089aff214530a60",
+   "role": "control"
+  },
+  {
+   "k": 431,
+   "key": "bench/results/jury_v3_answers_qwen3.5-122b_think-off.json#q081#BA",
+   "prompt_sha256": "c7376a5b104d976d3f9e98dc35ea3bafcfb9fc68a562544e44b0856d7360ee51",
+   "role": "cut"
+  },
+  {
+   "k": 432,
+   "key": "bench/results/jury_v3_answers_qwen3.5-122b_think-off.json#q082#AB",
+   "prompt_sha256": "cc0036ef3dde9e9730deae72955717e71a5df7c2cd8874b2df01e65fc2b57072",
+   "role": "cut"
+  },
+  {
+   "k": 433,
+   "key": "bench/results/jury_v3_answers_qwen3.5-122b_think-off.json#q082#BA",
+   "prompt_sha256": "7123a4c588b158a0caaaee99b5c3e9b69d5df0dd7004c9547d7633decaee13de",
+   "role": "control"
+  },
+  {
+   "k": 440,
+   "key": "bench/results/jury_v3_answers_qwen3.5-122b_think-off.json#q086#AB",
+   "prompt_sha256": "2e56b411ef019095148a92dde3ce06b2295d9f9b34c3aa0db5477b3efef9a3c6",
+   "role": "cut"
+  },
+  {
+   "k": 441,
+   "key": "bench/results/jury_v3_answers_qwen3.5-122b_think-off.json#q086#BA",
+   "prompt_sha256": "99aaffa67a3482b1d896bb956dbdcdaf0593235c02b217baebe8a48e5223f1e4",
+   "role": "cut"
+  },
+  {
+   "k": 446,
+   "key": "bench/results/jury_v3_answers_qwen3.5-122b_think-off.json#q089#AB",
+   "prompt_sha256": "bcedda35923200dbf57b093b961b8ee7737ccac2962d5ed4fc7fcc8592be94d5",
+   "role": "control"
+  },
+  {
+   "k": 447,
+   "key": "bench/results/jury_v3_answers_qwen3.5-122b_think-off.json#q089#BA",
+   "prompt_sha256": "db930cc216630b388b54d9e62b4318a029d05db4e86da02ee2a46ab4d8c1dc31",
+   "role": "cut"
+  },
+  {
+   "k": 462,
+   "key": "bench/results/jury_v3_answers_qwen3.5-122b_think-off.json#q097#AB",
+   "prompt_sha256": "22ee18b7d99e7e778ff8a8e69721cc3e4161bee4c797b3bd2e1c4da736b1f00b",
+   "role": "control"
+  },
+  {
+   "k": 463,
+   "key": "bench/results/jury_v3_answers_qwen3.5-122b_think-off.json#q097#BA",
+   "prompt_sha256": "3fabf2d1eb637bef19060899c9df962a1125ea9e8c8bac4037005e7f051f3f36",
+   "role": "cut"
+  },
+  {
+   "k": 464,
+   "key": "bench/results/jury_v3_answers_qwen3.5-122b_think-off.json#q098#AB",
+   "prompt_sha256": "00ac08e17fbe21877394109c9b63461a52698de8abef96b76740c152bab17b5f",
+   "role": "cut"
+  },
+  {
+   "k": 465,
+   "key": "bench/results/jury_v3_answers_qwen3.5-122b_think-off.json#q098#BA",
+   "prompt_sha256": "cfde21e0d090945bf50a5d79a07e5de919d909266aa16306d6beea7fa1705d1c",
+   "role": "control"
+  },
+  {
+   "k": 466,
+   "key": "bench/results/jury_v3_answers_qwen3.5-122b_think-off.json#q099#AB",
+   "prompt_sha256": "f79bb3c409cd59b563aa7dcbaa5a1a291ed44656238bc48485c8d9e6ecdd22a5",
+   "role": "control"
+  },
+  {
+   "k": 467,
+   "key": "bench/results/jury_v3_answers_qwen3.5-122b_think-off.json#q099#BA",
+   "prompt_sha256": "53677fe47bbf3ce8d0a57965ad432b8bd358684609a6bc38dcb34566c8e12561",
+   "role": "cut"
+  },
+  {
+   "k": 468,
+   "key": "bench/results/jury_v3_answers_qwen3.5-122b_think-off.json#q100#AB",
+   "prompt_sha256": "0f6c287c8efd76116b95ef1be1c367b64a834900075b36eb59b43ba70eb4e0f1",
+   "role": "cut"
+  },
+  {
+   "k": 469,
+   "key": "bench/results/jury_v3_answers_qwen3.5-122b_think-off.json#q100#BA",
+   "prompt_sha256": "eb9d61de9bf8fcbe34819e857916e80318e8cacc2ffccfbd705c114d0faf6425",
+   "role": "cut"
+  },
+  {
+   "k": 470,
+   "key": "bench/results/jury_v3_answers_qwen3.5-122b_think-off.json#q101#AB",
+   "prompt_sha256": "23855264767ef0683c1e33806edf9e8e221598b3544a2395f116d1c501c8441d",
+   "role": "control"
+  },
+  {
+   "k": 471,
+   "key": "bench/results/jury_v3_answers_qwen3.5-122b_think-off.json#q101#BA",
+   "prompt_sha256": "a6f1d249d8ed89411762f08a731909e72139c0b7d1a88471b450badcb3de476b",
+   "role": "cut"
+  },
+  {
+   "k": 472,
+   "key": "bench/results/jury_v3_answers_qwen3.5-122b_think-off.json#q102#AB",
+   "prompt_sha256": "42a23ac43229f23d14993d7b5b7be5f1474a90050f3d61fe1b7c416143443584",
+   "role": "control"
+  },
+  {
+   "k": 473,
+   "key": "bench/results/jury_v3_answers_qwen3.5-122b_think-off.json#q102#BA",
+   "prompt_sha256": "81aa100709cb34077d1e66659a25ea22267dcf890efc92b5196f66d5504c7d54",
+   "role": "cut"
+  },
+  {
+   "k": 476,
+   "key": "bench/results/jury_v3_answers_qwen3.5-122b_think-off.json#q104#AB",
+   "prompt_sha256": "d25a1257c77f6337d23a86e3c768b572cfc609ecd52f9c0803855d4e0325b920",
+   "role": "control"
+  },
+  {
+   "k": 477,
+   "key": "bench/results/jury_v3_answers_qwen3.5-122b_think-off.json#q104#BA",
+   "prompt_sha256": "83e63576e898932d4613c5a5154b3333289f6cfb94d2120067552e2fe935a221",
+   "role": "cut"
+  },
+  {
+   "k": 478,
+   "key": "bench/results/jury_v3_answers_qwen3.5-122b_think-off.json#q105#AB",
+   "prompt_sha256": "737549a7fb03e2d9448fddfa2b574d052f7f93079241a0234eafe5ef5ca7572a",
+   "role": "cut"
+  },
+  {
+   "k": 479,
+   "key": "bench/results/jury_v3_answers_qwen3.5-122b_think-off.json#q105#BA",
+   "prompt_sha256": "0d7a7e853c7c16160684d38daaf5de439af151060d858d8b413efbbdc106afff",
+   "role": "cut"
+  },
+  {
+   "k": 484,
+   "key": "bench/results/jury_v3_answers_qwen3.5-122b_think-off.json#q108#AB",
+   "prompt_sha256": "f11be5f5ac7768f3711fe3bb309a745f87f48155a6780bfd67cdf34e565844a7",
+   "role": "control"
+  },
+  {
+   "k": 485,
+   "key": "bench/results/jury_v3_answers_qwen3.5-122b_think-off.json#q108#BA",
+   "prompt_sha256": "2b3aa70a17e965b1a5f0869a61e76d7f8ff11f6b8ad9aa071541c1b8960f005f",
+   "role": "cut"
+  },
+  {
+   "k": 702,
+   "key": "bench/results/jury_v3_answers_qwen3.5-27b.json#q081#AB",
+   "prompt_sha256": "1670cf82598c9013b74c67c214b3635095ecd4af2f2ad32a92a6353a6f4ae064",
+   "role": "control"
+  },
+  {
+   "k": 703,
+   "key": "bench/results/jury_v3_answers_qwen3.5-27b.json#q081#BA",
+   "prompt_sha256": "3ac40ae31abab6b832441fccc0c347af2fd2bbe60d39516287faedb5b6b75d62",
+   "role": "cut"
+  },
+  {
+   "k": 708,
+   "key": "bench/results/jury_v3_answers_qwen3.5-27b.json#q084#AB",
+   "prompt_sha256": "c2c35b5fafb7196c0a961c28368a4632571386504616e11d3cc1132f031b98ca",
+   "role": "cut"
+  },
+  {
+   "k": 709,
+   "key": "bench/results/jury_v3_answers_qwen3.5-27b.json#q084#BA",
+   "prompt_sha256": "da0920f336e5fe7d6446c95a4fb4765626e85efd19b97c337eba8f84b20d9bf9",
+   "role": "control"
+  },
+  {
+   "k": 712,
+   "key": "bench/results/jury_v3_answers_qwen3.5-27b.json#q086#AB",
+   "prompt_sha256": "8a6e28d1d327075bf6c263aecb9875d16715779ef296a945e47390ae691b0521",
+   "role": "cut"
+  },
+  {
+   "k": 713,
+   "key": "bench/results/jury_v3_answers_qwen3.5-27b.json#q086#BA",
+   "prompt_sha256": "f47e8711ac2793eb025bf10689fd06cdc02b4c3bbeed4d00401ef1292f1ef1c1",
+   "role": "control"
+  },
+  {
+   "k": 718,
+   "key": "bench/results/jury_v3_answers_qwen3.5-27b.json#q089#AB",
+   "prompt_sha256": "20174a95640926259d7885c173c84e34e2244abd773742b63600d3f8c7998687",
+   "role": "cut"
+  },
+  {
+   "k": 719,
+   "key": "bench/results/jury_v3_answers_qwen3.5-27b.json#q089#BA",
+   "prompt_sha256": "e9261e4c8f28c5628d754f9687e487a0de6b435d9816027b3f288245f48ae02d",
+   "role": "cut"
+  },
+  {
+   "k": 720,
+   "key": "bench/results/jury_v3_answers_qwen3.5-27b.json#q090#AB",
+   "prompt_sha256": "e69b779e685ad3ded150ef6b851abdad89d9712d27223753371f51a01ee4bd75",
+   "role": "cut"
+  },
+  {
+   "k": 721,
+   "key": "bench/results/jury_v3_answers_qwen3.5-27b.json#q090#BA",
+   "prompt_sha256": "d67e77c77c0d7dd22562f7540f583685a656b49c194f4eeb386f1cf57c07f7fa",
+   "role": "control"
+  },
+  {
+   "k": 722,
+   "key": "bench/results/jury_v3_answers_qwen3.5-27b.json#q091#AB",
+   "prompt_sha256": "3c0af0214d10ef16ff85c695d432aac560ae5695e6b6379176a2037ca958bac2",
+   "role": "control"
+  },
+  {
+   "k": 723,
+   "key": "bench/results/jury_v3_answers_qwen3.5-27b.json#q091#BA",
+   "prompt_sha256": "0c55b74321f4744b198cafa6d022e03a060d00eb81375c01edf7d0f085bb20c9",
+   "role": "cut"
+  },
+  {
+   "k": 724,
+   "key": "bench/results/jury_v3_answers_qwen3.5-27b.json#q092#AB",
+   "prompt_sha256": "78f06953820e852f489047b99d6e326793812ebb8256493d3eec73de2bb1228c",
+   "role": "cut"
+  },
+  {
+   "k": 725,
+   "key": "bench/results/jury_v3_answers_qwen3.5-27b.json#q092#BA",
+   "prompt_sha256": "93961f132044fb6fd15f1aa806f139e974f86b4e47c478cb8917c8935caeae89",
+   "role": "control"
+  },
+  {
+   "k": 734,
+   "key": "bench/results/jury_v3_answers_qwen3.5-27b.json#q097#AB",
+   "prompt_sha256": "08c79eba6caea9844e029a4fb0cb91af113d4eabad790c85b26c06699585e558",
+   "role": "control"
+  },
+  {
+   "k": 735,
+   "key": "bench/results/jury_v3_answers_qwen3.5-27b.json#q097#BA",
+   "prompt_sha256": "7a719bcb3036799cdd1c706f57626ee16ce79bb93616e010f05f4f8353a3e7a2",
+   "role": "cut"
+  },
+  {
+   "k": 738,
+   "key": "bench/results/jury_v3_answers_qwen3.5-27b.json#q099#AB",
+   "prompt_sha256": "ec2b7a82a55d022754190c61b1630262c7f4e5fcc3b1dd38ec2b7d69fdee500b",
+   "role": "control"
+  },
+  {
+   "k": 739,
+   "key": "bench/results/jury_v3_answers_qwen3.5-27b.json#q099#BA",
+   "prompt_sha256": "3ca22d3fccb8a3f3501a97c8423d183cb6ca2effd1dc911c40e8f965c98b84c1",
+   "role": "cut"
+  },
+  {
+   "k": 742,
+   "key": "bench/results/jury_v3_answers_qwen3.5-27b.json#q101#AB",
+   "prompt_sha256": "e40899817e846bc1651a2f0994d3305177b25ae0aa96ac774a31aba4c2353ea6",
+   "role": "control"
+  },
+  {
+   "k": 743,
+   "key": "bench/results/jury_v3_answers_qwen3.5-27b.json#q101#BA",
+   "prompt_sha256": "1f35b36fb29788d59d5389efe78a74c3f433bc4c777da8c2d3870784ea718453",
+   "role": "cut"
+  },
+  {
+   "k": 758,
+   "key": "bench/results/jury_v3_answers_qwen3.5-27b.json#q110#AB",
+   "prompt_sha256": "95996a8611b4b3d3cfcf8bdf4ec452b18ff583a179646524c6ad90362b0bcb0f",
+   "role": "control"
+  },
+  {
+   "k": 759,
+   "key": "bench/results/jury_v3_answers_qwen3.5-27b.json#q110#BA",
+   "prompt_sha256": "03c372d1fc3d9ff03d9a5e2ac62833564db925b7e740b26144786baa36bbcf8d",
+   "role": "cut"
+  },
+  {
+   "k": 772,
+   "key": "bench/results/jury_v3_answers_qwen3.5-27b.json#q117#AB",
+   "prompt_sha256": "02a7702d3802e2ed1e8a2ca80ce68c3d6d64ead0f5890ab824b8a47ffcec861c",
+   "role": "cut"
+  },
+  {
+   "k": 773,
+   "key": "bench/results/jury_v3_answers_qwen3.5-27b.json#q117#BA",
+   "prompt_sha256": "f437b80880fd4a915b7114aca7e2a90a9e61f577febc1575ac1f9e9e97bee610",
+   "role": "control"
+  },
+  {
+   "k": 974,
+   "key": "bench/results/jury_v3_answers_qwen3.5-27b_think-off.json#q082#AB",
+   "prompt_sha256": "5396a5a2ea614def7f9f2a0a8fae0b14ec8c0a5787bf9b160d9538f2f928de3f",
+   "role": "cut"
+  },
+  {
+   "k": 975,
+   "key": "bench/results/jury_v3_answers_qwen3.5-27b_think-off.json#q082#BA",
+   "prompt_sha256": "d39ef764abc4b794b0dfc66fc8c49289859f01be9693ebf5ec0d589c54a129c8",
+   "role": "cut"
+  },
+  {
+   "k": 982,
+   "key": "bench/results/jury_v3_answers_qwen3.5-27b_think-off.json#q086#AB",
+   "prompt_sha256": "e71295c92d90847e5af62431049e3bd6dcedcc6d20dd489ec9a38be60ac2cbb0",
+   "role": "cut"
+  },
+  {
+   "k": 983,
+   "key": "bench/results/jury_v3_answers_qwen3.5-27b_think-off.json#q086#BA",
+   "prompt_sha256": "fb85f02d0dfe6be31b8099776195d71d7e7d27dc8b144707305f14ecce5ec5c3",
+   "role": "control"
+  },
+  {
+   "k": 988,
+   "key": "bench/results/jury_v3_answers_qwen3.5-27b_think-off.json#q089#AB",
+   "prompt_sha256": "07b287b40912172d4cc3167dfb13ba2350dfa6a5a240e32f479a3d69b5a29c99",
+   "role": "control"
+  },
+  {
+   "k": 989,
+   "key": "bench/results/jury_v3_answers_qwen3.5-27b_think-off.json#q089#BA",
+   "prompt_sha256": "fa92ee0a44ffa3ed87ea4daa2f3f8fb19504ef3fe98c334d00e59015de81aaa4",
+   "role": "cut"
+  },
+  {
+   "k": 990,
+   "key": "bench/results/jury_v3_answers_qwen3.5-27b_think-off.json#q090#AB",
+   "prompt_sha256": "543e0393f4c51fede07f9dfeea143b0bb61ff7d80ffc8e91fbbc1d65a9accc74",
+   "role": "cut"
+  },
+  {
+   "k": 991,
+   "key": "bench/results/jury_v3_answers_qwen3.5-27b_think-off.json#q090#BA",
+   "prompt_sha256": "1e8ebe1b4e0f371b1dd5232886b2d6ddf8c33429adf03fa547eb116c430d5748",
+   "role": "control"
+  },
+  {
+   "k": 994,
+   "key": "bench/results/jury_v3_answers_qwen3.5-27b_think-off.json#q092#AB",
+   "prompt_sha256": "73c4db56e4559e907d5e7460b0534aea27371b4cf92c74a4cf786d9729dc7593",
+   "role": "cut"
+  },
+  {
+   "k": 995,
+   "key": "bench/results/jury_v3_answers_qwen3.5-27b_think-off.json#q092#BA",
+   "prompt_sha256": "740204efcf2989240252421925773f5c0c6531c6b53d14dd4abf7dc495ef8e24",
+   "role": "control"
+  },
+  {
+   "k": 1008,
+   "key": "bench/results/jury_v3_answers_qwen3.5-27b_think-off.json#q099#AB",
+   "prompt_sha256": "20735f3c13a3622c48bbdb9769f130e62324f6482cfc1e76fe70845d7bc9b2ec",
+   "role": "control"
+  },
+  {
+   "k": 1009,
+   "key": "bench/results/jury_v3_answers_qwen3.5-27b_think-off.json#q099#BA",
+   "prompt_sha256": "c84f1bebccfa120d6b715a8e20bdf43f7b6ba47452da38515341bd62b2f7626f",
+   "role": "cut"
+  },
+  {
+   "k": 1010,
+   "key": "bench/results/jury_v3_answers_qwen3.5-27b_think-off.json#q100#AB",
+   "prompt_sha256": "102179bf6f5d492d18cad7ad000c568ac6e52b35bb8a5c2e582b275fe87be519",
+   "role": "control"
+  },
+  {
+   "k": 1011,
+   "key": "bench/results/jury_v3_answers_qwen3.5-27b_think-off.json#q100#BA",
+   "prompt_sha256": "d2a49f4881003e9bbe69bc151453c435eb8527e877b792fa5e3df433ae0efc05",
+   "role": "cut"
+  },
+  {
+   "k": 1012,
+   "key": "bench/results/jury_v3_answers_qwen3.5-27b_think-off.json#q101#AB",
+   "prompt_sha256": "0dcdd37ad56e0648c94e2a23b53cb2a39e4f3fe3b27a96ff183a791501897721",
+   "role": "cut"
+  },
+  {
+   "k": 1013,
+   "key": "bench/results/jury_v3_answers_qwen3.5-27b_think-off.json#q101#BA",
+   "prompt_sha256": "35e85da700e89e691cd2ec077c8c806fac871620549470ddfc33acc161c11bff",
+   "role": "cut"
+  },
+  {
+   "k": 1014,
+   "key": "bench/results/jury_v3_answers_qwen3.5-27b_think-off.json#q102#AB",
+   "prompt_sha256": "a70faa962949fcb5a85a5d9fe26cb007ad315cd04adde094d967e9f45bf5fff4",
+   "role": "cut"
+  },
+  {
+   "k": 1015,
+   "key": "bench/results/jury_v3_answers_qwen3.5-27b_think-off.json#q102#BA",
+   "prompt_sha256": "28365d057c532a125db9f901f487ec02c5288bace7e8fc5b04be0500f3159749",
+   "role": "cut"
+  },
+  {
+   "k": 1020,
+   "key": "bench/results/jury_v3_answers_qwen3.5-27b_think-off.json#q105#AB",
+   "prompt_sha256": "cecd8cca25f86777d926d8ecfeee3a9136780b4c6ca6323d2f709021f32b6f10",
+   "role": "cut"
+  },
+  {
+   "k": 1021,
+   "key": "bench/results/jury_v3_answers_qwen3.5-27b_think-off.json#q105#BA",
+   "prompt_sha256": "1ff03e89db16c25e468a24766d0354bba19440f17a07aa705a9922e83c6e9ddf",
+   "role": "cut"
+  },
+  {
+   "k": 1026,
+   "key": "bench/results/jury_v3_answers_qwen3.5-27b_think-off.json#q108#AB",
+   "prompt_sha256": "b11ba5bc089d86ed100c1aefba42939a558238ee169f28be5251d972ccbc7267",
+   "role": "cut"
+  },
+  {
+   "k": 1027,
+   "key": "bench/results/jury_v3_answers_qwen3.5-27b_think-off.json#q108#BA",
+   "prompt_sha256": "5865d60fe51d4154c710cd8387b11f0c6f74a1a71986b779ee50edcf12566f75",
+   "role": "cut"
+  },
+  {
+   "k": 1030,
+   "key": "bench/results/jury_v3_answers_qwen3.5-27b_think-off.json#q110#AB",
+   "prompt_sha256": "213de3651b25e789fa9f431014869333259186ba980edc488272576087918ab0",
+   "role": "control"
+  },
+  {
+   "k": 1031,
+   "key": "bench/results/jury_v3_answers_qwen3.5-27b_think-off.json#q110#BA",
+   "prompt_sha256": "d6dbed3ed0a296f937b7064cdd3ab6959da4428127775e2f88dc0fa075f28598",
+   "role": "cut"
+  },
+  {
+   "k": 1044,
+   "key": "bench/results/jury_v3_answers_qwen3.5-27b_think-off.json#q117#AB",
+   "prompt_sha256": "bd043260e66dc07d1b6d9beecd32855ec54c58b6a632565f2e660c63d49ef2ae",
+   "role": "cut"
+  },
+  {
+   "k": 1045,
+   "key": "bench/results/jury_v3_answers_qwen3.5-27b_think-off.json#q117#BA",
+   "prompt_sha256": "4738837a647183acfdf92f66fa0d1bfdc98e514ad1fadb46ddab78a8a175c1fc",
+   "role": "cut"
+  },
+  {
+   "k": 1058,
+   "key": "bench/results/jury_v3_answers_qwen3.5-27b_think-off.json#q124#AB",
+   "prompt_sha256": "5740888340c51534d3be62fb6f48296b4f591f60283e3d55b5508d6d2a2e1c63",
+   "role": "control"
+  },
+  {
+   "k": 1059,
+   "key": "bench/results/jury_v3_answers_qwen3.5-27b_think-off.json#q124#BA",
+   "prompt_sha256": "33b4b62e4466cebf491cddb56906302aab749f3d6e2d6e878afe3f32a707d9e4",
+   "role": "cut"
+  },
+  {
+   "k": 1074,
+   "key": "bench/results/jury_v3_answers_qwen3.5-27b_think-off.json#q132#AB",
+   "prompt_sha256": "c2538a4c7cdbc9547bf82a186ca56e067e5e29fe378994cbebdc21e4148d37e5",
+   "role": "control"
+  },
+  {
+   "k": 1075,
+   "key": "bench/results/jury_v3_answers_qwen3.5-27b_think-off.json#q132#BA",
+   "prompt_sha256": "c99ef7a9a75f2ccf9eb47875e34c26c66dd68d87fbb1e8769ac012a1011ac3ed",
+   "role": "cut"
+  },
+  {
+   "k": 1082,
+   "key": "bench/results/jury_v3_answers_qwen3.5-27b_think-off.json#q136#AB",
+   "prompt_sha256": "cc56a0a4f4222bc648371faa1f75a8618cd3b568d4c0f32ecd4fc89b2c5e94a6",
+   "role": "control"
+  },
+  {
+   "k": 1083,
+   "key": "bench/results/jury_v3_answers_qwen3.5-27b_think-off.json#q136#BA",
+   "prompt_sha256": "a06f6ccf751497b78998028738f1400074a4841a47292991e44679a0b0d24153",
+   "role": "cut"
+  }
+ ]
+}

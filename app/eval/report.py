@@ -2871,6 +2871,8 @@ def _jury_v3_judges(root: Path | None) -> dict[str, dict | None]:
     present, by the judge model it records, so that no judge file on disk is left out of the blocks."""
     out = {m: _load(root, jury_v3_judge_file(m)) for m in JURY_V3_JUDGES}
     for path in sorted((root / "bench" / "results").glob("jury_v3_judge_*.json")) if root is not None else []:
+        if path.name.endswith("_truncation_audit.json"):  # an audit of a judge file (jury_v3_trunc_note), not a judge
+            continue
         blob = json.loads(path.read_text())
         out.setdefault((blob.get("judge") or {}).get("model") or path.stem, blob)
     return out
