@@ -633,7 +633,8 @@ def test_the_readme_block_renders_the_calibration_gate_and_links_the_earlier_rec
     text = report.jury_table(blob)  # a file with a protocol block renders as the M29 table
     assert "`make bench-jury-v2`" in text and "calibration set" in text and "planted value of the same field" in text
     assert "gen:7b is also a judge" in text and "shares a model family (gen) with the judge gen:7b" in text
-    assert "| gen:7b | 1.0 | [1.0, 1.0] | 10 | yes | 5 / 0 / 5 |" in text and "Judge scores of the run's answers" in text
+    cal_tag = report.staleness_tag(report.JURY_FILE, "calibration answers: ")  # harnessfix: the committed file's rows are labelled
+    assert f"| gen:7b{cal_tag} | 1.0 | [1.0, 1.0] | 10 | yes | 5 / 0 / 5 |" in text and "Judge scores of the run's answers" in text
     assert "[bench/results/jury.json](bench/results/jury.json)" in text and "`make bench-jury-rescore` refuses" in text
     assert "gen:7b scores answers its own weights generated (self-preference risk)" in text and "labelled all" not in text
     assert "| gen:7b | 1.0 | 5 | 0 |" in text  # the score row says how many labels the abstention rule set
@@ -823,6 +824,7 @@ def test_the_evidence_rows_say_what_the_interval_resamples():
     not answers."""
     from app.eval import evidence, llm_eval
     from app.eval.harness import BenchConfig
+    from app.eval.report import STALENESS_PATHS_ONLY_CLAUSE
 
     for calibration_generator, unit in (("gen:1b", "calibration questions"), (None, "simple-factual questions")):
         blob = llm_eval.run(config=BenchConfig(**HASH_CFG), generator_model="gen:7b", judge_models=["gen:7b", "other:8b"], limit=5,
@@ -830,10 +832,12 @@ def test_the_evidence_rows_say_what_the_interval_resamples():
         method = blob["summary"]["interval"]["method"]
         kappas = [r for r in evidence._jury_v2_claims(blob, "bench/results/jury_v2.json") if "kappa" in r["claim"] and "vs exact-match labels" in r["claim"]]
         assert [r["claim"].split(":")[0] for r in kappas] == ["Judge gen", "Judge other", "Jury majority (two judge models, correctness verdicts)"]
-        assert all(r["not_shown"].endswith(f"; {method}") and unit in r["not_shown"] for r in kappas), kappas
+        # harnessfix: rows built from jury_v2.json end with the staleness clause (report.STALENESS_PATHS_ONLY)
+        assert all(r["not_shown"].removesuffix(f"; {STALENESS_PATHS_ONLY_CLAUSE}").endswith(f"; {method}") and unit in r["not_shown"] for r in kappas), kappas
     del blob["summary"]["interval"]  # a file that names no method gets the generic phrase, never "None"
     kappas = [r for r in evidence._jury_v2_claims(blob, "bench/results/jury_v2.json") if "vs exact-match labels" in r["claim"]]
-    assert kappas and all(r["not_shown"].endswith("; percentile bootstrap interval") and "None" not in r["not_shown"] for r in kappas)
+    assert kappas and all(r["not_shown"].removesuffix(f"; {STALENESS_PATHS_ONLY_CLAUSE}").endswith("; percentile bootstrap interval")
+                          and "None" not in r["not_shown"] for r in kappas)
 
 
 # ---- M42: a generate-only run (answers and deterministic checks; judged later by app/eval/judge_stored.py)

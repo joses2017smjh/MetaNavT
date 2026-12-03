@@ -281,7 +281,10 @@ def interval_word(lo: float, hi: float) -> str:
 def sign_flip_p(deltas: Sequence[float], units: int) -> float:
     """Exact two-sided paired sign-flip p: P(|S| >= |s_obs|), S the sum of the per-question deltas with independent
     random signs. Deltas are multiples of 1/units (units = the scores averaged per question), so S is computed in
-    integer units by convolution (exact integer counts over 2^m sign patterns, m the non-zero deltas)."""
+    integer units by convolution (exact integer counts over 2^m sign patterns, m the non-zero deltas). The counts are
+    Python integers: they sum to 2^m, and the int64 counts used before could overflow from m = 63 on (the p was wrong
+    when p * 2^m >= 2^63; M53 saw p = -0.114 where the exact p is 0.886). Up to m = 62 the float returned is
+    bit-identical to the int64 counts' (the same integer, rounded once to a double), so no committed p moved."""
     d = np.asarray(deltas, dtype=float) * units
     ints = np.rint(d).astype(np.int64)
     if not np.allclose(d, ints, atol=1e-6):
@@ -291,7 +294,7 @@ def sign_flip_p(deltas: Sequence[float], units: int) -> float:
     if not nz:
         return 1.0
     total = sum(nz)
-    counts = np.zeros(2 * total + 1, dtype=np.int64)
+    counts = np.zeros(2 * total + 1, dtype=object)  # Python ints, unbounded
     counts[total] = 1
     for a in nz:
         shifted = np.zeros_like(counts)
@@ -299,7 +302,7 @@ def sign_flip_p(deltas: Sequence[float], units: int) -> float:
         shifted[a:] += counts[: len(counts) - a]   # +a
         counts = shifted
     values = np.arange(-total, total + 1)
-    return float(counts[np.abs(values) >= s_obs].sum()) / float(2 ** len(nz))
+    return int(counts[np.abs(values) >= s_obs].sum()) / 2 ** len(nz)  # int / int: one correctly rounded division
 
 
 def wilson(k: int, n: int, z: float = 1.959963984540054) -> dict[str, float]:
@@ -453,6 +456,30 @@ def search_fn(index, clusters):
     return search
 
 
+def staleness_context_finding(gold: Sequence[GoldQuestion], index, cfg, clusters, search) -> dict[str, Any]:
+    """Finding 4: on how many questions the old answer context of the jury configuration (the top 8 that
+    harness._retrieve returned before Tier 1, as every committed jury file was generated) differs from the shared
+    search's top 8, and whether the shared search reproduces _retrieve's paths. It measures the old context on purpose,
+    so it runs without staleness_on_hits, the switch that fixed it after M47 (harnessfix)."""
+    legacy = replace(cfg, staleness_on_hits=False)
+    same_paths = differ_top8 = 0
+    differ_ids: list[str] = []
+    for q in gold:
+        paths, payload = _retrieve(index, q.question, legacy, StageTimer(), clusters, None)
+        pre8 = [h.chunk.chunk_id for h in (payload.hits if hasattr(payload, "hits") else payload)[:TOP_N]]
+        hits = search(q.question)
+        same_paths += int(_paths_from_hits(hits) == paths)
+        if [h.chunk.chunk_id for h in hits[:TOP_N]] != pre8:
+            differ_top8 += 1
+            differ_ids.append(q.id)
+    return {
+        "shared_search_reproduces_retrieve_paths": same_paths, "n": len(gold),
+        "top8_chunks_differ_from_pre_staleness": differ_top8, "differ_ids": differ_ids,
+        "defect": ("harness._retrieve applies prefer_current to a local hits list and returns `result`, whose .hits it never "
+                   "updates: its paths are post-staleness, the hits llm_eval hands its generator are pre-staleness"),
+    }
+
+
 def design_findings(root: Path | None = None) -> dict[str, Any]:
     root = root or project_root()
     gold = load_gold(root / "bench" / "gold" / "questions.jsonl")
@@ -509,23 +536,9 @@ def design_findings(root: Path | None = None) -> dict[str, Any]:
         "q097_heuristic_expansion_distinct": len({x.lower() for x in expand_queries(q097.question, 3)}) if q097 else None,
     }
 
-    # finding 4: llm_eval's answer context is pre-staleness; the shared search reproduces _retrieve's paths
-    same_paths = differ_top8 = 0
-    differ_ids: list[str] = []
-    for q in gold:
-        paths, payload = _retrieve(index, q.question, cfg, StageTimer(), clusters, None)
-        pre8 = [h.chunk.chunk_id for h in (payload.hits if hasattr(payload, "hits") else payload)[:TOP_N]]
-        hits = search(q.question)
-        same_paths += int(_paths_from_hits(hits) == paths)
-        if [h.chunk.chunk_id for h in hits[:TOP_N]] != pre8:
-            differ_top8 += 1
-            differ_ids.append(q.id)
-    out["finding_4_staleness_context"] = {
-        "shared_search_reproduces_retrieve_paths": same_paths, "n": len(gold),
-        "top8_chunks_differ_from_pre_staleness": differ_top8, "differ_ids": differ_ids,
-        "defect": ("harness._retrieve applies prefer_current to a local hits list and returns `result`, whose .hits it never "
-                   "updates: its paths are post-staleness, the hits llm_eval hands its generator are pre-staleness"),
-    }
+    # finding 4: llm_eval's answer context was pre-staleness; the shared search reproduces _retrieve's paths
+    out["finding_4_staleness_context"] = staleness_context_finding(gold, index, cfg, clusters, search)
+    differ_top8 = out["finding_4_staleness_context"]["top8_chunks_differ_from_pre_staleness"]
 
     # findings 5 and 6: headroom and exact match against the judge, from the committed gpt-oss:120b verdicts
     judge = json.loads((root / JURY_V3_JUDGE).read_text())
@@ -2384,11 +2397,18 @@ def does_not_show(root: Path, branch: set[str] | frozenset[str] = frozenset(), m
     ] + [x for x in [citation_form_sentence(computed)] if x]
 
 
+def retrieval_settings() -> dict[str, Any]:
+    """The header's `retrieval` block: the jury configuration's settings as M47 recorded them, before
+    staleness_on_hits existed. M47's arms never call harness._retrieve: search_fn applies Tier 1 to the hits itself."""
+    from app.eval.harness import bench_settings
+
+    return bench_settings(replace(DEFAULT_CONFIG, staleness_on_hits=False))
+
+
 def header(root: Path, run_log: dict, judge_files: Sequence[Path], computed: dict | None = None) -> dict[str, Any]:
     """The results file's header. How each model ran (think, the node calls' cap, the trials) is read off the job
     segments, so the reasoning-on branch is recorded as it ran, not as the static table declares the model."""
     from app.eval.corpus import load_manifest
-    from app.eval.harness import bench_settings
     from app.eval.provenance import sha256_file
 
     segs = json.loads((root / SEGMENTS).read_text()) if (root / SEGMENTS).exists() else []
@@ -2421,7 +2441,7 @@ def header(root: Path, run_log: dict, judge_files: Sequence[Path], computed: dic
                                             "episodes_written", "stopped", "server_log_truncations", "threads",
                                             "context_length_env", "think", "reasoning_on_branch", "search_cache_sha256")}
                      | {"gpu": (s.get("device") or {}).get("device_name"), "ollama": (s.get("ollama") or {}).get("version")} for s in segs],
-        "retrieval": bench_settings(DEFAULT_CONFIG),
+        "retrieval": retrieval_settings(),
         "retrieval_models": {m: revs.get(m) for m in RETRIEVAL_MODELS} | (
             {"source": revs.get("source")} if revs.get("source") else {}),
         "search_cache_sha256": sha256_file(root / SEARCH_CACHE) if (root / SEARCH_CACHE).exists() else None,
