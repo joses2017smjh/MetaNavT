@@ -29,8 +29,8 @@ Quadro RTX 8000, server context 8192) made 1084 calls, the AB and BA orders of 5
    (judge.ollama_payload: temperature 0, seed 0, no `think` key, no num_ctx), the same weights (manifest digest) and
    server version, on a server started with a larger context (AUDIT_CTX). One JSON line per call, so a job cut short
    is continued by running the same command again.
-4. The readings (`readings`, pure; `--check` recomputes them from the committed judge file and the sidecar alone):
-   per cut call, the original reading against the re-judged one (the same parse: pairwise_ab_ba); per answer set, the
+4. The readings (`readings`, pure; `--check` recomputes them, and the identification's per-call counts, from the
+   committed judge file, the declared calls and the sidecar alone): per cut call, the original reading against the re-judged one (the same parse: pairwise_ab_ba); per answer set, the
    published P(LLM answer better), mean position gap and order flips beside the same summaries with the re-judged
    readings in place of the cut ones (a sensitivity reading: the published numbers stay as measured); and for the
    control calls, whether the larger context alone changed a reply.
@@ -227,15 +227,32 @@ def identify(blob: dict, log: dict, tokens: dict[str, int] | None = None, *, n_c
             timing_bad.append(call_key(call).rsplit("#", 1)[0])
     if timing_bad:
         problems.append(f"{len(timing_bad)} pairs whose stored seconds do not fit the server's request durations")
+    fields = {"job": PAIRS_JOB, "n_ctx": n_ctx, "tasks_in_log": len(tasks), "load_requests": len(log["loads"]), "tasks_before_the_run": prefix,
+              "context_shift_disabled": log["context_shift_disabled"], "ollama_prompt_cuts": log["ollama_prompt_cuts"],
+              "cut_in_the_log": sum(1 for t in tasks if t["truncated"] == 1)} | row_counts(rows) | {"problems": problems, "rows": rows}
+    return {k: fields[k] for k in _IDENT_ORDER}
+
+
+# The identification's fields in the order identify() writes them.
+_IDENT_ORDER = ("job", "n_ctx", "tasks_in_log", "load_requests", "tasks_before_the_run", "calls", "context_shift_disabled", "ollama_prompt_cuts",
+                "cut_calls", "cut_in_the_log", "prompts_over_the_context", "prompt_tokens_max", "prompt_tokens_min", "cut_prompt_tokens",
+                "cut_generated_tokens", "uncut_generated_max", "cut_seconds", "cut_first_end_time", "cut_last_end_time", "cut_by_set",
+                "pairs_with_a_cut_call", "pairs_cut_in_both_orders", "cut_reply_empty", "cut_reply_partial", "empty_replies", "tokenizer_offset",
+                "timing_pairs_checked", "problems", "rows")
+
+
+def row_counts(rows: Sequence[dict]) -> dict[str, Any]:
+    """The identification's counts that follow from its per-call rows alone (identify's rows, or the sidecar's, which are
+    the same rows): what `check` recomputes. The rest of the identification (the log's task, load and cut-line counts,
+    the timing check, the problems) needs the server log, which the repository does not hold."""
+    cut = [r for r in rows if r["cut"]]
     by_set: dict[str, dict[str, int]] = {}
     for r in cut:
         by_set.setdefault(r["file"], {"AB": 0, "BA": 0})[r["position"]] += 1
     pairs_cut = sorted({(r["file"], r["id"]) for r in cut})
+    offsets = sorted({r["server_prompt_tokens"] - r["tokenizer_tokens"] for r in rows if r["tokenizer_tokens"] is not None})
     return {
-        "job": PAIRS_JOB, "n_ctx": n_ctx, "tasks_in_log": len(tasks), "load_requests": len(log["loads"]), "tasks_before_the_run": prefix,
-        "calls": len(rows), "context_shift_disabled": log["context_shift_disabled"], "ollama_prompt_cuts": log["ollama_prompt_cuts"],
-        "cut_calls": len(cut), "cut_in_the_log": sum(1 for t in tasks if t["truncated"] == 1),
-        "prompts_over_the_context": sum(1 for r in rows if r["prompt_over_context"]),
+        "calls": len(rows), "cut_calls": len(cut), "prompts_over_the_context": sum(1 for r in rows if r["prompt_over_context"]),
         "prompt_tokens_max": max(r["server_prompt_tokens"] for r in rows), "prompt_tokens_min": min(r["server_prompt_tokens"] for r in rows),
         "cut_prompt_tokens": [min(r["server_prompt_tokens"] for r in cut), max(r["server_prompt_tokens"] for r in cut)] if cut else None,
         "cut_generated_tokens": [min(r["server_generated"] for r in cut), max(r["server_generated"] for r in cut)] if cut else None,
@@ -245,9 +262,9 @@ def identify(blob: dict, log: dict, tokens: dict[str, int] | None = None, *, n_c
         "cut_by_set": by_set, "pairs_with_a_cut_call": len(pairs_cut),
         "pairs_cut_in_both_orders": sum(1 for f, i in pairs_cut if sum(1 for r in cut if (r["file"], r["id"]) == (f, i)) == 2),
         "cut_reply_empty": sum(1 for r in cut if r["reply_empty"]), "cut_reply_partial": [call_key(r) for r in cut if not r["reply_empty"]],
-        "empty_replies": len(empty),
-        "tokenizer_offset": offsets[0] if tokens is not None and len(offsets) == 1 else None,
-        "timing_pairs_checked": len(rows) // 2, "problems": problems, "rows": rows,
+        "empty_replies": sum(1 for r in rows if r["reply_empty"]),
+        "tokenizer_offset": offsets[0] if len(offsets) == 1 else None,
+        "timing_pairs_checked": len(rows) // 2,
     }
 
 
@@ -534,7 +551,12 @@ def write_audit(root: Path, audit: dict, rows: Sequence[dict]) -> None:
 
 def check(path: Path, root: Path | None = None) -> list[str]:
     """What differs between the audit file and what the committed judge file, the declared calls and the sidecar give
-    today ([] when nothing does). No model call, no server log."""
+    today ([] when nothing does). No model call, no server log. Recomputed: the identification's per-call counts
+    (row_counts) and its job and context, the tokenizer block's counts, the re-judge's model, digest, server version,
+    context, declared, answered and missing calls, whether its recorded server command lines differ only in the context,
+    and every reading. The sidecar's server-side fields (each call's token counts, whether it was cut, its timing) were
+    read from the server logs, which are not committed: they are taken as recorded, and so are the log-only fields (the
+    log's task, load and cut-line counts, the timing check, the scan of the other judge jobs)."""
     root = root or project_root()
     audit = _load(path)
     problems = []
@@ -548,24 +570,77 @@ def check(path: Path, root: Path | None = None) -> list[str]:
     if len(rows) != len(calls):
         problems.append(f"the sidecar has {len(rows)} rows, the judge file {len(calls)} pair calls")
     for row, call in zip(rows, calls):
-        if (row["file"], row["id"], row["position"], row["prompt_sha256"], row["p_llm"], row["reply_sha256"]) != \
-                (call["file"], call["id"], call["position"], call["prompt_sha256"], call["p_llm"], _sha(call["reply"])):
+        if (row["file"], row["id"], row["position"], row["prompt_sha256"], row["p_llm"], row["reply_sha256"], row["reply_empty"], row["reply_chars"]) != \
+                (call["file"], call["id"], call["position"], call["prompt_sha256"], call["p_llm"], _sha(call["reply"]), not call["reply"].strip(), len(call["reply"])):
             problems.append(f"sidecar row {row['k']}: not the judge file's call {call_key(call)}")
             break
     declared = _load(root / DECLARED_CALLS)["calls"]
     if {d["key"]: d["role"] for d in declared} != {call_key(r): r["role"] for r in rows if r.get("role")}:
         problems.append("the sidecar's audited calls are not the declared ones")
-    if sum(1 for r in rows if r["cut"]) != audit["identification"]["cut_calls"]:
-        problems.append("the sidecar's cut calls do not count to the identification's")
+    roles = [d["role"] for d in declared]
+    if (audit["declaration"].get("cut"), audit["declaration"].get("control")) != (roles.count("cut"), roles.count("control")):
+        problems.append("declaration: its cut and control counts are not the declared calls'")
+    problems += _identification_problems(audit, rows)
+    problems += _rejudge_problems(audit, rows, declared)
     again = readings(blob, [json.loads(json.dumps(r)) for r in rows])
     if again != audit["readings"]:
         problems.append("readings: the sidecar and the judge file give other readings than the audit file's")
     return problems
 
 
+def _identification_problems(audit: dict, rows: Sequence[dict]) -> list[str]:
+    """The identification's and the tokenizer block's fields that the sidecar rows give, against the audit file's."""
+    ident, problems, counted = audit["identification"], [], row_counts(rows)
+    for k, v in counted.items():
+        if ident.get(k) != v:
+            problems.append(f"identification {k}: the sidecar gives {v!r}, the audit file {ident.get(k)!r}")
+    if (ident.get("job"), ident.get("n_ctx"), audit["judge_file"].get("pairs_job"), audit["judge_file"].get("server_context")) != \
+            (PAIRS_JOB, ORIGINAL_CTX, PAIRS_JOB, ORIGINAL_CTX):
+        problems.append(f"identification: not the pairs job {PAIRS_JOB} at the context {ORIGINAL_CTX}")
+    if any(r["server_end_tokens"] != ident.get("n_ctx", 0) - 1 for r in rows if r["cut"]):
+        problems.append("identification n_ctx: a cut call of the sidecar did not end at that context")
+    if any(r["prompt_over_context"] != (r["server_prompt_tokens"] >= ident.get("n_ctx", 0)) for r in rows):
+        problems.append("identification n_ctx: a sidecar row's prompt_over_context does not follow from its prompt tokens")
+    tok = audit.get("tokenizer")
+    if tok:
+        counts = [r["tokenizer_tokens"] for r in rows if r["tokenizer_tokens"] is not None]
+        offsets = sorted({r["server_prompt_tokens"] - r["tokenizer_tokens"] for r in rows if r["tokenizer_tokens"] is not None})
+        want = {"prompts": len(rows), "counted": len(counts), "offsets_seen": offsets, "template_offset": offsets[0] if len(offsets) == 1 else None,
+                "tokens_min": min(counts, default=None), "tokens_max": max(counts, default=None), "context": ORIGINAL_CTX,
+                "prompts_over_the_context": counted["prompts_over_the_context"]}
+        problems += [f"tokenizer {k}: the sidecar gives {v!r}, the audit file {tok.get(k)!r}" for k, v in want.items() if tok.get(k) != v]
+    return problems
+
+
+def _rejudge_problems(audit: dict, rows: Sequence[dict], declared: Sequence[dict]) -> list[str]:
+    """The re-judge block's configuration and counts against the module's constants, the declared calls and the sidecar."""
+    rj, problems = audit["rejudge"], []
+    for name, got, want in (("model", rj.get("model"), JUDGE_MODEL), ("digest", rj.get("digest"), JUDGE_DIGEST),
+                            ("server_version", rj.get("server_version"), SERVER_VERSION), ("server_context", rj.get("server_context"), AUDIT_CTX)):
+        if got != want:
+            problems.append(f"rejudge {name}: {got!r} in the audit file, {want!r} declared")
+    audited = [r for r in rows if r.get("rejudge")]
+    if any(r["rejudge"]["n_ctx_slot"] != rj.get("server_context") for r in audited):
+        problems.append("rejudge server_context: not the context of the sidecar's re-judged tasks")
+    if any(r["rejudge"]["server_end_tokens"] != rj.get("server_context", 0) - 1 for r in audited if r["rejudge"]["cut_again"]):
+        problems.append("rejudge server_context: a call cut again did not end at that context")
+    answered = {call_key(r) for r in audited}
+    missing = [d["key"] for d in declared if d["key"] not in answered]
+    if (rj.get("declared"), rj.get("answered"), rj.get("missing")) != (len(declared), len(declared) - len(missing), missing):
+        problems.append(f"rejudge: declared {rj.get('declared')}, answered {rj.get('answered')}, missing {rj.get('missing')!r} in the audit file; "
+                        f"the declared calls and the sidecar give {len(declared)}, {len(declared) - len(missing)}, {missing!r}")
+    flags = rj.get("server_flags") or {}
+    old, new = flags.get("original") or [], flags.get("rejudge") or []
+    same = len(old) == 1 and bool(new) and all(f.replace(f"-c {rj.get('server_context')} ", f"-c {audit['identification'].get('n_ctx')} ") == old[0]
+                                               for f in new)
+    if flags.get("differ_only_in_context") != same:
+        problems.append(f"rejudge differ_only_in_context: {flags.get('differ_only_in_context')!r} in the audit file, its recorded server command lines give {same!r}")
+    return problems
+
+
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(description=__doc__.split("\n\n")[0], formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("--check", nargs="?", const=AUDIT_FILE, help="recompute the readings from the committed files; exit 1 on a difference")
+    p.add_argument("--check", nargs="?", const=AUDIT_FILE, help="recompute the per-call counts and the readings from the committed files; exit 1 on a difference")
     sub = p.add_subparsers(dest="cmd")
     s = sub.add_parser("prompts", help="the pair calls' prompts (and the warm-up prompt) as JSONL, for the tokenizer")
     s.add_argument("--out", required=True)
@@ -595,7 +670,8 @@ def main(argv: list[str] | None = None) -> int:
     root = project_root()
     if args.check:
         problems = check(Path(args.check), root)
-        print("\n".join(problems) or f"{args.check}: OK (identification counts and readings recomputed from the judge file and the sidecar)")
+        print("\n".join(problems) or f"{args.check}: OK (the identification's per-call counts, the re-judge's configuration and counts, and the "
+                                     "readings recomputed from the judge file, the declared calls and the sidecar; the server-log fields as recorded)")
         return 1 if problems else 0
     blob = _load(root / JUDGE_FILE)
     if args.cmd == "prompts":

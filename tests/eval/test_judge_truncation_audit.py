@@ -200,16 +200,23 @@ def test_assemble_writes_a_file_that_check_recomputes_and_catches_an_edit(tmp_pa
     lines += [{"kind": "call", "key": d["key"], "k": d["k"], "role": d["role"], "reply": "A", "thinking_chars": 3, "thinking_sha256": "x",
                "eval_count": 40, "prompt_eval_count": 100, "done_reason": "stop", "seconds": 1.0, "error": None} for d in declared]
     log = audit.parse_server_log(_log([(25, 70, False, "1.0s")] + [(100, 40, False, "1.0s")] * 4, n_ctx=32768))
+    flags = {"original": ["--model m -c 8192 -np 1"], "rejudge": ["--model m -c 32768 -np 1"], "original_log_sha256": "f" * 64,
+             "differ_only_in_context": True}
     out, rows = audit.assemble(root=tmp_path, ident=ident, declared=declared, lines=lines, logs=[log],
-                               flags={"original_log_sha256": "f" * 64}, scan_rows=[], tokenizer=None)
+                               flags=flags, scan_rows=[], tokenizer=None)
     assert out["rejudge"]["answered"] == 4 and out["rejudge"]["missing"] == [] and out["rejudge"]["segments"][0]["slurm_job"] == "9"
     assert all(r["rejudge"]["job"] == "9" and r["rejudge"]["n_ctx_slot"] == 32768 for r in rows if r.get("rejudge"))
+    assert out["identification"]["tokenizer_offset"] is None  # no tokenizer counts in this run
     audit.write_audit(tmp_path, out, rows)
     assert audit.check(tmp_path / audit.AUDIT_FILE, tmp_path) == []
-    edited = json.loads((tmp_path / audit.AUDIT_FILE).read_text())
-    edited["readings"]["cut_calls"]["same_reading"] += 1
-    (tmp_path / audit.AUDIT_FILE).write_text(json.dumps(edited))
-    assert any(p.startswith("readings") for p in audit.check(tmp_path / audit.AUDIT_FILE, tmp_path))
+    for where, field, value in (("readings", "cut_calls", None), ("identification", "pairs_with_a_cut_call", 3), ("rejudge", "server_context", 65536)):
+        edited = json.loads((tmp_path / audit.AUDIT_FILE).read_text())
+        if value is None:
+            edited[where][field]["same_reading"] += 1
+        else:
+            edited[where][field] = value
+        (tmp_path / audit.AUDIT_FILE).write_text(json.dumps(edited))
+        assert any(p.startswith(where) for p in audit.check(tmp_path / audit.AUDIT_FILE, tmp_path)), (where, field)
     # a reply whose prompt count differs from the server's task is not tied to that task
     bad = [dict(ln, prompt_eval_count=99) if ln["kind"] == "call" else ln for ln in lines]
     with pytest.raises(SystemExit):
@@ -276,20 +283,35 @@ def test_the_readme_note_marks_only_the_audited_judges_rows_and_states_the_count
     note = report.jury_v3_trunc_note(_audit_blob(files))[1]
     assert note in text and note not in plain and "65 of the 1084 calls" in note and "no prompt was cut" in note
     assert "62 of those replies are empty and count as ties (0.5)" in note and "4 of the 65 ran out of that context too" in note
-    assert "of the 61 that finished, 16 gave the reading the row used (20 of all 65)" in note and "36 times" in note
+    assert "32768: 20 of the 65 gave the reading the row used, and 4 of the 65" in note and "36 times" in note
+    assert ("A breakdown the declaration does not name, added after the run with the results visible (described, not a declared reading): "
+            "of the 61 that finished, 16 gave the reading the row used.") in note
     assert "0.5259 → 0.52" in note and "the rows above and the judge file stay as measured" in note
     assert report.jury_v3_trunc_note(None) == []
 
 
 def test_the_declaration_and_its_calls_are_unchanged_since_the_declaration_commit():
     """The freeze names the commit that declared the rule before the first re-judge job was submitted; the declaration
-    and the declared calls at that commit are byte for byte the files here."""
+    and the declared calls at that commit are byte for byte the files here. A shallow clone may lack the commit: that,
+    and only that, is a skip (CI's eval job fetches the full history). In a full clone a missing commit is a failure, as
+    a squash or rebase landing would leave it; so is an audit file whose git_head is not an ancestor of HEAD."""
+    import shutil
     import subprocess
 
+    def git(*args):
+        return subprocess.run(["git", "-c", "pack.threads=1", *args], cwd=ROOT, capture_output=True, text=True)
+
+    if shutil.which("git") is None or git("rev-parse", "--is-inside-work-tree").stdout.strip() != "true":
+        pytest.skip("not a git checkout: the declaration commit cannot be read")
     freeze = json.loads((ROOT / "bench" / "prereg" / "jury_v3_truncation_audit.freeze.json").read_text())
     commit = freeze["declaration"]
-    if subprocess.run(["git", "cat-file", "-e", f"{commit}^{{commit}}"], cwd=ROOT, capture_output=True).returncode:
-        pytest.skip("the declaration commit is not in this clone's history (a shallow clone)")
+    head = json.loads((ROOT / audit.AUDIT_FILE).read_text())["git_head"]
+    for named in (commit, head):
+        if git("cat-file", "-e", f"{named}^{{commit}}").returncode:
+            if git("rev-parse", "--is-shallow-repository").stdout.strip() == "true":
+                pytest.skip(f"shallow clone without commit {named[:7]}: fetch the full history (git fetch --unshallow)")
+            pytest.fail(f"commit {named} (the declaration, or the audit file's git_head) is not in this repository's history")
+        assert git("merge-base", "--is-ancestor", named, "HEAD").returncode == 0, f"{named[:7]} is not an ancestor of HEAD"
     for rel in (audit.DECLARATION, audit.DECLARED_CALLS):
         then = subprocess.run(["git", "-c", "pack.threads=1", "show", f"{commit}:{rel}"], cwd=ROOT, capture_output=True, check=True).stdout
         assert then == (ROOT / rel).read_bytes(), rel
@@ -300,7 +322,8 @@ def test_the_declaration_and_its_calls_are_unchanged_since_the_declaration_commi
 
 def test_the_committed_audit_file_recomputes_from_the_judge_file_and_its_sidecar():
     """`make bench-jury-v3-trunc-audit-check` on the committed files: every declared call was answered, and the
-    identification counts and readings follow from the committed judge file and the per-call sidecar."""
+    identification's per-call counts, the re-judge's configuration and counts, and the readings follow from the
+    committed judge file, the declared calls and the per-call sidecar."""
     path = ROOT / audit.AUDIT_FILE
     blob = json.loads(path.read_text())
     assert audit.check(path, ROOT) == []
@@ -308,3 +331,29 @@ def test_the_committed_audit_file_recomputes_from_the_judge_file_and_its_sidecar
     assert blob["identification"]["problems"] == [] and blob["identification"]["prompts_over_the_context"] == 0
     assert blob["rejudge"]["server_flags"]["differ_only_in_context"] and not blob["working_tree_dirty"]
     assert all(s["recomputed_equals_published"] for s in blob["readings"]["answer_sets"].values())
+
+
+@pytest.mark.parametrize("pointer, value", [
+    ("identification/pairs_with_a_cut_call", 50), ("identification/pairs_cut_in_both_orders", 13), ("identification/cut_reply_empty", 60),
+    ("identification/cut_reply_partial", []), ("identification/prompt_tokens_min", 80), ("identification/prompt_tokens_max", 9000),
+    ("identification/prompts_over_the_context", 5), ("identification/cut_generated_tokens", [7000, 7962]), ("identification/uncut_generated_max", 8000),
+    ("identification/cut_by_set", {}), ("identification/empty_replies", 61), ("identification/calls", 1083), ("identification/cut_calls", 64),
+    ("identification/tokenizer_offset", 17), ("identification/n_ctx", 4096), ("identification/job", "1"),
+    ("tokenizer/template_offset", 15), ("tokenizer/tokens_max", 700),
+    ("rejudge/server_context", 65536), ("rejudge/model", "gemma4:31b"), ("rejudge/digest", "0" * 64), ("rejudge/answered", 101),
+    ("rejudge/missing", ["x"]), ("rejudge/server_flags/differ_only_in_context", False),
+    ("declaration/cut", 64), ("readings/pairs_still_holding_a_cut_call", 31),
+])
+def test_check_catches_an_edit_of_each_field_it_recomputes(tmp_path, pointer, value):
+    """Each field of the committed audit file that the README note or the reference cites, edited in a copy, is a problem
+    for `check` (the committed judge file, declared calls and sidecar stay where they are)."""
+    blob = json.loads((ROOT / audit.AUDIT_FILE).read_text())
+    *parents, last = pointer.split("/")
+    node = blob
+    for key in parents:
+        node = node[key]
+    assert node[last] != value
+    node[last] = value
+    edited = tmp_path / "audit.json"
+    edited.write_text(json.dumps(blob))
+    assert audit.check(edited, ROOT) != []

@@ -158,7 +158,7 @@ bench-jury-v3-check: ## recompute the gate and every summary of each jury_v3 jud
 
 # The audit of gemma4:26b's AB/BA pair calls cut at the server's context (declared in bench/prereg/jury_v3_truncation_audit.md;
 # the GPU re-judge and the assembly run `python -m app.eval.judge_truncation_audit rejudge|assemble` next to the server logs).
-bench-jury-v3-trunc-audit-check: ## recompute the truncation audit's identification counts and readings from the committed judge file and the audit's per-call sidecar (no model call, no server log); exit 1 if anything differs
+bench-jury-v3-trunc-audit-check: ## recompute the truncation audit's per-call identification counts, its re-judge configuration and counts, and its readings from the committed judge file, the declared calls and the audit's per-call sidecar (no model call, no server log: the sidecar's server-side fields and the log-only counts are taken as recorded); exit 1 if anything differs
 	$(PYTHON) -m app.eval.judge_truncation_audit --check bench/results/jury_v3_judge_gemma4-26b_truncation_audit.json
 
 bench-jury-heuristic: ## the pre-M4 jury columns on the hash table (heuristic judge; not for the README)

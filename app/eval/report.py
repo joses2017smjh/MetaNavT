@@ -1428,13 +1428,15 @@ def jury_v3_trunc_note(audit: dict | None) -> list[str]:
             f"the context while the reply, reasoning included, was being generated; no prompt was cut (the prompts are {i['prompt_tokens_min']} to "
             f"{i['prompt_tokens_max']} tokens). In the rows above, {i['cut_reply_empty']} of those replies are empty and count as ties (0.5), and "
             f"{len(i['cut_reply_partial'])} were cut mid-reply and parsed. Asked again with the same prompts, weights and request at a server context of "
-            f"{rj['server_context']}: {cut['rejudged_cut_again']} of the {cut['n']} ran out of that context too (their reasoning did not end; read as ties "
-            f"again, as declared, in {r['pairs_still_holding_a_cut_call']} pairs), and of the {fin['n']} that finished, {fin['same_reading']} gave the reading "
-            f"the row used ({cut['same_reading']} of all {cut['n']}). The {ctl['n']} uncut other orders of those pairs, asked again as a control, gave their "
-            f"stored reading {ctl['same_reading']} times ({ctl['reply_byte_identical']} byte-identical replies){missing}. With the re-judged readings in "
-            "place of the cut ones, a sensitivity reading, and a partial one while the calls cut again stay ties (the rows above and the judge file "
-            "stay as measured): " + "; ".join(sets) + ". "
-            "`make bench-jury-v3-trunc-audit-check` recomputes these from the judge file and the audit's per-call file on a CPU."]
+            f"{rj['server_context']}: {cut['same_reading']} of the {cut['n']} gave the reading the row used, and {cut['rejudged_cut_again']} of the {cut['n']} "
+            f"ran out of that context too (their reasoning did not end; read as ties again, as declared, in {r['pairs_still_holding_a_cut_call']} pairs). "
+            f"A breakdown the declaration does not name, added after the run with the results visible (described, not a declared reading): of the "
+            f"{fin['n']} that finished, {fin['same_reading']} gave the reading the row used. The {ctl['n']} uncut other orders of those pairs, asked again "
+            f"as a control, gave their stored reading {ctl['same_reading']} times ({ctl['reply_byte_identical']} byte-identical replies){missing}. With the "
+            "re-judged readings in place of the cut ones, a sensitivity reading, and a partial one while the calls cut again stay ties (the rows above and "
+            "the judge file stay as measured): " + "; ".join(sets) + ". "
+            "`make bench-jury-v3-trunc-audit-check` recomputes these on a CPU from the judge file and the audit's per-call file, whose server-side "
+            "fields (each call's token counts and whether it was cut) were read from the server logs and are taken as recorded."]
 
 
 def jury_v3_table(committed: dict | None, answers: dict[tuple, dict | None], judges: dict[str, dict | None], staleness_text: str = "",
