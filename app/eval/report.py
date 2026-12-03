@@ -1377,7 +1377,8 @@ def jury_v3_trunc_note(audit: dict | None) -> list[str]:
             f"again, as declared, in {r['pairs_still_holding_a_cut_call']} pairs), and of the {fin['n']} that finished, {fin['same_reading']} gave the reading "
             f"the row used ({cut['same_reading']} of all {cut['n']}). The {ctl['n']} uncut other orders of those pairs, asked again as a control, gave their "
             f"stored reading {ctl['same_reading']} times ({ctl['reply_byte_identical']} byte-identical replies){missing}. With the re-judged readings in "
-            "place of the cut ones, a sensitivity reading (the rows above and the judge file stay as measured): " + "; ".join(sets) + ". "
+            "place of the cut ones, a sensitivity reading, and a partial one while the calls cut again stay ties (the rows above and the judge file "
+            "stay as measured): " + "; ".join(sets) + ". "
             "`make bench-jury-v3-trunc-audit-check` recomputes these from the judge file and the audit's per-call file on a CPU."]
 
 

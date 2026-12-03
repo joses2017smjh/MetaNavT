@@ -296,3 +296,15 @@ def test_the_declaration_and_its_calls_are_unchanged_since_the_declaration_commi
     committed = subprocess.run(["git", "show", "-s", "--format=%cd", "--date=format-local:%Y-%m-%dT%H:%M:%S", commit], cwd=ROOT,
                                capture_output=True, text=True, check=True, env={**os.environ, "TZ": "America/Los_Angeles"}).stdout.strip()
     assert len(freeze["rejudge_jobs"]) == 3 and all(committed <= j["submit"] for j in freeze["rejudge_jobs"]), committed
+
+
+def test_the_committed_audit_file_recomputes_from_the_judge_file_and_its_sidecar():
+    """`make bench-jury-v3-trunc-audit-check` on the committed files: every declared call was answered, and the
+    identification counts and readings follow from the committed judge file and the per-call sidecar."""
+    path = ROOT / audit.AUDIT_FILE
+    blob = json.loads(path.read_text())
+    assert audit.check(path, ROOT) == []
+    assert blob["rejudge"]["missing"] == [] and blob["rejudge"]["answered"] == blob["declaration"]["cut"] + blob["declaration"]["control"]
+    assert blob["identification"]["problems"] == [] and blob["identification"]["prompts_over_the_context"] == 0
+    assert blob["rejudge"]["server_flags"]["differ_only_in_context"] and not blob["working_tree_dirty"]
+    assert all(s["recomputed_equals_published"] for s in blob["readings"]["answer_sets"].values())

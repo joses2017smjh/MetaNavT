@@ -2221,6 +2221,33 @@ reasoning off. `ANSWERS_LIMIT` answers the first questions only, as the record
 of a configuration that fails; such a file is named as limited and is never
 judged.
 
+**Pair calls the server cut (an audit after M42).** The server log of gemma4:26b's AB/BA
+pairs run has a line for each task that ran out of the context, and no file or page said so.
+`app/eval/judge_truncation_audit.py` ties the log's tasks to the run's calls: the server logs each
+task's prompt token count and whether it ran out of the context, and the run asks its calls in a
+fixed order. Each stored prompt, tokenized by the model's own tokenizer (the llama-server of the same
+Ollama release on the model's GGUF), plus one template overhead of 16 tokens gives the server's count<!-- num: bench/results/jury_v3_judge_gemma4-26b_truncation_audit.json#/tokenizer/template_offset -->
+for every call, and each pair's stored seconds fit the server's request durations. No prompt was
+cut: the prompts are 87 to 664 tokens against a context of 8192.<!-- num: bench/results/jury_v3_judge_gemma4-26b_truncation_audit.json#/identification/prompt_tokens_min; #/identification/prompt_tokens_max; #/identification/n_ctx -->
+65 of the 1084 calls, in 51 pairs, ran out of the context while the reply<!-- num: bench/results/jury_v3_judge_gemma4-26b_truncation_audit.json#/identification/cut_calls; #/identification/calls; #/identification/pairs_with_a_cut_call -->
+(reasoning included) was being generated. 62 of those replies came back empty, and `pairwise_ab_ba` read<!-- num: bench/results/jury_v3_judge_gemma4-26b_truncation_audit.json#/identification/cut_reply_empty -->
+them as ties; 3 were cut mid-reply and parsed.<!-- num: bench/results/jury_v3_judge_gemma4-26b_truncation_audit.json#/identification/cut_reply_partial|len -->
+The audit's rule, `bench/prereg/jury_v3_truncation_audit.md`, was committed before any call of the
+re-judge: ask the cut calls again with the same prompts, weights and request at a server context of
+32768, and ask the uncut other orders of their pairs as a control.<!-- num: bench/results/jury_v3_judge_gemma4-26b_truncation_audit.json#/rejudge/server_context -->
+38 of the 65 ran out of that context too and stay ties; of the 27 that finished, 4 gave the<!-- num: bench/results/jury_v3_judge_gemma4-26b_truncation_audit.json#/readings/cut_calls/rejudged_cut_again; #/readings/cut_calls/n; #/readings/cut_calls/of_which_finished_at_the_larger_context/n; #/readings/cut_calls/of_which_finished_at_the_larger_context/same_reading -->
+reading the published row used. All 37 controls returned byte-identical replies, so the<!-- num: bench/results/jury_v3_judge_gemma4-26b_truncation_audit.json#/readings/control_calls/reply_byte_identical -->
+larger context alone did not change what an uncut call returned. With the re-judged readings in place
+of the cut ones, P(LLM answer better) moves by -0.0037, -0.0074, 0.0 and +0.0092 on the<!-- num: bench/results/jury_v3_judge_gemma4-26b_truncation_audit.json#/readings/answer_sets/bench~1results~1jury_v3_answers_gemma4-26b.json/difference/p_llm_better_mean; #/readings/answer_sets/bench~1results~1jury_v3_answers_qwen3.5-122b_think-off.json/difference/p_llm_better_mean; #/readings/answer_sets/bench~1results~1jury_v3_answers_qwen3.5-27b.json/difference/p_llm_better_mean; #/readings/answer_sets/bench~1results~1jury_v3_answers_qwen3.5-27b_think-off.json/difference/p_llm_better_mean -->
+four answer sets (in the README's order), and the mean position gap by 0.0, +0.0295, +0.0222<!-- num: bench/results/jury_v3_judge_gemma4-26b_truncation_audit.json#/readings/answer_sets/bench~1results~1jury_v3_answers_gemma4-26b.json/difference/position_gap_mean; #/readings/answer_sets/bench~1results~1jury_v3_answers_qwen3.5-122b_think-off.json/difference/position_gap_mean; #/readings/answer_sets/bench~1results~1jury_v3_answers_qwen3.5-27b.json/difference/position_gap_mean -->
+and +0.0184.<!-- num: bench/results/jury_v3_judge_gemma4-26b_truncation_audit.json#/readings/answer_sets/bench~1results~1jury_v3_answers_qwen3.5-27b_think-off.json/difference/position_gap_mean --> This is a sensitivity reading only, and a partial one:
+32 pairs still hold a call cut at 32768, read as a tie. The published rows and<!-- num: bench/results/jury_v3_judge_gemma4-26b_truncation_audit.json#/readings/pairs_still_holding_a_cut_call; #/rejudge/server_context -->
+`bench/results/jury_v3_judge_gemma4-26b.json` stay as measured, and the README block prints the
+audit under gemma4:26b's rows. A scan of the server logs of the other judge jobs (M42's, M47's and
+M53's; M29's logs are gone and its jobs' own printed line is kept) found no other judge task that ran
+out of the context. `make bench-jury-v3-trunc-audit-check` recomputes the readings on a CPU from the
+judge file and the audit's per-call file.
+
 [Current generated bench-jury-v3 evidence](../README.md#bench-jury-v3).
 
 The heuristic token-overlap judge is kept as a labelled column for comparison

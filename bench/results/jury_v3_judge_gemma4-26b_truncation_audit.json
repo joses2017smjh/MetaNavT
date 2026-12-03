@@ -1,0 +1,972 @@
+{
+  "git_sha": "ac7e0c0",
+  "git_head": "ac7e0c0deb7171e37e92107f54b0ad9c22cd0653",
+  "working_tree_dirty": false,
+  "source_sha256": {
+    "app/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "app/agent/__init__.py": "b0d3045af83a80e8fa46c8fde1dcc3744d8a9f244c66d7d2ea1e20e70743a998",
+    "app/agent/corrective.py": "62a3d9979c077b1e4853d59b56b0093c3c4e8657d3c0af9ef65cfc9c48f76c99",
+    "app/agent/decompose.py": "d77de10ec9b533b2f6724c38c6a008f1d40374687ad7a539f68bb3c0eeb73914",
+    "app/agent/deep_research.py": "58068ab6fadb1954d5d298990ae7923b671d37f17faa35104eeb45482d022191",
+    "app/agent/retrieval_loop.py": "7ea1daf2be5c86d8b5d122fe9206275e6d667b9da3ffac4c54794b8a0674c5fe",
+    "app/chunking/__init__.py": "d796358cfd5aeac4b6f559898fb281b577305d33e52906b07e3a8a665d862915",
+    "app/chunking/contextual.py": "0b1a0f55edf2be92bd39a1004ea64f47bb74254c35fff41ec8be5aafc538cac8",
+    "app/chunking/late.py": "bb07ec1d6a9b6dc25ca83e9c828d259ce8f34925f50a2239485919e43b15d9ce",
+    "app/chunking/structure.py": "f4b6d0850b17cd12c6de4a4b59e35dad892caf2c7d8996401292d892ce511e00",
+    "app/eval/__init__.py": "3332aa654e6befa8981b54ec9cb808d9b6803682c6f9c1c3409e82b5ce571ed1",
+    "app/eval/corpus.py": "2b2c52dbd98d36656ae38ccd7b7b7d49bd2e6897e252a4b76fd0928276b950fa",
+    "app/eval/frontier_llm.py": "0a293b29abb342dcec7e67442b2df3d19bf9226558429448d7e34cbb1d4a28ef",
+    "app/eval/gold.py": "3f286b1a62c2f7ba5724089c46f1891b08fec992d379ece329f0a47ce6618517",
+    "app/eval/harness.py": "886b64b4d31b60989fa5eea481321560b3da9bbd29925a537474696cc096256c",
+    "app/eval/hashing.py": "ab8a37c77121bb22a72ec736688e3ee4fbeac47806316381ad7e3520c428cc61",
+    "app/eval/index_loader.py": "b04d7d600968a046ff144c545a4b8771a856bb64b76fb2374f8ffe468f43cc59",
+    "app/eval/ingest.py": "2b8a4b5de40f80060da8351fd62c3482987166be27cc4a0513322e7394975a39",
+    "app/eval/judge.py": "64780ec6e52b247de212fd7430bcbd84e834b1b9ed4587a639e9e3bb6a14607c",
+    "app/eval/judge_truncation_audit.py": "4da221d27426842ee2fadbf9badc0f0501f9255d3ec43f34f339950e06abbb76",
+    "app/eval/jury.py": "1aa881fa2051dfd2e945706b158854aea1a70b3b10af23c3151ea675c19b1e8d",
+    "app/eval/latency.py": "43c812e9be95a384a420af42f98b3995a1f7c15705d273cf7e4e4dc2dd709f7d",
+    "app/eval/metrics.py": "e7b028d54a4ae05785d4a82de39377b652d9ce51361dffe59f06a65fb32e80d6",
+    "app/eval/per_question.py": "c476f64d4997da57217903cbe56e18a2d3a81fb2a909999f6150c059d7a3aeac",
+    "app/eval/probes.py": "f85c9fe0cd427c75551af5fcfe2639375ba7316c36331c1b437cb09be320bb41",
+    "app/eval/provenance.py": "56963010d9392e9c77410276c44c64d3181052b5317948183173177b290f47dd",
+    "app/eval/ragas_metrics.py": "8b3809e47d36673b7a0cf014490d6ef5105176877ee70949404622c24d380da2",
+    "app/eval/reindex.py": "ff16904e06f6aa4978d042f0c986ccdd1784d28153df2091e0effaf551154241",
+    "app/eval/stats.py": "694a4d97d5f60507603c6fa6a23721793873a38b96e20244f17372f70de0fba2",
+    "app/graph/__init__.py": "65052777718d171f92bd51f5773712749c5f62983120169036aeb1ada05ac12b",
+    "app/graph/conflicts.py": "8e5053d77aabb1f5715bb9a52ccc234cfbaf48f3e0571ebd5a7b1b30df12705d",
+    "app/graph/file_graph.py": "fcfbb24a2089194d7e902a9bdf03615d1105dacfc8b62635c869507511982dd4",
+    "app/graph/graphrag.py": "8d042c623a77b0a54aac472f8adfc1c9dfb38c9976d6a297d4864d17fdbe2c8f",
+    "app/graph/hipporag.py": "56b1c37b3837270654cd2712af295ff81bd83b0b37a69e966632096cc5519e18",
+    "app/graph/staleness.py": "e05adb3f012a7d1403f5cee77837147bf136c0a854419d24c410056ce958ae53",
+    "app/retrieval/__init__.py": "0d478e504a3325d2c818b264fd28073be758b8fd9d54c204f968a6a141e661fc",
+    "app/retrieval/adaptive.py": "e08b5d1964ff6ad2f7b05e7d3275d22931d0f527cf61023647fc72a1dce785ac",
+    "app/retrieval/bm25.py": "0afeb3ca3cace94ca657c51f7bc6077b2e544010d42e9f323433c0c7a66c08bd",
+    "app/retrieval/cache.py": "65fbfced92240e00b0df98c07670e3f0ce015cad86fc8604c6866089a11807f5",
+    "app/retrieval/context.py": "2bf73982126f3eb04ba7b69649b81cdbb33fd60eb7038c06432ef59a42d7e510",
+    "app/retrieval/distill.py": "0714f9ef5b4422c9f63a56e76924b3a9d3fc83e3204d1d56e6af07c6c37549de",
+    "app/retrieval/embedders.py": "bb37ef6b453f192a07b7115ad0de5c775d9f2dd8df42306649d34756ac758c9b",
+    "app/retrieval/fuse.py": "53477c3526982fafc0c928f66655ff7be9e212719356db9cc05b062cb6b300f0",
+    "app/retrieval/hybrid.py": "c44c759dd9f12f025aeacf8287728a8c1c6731ee47de69bbae86f0b4a462d386",
+    "app/retrieval/hyde.py": "e0f81e2283a3411317e692531bb6bdd49db4f40468d378ed63fec0266b62db4b",
+    "app/retrieval/rerank.py": "e9e277fa7ee78271d1958e42915ecb78b9c0c669a87a78ab0b30424220d93c67",
+    "app/retrieval/router.py": "66eaf42eaa501558622f5e08d687f9792cb46d428172257f3c1ba854c3a8a2d1",
+    "app/retrieval/types.py": "1a6fffe1539e3b303841ed7c8924803f959d7d5486d7482b43c0a10f403e91a2"
+  },
+  "timestamp": "2026-12-03T21:32:18.198967+00:00",
+  "command": "python -m app.eval.judge_truncation_audit assemble --ident <path>/ident.json --calls <path>/calls.jsonl,<path>/calls.jsonl,<path>/calls.jsonl --server-logs <path>/ollama.log;<path>/ollama.log;<path>/ollama.log --original-log <path>/ollama.log --scan <path>/scan.json --tokenizer <path>/tokenizer.json",
+  "what": "gemma4:26b's AB/BA pair calls that its server cut at the context length (pairs segment of the judge file), found in the server log and asked again at a larger context; a sensitivity reading beside the published numbers, which stay as measured (app/eval/judge_truncation_audit.py)",
+  "does_not_show": [
+    "a cut prompt: no prompt of the pairs segment was over the server's context; the cut was in the reply (reasoning included)",
+    "that the re-judged reading is the right one: a reading at a larger context is another measurement of the same call, and the AB/BA pairs measure position bias, not answer quality",
+    "the reasoning: the files store each reply, the number of generated tokens and the reasoning's length and sha256, not its text",
+    "other judges, prompts or answer sets: only the declared calls of gemma4:26b's pairs segment were asked again"
+  ],
+  "judge_file": {
+    "file": "bench/results/jury_v3_judge_gemma4-26b.json",
+    "sha256": "0402a14b07b39932fb9e52559a0e9b1257f401cfd99a2917de144a671f749263",
+    "pairs_segment": {
+      "git_head": "ff4fd6cdc66c7eafb9b96b6a2eac3eacfda7b722",
+      "working_tree_dirty": false,
+      "timestamp": "2026-11-24T01:49:08.999342+00:00",
+      "command": "CUDA_VISIBLE_DEVICES=0 python -m app.eval.judge_stored --judge gemma4:26b --answers bench/results/jury_v2.json,bench/results/jury_v3_answers_gemma4-26b.json,bench/results/jury_v3_answers_qwen3.5-122b_think-off.json,bench/results/jury_v3_answers_qwen3.5-27b.json,bench/results/jury_v3_answers_qwen3.5-27b_think-off.json --out bench/results/jury_v3_judge_gemma4-26b.json --resume",
+      "device_name": "Quadro RTX 8000",
+      "resumed": true,
+      "calls": 1084,
+      "wall_s": 48460.1
+    },
+    "pairs_job": "22142775",
+    "server_context": 8192
+  },
+  "declaration": {
+    "file": "bench/prereg/jury_v3_truncation_audit.md",
+    "sha256": "a322a42787caba203cd2edbcd1d89f1e6f36eec29442df54d22f67fec1e7155e",
+    "calls_file": "bench/prereg/jury_v3_truncation_audit.calls.json",
+    "calls_sha256": "00ce34f47ca8aa2f770584da4396d529c77203c3a722bfbf61ff3a0287b31bf7",
+    "cut": 65,
+    "control": 37
+  },
+  "identification": {
+    "job": "22142775",
+    "n_ctx": 8192,
+    "tasks_in_log": 1092,
+    "load_requests": 2,
+    "tasks_before_the_run": 8,
+    "calls": 1084,
+    "context_shift_disabled": true,
+    "ollama_prompt_cuts": 0,
+    "cut_calls": 65,
+    "cut_in_the_log": 65,
+    "prompts_over_the_context": 0,
+    "prompt_tokens_max": 664,
+    "prompt_tokens_min": 87,
+    "cut_prompt_tokens": [
+      228,
+      631
+    ],
+    "cut_generated_tokens": [
+      7559,
+      7962
+    ],
+    "uncut_generated_max": 7737,
+    "cut_seconds": [
+      170.0,
+      190.0
+    ],
+    "cut_first_end_time": "2026/11/23 - 18:37:37",
+    "cut_last_end_time": "2026/11/24 - 07:16:48",
+    "cut_by_set": {
+      "bench/results/jury_v3_answers_gemma4-26b.json": {
+        "AB": 5,
+        "BA": 6
+      },
+      "bench/results/jury_v3_answers_qwen3.5-122b_think-off.json": {
+        "AB": 7,
+        "BA": 12
+      },
+      "bench/results/jury_v3_answers_qwen3.5-27b.json": {
+        "AB": 6,
+        "BA": 7
+      },
+      "bench/results/jury_v3_answers_qwen3.5-27b_think-off.json": {
+        "AB": 9,
+        "BA": 13
+      }
+    },
+    "pairs_with_a_cut_call": 51,
+    "pairs_cut_in_both_orders": 14,
+    "cut_reply_empty": 62,
+    "cut_reply_partial": [
+      "bench/results/jury_v3_answers_gemma4-26b.json#q043#AB",
+      "bench/results/jury_v3_answers_qwen3.5-122b_think-off.json#q100#AB",
+      "bench/results/jury_v3_answers_qwen3.5-27b_think-off.json#q086#AB"
+    ],
+    "empty_replies": 62,
+    "tokenizer_offset": 16,
+    "timing_pairs_checked": 542,
+    "problems": [],
+    "server_log_sha256": "558420cce7ced1b37e9cebbb2e2c4630aee25ce5d569e16288152a87af36959e"
+  },
+  "tokenizer": {
+    "method": "llama-server shipped with Ollama 0.40.16 (the runner that served the judge), started on the CPU on the gemma4:26b model GGUF (the model layer of manifest 001e5daf...) with no warm-up; POST /tokenize {content: prompt, add_special: false, parse_special: true} per stored prompt (no chat template); the server log's task.n_tokens minus this count must be one constant (the template Ollama's gemma4 renderer adds)",
+    "llama_server_sha256": "234b05b2138264f8fb263c3205e85f4c290e8afe5067e280a4f6f90cdac5696b",
+    "ollama_binary_sha256": "a0c1e355537b0c037f2190edd339197fe3eb00387a46d6e26be695250262a790",
+    "gguf_blob": "sha256:a8bdd07a49b895083bb1420bb895ad9ab3e3b8f7d5cc42c7582ca0fa765eede2",
+    "job": "22209606",
+    "prompts": 1084,
+    "counted": 1084,
+    "template_offset": 16,
+    "offsets_seen": [
+      16
+    ],
+    "tokens_min": 71,
+    "tokens_max": 648,
+    "warmup_prompt": {
+      "tokens": 9,
+      "server_tokens_smoke_and_run": [
+        25,
+        25
+      ],
+      "offset": 16
+    },
+    "context": 8192,
+    "prompts_over_the_context": 0
+  },
+  "other_judge_jobs": [
+    {
+      "milestone": "M29",
+      "job": "22074843",
+      "role": "judge (jury_v2: qwen2.5:7b, llama3.1:8b)",
+      "model": "qwen2.5:7b,llama3.1:8b",
+      "ctx": "4096 (OLLAMA_CONTEXT_LENGTH, the job's printed server config)",
+      "printed": "0",
+      "source": "the job's printed line only (the server log is no longer on disk)"
+    },
+    {
+      "milestone": "M29",
+      "job": "22074604",
+      "role": "judge (jury_v2: qwen2.5:7b, llama3.1:8b)",
+      "model": "qwen2.5:7b,llama3.1:8b",
+      "ctx": "4096 (Ollama's vram-based default, as the job printed it)",
+      "printed": "0",
+      "source": "the job's printed line only (the server log is no longer on disk)"
+    },
+    {
+      "milestone": "M29",
+      "job": "22074628",
+      "role": "judge (jury_v2: qwen2.5:7b, llama3.1:8b)",
+      "model": "qwen2.5:7b,llama3.1:8b",
+      "ctx": "4096 (Ollama's vram-based default, as the job printed it)",
+      "printed": "0",
+      "source": "the job's printed line only (the server log is no longer on disk)"
+    },
+    {
+      "milestone": "M29",
+      "job": "22074791",
+      "role": "judge (jury_v2: qwen2.5:7b, llama3.1:8b)",
+      "model": "qwen2.5:7b,llama3.1:8b",
+      "ctx": "4096 (Ollama's vram-based default, as the job printed it)",
+      "printed": "0",
+      "source": "the job's printed line only (the server log is no longer on disk)"
+    },
+    {
+      "milestone": "M42",
+      "job": "22136997",
+      "role": "judge",
+      "model": "gpt-oss:120b",
+      "ctx": "-",
+      "printed": "295",
+      "source": "server log",
+      "log_sha256": "ef9822b6054345c0dc7d7bdedf3b5606b1059cb3d8aff7d5f939ebce7ffc4d7a",
+      "tasks": 295,
+      "truncated_lines": 0,
+      "cut_tasks": 0,
+      "cut_by_prompt": 0,
+      "cut_in_reply": 0,
+      "n_ctx_slot": [
+        8192
+      ],
+      "ollama_prompt_cuts": 0,
+      "truncated_zero_lines": 295
+    },
+    {
+      "milestone": "M42",
+      "job": "22137042",
+      "role": "judge",
+      "model": "gemma4:26b",
+      "ctx": "-",
+      "printed": "0",
+      "source": "server log",
+      "log_sha256": "40d80dd607ea98f9fe57ff1f46269e93a3bfc546fc0cccfb5338987c77b9792d",
+      "tasks": 295,
+      "truncated_lines": 0,
+      "cut_tasks": 0,
+      "cut_by_prompt": 0,
+      "cut_in_reply": 0,
+      "n_ctx_slot": [
+        8192
+      ],
+      "ollama_prompt_cuts": 0,
+      "truncated_zero_lines": 295
+    },
+    {
+      "milestone": "M42",
+      "job": "22142494",
+      "role": "judge",
+      "model": "gpt-oss:120b",
+      "ctx": "-",
+      "printed": "0",
+      "source": "server log",
+      "log_sha256": "cd2264e58e11adeb85b91799a4f202e19becacfe454f3098c2e94586dacd2465",
+      "tasks": 540,
+      "truncated_lines": 0,
+      "cut_tasks": 0,
+      "cut_by_prompt": 0,
+      "cut_in_reply": 0,
+      "n_ctx_slot": [
+        8192
+      ],
+      "ollama_prompt_cuts": 0,
+      "truncated_zero_lines": 540
+    },
+    {
+      "milestone": "M42",
+      "job": "22142531",
+      "role": "judge",
+      "model": "gemma4:26b",
+      "ctx": "-",
+      "printed": "0",
+      "source": "server log",
+      "log_sha256": "afbad7f520880b5c2f135c62191bb28afc1be7f3643ee7c9ef8f2eb1fdc69167",
+      "tasks": 540,
+      "truncated_lines": 0,
+      "cut_tasks": 0,
+      "cut_by_prompt": 0,
+      "cut_in_reply": 0,
+      "n_ctx_slot": [
+        8192
+      ],
+      "ollama_prompt_cuts": 0,
+      "truncated_zero_lines": 540
+    },
+    {
+      "milestone": "M42",
+      "job": "22142775",
+      "role": "judge (AB/BA pairs)",
+      "model": "gemma4:26b",
+      "ctx": "-",
+      "printed": "65",
+      "source": "server log",
+      "log_sha256": "558420cce7ced1b37e9cebbb2e2c4630aee25ce5d569e16288152a87af36959e",
+      "tasks": 1092,
+      "truncated_lines": 65,
+      "cut_tasks": 65,
+      "cut_by_prompt": 0,
+      "cut_in_reply": 65,
+      "n_ctx_slot": [
+        8192
+      ],
+      "ollama_prompt_cuts": 0,
+      "truncated_zero_lines": 1027
+    },
+    {
+      "milestone": "M42",
+      "job": "22142776",
+      "role": "judge (AB/BA pairs)",
+      "model": "gpt-oss:120b",
+      "ctx": "-",
+      "printed": "0",
+      "source": "server log",
+      "log_sha256": "ab33a32fc981ae420510b95b116870a3f9d6737e7e2bfd9d787a37e340a3fc0f",
+      "tasks": 1092,
+      "truncated_lines": 0,
+      "cut_tasks": 0,
+      "cut_by_prompt": 0,
+      "cut_in_reply": 0,
+      "n_ctx_slot": [
+        8192
+      ],
+      "ollama_prompt_cuts": 0,
+      "truncated_zero_lines": 1092
+    },
+    {
+      "milestone": "M42",
+      "job": "22143025",
+      "role": "judge",
+      "model": "qwen2.5:7b",
+      "ctx": "-",
+      "printed": "0",
+      "source": "server log",
+      "log_sha256": "7e6b78f4a98436bfb8e3ac007dec6719a66afec64b58e71233feb90cae778229",
+      "tasks": 827,
+      "truncated_lines": 0,
+      "cut_tasks": 0,
+      "cut_by_prompt": 0,
+      "cut_in_reply": 0,
+      "n_ctx_slot": [
+        8192
+      ],
+      "ollama_prompt_cuts": 0,
+      "truncated_zero_lines": 827
+    },
+    {
+      "milestone": "M47",
+      "job": "22152753",
+      "role": "judge",
+      "model": "gpt-oss:120b",
+      "ctx": "-",
+      "printed": "0",
+      "source": "server log",
+      "log_sha256": "2bbdcb1580581c8e27af0aee619bde599da51c179aeea94f8b6229d8fb90b9ed",
+      "tasks": 343,
+      "truncated_lines": 0,
+      "cut_tasks": 0,
+      "cut_by_prompt": 0,
+      "cut_in_reply": 0,
+      "n_ctx_slot": [
+        8192
+      ],
+      "ollama_prompt_cuts": 0,
+      "truncated_zero_lines": 343
+    },
+    {
+      "milestone": "M47",
+      "job": "22154117",
+      "role": "judge",
+      "model": "gpt-oss:120b",
+      "ctx": "-",
+      "printed": "0",
+      "source": "server log",
+      "log_sha256": "30d38fd137e5b23682a8bf8cc934a1abca755761928eb03ad41d85b471954c1d",
+      "tasks": 1600,
+      "truncated_lines": 0,
+      "cut_tasks": 0,
+      "cut_by_prompt": 0,
+      "cut_in_reply": 0,
+      "n_ctx_slot": [
+        8192
+      ],
+      "ollama_prompt_cuts": 0,
+      "truncated_zero_lines": 1600
+    },
+    {
+      "milestone": "M47",
+      "job": "22155023",
+      "role": "judge",
+      "model": "gpt-oss:120b",
+      "ctx": "-",
+      "printed": "0",
+      "source": "server log",
+      "log_sha256": "9144766c48848bcc0db642f58f5a82a5e56af3274ab5affa43449ff1920b29f2",
+      "tasks": 1997,
+      "truncated_lines": 0,
+      "cut_tasks": 0,
+      "cut_by_prompt": 0,
+      "cut_in_reply": 0,
+      "n_ctx_slot": [
+        8192
+      ],
+      "ollama_prompt_cuts": 0,
+      "truncated_zero_lines": 1997
+    },
+    {
+      "milestone": "M47",
+      "job": "22155229",
+      "role": "judge",
+      "model": "gpt-oss:120b",
+      "ctx": "-",
+      "printed": "0",
+      "source": "server log",
+      "log_sha256": "afdd36ee4ae3ffca0805879a0f6e9225caf7e645721fbb772da65b47faa5d3d0",
+      "tasks": 1,
+      "truncated_lines": 0,
+      "cut_tasks": 0,
+      "cut_by_prompt": 0,
+      "cut_in_reply": 0,
+      "n_ctx_slot": [
+        8192
+      ],
+      "ollama_prompt_cuts": 0,
+      "truncated_zero_lines": 1
+    },
+    {
+      "milestone": "M47",
+      "job": "22203571",
+      "role": "judge",
+      "model": "gpt-oss:120b",
+      "ctx": "-",
+      "printed": "0",
+      "source": "server log",
+      "log_sha256": "91ef1f4501675ae57c3b07e23cc4b9f7fab1bddc3424a3a1dd6f4ab1e4356065",
+      "tasks": 1323,
+      "truncated_lines": 0,
+      "cut_tasks": 0,
+      "cut_by_prompt": 0,
+      "cut_in_reply": 0,
+      "n_ctx_slot": [
+        8192
+      ],
+      "ollama_prompt_cuts": 0,
+      "truncated_zero_lines": 1323
+    },
+    {
+      "milestone": "M53",
+      "job": "22155289",
+      "role": "judge",
+      "model": "gpt-oss:120b",
+      "ctx": "-",
+      "printed": "0",
+      "source": "server log",
+      "log_sha256": "cab817da140c7338241d500ba0014bc70b8af117b112a02b9a0570373a1eaa0d",
+      "tasks": 343,
+      "truncated_lines": 0,
+      "cut_tasks": 0,
+      "cut_by_prompt": 0,
+      "cut_in_reply": 0,
+      "n_ctx_slot": [
+        8192
+      ],
+      "ollama_prompt_cuts": 0,
+      "truncated_zero_lines": 343
+    },
+    {
+      "milestone": "M53",
+      "job": "22203595",
+      "role": "judge",
+      "model": "gpt-oss:120b",
+      "ctx": "-",
+      "printed": "0",
+      "source": "server log",
+      "log_sha256": "8d586e06ac4868ff0876ac8b75c592b04ffad1230405039a22396efc893b150b",
+      "tasks": 1109,
+      "truncated_lines": 0,
+      "cut_tasks": 0,
+      "cut_by_prompt": 0,
+      "cut_in_reply": 0,
+      "n_ctx_slot": [
+        8192
+      ],
+      "ollama_prompt_cuts": 0,
+      "truncated_zero_lines": 1109
+    },
+    {
+      "milestone": "M53",
+      "job": "22207044",
+      "role": "judge",
+      "model": "gpt-oss:120b",
+      "ctx": "-",
+      "printed": "0",
+      "source": "server log",
+      "log_sha256": "e093c9fcc386a85e8a9b0ee051f974a73efe875894fa31b9c95b7233906f7f6f",
+      "tasks": 1056,
+      "truncated_lines": 0,
+      "cut_tasks": 0,
+      "cut_by_prompt": 0,
+      "cut_in_reply": 0,
+      "n_ctx_slot": [
+        8192
+      ],
+      "ollama_prompt_cuts": 0,
+      "truncated_zero_lines": 1056
+    },
+    {
+      "milestone": "M42",
+      "job": "22137039",
+      "role": "generator (answers)",
+      "model": "gemma4:26b",
+      "ctx": "-",
+      "printed": "1",
+      "source": "server log",
+      "log_sha256": "d75a88c1d52713b755c0c022e3580bba6d174eb8a652fa75a0c9983b6dcccea6",
+      "tasks": 138,
+      "truncated_lines": 1,
+      "cut_tasks": 1,
+      "cut_by_prompt": 0,
+      "cut_in_reply": 1,
+      "n_ctx_slot": [
+        16384
+      ],
+      "ollama_prompt_cuts": 0,
+      "truncated_zero_lines": 137
+    },
+    {
+      "milestone": "M42",
+      "job": "22137106",
+      "role": "generator (answers)",
+      "model": "qwen3.5:27b",
+      "ctx": "-",
+      "printed": "1",
+      "source": "server log",
+      "log_sha256": "ca9c15c81f304aa30fb7fc41773de26f418e41ba96fa06ae367cdddbf6f3b1a1",
+      "tasks": 138,
+      "truncated_lines": 1,
+      "cut_tasks": 1,
+      "cut_by_prompt": 0,
+      "cut_in_reply": 1,
+      "n_ctx_slot": [
+        16384
+      ],
+      "ollama_prompt_cuts": 0,
+      "truncated_zero_lines": 137
+    },
+    {
+      "milestone": "M42",
+      "job": "22137197",
+      "role": "generator (answers, first 8)",
+      "model": "qwen3.5:122b",
+      "ctx": "-",
+      "printed": "1",
+      "source": "server log",
+      "log_sha256": "743f11194b9bd9c9a7390dd76147ee27e7360b687b8e19459cd6b28a6a06327c",
+      "tasks": 10,
+      "truncated_lines": 1,
+      "cut_tasks": 1,
+      "cut_by_prompt": 0,
+      "cut_in_reply": 1,
+      "n_ctx_slot": [
+        16384
+      ],
+      "ollama_prompt_cuts": 0,
+      "truncated_zero_lines": 9
+    },
+    {
+      "milestone": "M47",
+      "job": "22150784",
+      "role": "generator (pilot)",
+      "model": "qwen3.5:27b",
+      "ctx": "-",
+      "printed": "326",
+      "source": "server log",
+      "log_sha256": "dfba5de8c2ceeccfdb94f782c4f37cbdb746a152c2cf7b867bbc3da5c99872ad",
+      "tasks": 326,
+      "truncated_lines": 0,
+      "cut_tasks": 0,
+      "cut_by_prompt": 0,
+      "cut_in_reply": 0,
+      "n_ctx_slot": [
+        32768
+      ],
+      "ollama_prompt_cuts": 0,
+      "truncated_zero_lines": 326
+    },
+    {
+      "milestone": "M47",
+      "job": "22150785",
+      "role": "generator (pilot)",
+      "model": "gemma4:26b",
+      "ctx": "-",
+      "printed": "325",
+      "source": "server log",
+      "log_sha256": "6dbf142203dafdd9849fb6407ba71bf2e4fda00c51f1000d30a143e0e5a47601",
+      "tasks": 325,
+      "truncated_lines": 0,
+      "cut_tasks": 0,
+      "cut_by_prompt": 0,
+      "cut_in_reply": 0,
+      "n_ctx_slot": [
+        32768
+      ],
+      "ollama_prompt_cuts": 0,
+      "truncated_zero_lines": 325
+    },
+    {
+      "milestone": "M47",
+      "job": "22153707",
+      "role": "generator",
+      "model": "qwen3.5:122b",
+      "ctx": "-",
+      "printed": "1",
+      "source": "server log",
+      "log_sha256": "3bc502f14060ff65d4ecc3de7a6714d546a466eb3cf12bf4da6dcdae036cdb6e",
+      "tasks": 2198,
+      "truncated_lines": 1,
+      "cut_tasks": 1,
+      "cut_by_prompt": 0,
+      "cut_in_reply": 1,
+      "n_ctx_slot": [
+        16384
+      ],
+      "ollama_prompt_cuts": 0,
+      "truncated_zero_lines": 2197
+    },
+    {
+      "milestone": "M47",
+      "job": "22153703_17",
+      "role": "generator",
+      "model": "gemma4:26b",
+      "ctx": "-",
+      "printed": "1",
+      "source": "server log",
+      "log_sha256": "879c7f67fd6de12a2f7308dcf507bd6fa7dc27110a467bd7f01e2fe5a223cac7",
+      "tasks": 112,
+      "truncated_lines": 1,
+      "cut_tasks": 1,
+      "cut_by_prompt": 0,
+      "cut_in_reply": 1,
+      "n_ctx_slot": [
+        16384
+      ],
+      "ollama_prompt_cuts": 0,
+      "truncated_zero_lines": 111
+    }
+  ],
+  "rejudge": {
+    "model": "gemma4:26b",
+    "digest": "001e5dafc3c77684c2307ebc6ab8e336e10c9b18eca52acf547d72fc83c3ca8c",
+    "server_version": "0.40.16",
+    "server_context": 32768,
+    "request": "judge.ollama_payload: /api/generate, temperature 0, seed 0, stream false, no think key, no num_ctx",
+    "segments": [
+      {
+        "timestamp": "2026-12-03T17:32:00.607335+00:00",
+        "git_head": "2a4a7840760dea73239d536c11b504f6d02ec550",
+        "working_tree_dirty": false,
+        "command": "CUDA_VISIBLE_DEVICES=0 python -m app.eval.judge_truncation_audit rejudge --out <path>/calls.jsonl --shard 0/3",
+        "shard": [
+          0,
+          3
+        ],
+        "client_timeout_s": 3600.0,
+        "slurm_job": "22209734",
+        "todo": [
+          "bench/results/jury_v3_answers_gemma4-26b.json#q043#AB",
+          "bench/results/jury_v3_answers_gemma4-26b.json#q081#BA",
+          "bench/results/jury_v3_answers_gemma4-26b.json#q092#AB",
+          "bench/results/jury_v3_answers_gemma4-26b.json#q097#BA",
+          "bench/results/jury_v3_answers_gemma4-26b.json#q105#AB",
+          "bench/results/jury_v3_answers_gemma4-26b.json#q117#BA",
+          "bench/results/jury_v3_answers_qwen3.5-122b_think-off.json#q064#AB",
+          "bench/results/jury_v3_answers_qwen3.5-122b_think-off.json#q081#BA",
+          "bench/results/jury_v3_answers_qwen3.5-122b_think-off.json#q086#AB",
+          "bench/results/jury_v3_answers_qwen3.5-122b_think-off.json#q089#BA",
+          "bench/results/jury_v3_answers_qwen3.5-122b_think-off.json#q098#AB",
+          "bench/results/jury_v3_answers_qwen3.5-122b_think-off.json#q099#BA",
+          "bench/results/jury_v3_answers_qwen3.5-122b_think-off.json#q101#AB",
+          "bench/results/jury_v3_answers_qwen3.5-122b_think-off.json#q102#BA",
+          "bench/results/jury_v3_answers_qwen3.5-122b_think-off.json#q105#AB",
+          "bench/results/jury_v3_answers_qwen3.5-122b_think-off.json#q108#BA",
+          "bench/results/jury_v3_answers_qwen3.5-27b.json#q084#AB",
+          "bench/results/jury_v3_answers_qwen3.5-27b.json#q086#BA",
+          "bench/results/jury_v3_answers_qwen3.5-27b.json#q090#AB",
+          "bench/results/jury_v3_answers_qwen3.5-27b.json#q091#BA",
+          "bench/results/jury_v3_answers_qwen3.5-27b.json#q097#AB",
+          "bench/results/jury_v3_answers_qwen3.5-27b.json#q099#BA",
+          "bench/results/jury_v3_answers_qwen3.5-27b.json#q110#AB",
+          "bench/results/jury_v3_answers_qwen3.5-27b.json#q117#BA",
+          "bench/results/jury_v3_answers_qwen3.5-27b_think-off.json#q086#AB",
+          "bench/results/jury_v3_answers_qwen3.5-27b_think-off.json#q089#BA",
+          "bench/results/jury_v3_answers_qwen3.5-27b_think-off.json#q092#AB",
+          "bench/results/jury_v3_answers_qwen3.5-27b_think-off.json#q099#BA",
+          "bench/results/jury_v3_answers_qwen3.5-27b_think-off.json#q101#AB",
+          "bench/results/jury_v3_answers_qwen3.5-27b_think-off.json#q102#BA",
+          "bench/results/jury_v3_answers_qwen3.5-27b_think-off.json#q108#AB",
+          "bench/results/jury_v3_answers_qwen3.5-27b_think-off.json#q110#BA",
+          "bench/results/jury_v3_answers_qwen3.5-27b_think-off.json#q124#AB",
+          "bench/results/jury_v3_answers_qwen3.5-27b_think-off.json#q132#BA"
+        ],
+        "device_name": "Quadro RTX 8000",
+        "loaded": {
+          "model": "gemma4:26b",
+          "digest": "001e5dafc3c77684c2307ebc6ab8e336e10c9b18eca52acf547d72fc83c3ca8c",
+          "size_bytes": 1218413853,
+          "size_vram_bytes": 1218413853,
+          "context_length": 32768,
+          "load_seconds": 16.3
+        }
+      },
+      {
+        "timestamp": "2026-12-03T18:01:29.229174+00:00",
+        "git_head": "2a4a7840760dea73239d536c11b504f6d02ec550",
+        "working_tree_dirty": false,
+        "command": "CUDA_VISIBLE_DEVICES=0 python -m app.eval.judge_truncation_audit rejudge --out <path>/calls.jsonl --shard 1/3",
+        "shard": [
+          1,
+          3
+        ],
+        "client_timeout_s": 3600.0,
+        "slurm_job": "22209735",
+        "todo": [
+          "bench/results/jury_v3_answers_gemma4-26b.json#q043#BA",
+          "bench/results/jury_v3_answers_gemma4-26b.json#q089#AB",
+          "bench/results/jury_v3_answers_gemma4-26b.json#q092#BA",
+          "bench/results/jury_v3_answers_gemma4-26b.json#q100#AB",
+          "bench/results/jury_v3_answers_gemma4-26b.json#q105#BA",
+          "bench/results/jury_v3_answers_qwen3.5-122b_think-off.json#q049#AB",
+          "bench/results/jury_v3_answers_qwen3.5-122b_think-off.json#q064#BA",
+          "bench/results/jury_v3_answers_qwen3.5-122b_think-off.json#q082#AB",
+          "bench/results/jury_v3_answers_qwen3.5-122b_think-off.json#q086#BA",
+          "bench/results/jury_v3_answers_qwen3.5-122b_think-off.json#q097#AB",
+          "bench/results/jury_v3_answers_qwen3.5-122b_think-off.json#q098#BA",
+          "bench/results/jury_v3_answers_qwen3.5-122b_think-off.json#q100#AB",
+          "bench/results/jury_v3_answers_qwen3.5-122b_think-off.json#q101#BA",
+          "bench/results/jury_v3_answers_qwen3.5-122b_think-off.json#q104#AB",
+          "bench/results/jury_v3_answers_qwen3.5-122b_think-off.json#q105#BA",
+          "bench/results/jury_v3_answers_qwen3.5-27b.json#q081#AB",
+          "bench/results/jury_v3_answers_qwen3.5-27b.json#q084#BA",
+          "bench/results/jury_v3_answers_qwen3.5-27b.json#q089#AB",
+          "bench/results/jury_v3_answers_qwen3.5-27b.json#q090#BA",
+          "bench/results/jury_v3_answers_qwen3.5-27b.json#q092#AB",
+          "bench/results/jury_v3_answers_qwen3.5-27b.json#q097#BA",
+          "bench/results/jury_v3_answers_qwen3.5-27b.json#q101#AB",
+          "bench/results/jury_v3_answers_qwen3.5-27b.json#q110#BA",
+          "bench/results/jury_v3_answers_qwen3.5-27b_think-off.json#q082#AB",
+          "bench/results/jury_v3_answers_qwen3.5-27b_think-off.json#q086#BA",
+          "bench/results/jury_v3_answers_qwen3.5-27b_think-off.json#q090#AB",
+          "bench/results/jury_v3_answers_qwen3.5-27b_think-off.json#q092#BA",
+          "bench/results/jury_v3_answers_qwen3.5-27b_think-off.json#q100#AB",
+          "bench/results/jury_v3_answers_qwen3.5-27b_think-off.json#q101#BA",
+          "bench/results/jury_v3_answers_qwen3.5-27b_think-off.json#q105#AB",
+          "bench/results/jury_v3_answers_qwen3.5-27b_think-off.json#q108#BA",
+          "bench/results/jury_v3_answers_qwen3.5-27b_think-off.json#q117#AB",
+          "bench/results/jury_v3_answers_qwen3.5-27b_think-off.json#q124#BA",
+          "bench/results/jury_v3_answers_qwen3.5-27b_think-off.json#q136#AB"
+        ],
+        "device_name": "Quadro RTX 8000",
+        "loaded": {
+          "model": "gemma4:26b",
+          "digest": "001e5dafc3c77684c2307ebc6ab8e336e10c9b18eca52acf547d72fc83c3ca8c",
+          "size_bytes": 1218413853,
+          "size_vram_bytes": 1218413853,
+          "context_length": 32768,
+          "load_seconds": 15.2
+        }
+      },
+      {
+        "timestamp": "2026-12-03T18:09:31.851799+00:00",
+        "git_head": "2a4a7840760dea73239d536c11b504f6d02ec550",
+        "working_tree_dirty": false,
+        "command": "CUDA_VISIBLE_DEVICES=0 python -m app.eval.judge_truncation_audit rejudge --out <path>/calls.jsonl --shard 2/3",
+        "shard": [
+          2,
+          3
+        ],
+        "client_timeout_s": 3600.0,
+        "slurm_job": "22209736",
+        "todo": [
+          "bench/results/jury_v3_answers_gemma4-26b.json#q081#AB",
+          "bench/results/jury_v3_answers_gemma4-26b.json#q089#BA",
+          "bench/results/jury_v3_answers_gemma4-26b.json#q097#AB",
+          "bench/results/jury_v3_answers_gemma4-26b.json#q100#BA",
+          "bench/results/jury_v3_answers_gemma4-26b.json#q117#AB",
+          "bench/results/jury_v3_answers_qwen3.5-122b_think-off.json#q049#BA",
+          "bench/results/jury_v3_answers_qwen3.5-122b_think-off.json#q081#AB",
+          "bench/results/jury_v3_answers_qwen3.5-122b_think-off.json#q082#BA",
+          "bench/results/jury_v3_answers_qwen3.5-122b_think-off.json#q089#AB",
+          "bench/results/jury_v3_answers_qwen3.5-122b_think-off.json#q097#BA",
+          "bench/results/jury_v3_answers_qwen3.5-122b_think-off.json#q099#AB",
+          "bench/results/jury_v3_answers_qwen3.5-122b_think-off.json#q100#BA",
+          "bench/results/jury_v3_answers_qwen3.5-122b_think-off.json#q102#AB",
+          "bench/results/jury_v3_answers_qwen3.5-122b_think-off.json#q104#BA",
+          "bench/results/jury_v3_answers_qwen3.5-122b_think-off.json#q108#AB",
+          "bench/results/jury_v3_answers_qwen3.5-27b.json#q081#BA",
+          "bench/results/jury_v3_answers_qwen3.5-27b.json#q086#AB",
+          "bench/results/jury_v3_answers_qwen3.5-27b.json#q089#BA",
+          "bench/results/jury_v3_answers_qwen3.5-27b.json#q091#AB",
+          "bench/results/jury_v3_answers_qwen3.5-27b.json#q092#BA",
+          "bench/results/jury_v3_answers_qwen3.5-27b.json#q099#AB",
+          "bench/results/jury_v3_answers_qwen3.5-27b.json#q101#BA",
+          "bench/results/jury_v3_answers_qwen3.5-27b.json#q117#AB",
+          "bench/results/jury_v3_answers_qwen3.5-27b_think-off.json#q082#BA",
+          "bench/results/jury_v3_answers_qwen3.5-27b_think-off.json#q089#AB",
+          "bench/results/jury_v3_answers_qwen3.5-27b_think-off.json#q090#BA",
+          "bench/results/jury_v3_answers_qwen3.5-27b_think-off.json#q099#AB",
+          "bench/results/jury_v3_answers_qwen3.5-27b_think-off.json#q100#BA",
+          "bench/results/jury_v3_answers_qwen3.5-27b_think-off.json#q102#AB",
+          "bench/results/jury_v3_answers_qwen3.5-27b_think-off.json#q105#BA",
+          "bench/results/jury_v3_answers_qwen3.5-27b_think-off.json#q110#AB",
+          "bench/results/jury_v3_answers_qwen3.5-27b_think-off.json#q117#BA",
+          "bench/results/jury_v3_answers_qwen3.5-27b_think-off.json#q132#AB",
+          "bench/results/jury_v3_answers_qwen3.5-27b_think-off.json#q136#BA"
+        ],
+        "device_name": "Quadro RTX 8000",
+        "loaded": {
+          "model": "gemma4:26b",
+          "digest": "001e5dafc3c77684c2307ebc6ab8e336e10c9b18eca52acf547d72fc83c3ca8c",
+          "size_bytes": 1218413853,
+          "size_vram_bytes": 1218413853,
+          "context_length": 32768,
+          "load_seconds": 17.0
+        }
+      }
+    ],
+    "server_flags": {
+      "original": [
+        "--model sha256-a8bdd07a49b895083bb1420bb895ad9ab3e3b8f7d5cc42c7582ca0fa765eede2 --host 127.0.0.1 --no-webui --offline -c 8192 -np 1 --log-verbosity 4 --no-log-prefix --no-log-timestamps --no-jinja --chat-template chatml --mmproj sha256-7e78b02d928be76d0db72d23ba011aeae7fcdd9488358fd83741a8fd10b8556d --spec-type draft-mtp --spec-draft-n-max 3 --spec-draft-backend-sampling --spec-draft-model sha256-491f38afe0eb215a819c085110255fcebd6c68b4cc8e0f29168324ef3f913e32 --flash-attn auto -b 1024 -ub 1024 --context-shift --keep 4"
+      ],
+      "rejudge": [
+        "--model sha256-a8bdd07a49b895083bb1420bb895ad9ab3e3b8f7d5cc42c7582ca0fa765eede2 --host 127.0.0.1 --no-webui --offline -c 32768 -np 1 --log-verbosity 4 --no-log-prefix --no-log-timestamps --no-jinja --chat-template chatml --mmproj sha256-7e78b02d928be76d0db72d23ba011aeae7fcdd9488358fd83741a8fd10b8556d --spec-type draft-mtp --spec-draft-n-max 3 --spec-draft-backend-sampling --spec-draft-model sha256-491f38afe0eb215a819c085110255fcebd6c68b4cc8e0f29168324ef3f913e32 --flash-attn auto -b 1024 -ub 1024 --context-shift --keep 4"
+      ],
+      "original_log_sha256": "558420cce7ced1b37e9cebbb2e2c4630aee25ce5d569e16288152a87af36959e",
+      "differ_only_in_context": true
+    },
+    "declared": 102,
+    "answered": 102,
+    "missing": []
+  },
+  "sidecar": {
+    "file": "bench/results/jury_v3_judge_gemma4-26b_truncation_audit.calls.jsonl",
+    "rows": 1084,
+    "sha256": "87345f4bb00998af6726671c820b9cca423f41961b1b32321d5627c0bca476b6"
+  },
+  "readings": {
+    "cut_calls": {
+      "same_reading": 42,
+      "n": 65,
+      "of_which_empty_originally": {
+        "same_reading": 41,
+        "n": 62
+      },
+      "of_which_partial_originally": {
+        "same_reading": 1,
+        "n": 3
+      },
+      "transitions_original_to_rejudged": {
+        "0.0 -> 1.0": 1,
+        "0.5 -> 0.0": 11,
+        "0.5 -> 0.5": 41,
+        "0.5 -> 1.0": 10,
+        "1.0 -> 0.0": 1,
+        "1.0 -> 1.0": 1
+      },
+      "of_which_finished_at_the_larger_context": {
+        "same_reading": 4,
+        "n": 27
+      },
+      "rejudged_cut_again": 38,
+      "rejudged_empty": 38,
+      "rejudged_errors": 0
+    },
+    "control_calls": {
+      "same_reading": 37,
+      "n": 37,
+      "reply_byte_identical": 37,
+      "rejudged_cut_again": 0
+    },
+    "answer_sets": {
+      "bench/results/jury_v3_answers_gemma4-26b.json": {
+        "published": {
+          "p_llm_better_mean": 0.5259,
+          "position_gap_mean": 0.8815,
+          "position_flips": 121,
+          "n": 135
+        },
+        "recomputed_equals_published": true,
+        "with_rejudged": {
+          "p_llm_better_mean": 0.5222,
+          "position_gap_mean": 0.8815,
+          "position_flips": 121,
+          "n": 135
+        },
+        "cut_calls": 11,
+        "difference": {
+          "p_llm_better_mean": -0.0037,
+          "position_gap_mean": 0.0,
+          "position_flips": 0
+        }
+      },
+      "bench/results/jury_v3_answers_qwen3.5-122b_think-off.json": {
+        "published": {
+          "p_llm_better_mean": 0.5368,
+          "position_gap_mean": 0.8676,
+          "position_flips": 124,
+          "n": 136
+        },
+        "recomputed_equals_published": true,
+        "with_rejudged": {
+          "p_llm_better_mean": 0.5294,
+          "position_gap_mean": 0.8971,
+          "position_flips": 125,
+          "n": 136
+        },
+        "cut_calls": 19,
+        "difference": {
+          "p_llm_better_mean": -0.0074,
+          "position_gap_mean": 0.0295,
+          "position_flips": 1
+        }
+      },
+      "bench/results/jury_v3_answers_qwen3.5-27b.json": {
+        "published": {
+          "p_llm_better_mean": 0.5352,
+          "position_gap_mean": 0.863,
+          "position_flips": 122,
+          "n": 135
+        },
+        "recomputed_equals_published": true,
+        "with_rejudged": {
+          "p_llm_better_mean": 0.5352,
+          "position_gap_mean": 0.8852,
+          "position_flips": 123,
+          "n": 135
+        },
+        "cut_calls": 13,
+        "difference": {
+          "p_llm_better_mean": 0.0,
+          "position_gap_mean": 0.0222,
+          "position_flips": 1
+        }
+      },
+      "bench/results/jury_v3_answers_qwen3.5-27b_think-off.json": {
+        "published": {
+          "p_llm_better_mean": 0.5423,
+          "position_gap_mean": 0.8272,
+          "position_flips": 117,
+          "n": 136
+        },
+        "recomputed_equals_published": true,
+        "with_rejudged": {
+          "p_llm_better_mean": 0.5515,
+          "position_gap_mean": 0.8456,
+          "position_flips": 119,
+          "n": 136
+        },
+        "cut_calls": 22,
+        "difference": {
+          "p_llm_better_mean": 0.0092,
+          "position_gap_mean": 0.0184,
+          "position_flips": 2
+        }
+      }
+    },
+    "pairs_still_holding_a_cut_call": 32
+  }
+}
