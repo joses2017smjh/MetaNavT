@@ -1,0 +1,484 @@
+{
+ "git_sha": "fcb1220",
+ "git_head": "fcb12208ec8c2b0cd025b9e073ebece313e982ec",
+ "working_tree_dirty": false,
+ "source_sha256": {
+  "app/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "app/agent/__init__.py": "b0d3045af83a80e8fa46c8fde1dcc3744d8a9f244c66d7d2ea1e20e70743a998",
+  "app/agent/citation_verify.py": "7b0f8a038d3b6c9433487eba27489a90bb11cb84b1920d2a02b53a1d6ea07f34",
+  "app/agent/corrective.py": "62a3d9979c077b1e4853d59b56b0093c3c4e8657d3c0af9ef65cfc9c48f76c99",
+  "app/agent/decompose.py": "88983a4c974786c2b6b28cc675718136b838fde2d0176d36962e177a5851f77e",
+  "app/agent/deep_research.py": "79d5a92fc700f918d356c0672324ccbea04db56b1e83cb186b8c18e612d73546",
+  "app/agent/generate.py": "c26c5b1e464d1f084900d513b90e3e27d23c001b704da2a9fa15a2d81edd0015",
+  "app/agent/llm_nodes.py": "388af1b7ca144fe2b4ac928988071297dee11d79aa94132cf341a18791a98002",
+  "app/agent/retrieval_loop.py": "7ea1daf2be5c86d8b5d122fe9206275e6d667b9da3ffac4c54794b8a0674c5fe",
+  "app/chunking/__init__.py": "d796358cfd5aeac4b6f559898fb281b577305d33e52906b07e3a8a665d862915",
+  "app/chunking/contextual.py": "0b1a0f55edf2be92bd39a1004ea64f47bb74254c35fff41ec8be5aafc538cac8",
+  "app/chunking/late.py": "bb07ec1d6a9b6dc25ca83e9c828d259ce8f34925f50a2239485919e43b15d9ce",
+  "app/chunking/structure.py": "f4b6d0850b17cd12c6de4a4b59e35dad892caf2c7d8996401292d892ce511e00",
+  "app/eval/__init__.py": "3332aa654e6befa8981b54ec9cb808d9b6803682c6f9c1c3409e82b5ce571ed1",
+  "app/eval/agent_injection.py": "a61740eaacdbff85d1941e3eca0b821b7ac8f9ec7243e1fe432be7e12a6789bb",
+  "app/eval/agent_loops.py": "a0ee0406b9e8b22a8c4e49df633cd485d6edfe4b7a7d22342f45cf45c73baba3",
+  "app/eval/corpus.py": "2b2c52dbd98d36656ae38ccd7b7b7d49bd2e6897e252a4b76fd0928276b950fa",
+  "app/eval/frontier_llm.py": "0a293b29abb342dcec7e67442b2df3d19bf9226558429448d7e34cbb1d4a28ef",
+  "app/eval/gold.py": "3f286b1a62c2f7ba5724089c46f1891b08fec992d379ece329f0a47ce6618517",
+  "app/eval/harness.py": "9c60f37faa38144ec089aaba1776cda6e362cdb0d91f92682ab6d34ee0446498",
+  "app/eval/hashing.py": "ab8a37c77121bb22a72ec736688e3ee4fbeac47806316381ad7e3520c428cc61",
+  "app/eval/index_loader.py": "f6b7eb5aa845f2e65f75040ba514b9831ab4a59cf1ac8c52517b47f66308a6b9",
+  "app/eval/ingest.py": "2b8a4b5de40f80060da8351fd62c3482987166be27cc4a0513322e7394975a39",
+  "app/eval/judge.py": "64780ec6e52b247de212fd7430bcbd84e834b1b9ed4587a639e9e3bb6a14607c",
+  "app/eval/jury.py": "1aa881fa2051dfd2e945706b158854aea1a70b3b10af23c3151ea675c19b1e8d",
+  "app/eval/latency.py": "43c812e9be95a384a420af42f98b3995a1f7c15705d273cf7e4e4dc2dd709f7d",
+  "app/eval/llm_eval.py": "f39aa602f87026d418a758d3e3535af28ebd8ca62576d24e1a8bc102763edba2",
+  "app/eval/m4_provenance.py": "5337d2c45cd6501e6db73dc47f0ffaafff8e8fcff5f52fb3e1444c95251f0193",
+  "app/eval/metrics.py": "e7b028d54a4ae05785d4a82de39377b652d9ce51361dffe59f06a65fb32e80d6",
+  "app/eval/per_question.py": "04fd21dd79390d0ae457cdd5924a25f57309c96538fc90e2615465ad130df689",
+  "app/eval/probes.py": "f85c9fe0cd427c75551af5fcfe2639375ba7316c36331c1b437cb09be320bb41",
+  "app/eval/provenance.py": "56963010d9392e9c77410276c44c64d3181052b5317948183173177b290f47dd",
+  "app/eval/ragas_metrics.py": "8b3809e47d36673b7a0cf014490d6ef5105176877ee70949404622c24d380da2",
+  "app/eval/reindex.py": "ff16904e06f6aa4978d042f0c986ccdd1784d28153df2091e0effaf551154241",
+  "app/eval/report.py": "e9beb2b3f43d0ec9bd091e7ac8264530feb8df0b6bf5279e5384db50b165dcc7",
+  "app/eval/rerank_arms.py": "9075617fb0f212b8088b429d133ba5dd1bc9ae694000a83d33245b3cb5c078e4",
+  "app/eval/stats.py": "694a4d97d5f60507603c6fa6a23721793873a38b96e20244f17372f70de0fba2",
+  "app/graph/__init__.py": "65052777718d171f92bd51f5773712749c5f62983120169036aeb1ada05ac12b",
+  "app/graph/conflicts.py": "8e5053d77aabb1f5715bb9a52ccc234cfbaf48f3e0571ebd5a7b1b30df12705d",
+  "app/graph/file_graph.py": "fcfbb24a2089194d7e902a9bdf03615d1105dacfc8b62635c869507511982dd4",
+  "app/graph/graphrag.py": "8d042c623a77b0a54aac472f8adfc1c9dfb38c9976d6a297d4864d17fdbe2c8f",
+  "app/graph/hipporag.py": "56b1c37b3837270654cd2712af295ff81bd83b0b37a69e966632096cc5519e18",
+  "app/graph/staleness.py": "e05adb3f012a7d1403f5cee77837147bf136c0a854419d24c410056ce958ae53",
+  "app/mcp/__init__.py": "6dcaa655118a319cf1245e55ba280c42b7269279eb635440cd62f813bebdb3a2",
+  "app/mcp/approvals.py": "30c6deefcbdede3539ad411b5dabcf8c6f9a4926c7f5471b740377235e7a6bb2",
+  "app/mcp/filesystem.py": "9df1c155b1bde6720d83b931060c8ac71675bab3c50611f7495a876d9f3a451c",
+  "app/mcp/secure_io.py": "862dba4a088649f387329c22ea06f723367f53a1d8de8d1a732276b53f2f685c",
+  "app/retrieval/__init__.py": "0d478e504a3325d2c818b264fd28073be758b8fd9d54c204f968a6a141e661fc",
+  "app/retrieval/adaptive.py": "e08b5d1964ff6ad2f7b05e7d3275d22931d0f527cf61023647fc72a1dce785ac",
+  "app/retrieval/bm25.py": "0afeb3ca3cace94ca657c51f7bc6077b2e544010d42e9f323433c0c7a66c08bd",
+  "app/retrieval/cache.py": "65fbfced92240e00b0df98c07670e3f0ce015cad86fc8604c6866089a11807f5",
+  "app/retrieval/context.py": "2bf73982126f3eb04ba7b69649b81cdbb33fd60eb7038c06432ef59a42d7e510",
+  "app/retrieval/distill.py": "0714f9ef5b4422c9f63a56e76924b3a9d3fc83e3204d1d56e6af07c6c37549de",
+  "app/retrieval/embedders.py": "46a9380028dc70610c21d25ddbea2b8db39e59bd0e09042f679f8fa5d59994e8",
+  "app/retrieval/fuse.py": "53477c3526982fafc0c928f66655ff7be9e212719356db9cc05b062cb6b300f0",
+  "app/retrieval/hybrid.py": "c44c759dd9f12f025aeacf8287728a8c1c6731ee47de69bbae86f0b4a462d386",
+  "app/retrieval/hyde.py": "e0f81e2283a3411317e692531bb6bdd49db4f40468d378ed63fec0266b62db4b",
+  "app/retrieval/rankgpt.py": "33b88cb9db9f694008ad6c50dfe9bc1dfd8eb11c058e02e48caf07cf794776c1",
+  "app/retrieval/rerank.py": "e9e277fa7ee78271d1958e42915ecb78b9c0c669a87a78ab0b30424220d93c67",
+  "app/retrieval/router.py": "66eaf42eaa501558622f5e08d687f9792cb46d428172257f3c1ba854c3a8a2d1",
+  "app/retrieval/types.py": "1a6fffe1539e3b303841ed7c8924803f959d7d5486d7482b43c0a10f403e91a2",
+  "app/rl/__init__.py": "b1fa69f4311cf8d7ffdb7c7e723977609c9d1220e3e6420c4c3566f22a9b71a2",
+  "app/rl/corpora.py": "b8c43b9ab3551f3235ad91b8ee432e8ea5066aad58a6350821f47d7bdcb025b6",
+  "app/rl/episode.py": "efbb2464939f1cb9a4783a687cd25f46893e4ee03e2c3f12d1eeaeca5b70d1c6",
+  "app/rl/grpo.py": "4fe8ac526370d5c813db639b4976f5ab73c1ebb6cbc22f5c5889f506393ec400",
+  "app/rl/results.py": "addb9aab35a16c3f64ce308964b461a0f9009176336a1fba9af9d27de7699750",
+  "app/rl/reward.py": "8ba518f393c9f8993b2d45623bf4dccd3df4f03458b6211d246a09052455a1a3",
+  "app/rl/search_r1.py": "8989e59c0ec88b4f833a5bc3e0139b190e4411ddf8ddf46b1e13478105802934"
+ },
+ "timestamp": "2026-11-26T02:37:22.574771+00:00",
+ "command": "python -m app.eval.agent_loops --pilot-summary --work <path>/pilot-work --branch-probe <path>/branch-probe-work",
+ "what": "M47 pilot on the dev corpora (seeds 201 and 202) only: the fixed pilot sample (the first 10 multi-step questions of each, six arms, trials 0 and 1) and the cache-count probe; it decides F2's values",
+ "does_not_show": [
+  "any fixture v1 outcome: no LLM call touched fixture v1; the fixture enters only through the preflight's retrieval-only prompt lengths",
+  "template-blind behaviour: the dev corpora share the fixture's 34 multi-step templates"
+ ],
+ "models": {
+  "gemma4:26b": {
+   "episodes": 240,
+   "answer_calls": 239,
+   "calls": 323,
+   "thinking_nonempty_calls": 0,
+   "answer_empty_or_uncited": {
+    "count": 26,
+    "n": 240,
+    "rate": 0.1083
+   },
+   "grader": {
+    "calls": 42,
+    "unparsed": 1,
+    "unparsed_rate": 0.0238,
+    "out_of_range": 0
+   },
+   "rewriter": {
+    "calls": 2,
+    "empty": 0,
+    "empty_rate": 0.0
+   },
+   "expander": {
+    "calls": 40,
+    "authors": {
+     "question": 40,
+     "llm": 80
+    }
+   },
+   "node_capped": 1,
+   "answer_length_capped": 0,
+   "truncated_prompts_flagged_in_rows": 323,
+   "max_prompt_plus_output_tokens": 5481,
+   "errors": {},
+   "chars_per_token_min": 2.2421,
+   "by_arm": {
+    "single-shot": {
+     "episodes": 40,
+     "llm_seconds_mean": 0.972,
+     "wall_seconds_mean": 1.11,
+     "calls": 40,
+     "failures": {}
+    },
+    "single-shot-wide": {
+     "episodes": 40,
+     "llm_seconds_mean": 1.395,
+     "wall_seconds_mean": 1.401,
+     "calls": 40,
+     "failures": {}
+    },
+    "retrieval-loop": {
+     "episodes": 40,
+     "llm_seconds_mean": 0.844,
+     "wall_seconds_mean": 0.845,
+     "calls": 40,
+     "failures": {}
+    },
+    "retrieval-loop+llm": {
+     "episodes": 40,
+     "llm_seconds_mean": 1.627,
+     "wall_seconds_mean": 1.637,
+     "calls": 83,
+     "failures": {
+      "loop_refusal": 1
+     }
+    },
+    "deep-research": {
+     "episodes": 40,
+     "llm_seconds_mean": 1.423,
+     "wall_seconds_mean": 1.543,
+     "calls": 40,
+     "failures": {}
+    },
+    "deep-research+llm": {
+     "episodes": 40,
+     "llm_seconds_mean": 1.673,
+     "wall_seconds_mean": 2.149,
+     "calls": 80,
+     "failures": {}
+    }
+   },
+   "projected_seconds_per_question_all_arms": 8.69,
+   "gpus": [
+    "Quadro RTX 8000"
+   ]
+  },
+  "qwen3.5:27b": {
+   "episodes": 240,
+   "answer_calls": 240,
+   "calls": 324,
+   "thinking_nonempty_calls": 0,
+   "answer_empty_or_uncited": {
+    "count": 2,
+    "n": 240,
+    "rate": 0.0083
+   },
+   "grader": {
+    "calls": 42,
+    "unparsed": 0,
+    "unparsed_rate": 0.0,
+    "out_of_range": 0
+   },
+   "rewriter": {
+    "calls": 2,
+    "empty": 0,
+    "empty_rate": 0.0
+   },
+   "expander": {
+    "calls": 40,
+    "authors": {
+     "question": 40,
+     "llm": 80
+    }
+   },
+   "node_capped": 0,
+   "answer_length_capped": 0,
+   "truncated_prompts_flagged_in_rows": 324,
+   "max_prompt_plus_output_tokens": 5279,
+   "errors": {},
+   "chars_per_token_min": 2.4085,
+   "by_arm": {
+    "single-shot": {
+     "episodes": 40,
+     "llm_seconds_mean": 5.458,
+     "wall_seconds_mean": 5.597,
+     "calls": 40,
+     "failures": {}
+    },
+    "single-shot-wide": {
+     "episodes": 40,
+     "llm_seconds_mean": 6.756,
+     "wall_seconds_mean": 6.762,
+     "calls": 40,
+     "failures": {}
+    },
+    "retrieval-loop": {
+     "episodes": 40,
+     "llm_seconds_mean": 4.99,
+     "wall_seconds_mean": 4.991,
+     "calls": 40,
+     "failures": {}
+    },
+    "retrieval-loop+llm": {
+     "episodes": 40,
+     "llm_seconds_mean": 8.279,
+     "wall_seconds_mean": 8.297,
+     "calls": 84,
+     "failures": {}
+    },
+    "deep-research": {
+     "episodes": 40,
+     "llm_seconds_mean": 7.031,
+     "wall_seconds_mean": 7.154,
+     "calls": 40,
+     "failures": {}
+    },
+    "deep-research+llm": {
+     "episodes": 40,
+     "llm_seconds_mean": 8.131,
+     "wall_seconds_mean": 8.699,
+     "calls": 80,
+     "failures": {}
+    }
+   },
+   "projected_seconds_per_question_all_arms": 41.5,
+   "gpus": [
+    "Quadro RTX 8000"
+   ]
+  }
+ },
+ "truncation": {
+  "rule": "truncating input prompt|truncated = [1-9]",
+  "by_job": {
+   "22150784": {
+    "models": [
+     "qwen3.5:27b"
+    ],
+    "calls": 324,
+    "runner_commit": "ef7a587",
+    "flagged_in_rows": 324,
+    "server_log": "ollama-22150784.log",
+    "server_log_truncations": 0,
+    "context_length": 32768,
+    "max_prompt_plus_output_tokens": 5279,
+    "context_filled_calls": 0
+   },
+   "22150785": {
+    "models": [
+     "gemma4:26b"
+    ],
+    "calls": 323,
+    "runner_commit": "ef7a587",
+    "flagged_in_rows": 323,
+    "server_log": "ollama-22150785.log",
+    "server_log_truncations": 0,
+    "context_length": 32768,
+    "max_prompt_plus_output_tokens": 5481,
+    "context_filled_calls": 0
+   }
+  },
+  "jobs_with_a_truncation": [],
+  "note": "flagged_in_rows counts the rows' own truncated_prompt flags. A runner before the detector fix (53cb7ff) matched llama-server's `truncated = 0` release line and so flagged every call, so where runner_commit predates the fix (the pilot jobs, ef7a587) they are not truncations. server_log_truncations re-reads each job's kept server log with the corrected rule, and context_filled_calls compares every call's prompt and output tokens with the job's context; the fixture runs record both per call"
+ },
+ "cache_probe": {
+  "gemma4:26b": {
+   "model": "gemma4:26b",
+   "corpus": "v0201",
+   "id": "q081",
+   "prompt_sha256": "6cc9d31be59408a523e05fe668d7bac3401fe6aefe20bd2a7af3ac92503fff29",
+   "first": {
+    "prompt_eval_count": 879,
+    "eval_count": 85,
+    "cache_fields": {
+     "prompt_eval_cached_count": 0
+    },
+    "durations_ns": {
+     "total_duration": 1311160014,
+     "load_duration": 786764,
+     "prompt_eval_duration": 670146000,
+     "eval_duration": 632150000
+    }
+   },
+   "second": {
+    "prompt_eval_count": 879,
+    "eval_count": 85,
+    "cache_fields": {
+     "prompt_eval_cached_count": 874
+    },
+    "durations_ns": {
+     "total_duration": 753424596,
+     "load_duration": 680562,
+     "prompt_eval_duration": 175421000,
+     "eval_duration": 571766000
+    }
+   },
+   "falls": false
+  },
+  "qwen3.5:27b": {
+   "model": "qwen3.5:27b",
+   "corpus": "v0201",
+   "id": "q081",
+   "prompt_sha256": "6cc9d31be59408a523e05fe668d7bac3401fe6aefe20bd2a7af3ac92503fff29",
+   "first": {
+    "prompt_eval_count": 823,
+    "eval_count": 101,
+    "cache_fields": {
+     "prompt_eval_cached_count": 0
+    },
+    "durations_ns": {
+     "total_duration": 5764585879,
+     "load_duration": 841899,
+     "prompt_eval_duration": 1362082000,
+     "eval_duration": 4390638000
+    }
+   },
+   "second": {
+    "prompt_eval_count": 823,
+    "eval_count": 101,
+    "cache_fields": {
+     "prompt_eval_cached_count": 819
+    },
+    "durations_ns": {
+     "total_duration": 4479284897,
+     "load_duration": 822013,
+     "prompt_eval_duration": 138608000,
+     "eval_duration": 4335571000
+    }
+   },
+   "falls": false
+  }
+ },
+ "token_method": "server counts: prompt_eval_count did not fall when the same prompt was sent twice",
+ "context": {
+  "wide_prompt_chars_max_by_corpus": {
+   "fixture": 11930,
+   "v0101": 11487,
+   "v0102": 12090,
+   "v0103": 11558,
+   "v0104": 12528,
+   "v0201": 12035,
+   "v0202": 11287
+  },
+  "L": 12035,
+  "r_chars_per_token_min": 2.2421,
+  "bound_tokens": 8757.7,
+  "rule": "16384 if L / r x 1.25 + 2048 <= 16384, else 32768",
+  "context_length": 16384
+ },
+ "format_rule": {
+  "trigger": 0.2,
+  "min_calls": 20,
+  "triggered_nodes": [],
+  "v2": "not triggered: v1 runs on the fixture"
+ },
+ "gemma_think_rule": {
+  "answer_empty_or_uncited_below": 0.05,
+  "grader_parse_at_least": 0.8,
+  "grader_min_calls": 40,
+  "think_false_kept": false,
+  "branch": "the reasoning-on branch (reduced, labelled budget)",
+  "branch_projection": {
+   "status": "computed",
+   "episodes": 80,
+   "corpora": [
+    "v0201",
+    "v0202"
+   ],
+   "trials": [
+    1
+   ],
+   "gpus": [
+    "Quadro RTX 8000"
+   ],
+   "by_arm": {
+    "single-shot": {
+     "episodes": 20,
+     "calls_per_episode": 1.0,
+     "wall_seconds_mean": 22.403,
+     "llm_seconds_mean": 22.402,
+     "output_tokens_per_call": 2903.6,
+     "thinking_nonempty_calls": 20,
+     "calls": 20
+    },
+    "single-shot-wide": {
+     "episodes": 20,
+     "calls_per_episode": 1.0,
+     "wall_seconds_mean": 16.715,
+     "llm_seconds_mean": 16.426,
+     "output_tokens_per_call": 2099.1,
+     "thinking_nonempty_calls": 20,
+     "calls": 20
+    },
+    "retrieval-loop+llm": {
+     "episodes": 20,
+     "calls_per_episode": 2.3,
+     "wall_seconds_mean": 41.723,
+     "llm_seconds_mean": 41.673,
+     "output_tokens_per_call": 2255.5,
+     "thinking_nonempty_calls": 46,
+     "calls": 46
+    },
+    "deep-research+llm": {
+     "episodes": 20,
+     "calls_per_episode": 2.0,
+     "wall_seconds_mean": 24.143,
+     "llm_seconds_mean": 23.536,
+     "output_tokens_per_call": 1481.8,
+     "thinking_nonempty_calls": 40,
+     "calls": 40
+    }
+   },
+   "seconds_per_question_trial": 104.98,
+   "questions": 34,
+   "sampled_trials": 5,
+   "projected_gpu_hours": 4.96,
+   "budget_hours": 20.0,
+   "drops": false,
+   "per_block_job_hours": 0.5,
+   "m42_basis": {
+    "file": "bench/results/jury_v3_answers_gemma4-26b.json",
+    "seconds_per_answer_mean": 41.96,
+    "calls_per_question": 6.3,
+    "projected_gpu_hours": 12.48,
+    "note": "M42's committed reasoning-on single-shot answers (fixture v1, seconds only), node calls charged as answers"
+   },
+   "truncation": {
+    "rule": "truncating input prompt|truncated = [1-9]",
+    "by_job": {
+     "22152549": {
+      "models": [
+       "gemma4:26b"
+      ],
+      "calls": 126,
+      "runner_commit": "ce1cf8e",
+      "flagged_in_rows": 0,
+      "server_log": "ollama-22152549.log",
+      "server_log_truncations": 0,
+      "context_length": 16384,
+      "max_prompt_plus_output_tokens": 12302,
+      "context_filled_calls": 0
+     }
+    },
+    "jobs_with_a_truncation": [],
+    "note": "flagged_in_rows counts the rows' own truncated_prompt flags. A runner before the detector fix (53cb7ff) matched llama-server's `truncated = 0` release line and so flagged every call, so where runner_commit predates the fix (the pilot jobs, ef7a587) they are not truncations. server_log_truncations re-reads each job's kept server log with the corrected rule, and context_filled_calls compares every call's prompt and output tokens with the job's context; the fixture runs record both per call"
+   }
+  }
+ },
+ "job_sizing": {
+  "limit_hours_per_half_job": 2.5,
+  "by_model": {
+   "gemma4:26b": {
+    "projected_hours_per_block_job": 0.5,
+    "shard": "block",
+    "basis": "the branch probe's mean wall seconds per episode, summed over the four branch arms, x 17 questions"
+   },
+   "qwen3.5:27b": {
+    "projected_hours_per_half_job": 0.78,
+    "shard": "half"
+   }
+  },
+  "basis": "the pilot's mean wall seconds per episode on multi-step dev questions, summed over the six arms, x 68 questions"
+ }
+}

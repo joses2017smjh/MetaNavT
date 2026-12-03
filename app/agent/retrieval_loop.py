@@ -104,13 +104,31 @@ class RetrievalAgent:
         grade_threshold: float = 0.12,
         router: QueryRouter | None = None,
         generator: Callable[[str, list[RetrievalHit]], str] | None = None,
+        retrieve: Callable[[str], RetrievalResult] | None = None,
+        grader: Callable[[str, list[RetrievalHit]], tuple[list[RetrievalHit], bool, dict]] | None = None,
+        rewriter: Callable[[str, list[str], list[RetrievalHit], int], tuple[str | None, dict]] | None = None,
     ):
+        """`retrieve`, `grader` and `rewriter` (M47) are opt-in and default to the loop as built: `index.retrieve`,
+        the token-overlap grade of every hit against the original query (enough = at least `min_relevant` pass) and
+        `rewrite_query` of the current query. A grader returns (relevant hits, enough, record); a rewriter returns
+        (next query, record), and a None query stops the loop. A non-empty record is added to the step's event."""
         self.index = index
         self.max_iters = max_iters
         self.min_relevant = min_relevant
         self.grade_threshold = grade_threshold
         self.router = router or QueryRouter()
         self.generator = generator or extractive_answer
+        self.retrieve = retrieve  # None: self.index.retrieve, looked up at call time as before
+        self.grader = grader or self._grade_overlap
+        self.rewriter = rewriter or self._rewrite_appending
+
+    def _grade_overlap(self, query: str, hits: list[RetrievalHit]) -> tuple[list[RetrievalHit], bool, dict]:
+        relevant = [hit for hit in hits if grade_chunk(query, hit.chunk.text) >= self.grade_threshold]
+        return relevant, len(relevant) >= self.min_relevant, {}
+
+    def _rewrite_appending(self, query: str, queries: list[str], hits: list[RetrievalHit], iteration: int) -> tuple[str | None, dict]:
+        del query
+        return rewrite_query(queries[-1], hits, iteration), {}
 
     def run(self, query: str) -> AgentAnswer:
         return self._execute(query)
@@ -134,12 +152,13 @@ class RetrievalAgent:
         emit("plan", {"query": query, "max_iters": self.max_iters})
 
         current = query
+        queries = [query]
         last_result: RetrievalResult | None = None
         relevant: list[RetrievalHit] = []
         iteration = 0
 
         for iteration in range(1, self.max_iters + 1):
-            result = self.index.retrieve(current)
+            result = (self.retrieve or self.index.retrieve)(current)
             last_result = result
             emit(
                 "search",
@@ -150,21 +169,26 @@ class RetrievalAgent:
                     "paths": result.paths[:8],
                 },
             )
-            grades = [(hit, grade_chunk(query, hit.chunk.text)) for hit in result.hits]
-            relevant = [hit for hit, g in grades if g >= self.grade_threshold]
+            relevant, enough, record = self.grader(query, result.hits)
             emit(
                 "grade_relevance",
                 {
                     "iteration": iteration,
                     "n_relevant": len(relevant),
                     "threshold": self.grade_threshold,
+                    **({"record": record} if record else {}),
                 },
             )
-            if len(relevant) >= self.min_relevant:
+            if enough:
                 break
             if iteration < self.max_iters:
-                current = rewrite_query(current, result.hits, iteration)
-                emit("rewrite", {"query": current})
+                rewritten, record = self.rewriter(query, list(queries), result.hits, iteration)
+                if not rewritten:
+                    emit("rewrite", {"query": None, "stop": "rewrite_empty", **({"record": record} if record else {})})
+                    break
+                current = rewritten
+                queries.append(current)
+                emit("rewrite", {"query": current, **({"record": record} if record else {})})
 
         hits = relevant or (last_result.hits if last_result else [])
         if not hits:

@@ -231,5 +231,14 @@ bench/results/agent_injection_adaptive_tune/
 !bench/results/beir_fiqa_adapted_embedders_base.json
 !bench/results/beir_fiqa_adapted_embedders_base.per_query.json
 
+# M47: agent loops against single-shot RAG. The pre-registration is bench/prereg/agent_loops.md; the design reads
+# (make bench-agent-loops-design), the pilot summary, the results file and its judge files (make bench-agent-loops,
+# make bench-agent-loops-check recomputes it on a CPU). The .gz sidecars and the answers/ JSONL are not *.json.
+!bench/results/agent_loops.json
+!bench/results/agent_loops_design.json
+!bench/results/agent_loops_pilot.json
+!bench/results/agent_loops_judge_*.json
+!bench/results/agent_loops.segments.json
+
 # Task-local service and Slurm logs stay out of the measured evidence commit.
 bench/results/revamp_20261007/**/*.log
