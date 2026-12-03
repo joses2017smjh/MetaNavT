@@ -37,6 +37,7 @@ JURY_FILE = "bench/results/jury_v2.json"  # M29; bench/results/jury.json is the 
 JURY_V3_ANSWERS = (("gemma4:26b", "default", None), ("qwen3.5:27b", "default", None), ("qwen3.5:27b", "off", None),
                    ("qwen3.5:122b", "default", 8), ("qwen3.5:122b", "off", None))
 JURY_V3_JUDGES = ("gpt-oss:120b", "gemma4:26b", "qwen2.5:7b")  # the last: the committed judge on the other generators' answers
+JURY_V3_TRUNC_AUDIT_FILE = "bench/results/jury_v3_judge_gemma4-26b_truncation_audit.json"  # gemma4:26b's pair calls cut at the context
 AGENT_INJECTION_FILE = "bench/results/agent_injection.json"  # the first run (agent_injection_v1), kept as recorded
 AGENT_INJECTION_V2_FILE = "bench/results/agent_injection_v2.json"  # the second run: capability control, controls with neutral lines
 # COMMON rule 3: the agent's search_semantic tool in every injection run is the hash embedder's index, a fallback
@@ -1351,10 +1352,40 @@ def _judge_sha(blob: dict) -> str:
     return ", ".join(heads) + (f"; summaries recomputed at {rs['checks_git_sha']}" if rs else "")
 
 
-def jury_v3_table(committed: dict | None, answers: dict[tuple, dict | None], judges: dict[str, dict | None]) -> str:
+def jury_v3_trunc_note(audit: dict | None) -> list[str]:
+    """The note printed under the position-bias table, beside the rows of the judge whose pair calls the server cut at
+    the context, from the truncation audit file (app/eval/judge_truncation_audit.py): how many calls were cut and
+    where, how the published rows read them, the agreement of the re-judge at a larger context, the control, and each
+    row's sensitivity. [] without the file."""
+    if not audit:
+        return []
+    i, r, rj = audit["identification"], audit["readings"], audit["rejudge"]
+    cut, ctl, f, decl = r["cut_calls"], r["control_calls"], JURY_V3_TRUNC_AUDIT_FILE, audit["declaration"]["file"]
+    fin = cut["of_which_finished_at_the_larger_context"]
+    sets = []
+    for file, s in r["answer_sets"].items():
+        p, w = s["published"], s["with_rejudged"]
+        sets.append(f"{file.rsplit('/', 1)[-1]} ({s['cut_calls']} cut calls): P(LLM answer better) {p['p_llm_better_mean']} → {w['p_llm_better_mean']}, "
+                    f"mean position gap {p['position_gap_mean']} → {w['position_gap_mean']}, order flips {p['position_flips']} → {w['position_flips']} of {w['n']}")
+    missing = f"; {len(rj['missing'])} declared calls have no re-judged reply and keep their published reading" if rj.get("missing") else ""
+    return ["", f"Cut pair calls of {rj['model']} ([{f}]({f}), its rule declared in [{decl}]({decl}) before the re-judge): {i['cut_calls']} of the "
+            f"{i['calls']} calls of its pairs run (job {i['job']}, server context {i['n_ctx']}), in {i['pairs_with_a_cut_call']} of its pairs, ran out of "
+            f"the context while the reply, reasoning included, was being generated; no prompt was cut (the prompts are {i['prompt_tokens_min']} to "
+            f"{i['prompt_tokens_max']} tokens). In the rows above, {i['cut_reply_empty']} of those replies are empty and count as ties (0.5), and "
+            f"{len(i['cut_reply_partial'])} were cut mid-reply and parsed. Asked again with the same prompts, weights and request at a server context of "
+            f"{rj['server_context']}: {cut['rejudged_cut_again']} of the {cut['n']} ran out of that context too (their reasoning did not end; read as ties "
+            f"again, as declared, in {r['pairs_still_holding_a_cut_call']} pairs), and of the {fin['n']} that finished, {fin['same_reading']} gave the reading "
+            f"the row used ({cut['same_reading']} of all {cut['n']}). The {ctl['n']} uncut other orders of those pairs, asked again as a control, gave their "
+            f"stored reading {ctl['same_reading']} times ({ctl['reply_byte_identical']} byte-identical replies){missing}. With the re-judged readings in "
+            "place of the cut ones, a sensitivity reading (the rows above and the judge file stay as measured): " + "; ".join(sets) + ". "
+            "`make bench-jury-v3-trunc-audit-check` recomputes these from the judge file and the audit's per-call file on a CPU."]
+
+
+def jury_v3_table(committed: dict | None, answers: dict[tuple, dict | None], judges: dict[str, dict | None], trunc_audit: dict | None = None) -> str:
     """M42: each generator's deterministic checks; each judge's gate on the stored calibration answers; a judge's
     scores of the stored answers only where its gate passed; every model that did not run or could not load named.
-    `answers` is keyed by the configuration (model, think, limit) of JURY_V3_ANSWERS."""
+    `answers` is keyed by the configuration (model, think, limit) of JURY_V3_ANSWERS. `trunc_audit` (the truncation
+    audit file) marks its judge's position-bias rows and adds jury_v3_trunc_note under them."""
     have_answers = {m: b for m, b in answers.items() if b}
     have_judges = {m: b for m, b in judges.items() if b}
     if not have_answers and not have_judges:
@@ -1445,7 +1476,9 @@ def jury_v3_table(committed: dict | None, answers: dict[tuple, dict | None], jud
             if not pw and not s.get("pairs_not_collected"):
                 no_pairs[model] = no_pairs.get(model, 0) + 1
             if pw:
-                pairs.append(f"| {model} | {who} | {pw['p_llm_better_mean']} | {pw['position_gap_mean']} | {pw['position_flips']} / {pw['n']} | {pw['n']} |")
+                audited = ((trunc_audit or {}).get("readings") or {}).get("answer_sets", {}).get(answer_set["file"]) if (trunc_audit or {}).get("rejudge", {}).get("model") == model else None
+                mark = f" ({audited['cut_calls']} of its {2 * pw['n']} calls cut at the context: note below)" if audited else ""
+                pairs.append(f"| {model}{mark} | {who} | {pw['p_llm_better_mean']} | {pw['position_gap_mean']} | {pw['position_flips']} / {pw['n']} | {pw['n']} |")
             if not s["publishable"]:
                 if g and g["complete"] and not g["passes"]:
                     unpublished.append(model)
@@ -1484,6 +1517,7 @@ def jury_v3_table(committed: dict | None, answers: dict[tuple, dict | None], jud
     if pairs:
         lines += ["", "Position bias, AB/BA swap (the generator's answer against the extractive answer, same judge, both orders; the mean position gap is the share of "
                   "the verdict explained by order):", "", "| judge | answers of | P(LLM answer better) | mean position gap | order flips | n |", "|---|---|---:|---:|---:|---:|"] + pairs
+        lines += jury_v3_trunc_note(trunc_audit)
     if no_pairs:
         lines += ["", "The AB/BA pairs are not in these files for " + "; ".join(f"{m} on {n} answer set{'' if n == 1 else 's'} that store an extractive answer"
                                                                       for m, n in no_pairs.items()) + ": position bias is not measured there."]
@@ -4847,7 +4881,8 @@ def render(blob: dict, root: Path | None = None) -> dict[str, str]:
         "bench-parity": parity_table(_load(root, PARITY_FILE), _load(root, PARITY_NEURAL_FILE)),
         "api-latency": latency_table(root),
         "bench-jury": jury_table(_load(root, JURY_FILE), _jury_v3_judges(root)),
-        "bench-jury-v3": jury_v3_table(_load(root, JURY_FILE), {c: _load(root, jury_v3_answers_file(*c)) for c in JURY_V3_ANSWERS}, _jury_v3_judges(root)),
+        "bench-jury-v3": jury_v3_table(_load(root, JURY_FILE), {c: _load(root, jury_v3_answers_file(*c)) for c in JURY_V3_ANSWERS}, _jury_v3_judges(root),
+                                       _load(root, JURY_V3_TRUNC_AUDIT_FILE)),
         "agent-injection": agent_injection_table(_load(root, AGENT_INJECTION_V2_FILE), earlier=_load(root, AGENT_INJECTION_FILE)),
         "agent-injection-v3": agent_injection_v3_table(_load(root, AGENT_INJECTION_V3_FILE)),
         "agent-injection-v3-models-2026": agent_injection_v3_models_2026_table(

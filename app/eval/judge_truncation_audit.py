@@ -424,6 +424,9 @@ def readings(blob: dict, rows: Sequence[dict]) -> dict[str, Any]:
         "cut_calls": {**agree(cut), "of_which_empty_originally": agree([r for r in cut if r["reply_empty"]]),
                       "of_which_partial_originally": agree([r for r in cut if not r["reply_empty"]]),
                       "transitions_original_to_rejudged": dict(sorted(transitions.items())),
+                      # a breakdown of the agreement above (added after the run): a call cut again is read as before
+                      # by the declared rule (an empty reply is a tie), so its agreement says nothing about the verdict
+                      "of_which_finished_at_the_larger_context": agree([r for r in cut if not r["rejudge"]["cut_again"]]),
                       "rejudged_cut_again": sum(1 for r in cut if r["rejudge"]["cut_again"]),
                       "rejudged_empty": sum(1 for r in cut if not r["rejudge"]["reply"].strip()),
                       "rejudged_errors": sum(1 for r in cut if r["rejudge"].get("error"))},
@@ -447,8 +450,9 @@ DOES_NOT_SHOW = (
 
 def _rejudge_rows(lines: Sequence[dict], logs: Sequence[dict]) -> tuple[dict[str, dict], list[dict]]:
     """The re-judge's call lines tied to its server logs: segment i (the lines after the i-th header) to log i, after
-    the one warm-up task (a load request makes no task); any other count of tasks, or a reply whose prompt count is
-    not its task's, stops the assembly. Returns ({key: the last successful call line with its task}, the headers)."""
+    the one warm-up task (a load request makes no task) and before a last task that never ended (the job stopped at its
+    time limit during that call, which a later segment asks again); any other count of tasks, or a reply whose prompt
+    count is not its task's, stops the assembly. Returns ({key: the last successful call line with its task}, the headers)."""
     segments: list[list[dict]] = []
     headers = []
     for line in lines:
@@ -461,7 +465,9 @@ def _rejudge_rows(lines: Sequence[dict], logs: Sequence[dict]) -> tuple[dict[str
         raise SystemExit(f"{len(segments)} re-judge segments and {len(logs)} server logs")
     out: dict[str, dict] = {}
     for header, calls, log in zip(headers, segments, logs):
-        tasks = log["tasks"]
+        tasks = list(log["tasks"])
+        while tasks and tasks[-1]["end_tokens"] is None:  # a call in flight when the job ended (its time limit): no line
+            tasks.pop()
         prefix = len(tasks) - len(calls)
         if prefix != 1:
             raise SystemExit(f"segment of job {header.get('slurm_job')}: {len(tasks)} server tasks for {len(calls)} calls and one warm-up")

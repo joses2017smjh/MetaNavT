@@ -3,6 +3,7 @@ server-log parse, the identification, the log scan, the re-judge and the reading
 fake judge and the committed judge file."""
 
 import json
+import os
 from pathlib import Path
 
 import pytest
@@ -177,6 +178,7 @@ def test_the_readings_substitute_only_the_cut_calls_and_keep_the_published_numbe
     got = audit.readings(blob, rows)
     assert got["cut_calls"]["same_reading"] == 1 and got["cut_calls"]["n"] == 2 and got["cut_calls"]["rejudged_cut_again"] == 1
     assert got["cut_calls"]["transitions_original_to_rejudged"] == {"0.5 -> 0.5": 1, "0.5 -> 1.0": 1}
+    assert got["cut_calls"]["of_which_finished_at_the_larger_context"] == {"same_reading": 0, "n": 1}
     assert got["control_calls"] == {"same_reading": 1, "n": 2, "reply_byte_identical": 1, "rejudged_cut_again": 0}
     s = got["answer_sets"]["bench/results/set.json"]
     assert s["recomputed_equals_published"] and s["published"]["p_llm_better_mean"] == 0.5
@@ -212,6 +214,10 @@ def test_assemble_writes_a_file_that_check_recomputes_and_catches_an_edit(tmp_pa
     bad = [dict(ln, prompt_eval_count=99) if ln["kind"] == "call" else ln for ln in lines]
     with pytest.raises(SystemExit):
         audit._rejudge_rows(bad, [log])
+    # a job stopped at its time limit during a call: the unfinished last task has no line and is left out
+    killed = _log([(25, 70, False, "1.0s")] + [(100, 40, False, "1.0s")] * 4, n_ctx=32768)
+    killed += "slot   operator(): id  0 | task 99 | new prompt, n_ctx_slot = 32768, n_keep = 4, task.n_tokens = 100\n"
+    assert len(audit._rejudge_rows(lines, [audit.parse_server_log(killed)])[0]) == 4
     with pytest.raises(SystemExit):  # a task more or less than the warm-up and the calls
         audit._rejudge_rows(lines, [audit.parse_server_log(_log([(25, 70, False, "1.0s")] * 2 + [(100, 40, False, "1.0s")] * 4))])
 
@@ -237,3 +243,56 @@ def test_the_declared_calls_are_the_committed_files_cut_calls_and_their_partners
 def test_the_declaration_is_committed_with_the_module():
     text = (ROOT / audit.DECLARATION).read_text()
     assert f"OLLAMA_CONTEXT_LENGTH={audit.AUDIT_CTX}" in text and audit.JUDGE_DIGEST in text and "65 cut calls" in text
+
+
+def _audit_blob(files):
+    """A minimal audit file for the README note: one answer set per file of `files`."""
+    sets = {f: {"published": {"p_llm_better_mean": 0.5259, "position_gap_mean": 0.8815, "position_flips": 121, "n": 135},
+                "recomputed_equals_published": True, "with_rejudged": {"p_llm_better_mean": 0.52, "position_gap_mean": 0.9, "position_flips": 122, "n": 135},
+                "cut_calls": 11, "difference": {}} for f in files}
+    return {"declaration": {"file": audit.DECLARATION},
+            "identification": {"cut_calls": 65, "calls": 1084, "job": "22142775", "n_ctx": 8192, "pairs_with_a_cut_call": 51, "prompt_tokens_min": 87,
+                               "prompt_tokens_max": 664, "cut_reply_empty": 62, "cut_reply_partial": ["a", "b", "c"]},
+            "rejudge": {"model": "gemma4:26b", "server_context": 32768, "missing": []},
+            "readings": {"pairs_still_holding_a_cut_call": 3,
+                         "cut_calls": {"same_reading": 20, "n": 65, "rejudged_cut_again": 4, "rejudged_empty": 4,
+                                       "of_which_finished_at_the_larger_context": {"same_reading": 16, "n": 61}},
+                         "control_calls": {"same_reading": 36, "n": 37, "reply_byte_identical": 30}, "answer_sets": sets}}
+
+
+def test_the_readme_note_marks_only_the_audited_judges_rows_and_states_the_counts():
+    from app.eval import report
+
+    root = ROOT
+    judges = {m: json.loads((root / report.jury_v3_judge_file(m)).read_text()) for m in report.JURY_V3_JUDGES}
+    answers = {c: json.loads((root / report.jury_v3_answers_file(*c)).read_text()) for c in report.JURY_V3_ANSWERS}
+    files = [s["file"] for s in judges["gemma4:26b"]["answer_sets"] if (s.get("summary") or {}).get("pairwise_llm_vs_extractive")]
+    plain = report.jury_v3_table(None, answers, judges)
+    text = report.jury_v3_table(None, answers, judges, _audit_blob(files))
+    marked = [ln for ln in text.splitlines() if "calls cut at the context: note below" in ln]
+    assert len(marked) == len(files) == 4 and all(ln.startswith("| gemma4:26b (11 of its 270 calls cut") or ln.startswith("| gemma4:26b (11 of its 272 calls cut")
+                                                    for ln in marked)
+    assert not any(ln.startswith("| gpt-oss:120b") and "calls cut" in ln for ln in text.splitlines())
+    note = report.jury_v3_trunc_note(_audit_blob(files))[1]
+    assert note in text and note not in plain and "65 of the 1084 calls" in note and "no prompt was cut" in note
+    assert "62 of those replies are empty and count as ties (0.5)" in note and "4 of the 65 ran out of that context too" in note
+    assert "of the 61 that finished, 16 gave the reading the row used (20 of all 65)" in note and "36 times" in note
+    assert "0.5259 → 0.52" in note and "the rows above and the judge file stay as measured" in note
+    assert report.jury_v3_trunc_note(None) == []
+
+
+def test_the_declaration_and_its_calls_are_unchanged_since_the_declaration_commit():
+    """The freeze names the commit that declared the rule before the first re-judge job was submitted; the declaration
+    and the declared calls at that commit are byte for byte the files here."""
+    import subprocess
+
+    freeze = json.loads((ROOT / "bench" / "prereg" / "jury_v3_truncation_audit.freeze.json").read_text())
+    commit = freeze["declaration"]
+    if subprocess.run(["git", "cat-file", "-e", f"{commit}^{{commit}}"], cwd=ROOT, capture_output=True).returncode:
+        pytest.skip("the declaration commit is not in this clone's history (a shallow clone)")
+    for rel in (audit.DECLARATION, audit.DECLARED_CALLS):
+        then = subprocess.run(["git", "-c", "pack.threads=1", "show", f"{commit}:{rel}"], cwd=ROOT, capture_output=True, check=True).stdout
+        assert then == (ROOT / rel).read_bytes(), rel
+    committed = subprocess.run(["git", "show", "-s", "--format=%cd", "--date=format-local:%Y-%m-%dT%H:%M:%S", commit], cwd=ROOT,
+                               capture_output=True, text=True, check=True, env={**os.environ, "TZ": "America/Los_Angeles"}).stdout.strip()
+    assert len(freeze["rejudge_jobs"]) == 3 and all(committed <= j["submit"] for j in freeze["rejudge_jobs"]), committed
