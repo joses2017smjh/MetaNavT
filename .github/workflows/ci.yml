@@ -53,10 +53,12 @@ jobs:
 
   eval:
     # Frozen fixture v1, hash embeddings, overlap reranker: no downloads, no database.
+    # 30 minutes: the suite grew past 1,600 tests in the M46-M54 milestones and now takes 9 to 13 minutes; py3.12 hit
+    # the old 15-minute limit on main at 0f19b00 (run 47212422198, cancelled, not failed).
     name: eval (py${{ matrix.python }})
     if: ${{ github.event_name != 'schedule' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
