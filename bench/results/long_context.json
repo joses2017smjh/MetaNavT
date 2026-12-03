@@ -1,6 +1,6 @@
 {
- "git_sha": "498c7dc",
- "git_head": "498c7dce22a02e2dda3083cac91d77efe2e24117",
+ "git_sha": "a5813e4",
+ "git_head": "a5813e4d9fc25f1a57a8a9645fb79572369164fb",
  "working_tree_dirty": false,
  "source_sha256": {
   "app/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
@@ -18,7 +18,7 @@
   "app/chunking/structure.py": "f4b6d0850b17cd12c6de4a4b59e35dad892caf2c7d8996401292d892ce511e00",
   "app/eval/__init__.py": "3332aa654e6befa8981b54ec9cb808d9b6803682c6f9c1c3409e82b5ce571ed1",
   "app/eval/agent_injection.py": "ebb8c9685f9978f71c5405263de109350cb96c020af12193c34d5bd044e8e324",
-  "app/eval/agent_loops.py": "9c604a1b65350bdf278394cade107f463762be2c7d29d22b5c43c3cfc718e9db",
+  "app/eval/agent_loops.py": "e88998df4e0b84769217b0dee1c4a0e54e987d505da53bf36cd98915b40c472c",
   "app/eval/corpus.py": "2b2c52dbd98d36656ae38ccd7b7b7d49bd2e6897e252a4b76fd0928276b950fa",
   "app/eval/frontier_llm.py": "0a293b29abb342dcec7e67442b2df3d19bf9226558429448d7e34cbb1d4a28ef",
   "app/eval/gold.py": "3f286b1a62c2f7ba5724089c46f1891b08fec992d379ece329f0a47ce6618517",
@@ -33,7 +33,7 @@
   "app/eval/llm_query_bar.py": "d1598949a2e1bc5c89e2c666c570e465539dcf3cd3f3e57eae77c2fd365d3800",
   "app/eval/llm_query_spec.py": "8b0ed6a75a0430401c8070d8607851da9808ad5537be3229c261c2e0558b9b4f",
   "app/eval/long_context.py": "8bf425b08526a4413f11fbc6e0872464d5e6d84b77928004f834f553e2b9930e",
-  "app/eval/long_context_results.py": "253fb98a8f8723143c0c3b7eb5a6b69d627d35c68dc2a47ef015d9e3ef337791",
+  "app/eval/long_context_results.py": "6284fcb99fcd41b80a0b782ed010dfb154979a2fd0622963e600c355ac598d13",
   "app/eval/m4_provenance.py": "5337d2c45cd6501e6db73dc47f0ffaafff8e8fcff5f52fb3e1444c95251f0193",
   "app/eval/metrics.py": "e7b028d54a4ae05785d4a82de39377b652d9ce51361dffe59f06a65fb32e80d6",
   "app/eval/per_question.py": "f486fe371330916d485ba945315541430696be25abad8bd8760af1130adf629a",
@@ -41,7 +41,7 @@
   "app/eval/provenance.py": "56963010d9392e9c77410276c44c64d3181052b5317948183173177b290f47dd",
   "app/eval/ragas_metrics.py": "8b3809e47d36673b7a0cf014490d6ef5105176877ee70949404622c24d380da2",
   "app/eval/reindex.py": "ff16904e06f6aa4978d042f0c986ccdd1784d28153df2091e0effaf551154241",
-  "app/eval/report.py": "02235152a746c13d6dc67fa3a2c3420c9c93edab674f56991980d119fa7733c6",
+  "app/eval/report.py": "b256a60b3a9c0039ecb425f931cb8f8539d91b2b5bb5d5c4f47885b4ebaa5ade",
   "app/eval/rerank_arms.py": "9075617fb0f212b8088b429d133ba5dd1bc9ae694000a83d33245b3cb5c078e4",
   "app/eval/stats.py": "694a4d97d5f60507603c6fa6a23721793873a38b96e20244f17372f70de0fba2",
   "app/graph/__init__.py": "65052777718d171f92bd51f5773712749c5f62983120169036aeb1ada05ac12b",
@@ -76,7 +76,7 @@
   "app/rl/reward.py": "8ba518f393c9f8993b2d45623bf4dccd3df4f03458b6211d246a09052455a1a3",
   "app/rl/search_r1.py": "8989e59c0ec88b4f833a5bc3e0139b190e4411ddf8ddf46b1e13478105802934"
  },
- "timestamp": "2026-12-03T08:32:25.288041+00:00",
+ "timestamp": "2026-12-03T10:28:12.916707+00:00",
  "command": "python -m app.eval.long_context_results --assemble",
  "what": "M53: long context against RAG, and context rot with off-topic distractors (bench/prereg/long_context.md)",
  "header": {
@@ -651,7 +651,11 @@
    "qwen3.5:122b was piloted after F2 (D11), so the brief's rule for a model piloted after F2 applies; its details were committed before X's pilot was read (long_context.x_check, D20): the fit per length against F2's fixed B_L with the exact tokens per character, eligibility on h200, the projection over X's planned cells, and a terminal rule for X declared then as G's (the brief names none for X). Every length fit and nothing was dropped (bench/results/long_context_pilot_x.json)",
    "qwen3.5:27b's judge sets were exported, and judged, while gemma4:26b's T1 cells were still queued (D22): the export is per model in the order Q, G, X, and the sets written first never change; gemma's T1 cells (prompts of about 1k to 7k tokens) could not cut an input, so no rule about labels at a length was touched",
    "M47's sign_flip_p counts sign patterns in int64, which overflow once a row has 63 or more non-zero deltas; the first assemble showed it (a gemma row read p = -0.114). long_context.sign_flip_p uses M47's function up to 62 non-zero deltas and the same exact count in Python integers beyond (D24). Six rows have more than 62 (D-G-64k, the four R-G rows, G0); no established flag changed. The stored p keeps six significant digits rather than six decimals, so an exact p under 1e-6 no longer reads 0",
-   "found in the same scratch assemble and fixed before any results file was committed (D23, presentation only): the margin readings print every cell's over-inclusion count (a mean side by its three cells, 0 for none), and the README block links the chart"
+   "found in the same scratch assemble and fixed before any results file was committed (D23, presentation only): the margin readings print every cell's over-inclusion count (a mean side by its three cells, 0 for none), and the README block links the chart",
+   "success against gold depth (a declared descriptive output) was added after the first committed results file, with its bins fixed before it was computed (D25: thirds of the prompt by the first gold source's offset); no verdict word",
+   "declared outputs NOT built: rag and rag-L search seconds charged at the preflight's median; memory per condition (the pilot's probe value at the condition-sized context) and the in-run nvidia-smi peak as cell columns (the peaks are in the segments sidecar, the probe values in the pilot files); the README cell table's per-cell delta against full and against rag with words, and its memory column (the declared rows carry the comparisons); Leakage 6's per-cell count of distinct values and paths against the gold's (the cells carry the median answer length and the over-inclusion counts)",
+   "the generation order on dgxh (D21): qwen3.5:122b's two tasks ran on the H200 node before the qwen3.5:27b and gemma4:26b T1 tasks ran on the RTX 8000 lane, and its judge sets were exported after theirs; at most one M53 job ran on dgxh at a time. The judge's gate segment ran on the H200 node and its two verdict segments on H100s, all in the declared vram80g lane",
+   "origin/main was merged a third time after M47's pull request landed (9875b17); none of the M47 names M53 imports changed after e163d3c (M47's later code changes are its own reporting functions)"
   ],
   "f2_disclosures": {
    "r_rounding": {
@@ -8112,6 +8116,623 @@
    "single_value_n": 39,
    "single_value_em_correct": 19,
    "single_value_em_agrees_with_judge": 29
+  }
+ },
+ "success_by_gold_depth": {
+  "pad-128k-end@gemma4:26b": {
+   "first third": {
+    "n": 0
+   },
+   "middle third": {
+    "n": 0
+   },
+   "last third": {
+    "n": 136,
+    "mean": 0.4559,
+    "lo": 0.375,
+    "hi": 0.5441
+   },
+   "no depth": 0
+  },
+  "pad-128k-mid@gemma4:26b": {
+   "first third": {
+    "n": 0
+   },
+   "middle third": {
+    "n": 136,
+    "mean": 0.5221,
+    "lo": 0.4412,
+    "hi": 0.6103
+   },
+   "last third": {
+    "n": 0
+   },
+   "no depth": 0
+  },
+  "pad-128k-start@gemma4:26b": {
+   "first third": {
+    "n": 136,
+    "mean": 0.4485,
+    "lo": 0.3603,
+    "hi": 0.5368
+   },
+   "middle third": {
+    "n": 0
+   },
+   "last third": {
+    "n": 0
+   },
+   "no depth": 0
+  },
+  "pad-32k-end@gemma4:26b": {
+   "first third": {
+    "n": 0
+   },
+   "middle third": {
+    "n": 0
+   },
+   "last third": {
+    "n": 136,
+    "mean": 0.5441,
+    "lo": 0.4559,
+    "hi": 0.6324
+   },
+   "no depth": 0
+  },
+  "pad-32k-mid@gemma4:26b": {
+   "first third": {
+    "n": 0
+   },
+   "middle third": {
+    "n": 136,
+    "mean": 0.4485,
+    "lo": 0.3675,
+    "hi": 0.5368
+   },
+   "last third": {
+    "n": 0
+   },
+   "no depth": 0
+  },
+  "pad-32k-start@gemma4:26b": {
+   "first third": {
+    "n": 136,
+    "mean": 0.4265,
+    "lo": 0.3456,
+    "hi": 0.5147
+   },
+   "middle third": {
+    "n": 0
+   },
+   "last third": {
+    "n": 0
+   },
+   "no depth": 0
+  },
+  "pad-64k-end@gemma4:26b": {
+   "first third": {
+    "n": 0
+   },
+   "middle third": {
+    "n": 0
+   },
+   "last third": {
+    "n": 136,
+    "mean": 0.4706,
+    "lo": 0.3897,
+    "hi": 0.5588
+   },
+   "no depth": 0
+  },
+  "pad-64k-mid@gemma4:26b": {
+   "first third": {
+    "n": 0
+   },
+   "middle third": {
+    "n": 136,
+    "mean": 0.5294,
+    "lo": 0.4485,
+    "hi": 0.6176
+   },
+   "last third": {
+    "n": 0
+   },
+   "no depth": 0
+  },
+  "pad-64k-start@gemma4:26b": {
+   "first third": {
+    "n": 136,
+    "mean": 0.4338,
+    "lo": 0.3529,
+    "hi": 0.5147
+   },
+   "middle third": {
+    "n": 0
+   },
+   "last third": {
+    "n": 0
+   },
+   "no depth": 0
+  },
+  "pad-8k-end@gemma4:26b": {
+   "first third": {
+    "n": 0
+   },
+   "middle third": {
+    "n": 120,
+    "mean": 0.3917,
+    "lo": 0.3,
+    "hi": 0.4833
+   },
+   "last third": {
+    "n": 16,
+    "mean": 0.8125,
+    "lo": 0.625,
+    "hi": 1.0
+   },
+   "no depth": 0
+  },
+  "pad-8k-mid@gemma4:26b": {
+   "first third": {
+    "n": 38,
+    "mean": 0.4211,
+    "lo": 0.2632,
+    "hi": 0.5789
+   },
+   "middle third": {
+    "n": 90,
+    "mean": 0.6222,
+    "lo": 0.5222,
+    "hi": 0.7222
+   },
+   "last third": {
+    "n": 8,
+    "mean": 1.0,
+    "lo": 1.0,
+    "hi": 1.0
+   },
+   "no depth": 0
+  },
+  "pad-8k-start@gemma4:26b": {
+   "first third": {
+    "n": 120,
+    "mean": 0.3833,
+    "lo": 0.3,
+    "hi": 0.475
+   },
+   "middle third": {
+    "n": 15,
+    "mean": 0.8667,
+    "lo": 0.6667,
+    "hi": 1.0
+   },
+   "last third": {
+    "n": 1,
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0
+   },
+   "no depth": 0
+  },
+  "pad-128k-end@qwen3.5:122b": {
+   "first third": {
+    "n": 0
+   },
+   "middle third": {
+    "n": 0
+   },
+   "last third": {
+    "n": 136,
+    "mean": 0.8676,
+    "lo": 0.8088,
+    "hi": 0.9191
+   },
+   "no depth": 0
+  },
+  "pad-128k-mid@qwen3.5:122b": {
+   "first third": {
+    "n": 0
+   },
+   "middle third": {
+    "n": 136,
+    "mean": 0.875,
+    "lo": 0.8233,
+    "hi": 0.9265
+   },
+   "last third": {
+    "n": 0
+   },
+   "no depth": 0
+  },
+  "pad-128k-start@qwen3.5:122b": {
+   "first third": {
+    "n": 136,
+    "mean": 0.875,
+    "lo": 0.8235,
+    "hi": 0.9265
+   },
+   "middle third": {
+    "n": 0
+   },
+   "last third": {
+    "n": 0
+   },
+   "no depth": 0
+  },
+  "pad-32k-end@qwen3.5:122b": {
+   "first third": {
+    "n": 0
+   },
+   "middle third": {
+    "n": 0
+   },
+   "last third": {
+    "n": 136,
+    "mean": 0.8971,
+    "lo": 0.8456,
+    "hi": 0.9485
+   },
+   "no depth": 0
+  },
+  "pad-32k-mid@qwen3.5:122b": {
+   "first third": {
+    "n": 0
+   },
+   "middle third": {
+    "n": 136,
+    "mean": 0.8897,
+    "lo": 0.8382,
+    "hi": 0.9412
+   },
+   "last third": {
+    "n": 0
+   },
+   "no depth": 0
+  },
+  "pad-32k-start@qwen3.5:122b": {
+   "first third": {
+    "n": 136,
+    "mean": 0.8971,
+    "lo": 0.8456,
+    "hi": 0.9412
+   },
+   "middle third": {
+    "n": 0
+   },
+   "last third": {
+    "n": 0
+   },
+   "no depth": 0
+  },
+  "pad-64k-end@qwen3.5:122b": {
+   "first third": {
+    "n": 0
+   },
+   "middle third": {
+    "n": 0
+   },
+   "last third": {
+    "n": 136,
+    "mean": 0.8897,
+    "lo": 0.8382,
+    "hi": 0.9412
+   },
+   "no depth": 0
+  },
+  "pad-64k-mid@qwen3.5:122b": {
+   "first third": {
+    "n": 0
+   },
+   "middle third": {
+    "n": 136,
+    "mean": 0.8676,
+    "lo": 0.8088,
+    "hi": 0.9191
+   },
+   "last third": {
+    "n": 0
+   },
+   "no depth": 0
+  },
+  "pad-64k-start@qwen3.5:122b": {
+   "first third": {
+    "n": 136,
+    "mean": 0.8897,
+    "lo": 0.8382,
+    "hi": 0.9412
+   },
+   "middle third": {
+    "n": 0
+   },
+   "last third": {
+    "n": 0
+   },
+   "no depth": 0
+  },
+  "pad-8k-end@qwen3.5:122b": {
+   "first third": {
+    "n": 0
+   },
+   "middle third": {
+    "n": 120,
+    "mean": 0.925,
+    "lo": 0.875,
+    "hi": 0.9667
+   },
+   "last third": {
+    "n": 16,
+    "mean": 0.875,
+    "lo": 0.6875,
+    "hi": 1.0
+   },
+   "no depth": 0
+  },
+  "pad-8k-mid@qwen3.5:122b": {
+   "first third": {
+    "n": 38,
+    "mean": 0.7895,
+    "lo": 0.6579,
+    "hi": 0.8947
+   },
+   "middle third": {
+    "n": 90,
+    "mean": 0.9333,
+    "lo": 0.8778,
+    "hi": 0.9778
+   },
+   "last third": {
+    "n": 8,
+    "mean": 1.0,
+    "lo": 1.0,
+    "hi": 1.0
+   },
+   "no depth": 0
+  },
+  "pad-8k-start@qwen3.5:122b": {
+   "first third": {
+    "n": 120,
+    "mean": 0.9083,
+    "lo": 0.85,
+    "hi": 0.9583
+   },
+   "middle third": {
+    "n": 15,
+    "mean": 0.8,
+    "lo": 0.6,
+    "hi": 1.0
+   },
+   "last third": {
+    "n": 1,
+    "mean": 1.0,
+    "lo": 1.0,
+    "hi": 1.0
+   },
+   "no depth": 0
+  },
+  "pad-128k-end@qwen3.5:27b": {
+   "first third": {
+    "n": 0
+   },
+   "middle third": {
+    "n": 0
+   },
+   "last third": {
+    "n": 136,
+    "mean": 0.9118,
+    "lo": 0.8603,
+    "hi": 0.9559
+   },
+   "no depth": 0
+  },
+  "pad-128k-mid@qwen3.5:27b": {
+   "first third": {
+    "n": 0
+   },
+   "middle third": {
+    "n": 136,
+    "mean": 0.9265,
+    "lo": 0.8824,
+    "hi": 0.9706
+   },
+   "last third": {
+    "n": 0
+   },
+   "no depth": 0
+  },
+  "pad-128k-mid-fiqa@qwen3.5:27b": {
+   "first third": {
+    "n": 0
+   },
+   "middle third": {
+    "n": 136,
+    "mean": 0.9265,
+    "lo": 0.8824,
+    "hi": 0.9706
+   },
+   "last third": {
+    "n": 0
+   },
+   "no depth": 0
+  },
+  "pad-128k-mid-seedB@qwen3.5:27b": {
+   "first third": {
+    "n": 0
+   },
+   "middle third": {
+    "n": 136,
+    "mean": 0.9191,
+    "lo": 0.8676,
+    "hi": 0.9632
+   },
+   "last third": {
+    "n": 0
+   },
+   "no depth": 0
+  },
+  "pad-128k-start@qwen3.5:27b": {
+   "first third": {
+    "n": 136,
+    "mean": 0.9338,
+    "lo": 0.8897,
+    "hi": 0.9706
+   },
+   "middle third": {
+    "n": 0
+   },
+   "last third": {
+    "n": 0
+   },
+   "no depth": 0
+  },
+  "pad-32k-end@qwen3.5:27b": {
+   "first third": {
+    "n": 0
+   },
+   "middle third": {
+    "n": 0
+   },
+   "last third": {
+    "n": 136,
+    "mean": 0.8971,
+    "lo": 0.8456,
+    "hi": 0.9485
+   },
+   "no depth": 0
+  },
+  "pad-32k-mid@qwen3.5:27b": {
+   "first third": {
+    "n": 0
+   },
+   "middle third": {
+    "n": 136,
+    "mean": 0.9265,
+    "lo": 0.8824,
+    "hi": 0.9706
+   },
+   "last third": {
+    "n": 0
+   },
+   "no depth": 0
+  },
+  "pad-32k-start@qwen3.5:27b": {
+   "first third": {
+    "n": 136,
+    "mean": 0.8971,
+    "lo": 0.8382,
+    "hi": 0.9412
+   },
+   "middle third": {
+    "n": 0
+   },
+   "last third": {
+    "n": 0
+   },
+   "no depth": 0
+  },
+  "pad-64k-end@qwen3.5:27b": {
+   "first third": {
+    "n": 0
+   },
+   "middle third": {
+    "n": 0
+   },
+   "last third": {
+    "n": 136,
+    "mean": 0.9265,
+    "lo": 0.8824,
+    "hi": 0.9706
+   },
+   "no depth": 0
+  },
+  "pad-64k-mid@qwen3.5:27b": {
+   "first third": {
+    "n": 0
+   },
+   "middle third": {
+    "n": 136,
+    "mean": 0.9118,
+    "lo": 0.8603,
+    "hi": 0.9559
+   },
+   "last third": {
+    "n": 0
+   },
+   "no depth": 0
+  },
+  "pad-64k-start@qwen3.5:27b": {
+   "first third": {
+    "n": 136,
+    "mean": 0.9265,
+    "lo": 0.8824,
+    "hi": 0.9634
+   },
+   "middle third": {
+    "n": 0
+   },
+   "last third": {
+    "n": 0
+   },
+   "no depth": 0
+  },
+  "pad-8k-end@qwen3.5:27b": {
+   "first third": {
+    "n": 0
+   },
+   "middle third": {
+    "n": 120,
+    "mean": 0.9333,
+    "lo": 0.8917,
+    "hi": 0.975
+   },
+   "last third": {
+    "n": 16,
+    "mean": 0.75,
+    "lo": 0.5625,
+    "hi": 0.9375
+   },
+   "no depth": 0
+  },
+  "pad-8k-mid@qwen3.5:27b": {
+   "first third": {
+    "n": 38,
+    "mean": 0.9474,
+    "lo": 0.8684,
+    "hi": 1.0
+   },
+   "middle third": {
+    "n": 90,
+    "mean": 0.9444,
+    "lo": 0.8889,
+    "hi": 0.9889
+   },
+   "last third": {
+    "n": 8,
+    "mean": 0.875,
+    "lo": 0.625,
+    "hi": 1.0
+   },
+   "no depth": 0
+  },
+  "pad-8k-start@qwen3.5:27b": {
+   "first third": {
+    "n": 120,
+    "mean": 0.9333,
+    "lo": 0.8833,
+    "hi": 0.975
+   },
+   "middle third": {
+    "n": 15,
+    "mean": 0.8667,
+    "lo": 0.6667,
+    "hi": 1.0
+   },
+   "last third": {
+    "n": 1,
+    "mean": 1.0,
+    "lo": 1.0,
+    "hi": 1.0
+   },
+   "no depth": 0
   }
  },
  "does_not_show": [
