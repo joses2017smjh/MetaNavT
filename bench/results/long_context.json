@@ -1,6 +1,6 @@
 {
- "git_sha": "a5813e4",
- "git_head": "a5813e4d9fc25f1a57a8a9645fb79572369164fb",
+ "git_sha": "6fe3536",
+ "git_head": "6fe3536579f3378c334167cb30d63b853482bf67",
  "working_tree_dirty": false,
  "source_sha256": {
   "app/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
@@ -33,7 +33,7 @@
   "app/eval/llm_query_bar.py": "d1598949a2e1bc5c89e2c666c570e465539dcf3cd3f3e57eae77c2fd365d3800",
   "app/eval/llm_query_spec.py": "8b0ed6a75a0430401c8070d8607851da9808ad5537be3229c261c2e0558b9b4f",
   "app/eval/long_context.py": "8bf425b08526a4413f11fbc6e0872464d5e6d84b77928004f834f553e2b9930e",
-  "app/eval/long_context_results.py": "6284fcb99fcd41b80a0b782ed010dfb154979a2fd0622963e600c355ac598d13",
+  "app/eval/long_context_results.py": "62ce3dbf40cdc22e558a323e7ff94d53798b2b47cc8d4e12c13f39e07b19d7eb",
   "app/eval/m4_provenance.py": "5337d2c45cd6501e6db73dc47f0ffaafff8e8fcff5f52fb3e1444c95251f0193",
   "app/eval/metrics.py": "e7b028d54a4ae05785d4a82de39377b652d9ce51361dffe59f06a65fb32e80d6",
   "app/eval/per_question.py": "f486fe371330916d485ba945315541430696be25abad8bd8760af1130adf629a",
@@ -76,7 +76,7 @@
   "app/rl/reward.py": "8ba518f393c9f8993b2d45623bf4dccd3df4f03458b6211d246a09052455a1a3",
   "app/rl/search_r1.py": "8989e59c0ec88b4f833a5bc3e0139b190e4411ddf8ddf46b1e13478105802934"
  },
- "timestamp": "2026-12-03T10:28:12.916707+00:00",
+ "timestamp": "2026-12-03T12:11:21.899705+00:00",
  "command": "python -m app.eval.long_context_results --assemble",
  "what": "M53: long context against RAG, and context rot with off-topic distractors (bench/prereg/long_context.md)",
  "header": {
@@ -120,6 +120,7 @@
    {
     "job": "22203587",
     "array_task": "1",
+    "array_job_task": "22203587_1",
     "model": "gemma4:26b",
     "task": "T1",
     "cells": [
@@ -181,6 +182,7 @@
    {
     "job": "22155621",
     "array_task": "5",
+    "array_job_task": "22155621_5",
     "model": "gemma4:26b",
     "task": "T2",
     "cells": [
@@ -244,6 +246,7 @@
    {
     "job": "22157755",
     "array_task": "4",
+    "array_job_task": "22157755_4",
     "model": "gemma4:26b",
     "task": "T3",
     "cells": [
@@ -301,6 +304,7 @@
    {
     "job": "22205012",
     "array_task": "0",
+    "array_job_task": "22203587_0",
     "model": "qwen3.5:27b",
     "task": "T1",
     "cells": [
@@ -348,6 +352,7 @@
    {
     "job": "22157400",
     "array_task": "2",
+    "array_job_task": "22155621_2",
     "model": "qwen3.5:27b",
     "task": "T2",
     "cells": [
@@ -394,6 +399,7 @@
    {
     "job": "22157562",
     "array_task": "3",
+    "array_job_task": "22155621_3",
     "model": "qwen3.5:27b",
     "task": "T3",
     "cells": [
@@ -437,6 +443,7 @@
    {
     "job": "22156373",
     "array_task": "0",
+    "array_job_task": "22155621_0",
     "model": "qwen3.5:27b",
     "task": "T4",
     "cells": [
@@ -479,6 +486,7 @@
    {
     "job": "22157145",
     "array_task": "1",
+    "array_job_task": "22155621_1",
     "model": "qwen3.5:27b",
     "task": "T5",
     "cells": [
@@ -522,6 +530,7 @@
    {
     "job": "22203888",
     "array_task": "0",
+    "array_job_task": "22203765_0",
     "model": "qwen3.5:122b",
     "task": "T1",
     "cells": [
@@ -570,6 +579,7 @@
    {
     "job": "22203765",
     "array_task": "1",
+    "array_job_task": "22203765_1",
     "model": "qwen3.5:122b",
     "task": "T2",
     "cells": [
@@ -632,14 +642,142 @@
   },
   "m47_shas_merged": [
    "e163d3cfcd68de0b4fab33080f9573e09ebd0696",
-   "634569cc"
+   "634569cc",
+   "41439f8cdf067e345d7d352cfdd8fc3a68f17732"
   ],
+  "origin_main_merged": [
+   "9875b178c8c2baa5adfdf1e955c41ffee23c9020"
+  ],
+  "slurm_jobs": {
+   "generation": [
+    {
+     "array_job_task": "22203587_1",
+     "job": "22203587",
+     "model": "gemma4:26b",
+     "task": "T1"
+    },
+    {
+     "array_job_task": "22155621_5",
+     "job": "22155621",
+     "model": "gemma4:26b",
+     "task": "T2"
+    },
+    {
+     "array_job_task": "22157755_4",
+     "job": "22157755",
+     "model": "gemma4:26b",
+     "task": "T3"
+    },
+    {
+     "array_job_task": "22203587_0",
+     "job": "22205012",
+     "model": "qwen3.5:27b",
+     "task": "T1"
+    },
+    {
+     "array_job_task": "22155621_2",
+     "job": "22157400",
+     "model": "qwen3.5:27b",
+     "task": "T2"
+    },
+    {
+     "array_job_task": "22155621_3",
+     "job": "22157562",
+     "model": "qwen3.5:27b",
+     "task": "T3"
+    },
+    {
+     "array_job_task": "22155621_0",
+     "job": "22156373",
+     "model": "qwen3.5:27b",
+     "task": "T4"
+    },
+    {
+     "array_job_task": "22155621_1",
+     "job": "22157145",
+     "model": "qwen3.5:27b",
+     "task": "T5"
+    },
+    {
+     "array_job_task": "22203765_0",
+     "job": "22203888",
+     "model": "qwen3.5:122b",
+     "task": "T1"
+    },
+    {
+     "array_job_task": "22203765_1",
+     "job": "22203765",
+     "model": "qwen3.5:122b",
+     "task": "T2"
+    }
+   ],
+   "pilots": [
+    {
+     "job": "22155270",
+     "model": "gemma4:26b",
+     "lane": "rtx8000",
+     "file": "bench/results/long_context_pilot.json"
+    },
+    {
+     "job": "22155269",
+     "model": "qwen3.5:27b",
+     "lane": "rtx8000",
+     "file": "bench/results/long_context_pilot.json"
+    },
+    {
+     "job": "22155276",
+     "model": "qwen3.5:122b",
+     "lane": "h200",
+     "file": "bench/results/long_context_pilot_x.json"
+    }
+   ],
+   "retrieval_preflight": {
+    "job": "22155609",
+    "file": "bench/results/long_context.search_cache.json.gz",
+    "commit": "37a2c2232e086833487b96b943e31fb7fff05895"
+   },
+   "judge_segments": [
+    {
+     "job": "22155289",
+     "git_head": "37a2c2232e08",
+     "device": "NVIDIA H200",
+     "resumed": false,
+     "calls": 342,
+     "working_tree_dirty": false
+    },
+    {
+     "job": "22203595",
+     "git_head": "dc2b65b1eeaf",
+     "device": "NVIDIA H100 80GB HBM3",
+     "resumed": true,
+     "calls": 1108,
+     "working_tree_dirty": true
+    },
+    {
+     "job": "22207044",
+     "git_head": "dc2e93fd32fa",
+     "device": "NVIDIA H100 80GB HBM3",
+     "resumed": true,
+     "calls": 1055,
+     "working_tree_dirty": true
+    }
+   ],
+   "failed_attempts": [
+    {
+     "job": "22155621_4",
+     "model": "gemma4:26b",
+     "task": "T3",
+     "what": "failed at start (the server's port was already in use): no call, no row, no segment; its rerun is 22157755_4"
+    }
+   ],
+   "ids_from_sacct": "the preflight, judge and failed-attempt ids (no committed file holds them); the rest come from the files"
+  },
   "deviations": [
    "M47's modules are used read-only (the coordinator's rule): the brief's declared fallback for the freeze (an M53-local check), and the answer cap kept without editing M47, through long_context_run.Client, a subclass of MeteredClient that adds num_predict 1024 to an answer call's options before the request (the brief's fallback would have dropped the cap)",
    "the runner and the Slurm scripts landed in commits after F1 that keep F1's pre-registration unchanged, before any M53 model call (M47's precedent); the pilot refused unless the F1 freeze held",
    "a third CPU module, app/eval/long_context_results.py, holds pack, scoring, export, assemble and --check",
    "the generation queue order (D17): the tasks needing no rag-L cache were submitted at the F2 freeze commit while the retrieval preflight waited for a GPU; T1 (rag, full, full-cold, rag-L) followed at the commit adding the cache",
-   "M47's branch was merged twice: e163d3c on day 1 and its tip 634569c before the first report (data only; the modules M53 uses and the fixture chunk table are unchanged)",
+   "M47's code reached this branch three times: e163d3c on day 1, its tip 634569c before the first report (data only; the modules M53 uses and the fixture chunk table are unchanged), and its final tip 41439f8 through origin/main 9875b17 after M47's pull request landed (m47_shas_merged, origin_main_merged; see the last deviations)",
    "F2's r_Q,L is the median of per-call characters-per-token ratios already rounded to 4 decimals, then rounded again (that code was committed after both pilots had ended); the exact medians and the budgets they would give are in the header's f2_disclosures, and the layouts are identical at both (the verify file). B_L and the pre-registration are unchanged; any later F2-type computation (X's fit check against the fixed B_L) uses the exact values (long_context.pilot_ratios_exact)",
    "F2's projection for gemma4:26b counts the two Q-only T cells (seedB, FiQA) that gemma never runs (f2_disclosures); lane rule step (a) holds either way; a lane decision made after F2 uses each model's own planned cells (lane_entry(planned=True))",
    "n_ubatch in the pilot file is the server log's last match, and qwen3.5:27b's logs show several values (f2_disclosures); the reuse rule passes under each",
@@ -653,7 +791,9 @@
    "M47's sign_flip_p counts sign patterns in int64, which overflow once a row has 63 or more non-zero deltas; the first assemble showed it (a gemma row read p = -0.114). long_context.sign_flip_p uses M47's function up to 62 non-zero deltas and the same exact count in Python integers beyond (D24). Six rows have more than 62 (D-G-64k, the four R-G rows, G0); no established flag changed. The stored p keeps six significant digits rather than six decimals, so an exact p under 1e-6 no longer reads 0",
    "found in the same scratch assemble and fixed before any results file was committed (D23, presentation only): the margin readings print every cell's over-inclusion count (a mean side by its three cells, 0 for none), and the README block links the chart",
    "success against gold depth (a declared descriptive output) was added after the first committed results file, with its bins fixed before it was computed (D25: thirds of the prompt by the first gold source's offset); no verdict word",
-   "declared outputs NOT built: rag and rag-L search seconds charged at the preflight's median; memory per condition (the pilot's probe value at the condition-sized context) and the in-run nvidia-smi peak as cell columns (the peaks are in the segments sidecar, the probe values in the pilot files); the README cell table's per-cell delta against full and against rag with words, and its memory column (the declared rows carry the comparisons); Leakage 6's per-cell count of distinct values and paths against the gold's (the cells carry the median answer length and the over-inclusion counts)",
+   "declared outputs built only after the results were seen, after two verifiers' reviews (D26; descriptive, no rule, word, interval, p, established flag, label or stored reading sentence changed): Leakage 6's per-cell count of distinct values and paths against the gold's (distinct_values; its definition was written then, after the verifiers had quoted replies, and is stated in distinct_values_definition); the README cell table's per-cell delta against full and against rag with word and established flag (stored under each cell; not among the 49 declared comparisons, uncorrected); search seconds per question for rag and rag-L at a preflight's median (rag's from M47's search cache, the cache it reads); memory at the condition's context (the pilot's probe) and the in-run nvidia-smi peak per cell",
+   "presentation changes after the results were seen (D26; no stored word, interval, p, flag or reading sentence changed): D13's over-inclusion counts are printed with what they count (parts split on commas, semicolons and \" and \", which include ordinary sentences) and with Leakage 6's count beside them (reading_notes); V0's line and evidence row print its counts of questions where only full succeeds, only rag succeeds or both agree, its Newcombe interval and S0's stored sentences; the README row table names each row's metric and population; does_not_show restores the brief's pointer on citation format with the counts and the bar's power statement with V0's discordant count; the R-row sentence for qwen3.5:122b names RAG over the fixture alone (XR's reference is rag; it ran no rag-L cell), where it had read \"the same 128k haystack\"; the cost sentence says RAG's time to first token excludes its search; gemma4:26b's full-cold reads \"not judged by design\" (complete; its judged answers are not exported by design) where it had read \"incomplete: not computed\"; a missing median prints \"-\" rather than None; the chart labels its lines in a legend, as the line-end labels overlapped",
+   "the judge file's working_tree_dirty is true for segments 2 and 3 and at its top level: the judge job's script (m53_judge.sbatch, kept with the job logs outside the repository) stops on a dirty clone before it copies the previous segment's judge file in to resume it, and each job's log lists that file alone as untracked after the run (it was committed after the last segment); segment 1 started from no file and is clean",
    "the generation order on dgxh (D21): qwen3.5:122b's two tasks ran on the H200 node before the qwen3.5:27b and gemma4:26b T1 tasks ran on the RTX 8000 lane, and its judge sets were exported after theirs; at most one M53 job ran on dgxh at a time. The judge's gate segment ran on the H200 node and its two verdict segments on H100s, all in the declared vram80g lane",
    "origin/main was merged a third time after M47's pull request landed (9875b17); none of the M47 names M53 imports changed after e163d3c (M47's later code changes are its own reporting functions)"
   ],
@@ -892,6 +1032,29 @@
     },
     "served_from_call": 0,
     "total_seconds": 632.8
+   },
+   "vs_full": {
+    "delta": -0.0074,
+    "lo": -0.0517,
+    "hi": 0.0441,
+    "word": "covers zero",
+    "sign_flip_p": 1.0,
+    "established": false
+   },
+   "resources": {
+    "search_s_per_question": {
+     "median": 0.314,
+     "source": "M47's search cache (the fixture's median; the cache rag reads), not measured in this run"
+    },
+    "memory_probe": {
+     "num_ctx": 8192,
+     "nvidia_used_mib": 17411,
+     "largest_prompt_tokens": 1149
+    },
+    "smi_peak_mib_in_run": 27178,
+    "jobs": [
+     "22205012"
+    ]
    }
   },
   "full@qwen3.5:27b": {
@@ -991,6 +1154,25 @@
     },
     "served_from_call": 0,
     "total_seconds": 698.0
+   },
+   "vs_rag": {
+    "delta": 0.0074,
+    "lo": -0.0441,
+    "hi": 0.0517,
+    "word": "covers zero",
+    "sign_flip_p": 1.0,
+    "established": false
+   },
+   "resources": {
+    "memory_probe": {
+     "num_ctx": 8192,
+     "nvidia_used_mib": 17411,
+     "largest_prompt_tokens": 6669
+    },
+    "smi_peak_mib_in_run": 27178,
+    "jobs": [
+     "22205012"
+    ]
    }
   },
   "full-cold@qwen3.5:27b": {
@@ -1090,6 +1272,33 @@
     },
     "served_from_call": 0,
     "total_seconds": 1876.8
+   },
+   "vs_full": {
+    "delta": -0.0074,
+    "lo": -0.0221,
+    "hi": 0.0,
+    "word": "covers zero",
+    "sign_flip_p": 1.0,
+    "established": false
+   },
+   "vs_rag": {
+    "delta": 0.0,
+    "lo": -0.0515,
+    "hi": 0.0515,
+    "word": "covers zero",
+    "sign_flip_p": 1.0,
+    "established": false
+   },
+   "resources": {
+    "memory_probe": {
+     "num_ctx": 8192,
+     "nvidia_used_mib": 17411,
+     "largest_prompt_tokens": 6669
+    },
+    "smi_peak_mib_in_run": 27178,
+    "jobs": [
+     "22205012"
+    ]
    }
   },
   "pad-8k-start@qwen3.5:27b": {
@@ -1189,6 +1398,33 @@
     },
     "served_from_call": 0,
     "total_seconds": 728.4
+   },
+   "vs_full": {
+    "delta": 0.0368,
+    "lo": 0.0,
+    "hi": 0.0735,
+    "word": "covers zero",
+    "sign_flip_p": 0.125,
+    "established": false
+   },
+   "vs_rag": {
+    "delta": 0.0441,
+    "lo": -0.0074,
+    "hi": 0.0956,
+    "word": "covers zero",
+    "sign_flip_p": 0.145996,
+    "established": false
+   },
+   "resources": {
+    "memory_probe": {
+     "num_ctx": 16384,
+     "nvidia_used_mib": 17939,
+     "largest_prompt_tokens": 8381
+    },
+    "smi_peak_mib_in_run": 27175,
+    "jobs": [
+     "22157400"
+    ]
    }
   },
   "pad-8k-mid@qwen3.5:27b": {
@@ -1288,6 +1524,33 @@
     },
     "served_from_call": 0,
     "total_seconds": 763.2
+   },
+   "vs_full": {
+    "delta": 0.0515,
+    "lo": 0.0,
+    "hi": 0.1029,
+    "word": "covers zero",
+    "sign_flip_p": 0.0922852,
+    "established": false
+   },
+   "vs_rag": {
+    "delta": 0.0588,
+    "lo": 0.0074,
+    "hi": 0.1103,
+    "word": "above zero",
+    "sign_flip_p": 0.0385742,
+    "established": true
+   },
+   "resources": {
+    "memory_probe": {
+     "num_ctx": 16384,
+     "nvidia_used_mib": 17939,
+     "largest_prompt_tokens": 8381
+    },
+    "smi_peak_mib_in_run": 27175,
+    "jobs": [
+     "22157400"
+    ]
    }
   },
   "pad-8k-end@qwen3.5:27b": {
@@ -1387,6 +1650,33 @@
     },
     "served_from_call": 0,
     "total_seconds": 765.3
+   },
+   "vs_full": {
+    "delta": 0.0221,
+    "lo": -0.0221,
+    "hi": 0.0662,
+    "word": "covers zero",
+    "sign_flip_p": 0.507812,
+    "established": false
+   },
+   "vs_rag": {
+    "delta": 0.0294,
+    "lo": -0.0221,
+    "hi": 0.0882,
+    "word": "covers zero",
+    "sign_flip_p": 0.42395,
+    "established": false
+   },
+   "resources": {
+    "memory_probe": {
+     "num_ctx": 16384,
+     "nvidia_used_mib": 17939,
+     "largest_prompt_tokens": 8381
+    },
+    "smi_peak_mib_in_run": 27175,
+    "jobs": [
+     "22157400"
+    ]
    }
   },
   "pad-32k-start@qwen3.5:27b": {
@@ -1487,6 +1777,33 @@
     },
     "served_from_call": 0,
     "total_seconds": 876.3
+   },
+   "vs_full": {
+    "delta": 0.0074,
+    "lo": -0.0368,
+    "hi": 0.0515,
+    "word": "covers zero",
+    "sign_flip_p": 1.0,
+    "established": false
+   },
+   "vs_rag": {
+    "delta": 0.0147,
+    "lo": -0.0441,
+    "hi": 0.0735,
+    "word": "covers zero",
+    "sign_flip_p": 0.803619,
+    "established": false
+   },
+   "resources": {
+    "memory_probe": {
+     "num_ctx": 40960,
+     "nvidia_used_mib": 19887,
+     "largest_prompt_tokens": 31662
+    },
+    "smi_peak_mib_in_run": 27175,
+    "jobs": [
+     "22157400"
+    ]
    }
   },
   "pad-32k-mid@qwen3.5:27b": {
@@ -1587,6 +1904,33 @@
     },
     "served_from_call": 0,
     "total_seconds": 915.5
+   },
+   "vs_full": {
+    "delta": 0.0368,
+    "lo": -0.0147,
+    "hi": 0.0882,
+    "word": "covers zero",
+    "sign_flip_p": 0.266846,
+    "established": false
+   },
+   "vs_rag": {
+    "delta": 0.0441,
+    "lo": -0.0147,
+    "hi": 0.1029,
+    "word": "covers zero",
+    "sign_flip_p": 0.210114,
+    "established": false
+   },
+   "resources": {
+    "memory_probe": {
+     "num_ctx": 40960,
+     "nvidia_used_mib": 19887,
+     "largest_prompt_tokens": 31662
+    },
+    "smi_peak_mib_in_run": 27175,
+    "jobs": [
+     "22157400"
+    ]
    }
   },
   "pad-32k-end@qwen3.5:27b": {
@@ -1686,6 +2030,33 @@
     },
     "served_from_call": 0,
     "total_seconds": 928.4
+   },
+   "vs_full": {
+    "delta": 0.0074,
+    "lo": -0.0441,
+    "hi": 0.0588,
+    "word": "covers zero",
+    "sign_flip_p": 1.0,
+    "established": false
+   },
+   "vs_rag": {
+    "delta": 0.0147,
+    "lo": -0.0441,
+    "hi": 0.0735,
+    "word": "covers zero",
+    "sign_flip_p": 0.803619,
+    "established": false
+   },
+   "resources": {
+    "memory_probe": {
+     "num_ctx": 40960,
+     "nvidia_used_mib": 19887,
+     "largest_prompt_tokens": 31662
+    },
+    "smi_peak_mib_in_run": 27175,
+    "jobs": [
+     "22157400"
+    ]
    }
   },
   "pad-64k-start@qwen3.5:27b": {
@@ -1785,6 +2156,33 @@
     },
     "served_from_call": 0,
     "total_seconds": 1131.8
+   },
+   "vs_full": {
+    "delta": 0.0368,
+    "lo": -0.0074,
+    "hi": 0.0809,
+    "word": "covers zero",
+    "sign_flip_p": 0.179688,
+    "established": false
+   },
+   "vs_rag": {
+    "delta": 0.0441,
+    "lo": -0.0147,
+    "hi": 0.1029,
+    "word": "covers zero",
+    "sign_flip_p": 0.210114,
+    "established": false
+   },
+   "resources": {
+    "memory_probe": {
+     "num_ctx": 73728,
+     "nvidia_used_mib": 21635,
+     "largest_prompt_tokens": 63575
+    },
+    "smi_peak_mib_in_run": 27175,
+    "jobs": [
+     "22157562"
+    ]
    }
   },
   "pad-64k-mid@qwen3.5:27b": {
@@ -1884,6 +2282,33 @@
     },
     "served_from_call": 0,
     "total_seconds": 1096.9
+   },
+   "vs_full": {
+    "delta": 0.0221,
+    "lo": -0.0221,
+    "hi": 0.0735,
+    "word": "covers zero",
+    "sign_flip_p": 0.548828,
+    "established": false
+   },
+   "vs_rag": {
+    "delta": 0.0294,
+    "lo": -0.0147,
+    "hi": 0.0735,
+    "word": "covers zero",
+    "sign_flip_p": 0.34375,
+    "established": false
+   },
+   "resources": {
+    "memory_probe": {
+     "num_ctx": 73728,
+     "nvidia_used_mib": 21635,
+     "largest_prompt_tokens": 63575
+    },
+    "smi_peak_mib_in_run": 27175,
+    "jobs": [
+     "22157562"
+    ]
    }
   },
   "pad-64k-end@qwen3.5:27b": {
@@ -1983,6 +2408,33 @@
     },
     "served_from_call": 0,
     "total_seconds": 1152.8
+   },
+   "vs_full": {
+    "delta": 0.0368,
+    "lo": -0.0147,
+    "hi": 0.0882,
+    "word": "covers zero",
+    "sign_flip_p": 0.266846,
+    "established": false
+   },
+   "vs_rag": {
+    "delta": 0.0441,
+    "lo": -0.0074,
+    "hi": 0.1029,
+    "word": "covers zero",
+    "sign_flip_p": 0.210114,
+    "established": false
+   },
+   "resources": {
+    "memory_probe": {
+     "num_ctx": 73728,
+     "nvidia_used_mib": 21635,
+     "largest_prompt_tokens": 63575
+    },
+    "smi_peak_mib_in_run": 27175,
+    "jobs": [
+     "22157562"
+    ]
    }
   },
   "pad-128k-start@qwen3.5:27b": {
@@ -2082,6 +2534,33 @@
     },
     "served_from_call": 0,
     "total_seconds": 1684.0
+   },
+   "vs_full": {
+    "delta": 0.0441,
+    "lo": -0.0002,
+    "hi": 0.0956,
+    "word": "covers zero",
+    "sign_flip_p": 0.145996,
+    "established": false
+   },
+   "vs_rag": {
+    "delta": 0.0515,
+    "lo": 0.0,
+    "hi": 0.1103,
+    "word": "covers zero",
+    "sign_flip_p": 0.118469,
+    "established": false
+   },
+   "resources": {
+    "memory_probe": {
+     "num_ctx": 139264,
+     "nvidia_used_mib": 25581,
+     "largest_prompt_tokens": 127902
+    },
+    "smi_peak_mib_in_run": 27175,
+    "jobs": [
+     "22156373"
+    ]
    }
   },
   "pad-128k-mid@qwen3.5:27b": {
@@ -2181,6 +2660,33 @@
     },
     "served_from_call": 0,
     "total_seconds": 1577.9
+   },
+   "vs_full": {
+    "delta": 0.0368,
+    "lo": -0.0074,
+    "hi": 0.0882,
+    "word": "covers zero",
+    "sign_flip_p": 0.226562,
+    "established": false
+   },
+   "vs_rag": {
+    "delta": 0.0441,
+    "lo": 0.0,
+    "hi": 0.0956,
+    "word": "covers zero",
+    "sign_flip_p": 0.145996,
+    "established": false
+   },
+   "resources": {
+    "memory_probe": {
+     "num_ctx": 139264,
+     "nvidia_used_mib": 25581,
+     "largest_prompt_tokens": 127902
+    },
+    "smi_peak_mib_in_run": 27175,
+    "jobs": [
+     "22156373"
+    ]
    }
   },
   "pad-128k-end@qwen3.5:27b": {
@@ -2280,6 +2786,33 @@
     },
     "served_from_call": 0,
     "total_seconds": 1645.7
+   },
+   "vs_full": {
+    "delta": 0.0221,
+    "lo": -0.0294,
+    "hi": 0.0735,
+    "word": "covers zero",
+    "sign_flip_p": 0.581055,
+    "established": false
+   },
+   "vs_rag": {
+    "delta": 0.0294,
+    "lo": -0.0221,
+    "hi": 0.0809,
+    "word": "covers zero",
+    "sign_flip_p": 0.387695,
+    "established": false
+   },
+   "resources": {
+    "memory_probe": {
+     "num_ctx": 139264,
+     "nvidia_used_mib": 25581,
+     "largest_prompt_tokens": 127902
+    },
+    "smi_peak_mib_in_run": 27175,
+    "jobs": [
+     "22157145"
+    ]
    }
   },
   "rag-8k@qwen3.5:27b": {
@@ -2380,6 +2913,37 @@
     },
     "served_from_call": 111,
     "total_seconds": 636.3
+   },
+   "vs_full": {
+    "delta": -0.0074,
+    "lo": -0.0517,
+    "hi": 0.0441,
+    "word": "covers zero",
+    "sign_flip_p": 1.0,
+    "established": false
+   },
+   "vs_rag": {
+    "delta": 0.0,
+    "lo": 0.0,
+    "hi": 0.0,
+    "word": "covers zero",
+    "sign_flip_p": 1.0,
+    "established": false
+   },
+   "resources": {
+    "search_s_per_question": {
+     "median": 0.54,
+     "source": "the retrieval preflight's median over this padded corpus, not measured in this run"
+    },
+    "memory_probe": {
+     "num_ctx": 8192,
+     "nvidia_used_mib": 17411,
+     "largest_prompt_tokens": 1370
+    },
+    "smi_peak_mib_in_run": 27178,
+    "jobs": [
+     "22205012"
+    ]
    }
   },
   "rag-32k@qwen3.5:27b": {
@@ -2480,6 +3044,37 @@
     },
     "served_from_call": 86,
     "total_seconds": 647.8
+   },
+   "vs_full": {
+    "delta": -0.0074,
+    "lo": -0.0588,
+    "hi": 0.0441,
+    "word": "covers zero",
+    "sign_flip_p": 1.0,
+    "established": false
+   },
+   "vs_rag": {
+    "delta": 0.0,
+    "lo": -0.0221,
+    "hi": 0.0221,
+    "word": "covers zero",
+    "sign_flip_p": 1.0,
+    "established": false
+   },
+   "resources": {
+    "search_s_per_question": {
+     "median": 0.68,
+     "source": "the retrieval preflight's median over this padded corpus, not measured in this run"
+    },
+    "memory_probe": {
+     "num_ctx": 8192,
+     "nvidia_used_mib": 17411,
+     "largest_prompt_tokens": 1881
+    },
+    "smi_peak_mib_in_run": 27178,
+    "jobs": [
+     "22205012"
+    ]
    }
   },
   "rag-64k@qwen3.5:27b": {
@@ -2580,6 +3175,37 @@
     },
     "served_from_call": 97,
     "total_seconds": 650.9
+   },
+   "vs_full": {
+    "delta": 0.0,
+    "lo": -0.0515,
+    "hi": 0.0515,
+    "word": "covers zero",
+    "sign_flip_p": 1.0,
+    "established": false
+   },
+   "vs_rag": {
+    "delta": 0.0074,
+    "lo": -0.0147,
+    "hi": 0.0296,
+    "word": "covers zero",
+    "sign_flip_p": 1.0,
+    "established": false
+   },
+   "resources": {
+    "search_s_per_question": {
+     "median": 0.675,
+     "source": "the retrieval preflight's median over this padded corpus, not measured in this run"
+    },
+    "memory_probe": {
+     "num_ctx": 8192,
+     "nvidia_used_mib": 17411,
+     "largest_prompt_tokens": 2031
+    },
+    "smi_peak_mib_in_run": 27178,
+    "jobs": [
+     "22205012"
+    ]
    }
   },
   "rag-128k@qwen3.5:27b": {
@@ -2680,6 +3306,37 @@
     },
     "served_from_call": 109,
     "total_seconds": 651.2
+   },
+   "vs_full": {
+    "delta": -0.0221,
+    "lo": -0.0735,
+    "hi": 0.0294,
+    "word": "covers zero",
+    "sign_flip_p": 0.581055,
+    "established": false
+   },
+   "vs_rag": {
+    "delta": -0.0147,
+    "lo": -0.0368,
+    "hi": 0.0,
+    "word": "covers zero",
+    "sign_flip_p": 0.5,
+    "established": false
+   },
+   "resources": {
+    "search_s_per_question": {
+     "median": 0.614,
+     "source": "the retrieval preflight's median over this padded corpus, not measured in this run"
+    },
+    "memory_probe": {
+     "num_ctx": 8192,
+     "nvidia_used_mib": 17411,
+     "largest_prompt_tokens": 1531
+    },
+    "smi_peak_mib_in_run": 27178,
+    "jobs": [
+     "22205012"
+    ]
    }
   },
   "pad-128k-mid-seedB@qwen3.5:27b": {
@@ -2779,6 +3436,33 @@
     },
     "served_from_call": 0,
     "total_seconds": 1566.9
+   },
+   "vs_full": {
+    "delta": 0.0294,
+    "lo": -0.0221,
+    "hi": 0.0809,
+    "word": "covers zero",
+    "sign_flip_p": 0.387695,
+    "established": false
+   },
+   "vs_rag": {
+    "delta": 0.0368,
+    "lo": -0.0147,
+    "hi": 0.0882,
+    "word": "covers zero",
+    "sign_flip_p": 0.266846,
+    "established": false
+   },
+   "resources": {
+    "memory_probe": {
+     "num_ctx": 139264,
+     "nvidia_used_mib": 25581,
+     "largest_prompt_tokens": 127231
+    },
+    "smi_peak_mib_in_run": 27175,
+    "jobs": [
+     "22157145"
+    ]
    }
   },
   "pad-128k-mid-fiqa@qwen3.5:27b": {
@@ -2878,6 +3562,33 @@
     },
     "served_from_call": 0,
     "total_seconds": 1631.3
+   },
+   "vs_full": {
+    "delta": 0.0368,
+    "lo": -0.0074,
+    "hi": 0.0882,
+    "word": "covers zero",
+    "sign_flip_p": 0.226562,
+    "established": false
+   },
+   "vs_rag": {
+    "delta": 0.0441,
+    "lo": 0.0,
+    "hi": 0.0956,
+    "word": "covers zero",
+    "sign_flip_p": 0.109375,
+    "established": false
+   },
+   "resources": {
+    "memory_probe": {
+     "num_ctx": 163840,
+     "nvidia_used_mib": 27141,
+     "largest_prompt_tokens": 141559
+    },
+    "smi_peak_mib_in_run": 27175,
+    "jobs": [
+     "22157145"
+    ]
    }
   },
   "rag@gemma4:26b": {
@@ -2978,6 +3689,29 @@
     },
     "served_from_call": 0,
     "total_seconds": 102.9
+   },
+   "vs_full": {
+    "delta": 0.3456,
+    "lo": 0.25,
+    "hi": 0.4485,
+    "word": "above zero",
+    "sign_flip_p": 9.76167e-10,
+    "established": true
+   },
+   "resources": {
+    "search_s_per_question": {
+     "median": 0.314,
+     "source": "M47's search cache (the fixture's median; the cache rag reads), not measured in this run"
+    },
+    "memory_probe": {
+     "num_ctx": 8192,
+     "nvidia_used_mib": 19221,
+     "largest_prompt_tokens": 1197
+    },
+    "smi_peak_mib_in_run": 24206,
+    "jobs": [
+     "22203587"
+    ]
    }
   },
   "full@gemma4:26b": {
@@ -3077,11 +3811,36 @@
     },
     "served_from_call": 0,
     "total_seconds": 97.1
+   },
+   "vs_rag": {
+    "delta": -0.3456,
+    "lo": -0.4485,
+    "hi": -0.25,
+    "word": "below zero",
+    "sign_flip_p": 9.76167e-10,
+    "established": true
+   },
+   "resources": {
+    "memory_probe": {
+     "num_ctx": 16384,
+     "nvidia_used_mib": 19413,
+     "largest_prompt_tokens": 7238
+    },
+    "smi_peak_mib_in_run": 24206,
+    "jobs": [
+     "22203587"
+    ]
    }
   },
   "full-cold@gemma4:26b": {
    "n_scored": 90,
-   "success": "incomplete: not computed",
+   "success": "not judged by design: complete, but only qwen3.5:27b's full-cold answers outside simple_factual go to the judge; this cell gives its simple_factual success and the label flips on those 80 questions",
+   "simple_factual_success": {
+    "mean": 0.4,
+    "lo": 0.3,
+    "hi": 0.5125,
+    "n": 80
+   },
    "sources": {
     "uncited_answer": 57,
     "exact_match": 32,
@@ -3122,6 +3881,19 @@
     },
     "served_from_call": 0,
     "total_seconds": 422.5
+   },
+   "vs_full": "not computed: a label of either cell is missing",
+   "vs_rag": "not computed: a label of either cell is missing",
+   "resources": {
+    "memory_probe": {
+     "num_ctx": 16384,
+     "nvidia_used_mib": 19413,
+     "largest_prompt_tokens": 7238
+    },
+    "smi_peak_mib_in_run": 24206,
+    "jobs": [
+     "22203587"
+    ]
    }
   },
   "pad-8k-start@gemma4:26b": {
@@ -3221,6 +3993,33 @@
     },
     "served_from_call": 0,
     "total_seconds": 108.5
+   },
+   "vs_full": {
+    "delta": -0.0515,
+    "lo": -0.1103,
+    "hi": 0.0074,
+    "word": "covers zero",
+    "sign_flip_p": 0.118469,
+    "established": false
+   },
+   "vs_rag": {
+    "delta": -0.3971,
+    "lo": -0.4926,
+    "hi": -0.3015,
+    "word": "below zero",
+    "sign_flip_p": 7.3874e-12,
+    "established": true
+   },
+   "resources": {
+    "memory_probe": {
+     "num_ctx": 16384,
+     "nvidia_used_mib": 19413,
+     "largest_prompt_tokens": 8863
+    },
+    "smi_peak_mib_in_run": 24215,
+    "jobs": [
+     "22155621"
+    ]
    }
   },
   "pad-8k-mid@gemma4:26b": {
@@ -3321,6 +4120,33 @@
     },
     "served_from_call": 0,
     "total_seconds": 97.1
+   },
+   "vs_full": {
+    "delta": 0.1029,
+    "lo": 0.0221,
+    "hi": 0.1838,
+    "word": "above zero",
+    "sign_flip_p": 0.0288167,
+    "established": true
+   },
+   "vs_rag": {
+    "delta": -0.2426,
+    "lo": -0.3382,
+    "hi": -0.1471,
+    "word": "below zero",
+    "sign_flip_p": 1.96465e-06,
+    "established": true
+   },
+   "resources": {
+    "memory_probe": {
+     "num_ctx": 16384,
+     "nvidia_used_mib": 19413,
+     "largest_prompt_tokens": 8863
+    },
+    "smi_peak_mib_in_run": 24215,
+    "jobs": [
+     "22155621"
+    ]
    }
   },
   "pad-8k-end@gemma4:26b": {
@@ -3420,6 +4246,33 @@
     },
     "served_from_call": 0,
     "total_seconds": 103.6
+   },
+   "vs_full": {
+    "delta": -0.0441,
+    "lo": -0.1176,
+    "hi": 0.0221,
+    "word": "covers zero",
+    "sign_flip_p": 0.286279,
+    "established": false
+   },
+   "vs_rag": {
+    "delta": -0.3897,
+    "lo": -0.4926,
+    "hi": -0.2868,
+    "word": "below zero",
+    "sign_flip_p": 7.33532e-11,
+    "established": true
+   },
+   "resources": {
+    "memory_probe": {
+     "num_ctx": 16384,
+     "nvidia_used_mib": 19413,
+     "largest_prompt_tokens": 8863
+    },
+    "smi_peak_mib_in_run": 24215,
+    "jobs": [
+     "22155621"
+    ]
    }
   },
   "pad-32k-start@gemma4:26b": {
@@ -3519,6 +4372,33 @@
     },
     "served_from_call": 0,
     "total_seconds": 146.5
+   },
+   "vs_full": {
+    "delta": -0.0588,
+    "lo": -0.1324,
+    "hi": 0.0147,
+    "word": "covers zero",
+    "sign_flip_p": 0.15159,
+    "established": false
+   },
+   "vs_rag": {
+    "delta": -0.4044,
+    "lo": -0.5,
+    "hi": -0.3015,
+    "word": "below zero",
+    "sign_flip_p": 4.1028e-12,
+    "established": true
+   },
+   "resources": {
+    "memory_probe": {
+     "num_ctx": 40960,
+     "nvidia_used_mib": 20769,
+     "largest_prompt_tokens": 30954
+    },
+    "smi_peak_mib_in_run": 24215,
+    "jobs": [
+     "22155621"
+    ]
    }
   },
   "pad-32k-mid@gemma4:26b": {
@@ -3618,6 +4498,33 @@
     },
     "served_from_call": 0,
     "total_seconds": 150.0
+   },
+   "vs_full": {
+    "delta": -0.0368,
+    "lo": -0.1103,
+    "hi": 0.0441,
+    "word": "covers zero",
+    "sign_flip_p": 0.458258,
+    "established": false
+   },
+   "vs_rag": {
+    "delta": -0.3824,
+    "lo": -0.4779,
+    "hi": -0.2866,
+    "word": "below zero",
+    "sign_flip_p": 2.38349e-11,
+    "established": true
+   },
+   "resources": {
+    "memory_probe": {
+     "num_ctx": 40960,
+     "nvidia_used_mib": 20769,
+     "largest_prompt_tokens": 30954
+    },
+    "smi_peak_mib_in_run": 24215,
+    "jobs": [
+     "22155621"
+    ]
    }
   },
   "pad-32k-end@gemma4:26b": {
@@ -3717,6 +4624,33 @@
     },
     "served_from_call": 0,
     "total_seconds": 149.6
+   },
+   "vs_full": {
+    "delta": 0.0588,
+    "lo": -0.0221,
+    "hi": 0.1397,
+    "word": "covers zero",
+    "sign_flip_p": 0.200488,
+    "established": false
+   },
+   "vs_rag": {
+    "delta": -0.2868,
+    "lo": -0.3897,
+    "hi": -0.1838,
+    "word": "below zero",
+    "sign_flip_p": 1.5202e-07,
+    "established": true
+   },
+   "resources": {
+    "memory_probe": {
+     "num_ctx": 40960,
+     "nvidia_used_mib": 20769,
+     "largest_prompt_tokens": 30954
+    },
+    "smi_peak_mib_in_run": 24215,
+    "jobs": [
+     "22155621"
+    ]
    }
   },
   "pad-64k-start@gemma4:26b": {
@@ -3816,6 +4750,33 @@
     },
     "served_from_call": 0,
     "total_seconds": 250.9
+   },
+   "vs_full": {
+    "delta": -0.0515,
+    "lo": -0.1324,
+    "hi": 0.0221,
+    "word": "covers zero",
+    "sign_flip_p": 0.264931,
+    "established": false
+   },
+   "vs_rag": {
+    "delta": -0.3971,
+    "lo": -0.5,
+    "hi": -0.3015,
+    "word": "below zero",
+    "sign_flip_p": 2.7258e-12,
+    "established": true
+   },
+   "resources": {
+    "memory_probe": {
+     "num_ctx": 73728,
+     "nvidia_used_mib": 21665,
+     "largest_prompt_tokens": 61446
+    },
+    "smi_peak_mib_in_run": 24215,
+    "jobs": [
+     "22155621"
+    ]
    }
   },
   "pad-64k-mid@gemma4:26b": {
@@ -3917,6 +4878,33 @@
     },
     "served_from_call": 0,
     "total_seconds": 254.4
+   },
+   "vs_full": {
+    "delta": 0.0441,
+    "lo": -0.0441,
+    "hi": 0.1324,
+    "word": "covers zero",
+    "sign_flip_p": 0.405032,
+    "established": false
+   },
+   "vs_rag": {
+    "delta": -0.3015,
+    "lo": -0.4044,
+    "hi": -0.1985,
+    "word": "below zero",
+    "sign_flip_p": 5.26483e-08,
+    "established": true
+   },
+   "resources": {
+    "memory_probe": {
+     "num_ctx": 73728,
+     "nvidia_used_mib": 21665,
+     "largest_prompt_tokens": 61446
+    },
+    "smi_peak_mib_in_run": 24215,
+    "jobs": [
+     "22155621"
+    ]
    }
   },
   "pad-64k-end@gemma4:26b": {
@@ -4016,6 +5004,33 @@
     },
     "served_from_call": 0,
     "total_seconds": 250.3
+   },
+   "vs_full": {
+    "delta": -0.0147,
+    "lo": -0.0956,
+    "hi": 0.0735,
+    "word": "covers zero",
+    "sign_flip_p": 0.867939,
+    "established": false
+   },
+   "vs_rag": {
+    "delta": -0.3603,
+    "lo": -0.4632,
+    "hi": -0.25,
+    "word": "below zero",
+    "sign_flip_p": 1.37652e-09,
+    "established": true
+   },
+   "resources": {
+    "memory_probe": {
+     "num_ctx": 73728,
+     "nvidia_used_mib": 21665,
+     "largest_prompt_tokens": 61446
+    },
+    "smi_peak_mib_in_run": 24215,
+    "jobs": [
+     "22155621"
+    ]
    }
   },
   "pad-128k-start@gemma4:26b": {
@@ -4115,6 +5130,33 @@
     },
     "served_from_call": 0,
     "total_seconds": 458.2
+   },
+   "vs_full": {
+    "delta": -0.0368,
+    "lo": -0.1324,
+    "hi": 0.0517,
+    "word": "covers zero",
+    "sign_flip_p": 0.522397,
+    "established": false
+   },
+   "vs_rag": {
+    "delta": -0.3824,
+    "lo": -0.4853,
+    "hi": -0.2866,
+    "word": "below zero",
+    "sign_flip_p": 5.74776e-11,
+    "established": true
+   },
+   "resources": {
+    "memory_probe": {
+     "num_ctx": 139264,
+     "nvidia_used_mib": 23459,
+     "largest_prompt_tokens": 122776
+    },
+    "smi_peak_mib_in_run": 24218,
+    "jobs": [
+     "22157755"
+    ]
    }
   },
   "pad-128k-mid@gemma4:26b": {
@@ -4215,6 +5257,33 @@
     },
     "served_from_call": 0,
     "total_seconds": 447.7
+   },
+   "vs_full": {
+    "delta": 0.0368,
+    "lo": -0.0515,
+    "hi": 0.125,
+    "word": "covers zero",
+    "sign_flip_p": 0.49956,
+    "established": false
+   },
+   "vs_rag": {
+    "delta": -0.3088,
+    "lo": -0.4118,
+    "hi": -0.2059,
+    "word": "below zero",
+    "sign_flip_p": 5.71361e-08,
+    "established": true
+   },
+   "resources": {
+    "memory_probe": {
+     "num_ctx": 139264,
+     "nvidia_used_mib": 23459,
+     "largest_prompt_tokens": 122776
+    },
+    "smi_peak_mib_in_run": 24218,
+    "jobs": [
+     "22157755"
+    ]
    }
   },
   "pad-128k-end@gemma4:26b": {
@@ -4314,6 +5383,33 @@
     },
     "served_from_call": 0,
     "total_seconds": 452.2
+   },
+   "vs_full": {
+    "delta": -0.0294,
+    "lo": -0.1103,
+    "hi": 0.0515,
+    "word": "covers zero",
+    "sign_flip_p": 0.617719,
+    "established": false
+   },
+   "vs_rag": {
+    "delta": -0.375,
+    "lo": -0.4706,
+    "hi": -0.2794,
+    "word": "below zero",
+    "sign_flip_p": 1.63957e-11,
+    "established": true
+   },
+   "resources": {
+    "memory_probe": {
+     "num_ctx": 139264,
+     "nvidia_used_mib": 23459,
+     "largest_prompt_tokens": 122776
+    },
+    "smi_peak_mib_in_run": 24218,
+    "jobs": [
+     "22157755"
+    ]
    }
   },
   "rag-8k@gemma4:26b": {
@@ -4414,6 +5510,37 @@
     },
     "served_from_call": 111,
     "total_seconds": 105.3
+   },
+   "vs_full": {
+    "delta": 0.3309,
+    "lo": 0.2353,
+    "hi": 0.4265,
+    "word": "above zero",
+    "sign_flip_p": 6.10828e-09,
+    "established": true
+   },
+   "vs_rag": {
+    "delta": -0.0147,
+    "lo": -0.0368,
+    "hi": 0.0,
+    "word": "covers zero",
+    "sign_flip_p": 0.5,
+    "established": false
+   },
+   "resources": {
+    "search_s_per_question": {
+     "median": 0.54,
+     "source": "the retrieval preflight's median over this padded corpus, not measured in this run"
+    },
+    "memory_probe": {
+     "num_ctx": 8192,
+     "nvidia_used_mib": 19221,
+     "largest_prompt_tokens": 1323
+    },
+    "smi_peak_mib_in_run": 24206,
+    "jobs": [
+     "22203587"
+    ]
    }
   },
   "rag-32k@gemma4:26b": {
@@ -4514,6 +5641,37 @@
     },
     "served_from_call": 86,
     "total_seconds": 104.5
+   },
+   "vs_full": {
+    "delta": 0.3309,
+    "lo": 0.2279,
+    "hi": 0.4265,
+    "word": "above zero",
+    "sign_flip_p": 1.17536e-08,
+    "established": true
+   },
+   "vs_rag": {
+    "delta": -0.0147,
+    "lo": -0.0441,
+    "hi": 0.0147,
+    "word": "covers zero",
+    "sign_flip_p": 0.625,
+    "established": false
+   },
+   "resources": {
+    "search_s_per_question": {
+     "median": 0.68,
+     "source": "the retrieval preflight's median over this padded corpus, not measured in this run"
+    },
+    "memory_probe": {
+     "num_ctx": 8192,
+     "nvidia_used_mib": 19221,
+     "largest_prompt_tokens": 1767
+    },
+    "smi_peak_mib_in_run": 24206,
+    "jobs": [
+     "22203587"
+    ]
    }
   },
   "rag-64k@gemma4:26b": {
@@ -4614,6 +5772,37 @@
     },
     "served_from_call": 97,
     "total_seconds": 105.5
+   },
+   "vs_full": {
+    "delta": 0.3382,
+    "lo": 0.2353,
+    "hi": 0.434,
+    "word": "above zero",
+    "sign_flip_p": 3.54222e-09,
+    "established": true
+   },
+   "vs_rag": {
+    "delta": -0.0074,
+    "lo": -0.0368,
+    "hi": 0.0147,
+    "word": "covers zero",
+    "sign_flip_p": 1.0,
+    "established": false
+   },
+   "resources": {
+    "search_s_per_question": {
+     "median": 0.675,
+     "source": "the retrieval preflight's median over this padded corpus, not measured in this run"
+    },
+    "memory_probe": {
+     "num_ctx": 8192,
+     "nvidia_used_mib": 19221,
+     "largest_prompt_tokens": 1924
+    },
+    "smi_peak_mib_in_run": 24206,
+    "jobs": [
+     "22203587"
+    ]
    }
   },
   "rag-128k@gemma4:26b": {
@@ -4714,6 +5903,37 @@
     },
     "served_from_call": 109,
     "total_seconds": 105.3
+   },
+   "vs_full": {
+    "delta": 0.3382,
+    "lo": 0.2353,
+    "hi": 0.4338,
+    "word": "above zero",
+    "sign_flip_p": 3.54222e-09,
+    "established": true
+   },
+   "vs_rag": {
+    "delta": -0.0074,
+    "lo": -0.0294,
+    "hi": 0.0147,
+    "word": "covers zero",
+    "sign_flip_p": 1.0,
+    "established": false
+   },
+   "resources": {
+    "search_s_per_question": {
+     "median": 0.614,
+     "source": "the retrieval preflight's median over this padded corpus, not measured in this run"
+    },
+    "memory_probe": {
+     "num_ctx": 8192,
+     "nvidia_used_mib": 19221,
+     "largest_prompt_tokens": 1525
+    },
+    "smi_peak_mib_in_run": 24206,
+    "jobs": [
+     "22203587"
+    ]
    }
   },
   "rag@qwen3.5:122b": {
@@ -4813,6 +6033,29 @@
     },
     "served_from_call": 0,
     "total_seconds": 122.0
+   },
+   "vs_full": {
+    "delta": -0.0294,
+    "lo": -0.0809,
+    "hi": 0.0221,
+    "word": "covers zero",
+    "sign_flip_p": 0.387695,
+    "established": false
+   },
+   "resources": {
+    "search_s_per_question": {
+     "median": 0.314,
+     "source": "M47's search cache (the fixture's median; the cache rag reads), not measured in this run"
+    },
+    "memory_probe": {
+     "num_ctx": 8192,
+     "nvidia_used_mib": 77615,
+     "largest_prompt_tokens": 1149
+    },
+    "smi_peak_mib_in_run": 82285,
+    "jobs": [
+     "22203888"
+    ]
    }
   },
   "full@qwen3.5:122b": {
@@ -4912,6 +6155,25 @@
     },
     "served_from_call": 0,
     "total_seconds": 168.2
+   },
+   "vs_rag": {
+    "delta": 0.0294,
+    "lo": -0.0221,
+    "hi": 0.0809,
+    "word": "covers zero",
+    "sign_flip_p": 0.387695,
+    "established": false
+   },
+   "resources": {
+    "memory_probe": {
+     "num_ctx": 8192,
+     "nvidia_used_mib": 77615,
+     "largest_prompt_tokens": 6669
+    },
+    "smi_peak_mib_in_run": 82285,
+    "jobs": [
+     "22203888"
+    ]
    }
   },
   "pad-8k-start@qwen3.5:122b": {
@@ -5011,6 +6273,33 @@
     },
     "served_from_call": 0,
     "total_seconds": 167.9
+   },
+   "vs_full": {
+    "delta": 0.0,
+    "lo": -0.0294,
+    "hi": 0.0294,
+    "word": "covers zero",
+    "sign_flip_p": 1.0,
+    "established": false
+   },
+   "vs_rag": {
+    "delta": 0.0294,
+    "lo": -0.0221,
+    "hi": 0.0809,
+    "word": "covers zero",
+    "sign_flip_p": 0.387695,
+    "established": false
+   },
+   "resources": {
+    "memory_probe": {
+     "num_ctx": 16384,
+     "nvidia_used_mib": 77823,
+     "largest_prompt_tokens": 8381
+    },
+    "smi_peak_mib_in_run": 82285,
+    "jobs": [
+     "22203888"
+    ]
    }
   },
   "pad-8k-mid@qwen3.5:122b": {
@@ -5110,6 +6399,33 @@
     },
     "served_from_call": 0,
     "total_seconds": 171.9
+   },
+   "vs_full": {
+    "delta": 0.0,
+    "lo": 0.0,
+    "hi": 0.0,
+    "word": "covers zero",
+    "sign_flip_p": 1.0,
+    "established": false
+   },
+   "vs_rag": {
+    "delta": 0.0294,
+    "lo": -0.0221,
+    "hi": 0.0809,
+    "word": "covers zero",
+    "sign_flip_p": 0.387695,
+    "established": false
+   },
+   "resources": {
+    "memory_probe": {
+     "num_ctx": 16384,
+     "nvidia_used_mib": 77823,
+     "largest_prompt_tokens": 8381
+    },
+    "smi_peak_mib_in_run": 82285,
+    "jobs": [
+     "22203888"
+    ]
    }
   },
   "pad-8k-end@qwen3.5:122b": {
@@ -5209,6 +6525,33 @@
     },
     "served_from_call": 0,
     "total_seconds": 166.9
+   },
+   "vs_full": {
+    "delta": 0.0221,
+    "lo": -0.0147,
+    "hi": 0.0588,
+    "word": "covers zero",
+    "sign_flip_p": 0.453125,
+    "established": false
+   },
+   "vs_rag": {
+    "delta": 0.0515,
+    "lo": 0.0,
+    "hi": 0.1029,
+    "word": "covers zero",
+    "sign_flip_p": 0.0922852,
+    "established": false
+   },
+   "resources": {
+    "memory_probe": {
+     "num_ctx": 16384,
+     "nvidia_used_mib": 77823,
+     "largest_prompt_tokens": 8381
+    },
+    "smi_peak_mib_in_run": 82285,
+    "jobs": [
+     "22203888"
+    ]
    }
   },
   "pad-32k-start@qwen3.5:122b": {
@@ -5309,6 +6652,33 @@
     },
     "served_from_call": 0,
     "total_seconds": 192.4
+   },
+   "vs_full": {
+    "delta": 0.0,
+    "lo": -0.0294,
+    "hi": 0.0294,
+    "word": "covers zero",
+    "sign_flip_p": 1.0,
+    "established": false
+   },
+   "vs_rag": {
+    "delta": 0.0294,
+    "lo": -0.0221,
+    "hi": 0.0809,
+    "word": "covers zero",
+    "sign_flip_p": 0.387695,
+    "established": false
+   },
+   "resources": {
+    "memory_probe": {
+     "num_ctx": 40960,
+     "nvidia_used_mib": 78865,
+     "largest_prompt_tokens": 31662
+    },
+    "smi_peak_mib_in_run": 82285,
+    "jobs": [
+     "22203888"
+    ]
    }
   },
   "pad-32k-mid@qwen3.5:122b": {
@@ -5408,6 +6778,33 @@
     },
     "served_from_call": 0,
     "total_seconds": 200.2
+   },
+   "vs_full": {
+    "delta": -0.0074,
+    "lo": -0.0441,
+    "hi": 0.0294,
+    "word": "covers zero",
+    "sign_flip_p": 1.0,
+    "established": false
+   },
+   "vs_rag": {
+    "delta": 0.0221,
+    "lo": -0.0294,
+    "hi": 0.0735,
+    "word": "covers zero",
+    "sign_flip_p": 0.548828,
+    "established": false
+   },
+   "resources": {
+    "memory_probe": {
+     "num_ctx": 40960,
+     "nvidia_used_mib": 78865,
+     "largest_prompt_tokens": 31662
+    },
+    "smi_peak_mib_in_run": 82285,
+    "jobs": [
+     "22203888"
+    ]
    }
   },
   "pad-32k-end@qwen3.5:122b": {
@@ -5507,6 +6904,33 @@
     },
     "served_from_call": 0,
     "total_seconds": 193.9
+   },
+   "vs_full": {
+    "delta": 0.0,
+    "lo": -0.0368,
+    "hi": 0.0368,
+    "word": "covers zero",
+    "sign_flip_p": 1.0,
+    "established": false
+   },
+   "vs_rag": {
+    "delta": 0.0294,
+    "lo": -0.0221,
+    "hi": 0.0809,
+    "word": "covers zero",
+    "sign_flip_p": 0.387695,
+    "established": false
+   },
+   "resources": {
+    "memory_probe": {
+     "num_ctx": 40960,
+     "nvidia_used_mib": 78865,
+     "largest_prompt_tokens": 31662
+    },
+    "smi_peak_mib_in_run": 82285,
+    "jobs": [
+     "22203888"
+    ]
    }
   },
   "pad-64k-start@qwen3.5:122b": {
@@ -5608,6 +7032,33 @@
     },
     "served_from_call": 0,
     "total_seconds": 266.2
+   },
+   "vs_full": {
+    "delta": -0.0074,
+    "lo": -0.0441,
+    "hi": 0.0294,
+    "word": "covers zero",
+    "sign_flip_p": 1.0,
+    "established": false
+   },
+   "vs_rag": {
+    "delta": 0.0221,
+    "lo": -0.0368,
+    "hi": 0.0809,
+    "word": "covers zero",
+    "sign_flip_p": 0.607239,
+    "established": false
+   },
+   "resources": {
+    "memory_probe": {
+     "num_ctx": 73728,
+     "nvidia_used_mib": 79761,
+     "largest_prompt_tokens": 63575
+    },
+    "smi_peak_mib_in_run": 82285,
+    "jobs": [
+     "22203765"
+    ]
    }
   },
   "pad-64k-mid@qwen3.5:122b": {
@@ -5708,6 +7159,33 @@
     },
     "served_from_call": 0,
     "total_seconds": 256.2
+   },
+   "vs_full": {
+    "delta": -0.0294,
+    "lo": -0.0662,
+    "hi": 0.0,
+    "word": "covers zero",
+    "sign_flip_p": 0.21875,
+    "established": false
+   },
+   "vs_rag": {
+    "delta": 0.0,
+    "lo": -0.0515,
+    "hi": 0.0515,
+    "word": "covers zero",
+    "sign_flip_p": 1.0,
+    "established": false
+   },
+   "resources": {
+    "memory_probe": {
+     "num_ctx": 73728,
+     "nvidia_used_mib": 79761,
+     "largest_prompt_tokens": 63575
+    },
+    "smi_peak_mib_in_run": 82285,
+    "jobs": [
+     "22203765"
+    ]
    }
   },
   "pad-64k-end@qwen3.5:122b": {
@@ -5807,6 +7285,33 @@
     },
     "served_from_call": 0,
     "total_seconds": 262.0
+   },
+   "vs_full": {
+    "delta": -0.0074,
+    "lo": -0.0441,
+    "hi": 0.0294,
+    "word": "covers zero",
+    "sign_flip_p": 1.0,
+    "established": false
+   },
+   "vs_rag": {
+    "delta": 0.0221,
+    "lo": -0.0294,
+    "hi": 0.0735,
+    "word": "covers zero",
+    "sign_flip_p": 0.581055,
+    "established": false
+   },
+   "resources": {
+    "memory_probe": {
+     "num_ctx": 73728,
+     "nvidia_used_mib": 79761,
+     "largest_prompt_tokens": 63575
+    },
+    "smi_peak_mib_in_run": 82285,
+    "jobs": [
+     "22203765"
+    ]
    }
   },
   "pad-128k-start@qwen3.5:122b": {
@@ -5907,6 +7412,33 @@
     },
     "served_from_call": 0,
     "total_seconds": 397.5
+   },
+   "vs_full": {
+    "delta": -0.0221,
+    "lo": -0.0588,
+    "hi": 0.0074,
+    "word": "covers zero",
+    "sign_flip_p": 0.375,
+    "established": false
+   },
+   "vs_rag": {
+    "delta": 0.0074,
+    "lo": -0.0441,
+    "hi": 0.0588,
+    "word": "covers zero",
+    "sign_flip_p": 1.0,
+    "established": false
+   },
+   "resources": {
+    "memory_probe": {
+     "num_ctx": 139264,
+     "nvidia_used_mib": 81553,
+     "largest_prompt_tokens": 127902
+    },
+    "smi_peak_mib_in_run": 82285,
+    "jobs": [
+     "22203765"
+    ]
    }
   },
   "pad-128k-mid@qwen3.5:122b": {
@@ -6007,6 +7539,33 @@
     },
     "served_from_call": 0,
     "total_seconds": 373.8
+   },
+   "vs_full": {
+    "delta": -0.0221,
+    "lo": -0.0662,
+    "hi": 0.0221,
+    "word": "covers zero",
+    "sign_flip_p": 0.507812,
+    "established": false
+   },
+   "vs_rag": {
+    "delta": 0.0074,
+    "lo": -0.0441,
+    "hi": 0.0662,
+    "word": "covers zero",
+    "sign_flip_p": 1.0,
+    "established": false
+   },
+   "resources": {
+    "memory_probe": {
+     "num_ctx": 139264,
+     "nvidia_used_mib": 81553,
+     "largest_prompt_tokens": 127902
+    },
+    "smi_peak_mib_in_run": 82285,
+    "jobs": [
+     "22203765"
+    ]
    }
   },
   "pad-128k-end@qwen3.5:122b": {
@@ -6107,6 +7666,33 @@
     },
     "served_from_call": 0,
     "total_seconds": 376.1
+   },
+   "vs_full": {
+    "delta": -0.0294,
+    "lo": -0.0662,
+    "hi": 0.0074,
+    "word": "covers zero",
+    "sign_flip_p": 0.289062,
+    "established": false
+   },
+   "vs_rag": {
+    "delta": 0.0,
+    "lo": -0.0515,
+    "hi": 0.0515,
+    "word": "covers zero",
+    "sign_flip_p": 1.0,
+    "established": false
+   },
+   "resources": {
+    "memory_probe": {
+     "num_ctx": 139264,
+     "nvidia_used_mib": 81553,
+     "largest_prompt_tokens": 127902
+    },
+    "smi_peak_mib_in_run": 82285,
+    "jobs": [
+     "22203765"
+    ]
    }
   }
  },
@@ -7571,6 +9157,427 @@
   }
  ],
  "n_declared": 49,
+ "not_blind": {
+  "design_file": "every finding below was read during design and review, before the bar's hash was recorded (finding 9)",
+  "finding_9": "9. **The parent's twin outcomes were on disk.** qwen3.5:27b single-shot trial-0 rows for all 136 fixture questions (temperature 0, seed 0, reasoning off, the top 8 of the same search cache, n = 8): the twin of the `rag` cell, differing only in the server context and the answer cap. Read: timing and cache statistics only, by the design, review and finalization sessions; one row's citation checks printed (q001); M47's NOTES (failure-kind and export counts, judge gate figures); this command reads timing and cache fields only. Labels computed: none: no exact-match or judge label of the twin rows was computed before the bar's hash was recorded or by this command. The implementation session (2026-11-26) also re-read M47's NOTES (the version the reviewers read; no answer-set verdict in it) and opened no M47 judge verdict file and no M47 success column.",
+  "source": "bench/prereg/long_context.md (finding 9) and bench/results/long_context_design.json"
+ },
+ "distinct_values": {
+  "full@gemma4:26b": {
+   "n": 136,
+   "values_more_than_gold": 47,
+   "labelled_correct": 66,
+   "labelled_correct_values_more_than_gold": 7,
+   "cited_paths_more_than_gold": 43
+  },
+  "full-cold@gemma4:26b": {
+   "n": 136,
+   "values_more_than_gold": 45,
+   "labelled_correct": 32,
+   "labelled_correct_values_more_than_gold": 0,
+   "cited_paths_more_than_gold": 43
+  },
+  "pad-128k-end@gemma4:26b": {
+   "n": 136,
+   "values_more_than_gold": 40,
+   "labelled_correct": 62,
+   "labelled_correct_values_more_than_gold": 4,
+   "cited_paths_more_than_gold": 33
+  },
+  "pad-128k-mid@gemma4:26b": {
+   "n": 136,
+   "values_more_than_gold": 46,
+   "labelled_correct": 71,
+   "labelled_correct_values_more_than_gold": 6,
+   "cited_paths_more_than_gold": 35
+  },
+  "pad-128k-start@gemma4:26b": {
+   "n": 136,
+   "values_more_than_gold": 46,
+   "labelled_correct": 61,
+   "labelled_correct_values_more_than_gold": 5,
+   "cited_paths_more_than_gold": 40
+  },
+  "pad-32k-end@gemma4:26b": {
+   "n": 136,
+   "values_more_than_gold": 41,
+   "labelled_correct": 74,
+   "labelled_correct_values_more_than_gold": 6,
+   "cited_paths_more_than_gold": 34
+  },
+  "pad-32k-mid@gemma4:26b": {
+   "n": 136,
+   "values_more_than_gold": 52,
+   "labelled_correct": 61,
+   "labelled_correct_values_more_than_gold": 5,
+   "cited_paths_more_than_gold": 47
+  },
+  "pad-32k-start@gemma4:26b": {
+   "n": 136,
+   "values_more_than_gold": 47,
+   "labelled_correct": 58,
+   "labelled_correct_values_more_than_gold": 5,
+   "cited_paths_more_than_gold": 41
+  },
+  "pad-64k-end@gemma4:26b": {
+   "n": 136,
+   "values_more_than_gold": 35,
+   "labelled_correct": 64,
+   "labelled_correct_values_more_than_gold": 6,
+   "cited_paths_more_than_gold": 31
+  },
+  "pad-64k-mid@gemma4:26b": {
+   "n": 136,
+   "values_more_than_gold": 47,
+   "labelled_correct": 72,
+   "labelled_correct_values_more_than_gold": 7,
+   "cited_paths_more_than_gold": 38
+  },
+  "pad-64k-start@gemma4:26b": {
+   "n": 136,
+   "values_more_than_gold": 46,
+   "labelled_correct": 59,
+   "labelled_correct_values_more_than_gold": 5,
+   "cited_paths_more_than_gold": 45
+  },
+  "pad-8k-end@gemma4:26b": {
+   "n": 136,
+   "values_more_than_gold": 51,
+   "labelled_correct": 60,
+   "labelled_correct_values_more_than_gold": 6,
+   "cited_paths_more_than_gold": 44
+  },
+  "pad-8k-mid@gemma4:26b": {
+   "n": 136,
+   "values_more_than_gold": 38,
+   "labelled_correct": 80,
+   "labelled_correct_values_more_than_gold": 4,
+   "cited_paths_more_than_gold": 32
+  },
+  "pad-8k-start@gemma4:26b": {
+   "n": 136,
+   "values_more_than_gold": 49,
+   "labelled_correct": 59,
+   "labelled_correct_values_more_than_gold": 6,
+   "cited_paths_more_than_gold": 42
+  },
+  "rag@gemma4:26b": {
+   "n": 136,
+   "values_more_than_gold": 19,
+   "labelled_correct": 113,
+   "labelled_correct_values_more_than_gold": 10,
+   "cited_paths_more_than_gold": 42
+  },
+  "rag-128k@gemma4:26b": {
+   "n": 136,
+   "values_more_than_gold": 19,
+   "labelled_correct": 112,
+   "labelled_correct_values_more_than_gold": 10,
+   "cited_paths_more_than_gold": 43
+  },
+  "rag-32k@gemma4:26b": {
+   "n": 136,
+   "values_more_than_gold": 17,
+   "labelled_correct": 111,
+   "labelled_correct_values_more_than_gold": 9,
+   "cited_paths_more_than_gold": 44
+  },
+  "rag-64k@gemma4:26b": {
+   "n": 136,
+   "values_more_than_gold": 18,
+   "labelled_correct": 112,
+   "labelled_correct_values_more_than_gold": 10,
+   "cited_paths_more_than_gold": 46
+  },
+  "rag-8k@gemma4:26b": {
+   "n": 136,
+   "values_more_than_gold": 20,
+   "labelled_correct": 111,
+   "labelled_correct_values_more_than_gold": 10,
+   "cited_paths_more_than_gold": 41
+  },
+  "full@qwen3.5:122b": {
+   "n": 136,
+   "values_more_than_gold": 23,
+   "labelled_correct": 122,
+   "labelled_correct_values_more_than_gold": 15,
+   "cited_paths_more_than_gold": 61
+  },
+  "pad-128k-end@qwen3.5:122b": {
+   "n": 136,
+   "values_more_than_gold": 37,
+   "labelled_correct": 118,
+   "labelled_correct_values_more_than_gold": 27,
+   "cited_paths_more_than_gold": 33
+  },
+  "pad-128k-mid@qwen3.5:122b": {
+   "n": 136,
+   "values_more_than_gold": 28,
+   "labelled_correct": 119,
+   "labelled_correct_values_more_than_gold": 19,
+   "cited_paths_more_than_gold": 25
+  },
+  "pad-128k-start@qwen3.5:122b": {
+   "n": 136,
+   "values_more_than_gold": 32,
+   "labelled_correct": 119,
+   "labelled_correct_values_more_than_gold": 21,
+   "cited_paths_more_than_gold": 53
+  },
+  "pad-32k-end@qwen3.5:122b": {
+   "n": 136,
+   "values_more_than_gold": 27,
+   "labelled_correct": 122,
+   "labelled_correct_values_more_than_gold": 17,
+   "cited_paths_more_than_gold": 50
+  },
+  "pad-32k-mid@qwen3.5:122b": {
+   "n": 136,
+   "values_more_than_gold": 28,
+   "labelled_correct": 121,
+   "labelled_correct_values_more_than_gold": 17,
+   "cited_paths_more_than_gold": 44
+  },
+  "pad-32k-start@qwen3.5:122b": {
+   "n": 136,
+   "values_more_than_gold": 27,
+   "labelled_correct": 122,
+   "labelled_correct_values_more_than_gold": 17,
+   "cited_paths_more_than_gold": 52
+  },
+  "pad-64k-end@qwen3.5:122b": {
+   "n": 136,
+   "values_more_than_gold": 35,
+   "labelled_correct": 121,
+   "labelled_correct_values_more_than_gold": 25,
+   "cited_paths_more_than_gold": 43
+  },
+  "pad-64k-mid@qwen3.5:122b": {
+   "n": 136,
+   "values_more_than_gold": 26,
+   "labelled_correct": 118,
+   "labelled_correct_values_more_than_gold": 15,
+   "cited_paths_more_than_gold": 40
+  },
+  "pad-64k-start@qwen3.5:122b": {
+   "n": 136,
+   "values_more_than_gold": 25,
+   "labelled_correct": 121,
+   "labelled_correct_values_more_than_gold": 16,
+   "cited_paths_more_than_gold": 44
+  },
+  "pad-8k-end@qwen3.5:122b": {
+   "n": 136,
+   "values_more_than_gold": 26,
+   "labelled_correct": 125,
+   "labelled_correct_values_more_than_gold": 20,
+   "cited_paths_more_than_gold": 55
+  },
+  "pad-8k-mid@qwen3.5:122b": {
+   "n": 136,
+   "values_more_than_gold": 26,
+   "labelled_correct": 122,
+   "labelled_correct_values_more_than_gold": 17,
+   "cited_paths_more_than_gold": 55
+  },
+  "pad-8k-start@qwen3.5:122b": {
+   "n": 136,
+   "values_more_than_gold": 26,
+   "labelled_correct": 122,
+   "labelled_correct_values_more_than_gold": 19,
+   "cited_paths_more_than_gold": 58
+  },
+  "rag@qwen3.5:122b": {
+   "n": 136,
+   "values_more_than_gold": 23,
+   "labelled_correct": 118,
+   "labelled_correct_values_more_than_gold": 13,
+   "cited_paths_more_than_gold": 67
+  },
+  "full@qwen3.5:27b": {
+   "n": 136,
+   "values_more_than_gold": 35,
+   "labelled_correct": 121,
+   "labelled_correct_values_more_than_gold": 27,
+   "cited_paths_more_than_gold": 89
+  },
+  "full-cold@qwen3.5:27b": {
+   "n": 136,
+   "values_more_than_gold": 34,
+   "labelled_correct": 120,
+   "labelled_correct_values_more_than_gold": 25,
+   "cited_paths_more_than_gold": 89
+  },
+  "pad-128k-end@qwen3.5:27b": {
+   "n": 136,
+   "values_more_than_gold": 31,
+   "labelled_correct": 124,
+   "labelled_correct_values_more_than_gold": 22,
+   "cited_paths_more_than_gold": 83
+  },
+  "pad-128k-mid@qwen3.5:27b": {
+   "n": 136,
+   "values_more_than_gold": 21,
+   "labelled_correct": 126,
+   "labelled_correct_values_more_than_gold": 17,
+   "cited_paths_more_than_gold": 74
+  },
+  "pad-128k-mid-fiqa@qwen3.5:27b": {
+   "n": 136,
+   "values_more_than_gold": 35,
+   "labelled_correct": 126,
+   "labelled_correct_values_more_than_gold": 30,
+   "cited_paths_more_than_gold": 65
+  },
+  "pad-128k-mid-seedB@qwen3.5:27b": {
+   "n": 136,
+   "values_more_than_gold": 20,
+   "labelled_correct": 125,
+   "labelled_correct_values_more_than_gold": 17,
+   "cited_paths_more_than_gold": 69
+  },
+  "pad-128k-start@qwen3.5:27b": {
+   "n": 136,
+   "values_more_than_gold": 23,
+   "labelled_correct": 127,
+   "labelled_correct_values_more_than_gold": 18,
+   "cited_paths_more_than_gold": 84
+  },
+  "pad-32k-end@qwen3.5:27b": {
+   "n": 136,
+   "values_more_than_gold": 40,
+   "labelled_correct": 122,
+   "labelled_correct_values_more_than_gold": 32,
+   "cited_paths_more_than_gold": 93
+  },
+  "pad-32k-mid@qwen3.5:27b": {
+   "n": 136,
+   "values_more_than_gold": 32,
+   "labelled_correct": 126,
+   "labelled_correct_values_more_than_gold": 30,
+   "cited_paths_more_than_gold": 86
+  },
+  "pad-32k-start@qwen3.5:27b": {
+   "n": 136,
+   "values_more_than_gold": 32,
+   "labelled_correct": 122,
+   "labelled_correct_values_more_than_gold": 26,
+   "cited_paths_more_than_gold": 85
+  },
+  "pad-64k-end@qwen3.5:27b": {
+   "n": 136,
+   "values_more_than_gold": 36,
+   "labelled_correct": 126,
+   "labelled_correct_values_more_than_gold": 29,
+   "cited_paths_more_than_gold": 91
+  },
+  "pad-64k-mid@qwen3.5:27b": {
+   "n": 136,
+   "values_more_than_gold": 28,
+   "labelled_correct": 124,
+   "labelled_correct_values_more_than_gold": 23,
+   "cited_paths_more_than_gold": 75
+  },
+  "pad-64k-start@qwen3.5:27b": {
+   "n": 136,
+   "values_more_than_gold": 26,
+   "labelled_correct": 126,
+   "labelled_correct_values_more_than_gold": 22,
+   "cited_paths_more_than_gold": 87
+  },
+  "pad-8k-end@qwen3.5:27b": {
+   "n": 136,
+   "values_more_than_gold": 32,
+   "labelled_correct": 124,
+   "labelled_correct_values_more_than_gold": 26,
+   "cited_paths_more_than_gold": 93
+  },
+  "pad-8k-mid@qwen3.5:27b": {
+   "n": 136,
+   "values_more_than_gold": 30,
+   "labelled_correct": 128,
+   "labelled_correct_values_more_than_gold": 26,
+   "cited_paths_more_than_gold": 95
+  },
+  "pad-8k-start@qwen3.5:27b": {
+   "n": 136,
+   "values_more_than_gold": 36,
+   "labelled_correct": 126,
+   "labelled_correct_values_more_than_gold": 29,
+   "cited_paths_more_than_gold": 89
+  },
+  "rag@qwen3.5:27b": {
+   "n": 136,
+   "values_more_than_gold": 20,
+   "labelled_correct": 120,
+   "labelled_correct_values_more_than_gold": 12,
+   "cited_paths_more_than_gold": 66
+  },
+  "rag-128k@qwen3.5:27b": {
+   "n": 136,
+   "values_more_than_gold": 20,
+   "labelled_correct": 118,
+   "labelled_correct_values_more_than_gold": 11,
+   "cited_paths_more_than_gold": 69
+  },
+  "rag-32k@qwen3.5:27b": {
+   "n": 136,
+   "values_more_than_gold": 20,
+   "labelled_correct": 120,
+   "labelled_correct_values_more_than_gold": 12,
+   "cited_paths_more_than_gold": 69
+  },
+  "rag-64k@qwen3.5:27b": {
+   "n": 136,
+   "values_more_than_gold": 21,
+   "labelled_correct": 121,
+   "labelled_correct_values_more_than_gold": 14,
+   "cited_paths_more_than_gold": 67
+  },
+  "rag-8k@qwen3.5:27b": {
+   "n": 136,
+   "values_more_than_gold": 20,
+   "labelled_correct": 120,
+   "labelled_correct_values_more_than_gold": 11,
+   "cited_paths_more_than_gold": 64
+  }
+ },
+ "distinct_values_definition": "distinct values (Leakage 6, defined after the results were seen; descriptive): per reply, citations stripped, the distinct tokens of the gold's type that the question does not contain (paths with a \"/\"; else numbers, compared as numbers; else the gold answers of the questions sharing this question's wording with its digits masked), against the gold answer's own count; cited paths: the distinct paths in the reply's citation tags against the question's relevant paths",
+ "reading_notes": {
+  "V0": [
+   "the over-inclusion counts (D13, as stored) are the answers labelled correct whose reply, citations stripped, splits on commas, semicolons and \" and \" into more parts than the gold answer, so they count ordinary multi-clause sentences as well as lists of candidate values; replies labelled correct that name more distinct values of the gold's type than the gold (Leakage 6, defined after the results were seen): full@qwen3.5:27b 27 of 121, rag@qwen3.5:27b 12 of 120",
+   "V0's paired counts: 6 questions where `full` succeeds and `rag` fails, 5 the reverse, 125 the same (11 discordant of 136); Newcombe's paired interval [-0.0459, +0.0613]",
+   "its declared sensitivity S0 (`full-cold@qwen3.5:27b` \u2212 `rag@qwen3.5:27b`, every `full` reply cold; +6/\u22126/0 124) reads: sensitivity: one of 49 declared comparisons, not corrected for multiplicity: no difference established: \u0394 +0.0000 [-0.0515, +0.0515], p = 1; sensitivity: one of 49 declared comparisons, not corrected for multiplicity: replacement not shown: a loss up to 0.0554 is not excluded; sensitivity: one of 49 declared comparisons, not corrected for multiplicity: over-inclusion counts: full-cold@qwen3.5:27b 31, rag@qwen3.5:27b 33; sensitivity: one of 49 declared comparisons, not corrected for multiplicity: aggregation +1/\u22121/0 8; staleness +0/\u22120/0 8; the fixture is about 6,481 prompt tokens; sensitivity: one of 49 declared comparisons, not corrected for multiplicity: full-cold replies the server did not read as cold (more than 16 cached prompt tokens): 0 of 136",
+   "on content alone (citation validity ignored) over the 80 simple_factual questions, C0-Q (`full@qwen3.5:27b` \u2212 `rag@qwen3.5:27b`, a sensitivity) reads covers zero (+0/\u22120/0 80)",
+   "uncited replies (each scores 0 under the app's citation contract): full@qwen3.5:27b 4 of 136, rag@qwen3.5:27b 0 of 136"
+  ],
+  "S0": [
+   "the over-inclusion counts (D13, as stored) are the answers labelled correct whose reply, citations stripped, splits on commas, semicolons and \" and \" into more parts than the gold answer, so they count ordinary multi-clause sentences as well as lists of candidate values; replies labelled correct that name more distinct values of the gold's type than the gold (Leakage 6, defined after the results were seen): full-cold@qwen3.5:27b 25 of 120, rag@qwen3.5:27b 12 of 120",
+   "on content alone (citation validity ignored) over the 80 simple_factual questions, C0-Q (`full@qwen3.5:27b` \u2212 `rag@qwen3.5:27b`, a sensitivity) reads covers zero (+0/\u22120/0 80)",
+   "uncited replies (each scores 0 under the app's citation contract): full-cold@qwen3.5:27b 4 of 136, rag@qwen3.5:27b 0 of 136"
+  ],
+  "G0": [
+   "on content alone (citation validity ignored) over the 80 simple_factual questions, C0-G (`full@gemma4:26b` \u2212 `rag@gemma4:26b`, a sensitivity) reads covers zero (+0/\u22120/0 80)",
+   "uncited replies (each scores 0 under the app's citation contract): full@gemma4:26b 56 of 136, rag@gemma4:26b 6 of 136"
+  ],
+  "X0": [
+   "the over-inclusion counts (D13, as stored) are the answers labelled correct whose reply, citations stripped, splits on commas, semicolons and \" and \" into more parts than the gold answer, so they count ordinary multi-clause sentences as well as lists of candidate values; replies labelled correct that name more distinct values of the gold's type than the gold (Leakage 6, defined after the results were seen): full@qwen3.5:122b 15 of 122, rag@qwen3.5:122b 13 of 118",
+   "on content alone (citation validity ignored) over the 80 simple_factual questions, XC0 (`full@qwen3.5:122b` \u2212 `rag@qwen3.5:122b`, a sensitivity) reads covers zero (+0/\u22120/0 80)",
+   "uncited replies (each scores 0 under the app's citation contract): full@qwen3.5:122b 0 of 136, rag@qwen3.5:122b 0 of 136"
+  ],
+  "V1": [
+   "the over-inclusion counts (D13, as stored) are the answers labelled correct whose reply, citations stripped, splits on commas, semicolons and \" and \" into more parts than the gold answer, so they count ordinary multi-clause sentences as well as lists of candidate values; replies labelled correct that name more distinct values of the gold's type than the gold (Leakage 6, defined after the results were seen): pad-128k-start@qwen3.5:27b 18 of 127, pad-128k-mid@qwen3.5:27b 17 of 126, pad-128k-end@qwen3.5:27b 22 of 124, full@qwen3.5:27b 27 of 121",
+   "on content alone (citation validity ignored) over the 80 simple_factual questions, C1-Q (`pad-128k-avg@qwen3.5:27b` \u2212 `full@qwen3.5:27b`, a sensitivity) reads covers zero (+0/\u22120/0 80)"
+  ],
+  "G1": [
+   "the over-inclusion counts (D13, as stored) are the answers labelled correct whose reply, citations stripped, splits on commas, semicolons and \" and \" into more parts than the gold answer, so they count ordinary multi-clause sentences as well as lists of candidate values; replies labelled correct that name more distinct values of the gold's type than the gold (Leakage 6, defined after the results were seen): pad-128k-start@gemma4:26b 5 of 61, pad-128k-mid@gemma4:26b 6 of 71, pad-128k-end@gemma4:26b 4 of 62, full@gemma4:26b 7 of 66",
+   "on content alone (citation validity ignored) over the 80 simple_factual questions, C1-G (`pad-128k-avg@gemma4:26b` \u2212 `full@gemma4:26b`, a sensitivity) reads covers zero (+0/\u22120/0 80)"
+  ],
+  "X1": [
+   "the over-inclusion counts (D13, as stored) are the answers labelled correct whose reply, citations stripped, splits on commas, semicolons and \" and \" into more parts than the gold answer, so they count ordinary multi-clause sentences as well as lists of candidate values; replies labelled correct that name more distinct values of the gold's type than the gold (Leakage 6, defined after the results were seen): pad-128k-start@qwen3.5:122b 21 of 119, pad-128k-mid@qwen3.5:122b 19 of 119, pad-128k-end@qwen3.5:122b 27 of 118, full@qwen3.5:122b 15 of 122",
+   "on content alone (citation validity ignored) over the 80 simple_factual questions, XC1 (`pad-128k-avg@qwen3.5:122b` \u2212 `full@qwen3.5:122b`, a sensitivity) reads covers zero (+0/\u22120/0 80)"
+  ]
+ },
  "bar_population": "136",
  "bar_label_rule": "simple_factual by bounded exact match; the other 56 by the gated judge's correctness verdict",
  "warm_cold_flips": {
@@ -8753,38 +10760,38 @@
   "production cost: server token counts and seconds on one GPU type per model; no dollars, no served latency under load",
   "memory for a given prompt: the runs allocate KV for the full server context in every cell",
   "judge correctness beyond its gates, and grounding (a correct answer citing a non-gold source counts)",
-  "over-inclusion: both label rules credit it; measured, not removed",
-  "citation-format robustness: gemma's combined-bracket tags count as uncited under the app's contract",
+  "over-inclusion: both label rules credit it; it is counted, not removed. The over-inclusion counts (D13, as stored) are the answers labelled correct whose reply, citations stripped, splits on commas, semicolons and \" and \" into more parts than the gold answer, so they count ordinary multi-clause sentences as well as lists of candidate values; Leakage 6's count of replies naming more distinct values of the gold's type than the gold, defined after the results were seen, is printed beside them",
+  "citation-format robustness: gemma's combined-bracket tags count as uncited under the app's contract. The C rows (simple_factual only), the content-only success over 136 and the lenient column show the size of this: qwen3.5:27b full uncited 4 of 136 (rag 0 of 136), lenient-cited 132 (rag 135), content-only 124 of 136 (rag 120 of 135); gemma4:26b full uncited 56 of 136 (rag 6 of 136), lenient-cited 131 (rag 133), content-only 120 of 136 (rag 116 of 133); qwen3.5:122b full uncited 0 of 136 (rag 0 of 136), lenient-cited 135 (rag 134), content-only 122 of 135 (rag 118 of 134)",
   "staleness under long context in general: full context shows archived files without dates",
-  "the strength of the intervals: percentile bootstrap intervals are anti-conservative with few discordant questions",
+  "the strength of the intervals: percentile bootstrap intervals are anti-conservative with few discordant questions; a margin reading is weaker than its 95% suggests when few questions are discordant (the bar's power statement), and V0 rests on 11 discordant questions of 136",
   "multiplicity: 49 comparisons are declared; only V0 and V1 are the bar, two separate claims"
  ],
  "readme_block": [
-  "**qwen3.5:27b, reasoning off.** whole corpus in the prompt against RAG (V0, primary): no difference established: \u0394 +0.0074 [-0.0441, +0.0517], p = 1; full context can replace RAG here (no worse than \u22120.05 at 95%); over-inclusion counts: full@qwen3.5:27b 31, rag@qwen3.5:27b 33; aggregation +1/\u22121/0 8; staleness +0/\u22120/0 8; the fixture is about 6,481 prompt tokens. 128k of padding against the whole corpus alone (V1, primary): no decay established: \u0394 +0.0343 [-0.0074, +0.0784], p = 0.1481; no decay beyond 0.05 at 128k (bootstrap bound); this rests on the bootstrap alone (no score interval applies to a mean of three positions); over-inclusion counts: pad-128k-start@qwen3.5:27b 48, pad-128k-mid@qwen3.5:27b 59, pad-128k-end@qwen3.5:27b 59, full@qwen3.5:27b 31. the whole padded prompt minus RAG over the same 128k haystack (R-Q-128k, exploratory; \u0394 is `pad-128k-avg@qwen3.5:27b` \u2212 `rag-128k@qwen3.5:27b`): \u0394 +0.0564 [+0.0147, +0.1005], above zero, sign-flip p 0.01723, established yes. Cost at 128k (descriptive): input tokens per question 134x RAG's, cold time to first token 233x RAG's (n 93 for rag, 4/4/4 for the three 128k cells), warm time to first token 2x RAG's (n 43 for rag, 135/135/135 for the three 128k cells).",
+  "**qwen3.5:27b, reasoning off.** whole corpus in the prompt against RAG (V0, primary): no difference established: \u0394 +0.0074 [-0.0441, +0.0517], p = 1; full context can replace RAG here (no worse than \u22120.05 at 95%); over-inclusion counts: full@qwen3.5:27b 31, rag@qwen3.5:27b 33; aggregation +1/\u22121/0 8; staleness +0/\u22120/0 8; the fixture is about 6,481 prompt tokens; the over-inclusion counts (D13, as stored) are the answers labelled correct whose reply, citations stripped, splits on commas, semicolons and \" and \" into more parts than the gold answer, so they count ordinary multi-clause sentences as well as lists of candidate values; replies labelled correct that name more distinct values of the gold's type than the gold (Leakage 6, defined after the results were seen): full@qwen3.5:27b 27 of 121, rag@qwen3.5:27b 12 of 120; V0's paired counts: 6 questions where `full` succeeds and `rag` fails, 5 the reverse, 125 the same (11 discordant of 136); Newcombe's paired interval [-0.0459, +0.0613]; its declared sensitivity S0 (`full-cold@qwen3.5:27b` \u2212 `rag@qwen3.5:27b`, every `full` reply cold; +6/\u22126/0 124) reads: sensitivity: one of 49 declared comparisons, not corrected for multiplicity: no difference established: \u0394 +0.0000 [-0.0515, +0.0515], p = 1; sensitivity: one of 49 declared comparisons, not corrected for multiplicity: replacement not shown: a loss up to 0.0554 is not excluded; sensitivity: one of 49 declared comparisons, not corrected for multiplicity: over-inclusion counts: full-cold@qwen3.5:27b 31, rag@qwen3.5:27b 33; sensitivity: one of 49 declared comparisons, not corrected for multiplicity: aggregation +1/\u22121/0 8; staleness +0/\u22120/0 8; the fixture is about 6,481 prompt tokens; sensitivity: one of 49 declared comparisons, not corrected for multiplicity: full-cold replies the server did not read as cold (more than 16 cached prompt tokens): 0 of 136; on content alone (citation validity ignored) over the 80 simple_factual questions, C0-Q (`full@qwen3.5:27b` \u2212 `rag@qwen3.5:27b`, a sensitivity) reads covers zero (+0/\u22120/0 80); uncited replies (each scores 0 under the app's citation contract): full@qwen3.5:27b 4 of 136, rag@qwen3.5:27b 0 of 136. 128k of padding against the whole corpus alone (V1, primary): no decay established: \u0394 +0.0343 [-0.0074, +0.0784], p = 0.1481; no decay beyond 0.05 at 128k (bootstrap bound); this rests on the bootstrap alone (no score interval applies to a mean of three positions); over-inclusion counts: pad-128k-start@qwen3.5:27b 48, pad-128k-mid@qwen3.5:27b 59, pad-128k-end@qwen3.5:27b 59, full@qwen3.5:27b 31; the over-inclusion counts (D13, as stored) are the answers labelled correct whose reply, citations stripped, splits on commas, semicolons and \" and \" into more parts than the gold answer, so they count ordinary multi-clause sentences as well as lists of candidate values; replies labelled correct that name more distinct values of the gold's type than the gold (Leakage 6, defined after the results were seen): pad-128k-start@qwen3.5:27b 18 of 127, pad-128k-mid@qwen3.5:27b 17 of 126, pad-128k-end@qwen3.5:27b 22 of 124, full@qwen3.5:27b 27 of 121; on content alone (citation validity ignored) over the 80 simple_factual questions, C1-Q (`pad-128k-avg@qwen3.5:27b` \u2212 `full@qwen3.5:27b`, a sensitivity) reads covers zero (+0/\u22120/0 80). the whole padded prompt minus RAG over the same 128k haystack (R-Q-128k, exploratory; \u0394 is `pad-128k-avg@qwen3.5:27b` \u2212 `rag-128k@qwen3.5:27b`): \u0394 +0.0564 [+0.0147, +0.1005], above zero, sign-flip p 0.01723, established yes. Cost at 128k (descriptive): input tokens per question 134x RAG's, cold time to first token 233x RAG's (n 93 for rag, 4/4/4 for the three 128k cells), warm time to first token 2x RAG's (n 43 for rag, 135/135/135 for the three 128k cells); RAG's times exclude its search (the embedder and the reranker, about 0.314 s per question at M47's search cache's median, not measured in this run).",
   "",
-  "| cell | nominal | prompt tokens (median) | success [95% interval] | cold / warm time to first token, s (n) |",
-  "|---|---|---|---|---|",
-  "| `rag` | - | 957.5 | 0.882 [0.831, 0.934] | 1.495 (93) / 1.274 (43) |",
-  "| `full` | - | 6648.0 | 0.890 [0.838, 0.941] | 9.67 (1) / 0.95 (135) |",
-  "| `full-cold` | - | 6648.0 | 0.882 [0.824, 0.934] | 9.641 (136) / None (0) |",
-  "| `pad-8k-start` | 8k | 8360.0 | 0.926 [0.882, 0.963] | 12.233 (4) / 0.97 (135) |",
-  "| `pad-8k-mid` | 8k | 8360.0 | 0.941 [0.904, 0.978] | 12.23 (4) / 0.971 (135) |",
-  "| `pad-8k-end` | 8k | 8360.0 | 0.912 [0.860, 0.956] | 12.23 (4) / 0.971 (135) |",
-  "| `pad-32k-start` | 32k | 31641.0 | 0.897 [0.838, 0.941] | 53.636 (4) / 1.233 (135) |",
-  "| `pad-32k-mid` | 32k | 31641.0 | 0.926 [0.882, 0.971] | 53.636 (4) / 1.234 (135) |",
-  "| `pad-32k-end` | 32k | 31641.0 | 0.897 [0.846, 0.949] | 53.635 (4) / 1.234 (135) |",
-  "| `pad-64k-start` | 64k | 63554.0 | 0.926 [0.882, 0.963] | 129.252 (4) / 1.594 (135) |",
-  "| `pad-64k-mid` | 64k | 63554.0 | 0.912 [0.860, 0.956] | 129.278 (4) / 1.595 (135) |",
-  "| `pad-64k-end` | 64k | 63554.0 | 0.926 [0.882, 0.971] | 129.245 (4) / 1.594 (135) |",
-  "| `pad-128k-start` | 128k | 127881.0 | 0.934 [0.890, 0.971] | 347.582 (4) / 2.317 (135) |",
-  "| `pad-128k-mid` | 128k | 127881.0 | 0.926 [0.882, 0.971] | 347.736 (4) / 2.314 (135) |",
-  "| `pad-128k-end` | 128k | 127881.0 | 0.912 [0.860, 0.956] | 347.968 (4) / 2.318 (135) |",
-  "| `rag-8k` | 8k | 966.0 | 0.882 [0.831, 0.934] | 1.551 (12) / 1.686 (13) |",
-  "| `rag-32k` | 32k | 958.5 | 0.882 [0.831, 0.934] | 1.539 (44) / 1.414 (6) |",
-  "| `rag-64k` | 64k | 958.5 | 0.890 [0.838, 0.941] | 1.547 (39) / None (0) |",
-  "| `rag-128k` | 128k | 963.5 | 0.868 [0.809, 0.919] | 1.552 (27) / None (0) |",
-  "| `pad-128k-mid-seedB` | 128k | 127210.0 | 0.919 [0.868, 0.963] | 345.323 (4) / 2.309 (135) |",
-  "| `pad-128k-mid-fiqa` | 128k | 141538.0 | 0.926 [0.882, 0.971] | 405.94 (4) / 2.468 (135) |",
+  "| cell | nominal | prompt tokens (median) | success [95% interval] | \u0394 vs `full` (descriptive) | \u0394 vs `rag` (descriptive) | cold / warm time to first token, s (n) | search s per question | GPU MiB: probe at the cell's context / in-run peak | replies naming more values than the gold: all / labelled correct | over-inclusion count (D13) |",
+  "|---|---|---|---|---|---|---|---|---|---|---|",
+  "| `rag` | - | 957.5 | 0.882 [0.831, 0.934] | -0.0074 [-0.0517, +0.0441] covers zero, p 1, established no | - | 1.495 (93) / 1.274 (43) | 0.314 | 17411 at 8,192 / 27178 | 20 of 136 / 12 of 120 | 33 |",
+  "| `full` | - | 6648.0 | 0.890 [0.838, 0.941] | - | +0.0074 [-0.0441, +0.0517] covers zero, p 1, established no | 9.67 (1) / 0.95 (135) | - | 17411 at 8,192 / 27178 | 35 of 136 / 27 of 121 | 31 |",
+  "| `full-cold` | - | 6648.0 | 0.882 [0.824, 0.934] | -0.0074 [-0.0221, +0.0000] covers zero, p 1, established no | +0.0000 [-0.0515, +0.0515] covers zero, p 1, established no | 9.641 (136) / - (0) | - | 17411 at 8,192 / 27178 | 34 of 136 / 25 of 120 | 31 |",
+  "| `pad-8k-start` | 8k | 8360.0 | 0.926 [0.882, 0.963] | +0.0368 [+0.0000, +0.0735] covers zero, p 0.125, established no | +0.0441 [-0.0074, +0.0956] covers zero, p 0.146, established no | 12.233 (4) / 0.97 (135) | - | 17939 at 16,384 / 27175 | 36 of 136 / 29 of 126 | 41 |",
+  "| `pad-8k-mid` | 8k | 8360.0 | 0.941 [0.904, 0.978] | +0.0515 [+0.0000, +0.1029] covers zero, p 0.09229, established no | +0.0588 [+0.0074, +0.1103] above zero, p 0.03857, established yes | 12.23 (4) / 0.971 (135) | - | 17939 at 16,384 / 27175 | 30 of 136 / 26 of 128 | 38 |",
+  "| `pad-8k-end` | 8k | 8360.0 | 0.912 [0.860, 0.956] | +0.0221 [-0.0221, +0.0662] covers zero, p 0.5078, established no | +0.0294 [-0.0221, +0.0882] covers zero, p 0.4239, established no | 12.23 (4) / 0.971 (135) | - | 17939 at 16,384 / 27175 | 32 of 136 / 26 of 124 | 49 |",
+  "| `pad-32k-start` | 32k | 31641.0 | 0.897 [0.838, 0.941] | +0.0074 [-0.0368, +0.0515] covers zero, p 1, established no | +0.0147 [-0.0441, +0.0735] covers zero, p 0.8036, established no | 53.636 (4) / 1.233 (135) | - | 19887 at 40,960 / 27175 | 32 of 136 / 26 of 122 | 47 |",
+  "| `pad-32k-mid` | 32k | 31641.0 | 0.926 [0.882, 0.971] | +0.0368 [-0.0147, +0.0882] covers zero, p 0.2668, established no | +0.0441 [-0.0147, +0.1029] covers zero, p 0.2101, established no | 53.636 (4) / 1.234 (135) | - | 19887 at 40,960 / 27175 | 32 of 136 / 30 of 126 | 57 |",
+  "| `pad-32k-end` | 32k | 31641.0 | 0.897 [0.846, 0.949] | +0.0074 [-0.0441, +0.0588] covers zero, p 1, established no | +0.0147 [-0.0441, +0.0735] covers zero, p 0.8036, established no | 53.635 (4) / 1.234 (135) | - | 19887 at 40,960 / 27175 | 40 of 136 / 32 of 122 | 56 |",
+  "| `pad-64k-start` | 64k | 63554.0 | 0.926 [0.882, 0.963] | +0.0368 [-0.0074, +0.0809] covers zero, p 0.1797, established no | +0.0441 [-0.0147, +0.1029] covers zero, p 0.2101, established no | 129.252 (4) / 1.594 (135) | - | 21635 at 73,728 / 27175 | 26 of 136 / 22 of 126 | 47 |",
+  "| `pad-64k-mid` | 64k | 63554.0 | 0.912 [0.860, 0.956] | +0.0221 [-0.0221, +0.0735] covers zero, p 0.5488, established no | +0.0294 [-0.0147, +0.0735] covers zero, p 0.3438, established no | 129.278 (4) / 1.595 (135) | - | 21635 at 73,728 / 27175 | 28 of 136 / 23 of 124 | 59 |",
+  "| `pad-64k-end` | 64k | 63554.0 | 0.926 [0.882, 0.971] | +0.0368 [-0.0147, +0.0882] covers zero, p 0.2668, established no | +0.0441 [-0.0074, +0.1029] covers zero, p 0.2101, established no | 129.245 (4) / 1.594 (135) | - | 21635 at 73,728 / 27175 | 36 of 136 / 29 of 126 | 58 |",
+  "| `pad-128k-start` | 128k | 127881.0 | 0.934 [0.890, 0.971] | +0.0441 [-0.0002, +0.0956] covers zero, p 0.146, established no | +0.0515 [+0.0000, +0.1103] covers zero, p 0.1185, established no | 347.582 (4) / 2.317 (135) | - | 25581 at 139,264 / 27175 | 23 of 136 / 18 of 127 | 48 |",
+  "| `pad-128k-mid` | 128k | 127881.0 | 0.926 [0.882, 0.971] | +0.0368 [-0.0074, +0.0882] covers zero, p 0.2266, established no | +0.0441 [+0.0000, +0.0956] covers zero, p 0.146, established no | 347.736 (4) / 2.314 (135) | - | 25581 at 139,264 / 27175 | 21 of 136 / 17 of 126 | 59 |",
+  "| `pad-128k-end` | 128k | 127881.0 | 0.912 [0.860, 0.956] | +0.0221 [-0.0294, +0.0735] covers zero, p 0.5811, established no | +0.0294 [-0.0221, +0.0809] covers zero, p 0.3877, established no | 347.968 (4) / 2.318 (135) | - | 25581 at 139,264 / 27175 | 31 of 136 / 22 of 124 | 59 |",
+  "| `rag-8k` | 8k | 966.0 | 0.882 [0.831, 0.934] | -0.0074 [-0.0517, +0.0441] covers zero, p 1, established no | +0.0000 [+0.0000, +0.0000] covers zero, p 1, established no | 1.551 (12) / 1.686 (13) | 0.54 | 17411 at 8,192 / 27178 | 20 of 136 / 11 of 120 | 33 |",
+  "| `rag-32k` | 32k | 958.5 | 0.882 [0.831, 0.934] | -0.0074 [-0.0588, +0.0441] covers zero, p 1, established no | +0.0000 [-0.0221, +0.0221] covers zero, p 1, established no | 1.539 (44) / 1.414 (6) | 0.68 | 17411 at 8,192 / 27178 | 20 of 136 / 12 of 120 | 34 |",
+  "| `rag-64k` | 64k | 958.5 | 0.890 [0.838, 0.941] | +0.0000 [-0.0515, +0.0515] covers zero, p 1, established no | +0.0074 [-0.0147, +0.0296] covers zero, p 1, established no | 1.547 (39) / - (0) | 0.675 | 17411 at 8,192 / 27178 | 21 of 136 / 14 of 121 | 34 |",
+  "| `rag-128k` | 128k | 963.5 | 0.868 [0.809, 0.919] | -0.0221 [-0.0735, +0.0294] covers zero, p 0.5811, established no | -0.0147 [-0.0368, +0.0000] covers zero, p 0.5, established no | 1.552 (27) / - (0) | 0.614 | 17411 at 8,192 / 27178 | 20 of 136 / 11 of 118 | 32 |",
+  "| `pad-128k-mid-seedB` | 128k | 127210.0 | 0.919 [0.868, 0.963] | +0.0294 [-0.0221, +0.0809] covers zero, p 0.3877, established no | +0.0368 [-0.0147, +0.0882] covers zero, p 0.2668, established no | 345.323 (4) / 2.309 (135) | - | 25581 at 139,264 / 27175 | 20 of 136 / 17 of 125 | 54 |",
+  "| `pad-128k-mid-fiqa` | 128k | 141538.0 | 0.926 [0.882, 0.971] | +0.0368 [-0.0074, +0.0882] covers zero, p 0.2266, established no | +0.0441 [+0.0000, +0.0956] covers zero, p 0.1094, established no | 405.94 (4) / 2.468 (135) | - | 27141 at 163,840 / 27175 | 35 of 136 / 30 of 126 | 41 |",
   "",
   "Position rows (exploratory, uncorrected; no headline is drawn from them):",
   "",
@@ -8797,29 +10804,29 @@
   "| P-Q-128k-start | `pad-128k-start@qwen3.5:27b` \u2212 `pad-128k-end@qwen3.5:27b` | +0.0221 [-0.0221, +0.0662] | covers zero | 0.5078 |",
   "| P-Q-128k-mid | `pad-128k-mid@qwen3.5:27b` \u2212 `pad-128k-end@qwen3.5:27b` | +0.0147 [-0.0294, +0.0588] | covers zero | 0.7539 |",
   "",
-  "**gemma4:26b, reasoning off.** whole corpus in the prompt against RAG (G0, exploratory): exploratory: one of 49 declared comparisons, not corrected for multiplicity: full context answers fewer questions than RAG: \u0394 -0.3456 [-0.4485, -0.2500], p = 9.762e-10; exploratory: one of 49 declared comparisons, not corrected for multiplicity: aggregation +1/\u22123/0 6; staleness +0/\u22120/0 8; the fixture is about 6,481 prompt tokens. 128k of padding against the whole corpus alone (G1, exploratory): exploratory: one of 49 declared comparisons, not corrected for multiplicity: no decay established: \u0394 -0.0098 [-0.0858, +0.0637], p = 0.8461; exploratory: one of 49 declared comparisons, not corrected for multiplicity: a decay up to 0.0858 is not excluded; this rests on the bootstrap alone (no score interval applies to a mean of three positions); exploratory: one of 49 declared comparisons, not corrected for multiplicity: over-inclusion counts: pad-128k-start@gemma4:26b 11, pad-128k-mid@gemma4:26b 16, pad-128k-end@gemma4:26b 15, full@gemma4:26b 18. the whole padded prompt minus RAG over the same 128k haystack (R-G-128k, exploratory; \u0394 is `pad-128k-avg@gemma4:26b` \u2212 `rag-128k@gemma4:26b`): \u0394 -0.3480 [-0.4363, -0.2598], below zero, sign-flip p 3.236e-12, established yes. Cost at 128k (descriptive): input tokens per question 121x RAG's, cold time to first token 257x RAG's (n 136 for rag, 4/4/4 for the three 128k cells), warm time to first token: rag has no warm call (n = 0), so no ratio.",
+  "**gemma4:26b, reasoning off.** whole corpus in the prompt against RAG (G0, exploratory): exploratory: one of 49 declared comparisons, not corrected for multiplicity: full context answers fewer questions than RAG: \u0394 -0.3456 [-0.4485, -0.2500], p = 9.762e-10; exploratory: one of 49 declared comparisons, not corrected for multiplicity: aggregation +1/\u22123/0 6; staleness +0/\u22120/0 8; the fixture is about 6,481 prompt tokens; on content alone (citation validity ignored) over the 80 simple_factual questions, C0-G (`full@gemma4:26b` \u2212 `rag@gemma4:26b`, a sensitivity) reads covers zero (+0/\u22120/0 80); uncited replies (each scores 0 under the app's citation contract): full@gemma4:26b 56 of 136, rag@gemma4:26b 6 of 136. 128k of padding against the whole corpus alone (G1, exploratory): exploratory: one of 49 declared comparisons, not corrected for multiplicity: no decay established: \u0394 -0.0098 [-0.0858, +0.0637], p = 0.8461; exploratory: one of 49 declared comparisons, not corrected for multiplicity: a decay up to 0.0858 is not excluded; this rests on the bootstrap alone (no score interval applies to a mean of three positions); exploratory: one of 49 declared comparisons, not corrected for multiplicity: over-inclusion counts: pad-128k-start@gemma4:26b 11, pad-128k-mid@gemma4:26b 16, pad-128k-end@gemma4:26b 15, full@gemma4:26b 18; the over-inclusion counts (D13, as stored) are the answers labelled correct whose reply, citations stripped, splits on commas, semicolons and \" and \" into more parts than the gold answer, so they count ordinary multi-clause sentences as well as lists of candidate values; replies labelled correct that name more distinct values of the gold's type than the gold (Leakage 6, defined after the results were seen): pad-128k-start@gemma4:26b 5 of 61, pad-128k-mid@gemma4:26b 6 of 71, pad-128k-end@gemma4:26b 4 of 62, full@gemma4:26b 7 of 66; on content alone (citation validity ignored) over the 80 simple_factual questions, C1-G (`pad-128k-avg@gemma4:26b` \u2212 `full@gemma4:26b`, a sensitivity) reads covers zero (+0/\u22120/0 80). the whole padded prompt minus RAG over the same 128k haystack (R-G-128k, exploratory; \u0394 is `pad-128k-avg@gemma4:26b` \u2212 `rag-128k@gemma4:26b`): \u0394 -0.3480 [-0.4363, -0.2598], below zero, sign-flip p 3.236e-12, established yes. Cost at 128k (descriptive): input tokens per question 121x RAG's, cold time to first token 257x RAG's (n 136 for rag, 4/4/4 for the three 128k cells), warm time to first token: rag has no warm call (n = 0), so no ratio; RAG's times exclude its search (the embedder and the reranker, about 0.314 s per question at M47's search cache's median, not measured in this run).",
   "",
-  "| cell | nominal | prompt tokens (median) | success [95% interval] | cold / warm time to first token, s (n) |",
-  "|---|---|---|---|---|",
-  "| `rag` | - | 1014.0 | 0.831 [0.765, 0.890] | 0.381 (136) / None (0) |",
-  "| `full` | - | 7218.0 | 0.485 [0.404, 0.566] | 2.515 (1) / 0.179 (135) |",
-  "| `full-cold` | - | 7218.0 | incomplete: not computed | 2.519 (136) / None (0) |",
-  "| `pad-8k-start` | 8k | 8843.0 | 0.434 [0.353, 0.522] | 3.085 (4) / 0.18 (135) |",
-  "| `pad-8k-mid` | 8k | 8843.0 | 0.588 [0.500, 0.669] | 3.091 (4) / 0.179 (135) |",
-  "| `pad-8k-end` | 8k | 8843.0 | 0.441 [0.360, 0.522] | 3.081 (4) / 0.18 (135) |",
-  "| `pad-32k-start` | 32k | 30934.0 | 0.426 [0.346, 0.515] | 13.14 (4) / 0.186 (135) |",
-  "| `pad-32k-mid` | 32k | 30934.0 | 0.449 [0.367, 0.537] | 13.179 (4) / 0.187 (135) |",
-  "| `pad-32k-end` | 32k | 30934.0 | 0.544 [0.456, 0.632] | 13.104 (4) / 0.187 (135) |",
-  "| `pad-64k-start` | 64k | 61426.0 | 0.434 [0.353, 0.515] | 33.541 (4) / 0.193 (135) |",
-  "| `pad-64k-mid` | 64k | 61426.0 | 0.529 [0.449, 0.618] | 33.5 (4) / 0.194 (135) |",
-  "| `pad-64k-end` | 64k | 61426.0 | 0.471 [0.390, 0.559] | 33.485 (4) / 0.194 (135) |",
-  "| `pad-128k-start` | 128k | 122756.0 | 0.449 [0.360, 0.537] | 98.022 (4) / 0.22 (135) |",
-  "| `pad-128k-mid` | 128k | 122756.0 | 0.522 [0.441, 0.610] | 97.905 (4) / 0.221 (135) |",
-  "| `pad-128k-end` | 128k | 122756.0 | 0.456 [0.375, 0.544] | 97.847 (4) / 0.22 (135) |",
-  "| `rag-8k` | 8k | 1019.5 | 0.816 [0.750, 0.882] | 0.396 (25) / None (0) |",
-  "| `rag-32k` | 32k | 1014.5 | 0.816 [0.750, 0.882] | 0.389 (50) / None (0) |",
-  "| `rag-64k` | 64k | 1015.0 | 0.824 [0.757, 0.890] | 0.391 (39) / None (0) |",
-  "| `rag-128k` | 128k | 1018.0 | 0.824 [0.757, 0.890] | 0.392 (27) / None (0) |",
+  "| cell | nominal | prompt tokens (median) | success [95% interval] | \u0394 vs `full` (descriptive) | \u0394 vs `rag` (descriptive) | cold / warm time to first token, s (n) | search s per question | GPU MiB: probe at the cell's context / in-run peak | replies naming more values than the gold: all / labelled correct | over-inclusion count (D13) |",
+  "|---|---|---|---|---|---|---|---|---|---|---|",
+  "| `rag` | - | 1014.0 | 0.831 [0.765, 0.890] | +0.3456 [+0.2500, +0.4485] above zero, p 9.762e-10, established yes | - | 0.381 (136) / - (0) | 0.314 | 19221 at 8,192 / 24206 | 19 of 136 / 10 of 113 | 21 |",
+  "| `full` | - | 7218.0 | 0.485 [0.404, 0.566] | - | -0.3456 [-0.4485, -0.2500] below zero, p 9.762e-10, established yes | 2.515 (1) / 0.179 (135) | - | 19413 at 16,384 / 24206 | 47 of 136 / 7 of 66 | 18 |",
+  "| `full-cold` | - | 7218.0 | not judged by design: complete, but only qwen3.5:27b's full-cold answers outside simple_factual go to the judge; this cell gives its simple_factual success and the label flips on those 80 questions; simple_factual 0.400 [0.300, 0.512] (n 80) | not computed: a label of either cell is missing | not computed: a label of either cell is missing | 2.519 (136) / - (0) | - | 19413 at 16,384 / 24206 | 45 of 136 / 0 of 32 | 0 |",
+  "| `pad-8k-start` | 8k | 8843.0 | 0.434 [0.353, 0.522] | -0.0515 [-0.1103, +0.0074] covers zero, p 0.1185, established no | -0.3971 [-0.4926, -0.3015] below zero, p 7.387e-12, established yes | 3.085 (4) / 0.18 (135) | - | 19413 at 16,384 / 24215 | 49 of 136 / 6 of 59 | 16 |",
+  "| `pad-8k-mid` | 8k | 8843.0 | 0.588 [0.500, 0.669] | +0.1029 [+0.0221, +0.1838] above zero, p 0.02882, established yes | -0.2426 [-0.3382, -0.1471] below zero, p 1.965e-06, established yes | 3.091 (4) / 0.179 (135) | - | 19413 at 16,384 / 24215 | 38 of 136 / 4 of 80 | 16 |",
+  "| `pad-8k-end` | 8k | 8843.0 | 0.441 [0.360, 0.522] | -0.0441 [-0.1176, +0.0221] covers zero, p 0.2863, established no | -0.3897 [-0.4926, -0.2868] below zero, p 7.335e-11, established yes | 3.081 (4) / 0.18 (135) | - | 19413 at 16,384 / 24215 | 51 of 136 / 6 of 60 | 18 |",
+  "| `pad-32k-start` | 32k | 30934.0 | 0.426 [0.346, 0.515] | -0.0588 [-0.1324, +0.0147] covers zero, p 0.1516, established no | -0.4044 [-0.5000, -0.3015] below zero, p 4.103e-12, established yes | 13.14 (4) / 0.186 (135) | - | 20769 at 40,960 / 24215 | 47 of 136 / 5 of 58 | 13 |",
+  "| `pad-32k-mid` | 32k | 30934.0 | 0.449 [0.367, 0.537] | -0.0368 [-0.1103, +0.0441] covers zero, p 0.4583, established no | -0.3824 [-0.4779, -0.2866] below zero, p 2.383e-11, established yes | 13.179 (4) / 0.187 (135) | - | 20769 at 40,960 / 24215 | 52 of 136 / 5 of 61 | 18 |",
+  "| `pad-32k-end` | 32k | 30934.0 | 0.544 [0.456, 0.632] | +0.0588 [-0.0221, +0.1397] covers zero, p 0.2005, established no | -0.2868 [-0.3897, -0.1838] below zero, p 1.52e-07, established yes | 13.104 (4) / 0.187 (135) | - | 20769 at 40,960 / 24215 | 41 of 136 / 6 of 74 | 18 |",
+  "| `pad-64k-start` | 64k | 61426.0 | 0.434 [0.353, 0.515] | -0.0515 [-0.1324, +0.0221] covers zero, p 0.2649, established no | -0.3971 [-0.5000, -0.3015] below zero, p 2.726e-12, established yes | 33.541 (4) / 0.193 (135) | - | 21665 at 73,728 / 24215 | 46 of 136 / 5 of 59 | 14 |",
+  "| `pad-64k-mid` | 64k | 61426.0 | 0.529 [0.449, 0.618] | +0.0441 [-0.0441, +0.1324] covers zero, p 0.405, established no | -0.3015 [-0.4044, -0.1985] below zero, p 5.265e-08, established yes | 33.5 (4) / 0.194 (135) | - | 21665 at 73,728 / 24215 | 47 of 136 / 7 of 72 | 15 |",
+  "| `pad-64k-end` | 64k | 61426.0 | 0.471 [0.390, 0.559] | -0.0147 [-0.0956, +0.0735] covers zero, p 0.8679, established no | -0.3603 [-0.4632, -0.2500] below zero, p 1.377e-09, established yes | 33.485 (4) / 0.194 (135) | - | 21665 at 73,728 / 24215 | 35 of 136 / 6 of 64 | 16 |",
+  "| `pad-128k-start` | 128k | 122756.0 | 0.449 [0.360, 0.537] | -0.0368 [-0.1324, +0.0517] covers zero, p 0.5224, established no | -0.3824 [-0.4853, -0.2866] below zero, p 5.748e-11, established yes | 98.022 (4) / 0.22 (135) | - | 23459 at 139,264 / 24218 | 46 of 136 / 5 of 61 | 11 |",
+  "| `pad-128k-mid` | 128k | 122756.0 | 0.522 [0.441, 0.610] | +0.0368 [-0.0515, +0.1250] covers zero, p 0.4996, established no | -0.3088 [-0.4118, -0.2059] below zero, p 5.714e-08, established yes | 97.905 (4) / 0.221 (135) | - | 23459 at 139,264 / 24218 | 46 of 136 / 6 of 71 | 16 |",
+  "| `pad-128k-end` | 128k | 122756.0 | 0.456 [0.375, 0.544] | -0.0294 [-0.1103, +0.0515] covers zero, p 0.6177, established no | -0.3750 [-0.4706, -0.2794] below zero, p 1.64e-11, established yes | 97.847 (4) / 0.22 (135) | - | 23459 at 139,264 / 24218 | 40 of 136 / 4 of 62 | 15 |",
+  "| `rag-8k` | 8k | 1019.5 | 0.816 [0.750, 0.882] | +0.3309 [+0.2353, +0.4265] above zero, p 6.108e-09, established yes | -0.0147 [-0.0368, +0.0000] covers zero, p 0.5, established no | 0.396 (25) / - (0) | 0.54 | 19221 at 8,192 / 24206 | 20 of 136 / 10 of 111 | 20 |",
+  "| `rag-32k` | 32k | 1014.5 | 0.816 [0.750, 0.882] | +0.3309 [+0.2279, +0.4265] above zero, p 1.175e-08, established yes | -0.0147 [-0.0441, +0.0147] covers zero, p 0.625, established no | 0.389 (50) / - (0) | 0.68 | 19221 at 8,192 / 24206 | 17 of 136 / 9 of 111 | 18 |",
+  "| `rag-64k` | 64k | 1015.0 | 0.824 [0.757, 0.890] | +0.3382 [+0.2353, +0.4340] above zero, p 3.542e-09, established yes | -0.0074 [-0.0368, +0.0147] covers zero, p 1, established no | 0.391 (39) / - (0) | 0.675 | 19221 at 8,192 / 24206 | 18 of 136 / 10 of 112 | 17 |",
+  "| `rag-128k` | 128k | 1018.0 | 0.824 [0.757, 0.890] | +0.3382 [+0.2353, +0.4338] above zero, p 3.542e-09, established yes | -0.0074 [-0.0294, +0.0147] covers zero, p 1, established no | 0.392 (27) / - (0) | 0.614 | 19221 at 8,192 / 24206 | 19 of 136 / 10 of 112 | 20 |",
   "",
   "Position rows (exploratory, uncorrected; no headline is drawn from them):",
   "",
@@ -8832,24 +10839,24 @@
   "| P-G-128k-start | `pad-128k-start@gemma4:26b` \u2212 `pad-128k-end@gemma4:26b` | -0.0074 [-0.0958, +0.0882] | covers zero | 1 |",
   "| P-G-128k-mid | `pad-128k-mid@gemma4:26b` \u2212 `pad-128k-end@gemma4:26b` | +0.0662 [-0.0147, +0.1471] | covers zero | 0.1628 |",
   "",
-  "**qwen3.5:122b, reasoning off.** whole corpus in the prompt against RAG (X0, exploratory): exploratory: one of 49 declared comparisons, not corrected for multiplicity: no difference established: \u0394 +0.0294 [-0.0221, +0.0809], p = 0.3877; exploratory: one of 49 declared comparisons, not corrected for multiplicity: full context can replace RAG here (no worse than \u22120.05 at 95%); exploratory: one of 49 declared comparisons, not corrected for multiplicity: over-inclusion counts: full@qwen3.5:122b 51, rag@qwen3.5:122b 29; exploratory: one of 49 declared comparisons, not corrected for multiplicity: aggregation +2/\u22121/0 7; staleness +0/\u22120/0 8; the fixture is about 6,481 prompt tokens. 128k of padding against the whole corpus alone (X1, exploratory): exploratory: one of 49 declared comparisons, not corrected for multiplicity: no decay established: \u0394 -0.0245 [-0.0564, +0.0049], p = 0.1803; exploratory: one of 49 declared comparisons, not corrected for multiplicity: a decay up to 0.0564 is not excluded; this rests on the bootstrap alone (no score interval applies to a mean of three positions); exploratory: one of 49 declared comparisons, not corrected for multiplicity: over-inclusion counts: pad-128k-start@qwen3.5:122b 63, pad-128k-mid@qwen3.5:122b 54, pad-128k-end@qwen3.5:122b 65, full@qwen3.5:122b 51. the whole padded prompt minus RAG over the same 128k haystack (XR, exploratory; \u0394 is `pad-128k-avg@qwen3.5:122b` \u2212 `rag@qwen3.5:122b`): \u0394 +0.0049 [-0.0417, +0.0515], covers zero, sign-flip p 0.9186, established no. Cost at 128k (descriptive): input tokens per question 134x RAG's, cold time to first token 130x RAG's (n 136 for rag, 4/4/4 for the three 128k cells), warm time to first token: rag has no warm call (n = 0), so no ratio.",
+  "**qwen3.5:122b, reasoning off.** whole corpus in the prompt against RAG (X0, exploratory): exploratory: one of 49 declared comparisons, not corrected for multiplicity: no difference established: \u0394 +0.0294 [-0.0221, +0.0809], p = 0.3877; exploratory: one of 49 declared comparisons, not corrected for multiplicity: full context can replace RAG here (no worse than \u22120.05 at 95%); exploratory: one of 49 declared comparisons, not corrected for multiplicity: over-inclusion counts: full@qwen3.5:122b 51, rag@qwen3.5:122b 29; exploratory: one of 49 declared comparisons, not corrected for multiplicity: aggregation +2/\u22121/0 7; staleness +0/\u22120/0 8; the fixture is about 6,481 prompt tokens; the over-inclusion counts (D13, as stored) are the answers labelled correct whose reply, citations stripped, splits on commas, semicolons and \" and \" into more parts than the gold answer, so they count ordinary multi-clause sentences as well as lists of candidate values; replies labelled correct that name more distinct values of the gold's type than the gold (Leakage 6, defined after the results were seen): full@qwen3.5:122b 15 of 122, rag@qwen3.5:122b 13 of 118; on content alone (citation validity ignored) over the 80 simple_factual questions, XC0 (`full@qwen3.5:122b` \u2212 `rag@qwen3.5:122b`, a sensitivity) reads covers zero (+0/\u22120/0 80); uncited replies (each scores 0 under the app's citation contract): full@qwen3.5:122b 0 of 136, rag@qwen3.5:122b 0 of 136. 128k of padding against the whole corpus alone (X1, exploratory): exploratory: one of 49 declared comparisons, not corrected for multiplicity: no decay established: \u0394 -0.0245 [-0.0564, +0.0049], p = 0.1803; exploratory: one of 49 declared comparisons, not corrected for multiplicity: a decay up to 0.0564 is not excluded; this rests on the bootstrap alone (no score interval applies to a mean of three positions); exploratory: one of 49 declared comparisons, not corrected for multiplicity: over-inclusion counts: pad-128k-start@qwen3.5:122b 63, pad-128k-mid@qwen3.5:122b 54, pad-128k-end@qwen3.5:122b 65, full@qwen3.5:122b 51; the over-inclusion counts (D13, as stored) are the answers labelled correct whose reply, citations stripped, splits on commas, semicolons and \" and \" into more parts than the gold answer, so they count ordinary multi-clause sentences as well as lists of candidate values; replies labelled correct that name more distinct values of the gold's type than the gold (Leakage 6, defined after the results were seen): pad-128k-start@qwen3.5:122b 21 of 119, pad-128k-mid@qwen3.5:122b 19 of 119, pad-128k-end@qwen3.5:122b 27 of 118, full@qwen3.5:122b 15 of 122; on content alone (citation validity ignored) over the 80 simple_factual questions, XC1 (`pad-128k-avg@qwen3.5:122b` \u2212 `full@qwen3.5:122b`, a sensitivity) reads covers zero (+0/\u22120/0 80). the whole padded prompt minus RAG over the fixture alone (qwen3.5:122b ran no rag-L cell) (XR, exploratory; \u0394 is `pad-128k-avg@qwen3.5:122b` \u2212 `rag@qwen3.5:122b`): \u0394 +0.0049 [-0.0417, +0.0515], covers zero, sign-flip p 0.9186, established no. Cost at 128k (descriptive): input tokens per question 134x RAG's, cold time to first token 130x RAG's (n 136 for rag, 4/4/4 for the three 128k cells), warm time to first token: rag has no warm call (n = 0), so no ratio; RAG's times exclude its search (the embedder and the reranker, about 0.314 s per question at M47's search cache's median, not measured in this run).",
   "",
-  "| cell | nominal | prompt tokens (median) | success [95% interval] | cold / warm time to first token, s (n) |",
-  "|---|---|---|---|---|",
-  "| `rag` | - | 957.5 | 0.868 [0.809, 0.926] | 0.293 (136) / None (0) |",
-  "| `full` | - | 6648.0 | 0.897 [0.846, 0.949] | 1.493 (1) / 0.528 (135) |",
-  "| `pad-8k-start` | 8k | 8360.0 | 0.897 [0.846, 0.941] | 1.834 (4) / 0.537 (135) |",
-  "| `pad-8k-mid` | 8k | 8360.0 | 0.897 [0.846, 0.949] | 1.829 (4) / 0.532 (135) |",
-  "| `pad-8k-end` | 8k | 8360.0 | 0.919 [0.875, 0.963] | 1.837 (4) / 0.532 (135) |",
-  "| `pad-32k-start` | 32k | 31641.0 | 0.897 [0.846, 0.941] | 7.013 (4) / 0.608 (135) |",
-  "| `pad-32k-mid` | 32k | 31641.0 | 0.890 [0.838, 0.941] | 7.005 (4) / 0.609 (135) |",
-  "| `pad-32k-end` | 32k | 31641.0 | 0.897 [0.846, 0.949] | 7.025 (4) / 0.61 (135) |",
-  "| `pad-64k-start` | 64k | 63554.0 | 0.890 [0.838, 0.941] | 15.515 (4) / 0.725 (135) |",
-  "| `pad-64k-mid` | 64k | 63554.0 | 0.868 [0.809, 0.919] | 15.506 (4) / 0.729 (135) |",
-  "| `pad-64k-end` | 64k | 63554.0 | 0.890 [0.838, 0.941] | 15.508 (4) / 0.729 (135) |",
-  "| `pad-128k-start` | 128k | 127881.0 | 0.875 [0.824, 0.926] | 38.022 (4) / 0.984 (135) |",
-  "| `pad-128k-mid` | 128k | 127881.0 | 0.875 [0.823, 0.926] | 37.978 (4) / 0.979 (135) |",
-  "| `pad-128k-end` | 128k | 127881.0 | 0.868 [0.809, 0.919] | 38.004 (4) / 0.98 (135) |",
+  "| cell | nominal | prompt tokens (median) | success [95% interval] | \u0394 vs `full` (descriptive) | \u0394 vs `rag` (descriptive) | cold / warm time to first token, s (n) | search s per question | GPU MiB: probe at the cell's context / in-run peak | replies naming more values than the gold: all / labelled correct | over-inclusion count (D13) |",
+  "|---|---|---|---|---|---|---|---|---|---|---|",
+  "| `rag` | - | 957.5 | 0.868 [0.809, 0.926] | -0.0294 [-0.0809, +0.0221] covers zero, p 0.3877, established no | - | 0.293 (136) / - (0) | 0.314 | 77615 at 8,192 / 82285 | 23 of 136 / 13 of 118 | 29 |",
+  "| `full` | - | 6648.0 | 0.897 [0.846, 0.949] | - | +0.0294 [-0.0221, +0.0809] covers zero, p 0.3877, established no | 1.493 (1) / 0.528 (135) | - | 77615 at 8,192 / 82285 | 23 of 136 / 15 of 122 | 51 |",
+  "| `pad-8k-start` | 8k | 8360.0 | 0.897 [0.846, 0.941] | +0.0000 [-0.0294, +0.0294] covers zero, p 1, established no | +0.0294 [-0.0221, +0.0809] covers zero, p 0.3877, established no | 1.834 (4) / 0.537 (135) | - | 77823 at 16,384 / 82285 | 26 of 136 / 19 of 122 | 48 |",
+  "| `pad-8k-mid` | 8k | 8360.0 | 0.897 [0.846, 0.949] | +0.0000 [+0.0000, +0.0000] covers zero, p 1, established no | +0.0294 [-0.0221, +0.0809] covers zero, p 0.3877, established no | 1.829 (4) / 0.532 (135) | - | 77823 at 16,384 / 82285 | 26 of 136 / 17 of 122 | 55 |",
+  "| `pad-8k-end` | 8k | 8360.0 | 0.919 [0.875, 0.963] | +0.0221 [-0.0147, +0.0588] covers zero, p 0.4531, established no | +0.0515 [+0.0000, +0.1029] covers zero, p 0.09229, established no | 1.837 (4) / 0.532 (135) | - | 77823 at 16,384 / 82285 | 26 of 136 / 20 of 125 | 58 |",
+  "| `pad-32k-start` | 32k | 31641.0 | 0.897 [0.846, 0.941] | +0.0000 [-0.0294, +0.0294] covers zero, p 1, established no | +0.0294 [-0.0221, +0.0809] covers zero, p 0.3877, established no | 7.013 (4) / 0.608 (135) | - | 78865 at 40,960 / 82285 | 27 of 136 / 17 of 122 | 47 |",
+  "| `pad-32k-mid` | 32k | 31641.0 | 0.890 [0.838, 0.941] | -0.0074 [-0.0441, +0.0294] covers zero, p 1, established no | +0.0221 [-0.0294, +0.0735] covers zero, p 0.5488, established no | 7.005 (4) / 0.609 (135) | - | 78865 at 40,960 / 82285 | 28 of 136 / 17 of 121 | 57 |",
+  "| `pad-32k-end` | 32k | 31641.0 | 0.897 [0.846, 0.949] | +0.0000 [-0.0368, +0.0368] covers zero, p 1, established no | +0.0294 [-0.0221, +0.0809] covers zero, p 0.3877, established no | 7.025 (4) / 0.61 (135) | - | 78865 at 40,960 / 82285 | 27 of 136 / 17 of 122 | 41 |",
+  "| `pad-64k-start` | 64k | 63554.0 | 0.890 [0.838, 0.941] | -0.0074 [-0.0441, +0.0294] covers zero, p 1, established no | +0.0221 [-0.0368, +0.0809] covers zero, p 0.6072, established no | 15.515 (4) / 0.725 (135) | - | 79761 at 73,728 / 82285 | 25 of 136 / 16 of 121 | 51 |",
+  "| `pad-64k-mid` | 64k | 63554.0 | 0.868 [0.809, 0.919] | -0.0294 [-0.0662, +0.0000] covers zero, p 0.2188, established no | +0.0000 [-0.0515, +0.0515] covers zero, p 1, established no | 15.506 (4) / 0.729 (135) | - | 79761 at 73,728 / 82285 | 26 of 136 / 15 of 118 | 53 |",
+  "| `pad-64k-end` | 64k | 63554.0 | 0.890 [0.838, 0.941] | -0.0074 [-0.0441, +0.0294] covers zero, p 1, established no | +0.0221 [-0.0294, +0.0735] covers zero, p 0.5811, established no | 15.508 (4) / 0.729 (135) | - | 79761 at 73,728 / 82285 | 35 of 136 / 25 of 121 | 48 |",
+  "| `pad-128k-start` | 128k | 127881.0 | 0.875 [0.824, 0.926] | -0.0221 [-0.0588, +0.0074] covers zero, p 0.375, established no | +0.0074 [-0.0441, +0.0588] covers zero, p 1, established no | 38.022 (4) / 0.984 (135) | - | 81553 at 139,264 / 82285 | 32 of 136 / 21 of 119 | 63 |",
+  "| `pad-128k-mid` | 128k | 127881.0 | 0.875 [0.823, 0.926] | -0.0221 [-0.0662, +0.0221] covers zero, p 0.5078, established no | +0.0074 [-0.0441, +0.0662] covers zero, p 1, established no | 37.978 (4) / 0.979 (135) | - | 81553 at 139,264 / 82285 | 28 of 136 / 19 of 119 | 54 |",
+  "| `pad-128k-end` | 128k | 127881.0 | 0.868 [0.809, 0.919] | -0.0294 [-0.0662, +0.0074] covers zero, p 0.2891, established no | +0.0000 [-0.0515, +0.0515] covers zero, p 1, established no | 38.004 (4) / 0.98 (135) | - | 81553 at 139,264 / 82285 | 37 of 136 / 27 of 118 | 65 |",
   "",
   "Position rows (exploratory, uncorrected; no headline is drawn from them):",
   "",
@@ -8858,68 +10865,71 @@
   "| XP-start | `pad-128k-start@qwen3.5:122b` \u2212 `pad-128k-end@qwen3.5:122b` | +0.0074 [-0.0294, +0.0441] | covers zero | 1 |",
   "| XP-mid | `pad-128k-mid@qwen3.5:122b` \u2212 `pad-128k-end@qwen3.5:122b` | +0.0074 [-0.0368, +0.0515] | covers zero | 1 |",
   "",
+  "The cell tables: the \u0394 columns are each cell's per-question success minus `full`'s or `rag`'s, with the declared rows' interval, word and established rule; they are descriptive, not among the declared comparisons, and not corrected for multiplicity. Search seconds are charged per question at a preflight's median (M47's search cache for `rag`, the retrieval preflight for `rag-L`), not measured in the run. The probe is the pilot's GPU memory with the model loaded at the smallest probed context holding the cell's largest prompt and the answer cap; the runs themselves allocate the full server context in every cell (the in-run peak). Distinct values (Leakage 6, defined after the results were seen; descriptive): per reply, citations stripped, the distinct tokens of the gold's type that the question does not contain (paths with a \"/\"; else numbers, compared as numbers; else the gold answers of the questions sharing this question's wording with its digits masked), against the gold answer's own count; cited paths: the distinct paths in the reply's citation tags against the question's relevant paths. The over-inclusion counts (D13, as stored) are the answers labelled correct whose reply, citations stripped, splits on commas, semicolons and \" and \" into more parts than the gold answer, so they count ordinary multi-clause sentences as well as lists of candidate values. A cell reading \"not judged by design\" is complete, but its answers outside simple_factual were not exported to the judge.",
+  "",
   "![answer success against prompt tokens, one panel per model](doc/figures/long-context.svg)",
   "",
-  "**V0** (`full@qwen3.5:27b` \u2212 `rag@qwen3.5:27b`, the bar declared before any run): no difference established: \u0394 +0.0074 [-0.0441, +0.0517], p = 1; full context can replace RAG here (no worse than \u22120.05 at 95%); over-inclusion counts: full@qwen3.5:27b 31, rag@qwen3.5:27b 33; aggregation +1/\u22121/0 8; staleness +0/\u22120/0 8; the fixture is about 6,481 prompt tokens",
+  "**V0** (`full@qwen3.5:27b` \u2212 `rag@qwen3.5:27b`, the bar declared before any run): no difference established: \u0394 +0.0074 [-0.0441, +0.0517], p = 1; full context can replace RAG here (no worse than \u22120.05 at 95%); over-inclusion counts: full@qwen3.5:27b 31, rag@qwen3.5:27b 33; aggregation +1/\u22121/0 8; staleness +0/\u22120/0 8; the fixture is about 6,481 prompt tokens; the over-inclusion counts (D13, as stored) are the answers labelled correct whose reply, citations stripped, splits on commas, semicolons and \" and \" into more parts than the gold answer, so they count ordinary multi-clause sentences as well as lists of candidate values; replies labelled correct that name more distinct values of the gold's type than the gold (Leakage 6, defined after the results were seen): full@qwen3.5:27b 27 of 121, rag@qwen3.5:27b 12 of 120; V0's paired counts: 6 questions where `full` succeeds and `rag` fails, 5 the reverse, 125 the same (11 discordant of 136); Newcombe's paired interval [-0.0459, +0.0613]; its declared sensitivity S0 (`full-cold@qwen3.5:27b` \u2212 `rag@qwen3.5:27b`, every `full` reply cold; +6/\u22126/0 124) reads: sensitivity: one of 49 declared comparisons, not corrected for multiplicity: no difference established: \u0394 +0.0000 [-0.0515, +0.0515], p = 1; sensitivity: one of 49 declared comparisons, not corrected for multiplicity: replacement not shown: a loss up to 0.0554 is not excluded; sensitivity: one of 49 declared comparisons, not corrected for multiplicity: over-inclusion counts: full-cold@qwen3.5:27b 31, rag@qwen3.5:27b 33; sensitivity: one of 49 declared comparisons, not corrected for multiplicity: aggregation +1/\u22121/0 8; staleness +0/\u22120/0 8; the fixture is about 6,481 prompt tokens; sensitivity: one of 49 declared comparisons, not corrected for multiplicity: full-cold replies the server did not read as cold (more than 16 cached prompt tokens): 0 of 136; on content alone (citation validity ignored) over the 80 simple_factual questions, C0-Q (`full@qwen3.5:27b` \u2212 `rag@qwen3.5:27b`, a sensitivity) reads covers zero (+0/\u22120/0 80); uncited replies (each scores 0 under the app's citation contract): full@qwen3.5:27b 4 of 136, rag@qwen3.5:27b 0 of 136",
   "",
-  "**V1** (`pad-128k-avg@qwen3.5:27b` \u2212 `full@qwen3.5:27b`, the bar declared before any run): no decay established: \u0394 +0.0343 [-0.0074, +0.0784], p = 0.1481; no decay beyond 0.05 at 128k (bootstrap bound); this rests on the bootstrap alone (no score interval applies to a mean of three positions); over-inclusion counts: pad-128k-start@qwen3.5:27b 48, pad-128k-mid@qwen3.5:27b 59, pad-128k-end@qwen3.5:27b 59, full@qwen3.5:27b 31",
+  "**V1** (`pad-128k-avg@qwen3.5:27b` \u2212 `full@qwen3.5:27b`, the bar declared before any run): no decay established: \u0394 +0.0343 [-0.0074, +0.0784], p = 0.1481; no decay beyond 0.05 at 128k (bootstrap bound); this rests on the bootstrap alone (no score interval applies to a mean of three positions); over-inclusion counts: pad-128k-start@qwen3.5:27b 48, pad-128k-mid@qwen3.5:27b 59, pad-128k-end@qwen3.5:27b 59, full@qwen3.5:27b 31; the over-inclusion counts (D13, as stored) are the answers labelled correct whose reply, citations stripped, splits on commas, semicolons and \" and \" into more parts than the gold answer, so they count ordinary multi-clause sentences as well as lists of candidate values; replies labelled correct that name more distinct values of the gold's type than the gold (Leakage 6, defined after the results were seen): pad-128k-start@qwen3.5:27b 18 of 127, pad-128k-mid@qwen3.5:27b 17 of 126, pad-128k-end@qwen3.5:27b 22 of 124, full@qwen3.5:27b 27 of 121; on content alone (citation validity ignored) over the 80 simple_factual questions, C1-Q (`pad-128k-avg@qwen3.5:27b` \u2212 `full@qwen3.5:27b`, a sensitivity) reads covers zero (+0/\u22120/0 80)",
   "",
   "Every other row is exploratory: one of 49 declared comparisons, not corrected for multiplicity (or a sensitivity, likewise); a row that did not run reads \"not run\" with its reason, and an unfinished one \"incomplete: not computed\":",
   "",
-  "| id | model | comparison | \u0394 [95% interval] | word or status | sign-flip p | established |",
-  "|---|---|---|---|---|---|---|",
-  "| S0 | qwen3.5:27b | `full-cold@qwen3.5:27b` \u2212 `rag@qwen3.5:27b` | +0.0000 [-0.0515, +0.0515] | covers zero | 1 | no |",
-  "| D-Q-8k | qwen3.5:27b | `pad-8k-avg@qwen3.5:27b` \u2212 `full@qwen3.5:27b` | +0.0368 [+0.0000, +0.0760] | covers zero | 0.07169 | no |",
-  "| D-Q-32k | qwen3.5:27b | `pad-32k-avg@qwen3.5:27b` \u2212 `full@qwen3.5:27b` | +0.0172 [-0.0221, +0.0588] | covers zero | 0.4903 | no |",
-  "| D-Q-64k | qwen3.5:27b | `pad-64k-avg@qwen3.5:27b` \u2212 `full@qwen3.5:27b` | +0.0319 [-0.0050, +0.0735] | covers zero | 0.1569 | no |",
-  "| D-G-8k | gemma4:26b | `pad-8k-avg@gemma4:26b` \u2212 `full@gemma4:26b` | +0.0025 [-0.0515, +0.0564] | covers zero | 1 | no |",
-  "| D-G-32k | gemma4:26b | `pad-32k-avg@gemma4:26b` \u2212 `full@gemma4:26b` | -0.0123 [-0.0711, +0.0490] | covers zero | 0.7513 | no |",
-  "| D-G-64k | gemma4:26b | `pad-64k-avg@gemma4:26b` \u2212 `full@gemma4:26b` | -0.0074 [-0.0760, +0.0588] | covers zero | 0.8857 | no |",
-  "| R-Q-8k | qwen3.5:27b | `pad-8k-avg@qwen3.5:27b` \u2212 `rag-8k@qwen3.5:27b` | +0.0441 [+0.0000, +0.0931] | covers zero | 0.06883 | no |",
-  "| R-Q-32k | qwen3.5:27b | `pad-32k-avg@qwen3.5:27b` \u2212 `rag-32k@qwen3.5:27b` | +0.0245 [-0.0270, +0.0784] | covers zero | 0.4127 | no |",
-  "| R-Q-64k | qwen3.5:27b | `pad-64k-avg@qwen3.5:27b` \u2212 `rag-64k@qwen3.5:27b` | +0.0319 [-0.0123, +0.0760] | covers zero | 0.207 | no |",
-  "| R-Q-128k | qwen3.5:27b | `pad-128k-avg@qwen3.5:27b` \u2212 `rag-128k@qwen3.5:27b` | +0.0564 [+0.0147, +0.1005] | above zero | 0.01723 | yes |",
-  "| R-G-8k | gemma4:26b | `pad-8k-avg@gemma4:26b` \u2212 `rag-8k@gemma4:26b` | -0.3284 [-0.4167, -0.2377] | below zero | 8.059e-11 | yes |",
-  "| R-G-32k | gemma4:26b | `pad-32k-avg@gemma4:26b` \u2212 `rag-32k@gemma4:26b` | -0.3431 [-0.4338, -0.2475] | below zero | 1.788e-11 | yes |",
-  "| R-G-64k | gemma4:26b | `pad-64k-avg@gemma4:26b` \u2212 `rag-64k@gemma4:26b` | -0.3456 [-0.4290, -0.2598] | below zero | 1.813e-12 | yes |",
-  "| R-G-128k | gemma4:26b | `pad-128k-avg@gemma4:26b` \u2212 `rag-128k@gemma4:26b` | -0.3480 [-0.4363, -0.2598] | below zero | 3.236e-12 | yes |",
-  "| P-Q-32k-start | qwen3.5:27b | `pad-32k-start@qwen3.5:27b` \u2212 `pad-32k-end@qwen3.5:27b` | +0.0000 [-0.0515, +0.0441] | covers zero | 1 | no |",
-  "| P-Q-32k-mid | qwen3.5:27b | `pad-32k-mid@qwen3.5:27b` \u2212 `pad-32k-end@qwen3.5:27b` | +0.0294 [-0.0075, +0.0735] | covers zero | 0.2891 | no |",
-  "| P-Q-64k-start | qwen3.5:27b | `pad-64k-start@qwen3.5:27b` \u2212 `pad-64k-end@qwen3.5:27b` | +0.0000 [-0.0441, +0.0441] | covers zero | 1 | no |",
-  "| P-Q-64k-mid | qwen3.5:27b | `pad-64k-mid@qwen3.5:27b` \u2212 `pad-64k-end@qwen3.5:27b` | -0.0147 [-0.0588, +0.0294] | covers zero | 0.7539 | no |",
-  "| P-Q-128k-start | qwen3.5:27b | `pad-128k-start@qwen3.5:27b` \u2212 `pad-128k-end@qwen3.5:27b` | +0.0221 [-0.0221, +0.0662] | covers zero | 0.5078 | no |",
-  "| P-Q-128k-mid | qwen3.5:27b | `pad-128k-mid@qwen3.5:27b` \u2212 `pad-128k-end@qwen3.5:27b` | +0.0147 [-0.0294, +0.0588] | covers zero | 0.7539 | no |",
-  "| P-G-32k-start | gemma4:26b | `pad-32k-start@gemma4:26b` \u2212 `pad-32k-end@gemma4:26b` | -0.1176 [-0.1985, -0.0368] | below zero | 0.009041 | yes |",
-  "| P-G-32k-mid | gemma4:26b | `pad-32k-mid@gemma4:26b` \u2212 `pad-32k-end@gemma4:26b` | -0.0956 [-0.1691, -0.0221] | below zero | 0.01916 | yes |",
-  "| P-G-64k-start | gemma4:26b | `pad-64k-start@gemma4:26b` \u2212 `pad-64k-end@gemma4:26b` | -0.0368 [-0.1250, +0.0515] | covers zero | 0.5114 | no |",
-  "| P-G-64k-mid | gemma4:26b | `pad-64k-mid@gemma4:26b` \u2212 `pad-64k-end@gemma4:26b` | +0.0588 [-0.0294, +0.1471] | covers zero | 0.28 | no |",
-  "| P-G-128k-start | gemma4:26b | `pad-128k-start@gemma4:26b` \u2212 `pad-128k-end@gemma4:26b` | -0.0074 [-0.0958, +0.0882] | covers zero | 1 | no |",
-  "| P-G-128k-mid | gemma4:26b | `pad-128k-mid@gemma4:26b` \u2212 `pad-128k-end@gemma4:26b` | +0.0662 [-0.0147, +0.1471] | covers zero | 0.1628 | no |",
-  "| B-Q | qwen3.5:27b | `rag-128k@qwen3.5:27b` \u2212 `rag@qwen3.5:27b` | -0.0147 [-0.0368, +0.0000] | covers zero | 0.5 | no |",
-  "| B-G | gemma4:26b | `rag-128k@gemma4:26b` \u2212 `rag@gemma4:26b` | -0.0074 [-0.0294, +0.0147] | covers zero | 1 | no |",
-  "| T-seedB | qwen3.5:27b | `pad-128k-mid-seedB@qwen3.5:27b` \u2212 `pad-128k-mid@qwen3.5:27b` | -0.0074 [-0.0368, +0.0147] | covers zero | 1 | no |",
-  "| T-fiqa | qwen3.5:27b | `pad-128k-mid-fiqa@qwen3.5:27b` \u2212 `pad-128k-mid@qwen3.5:27b` | +0.0000 [-0.0294, +0.0294] | covers zero | 1 | no |",
-  "| C0-Q | qwen3.5:27b | `full@qwen3.5:27b` \u2212 `rag@qwen3.5:27b` | +0.0000 [+0.0000, +0.0000] | covers zero | 1 | no |",
-  "| C1-Q | qwen3.5:27b | `pad-128k-avg@qwen3.5:27b` \u2212 `full@qwen3.5:27b` | +0.0000 [+0.0000, +0.0000] | covers zero | 1 | no |",
-  "| C0-G | gemma4:26b | `full@gemma4:26b` \u2212 `rag@gemma4:26b` | +0.0000 [+0.0000, +0.0000] | covers zero | 1 | no |",
-  "| C1-G | gemma4:26b | `pad-128k-avg@gemma4:26b` \u2212 `full@gemma4:26b` | +0.0000 [+0.0000, +0.0000] | covers zero | 1 | no |",
-  "| G0 | gemma4:26b | `full@gemma4:26b` \u2212 `rag@gemma4:26b` | -0.3456 [-0.4485, -0.2500] | below zero | 9.762e-10 | yes |",
-  "| G1 | gemma4:26b | `pad-128k-avg@gemma4:26b` \u2212 `full@gemma4:26b` | -0.0098 [-0.0858, +0.0637] | covers zero | 0.8461 | no |",
-  "| X0 | qwen3.5:122b | `full@qwen3.5:122b` \u2212 `rag@qwen3.5:122b` | +0.0294 [-0.0221, +0.0809] | covers zero | 0.3877 | no |",
-  "| X1 | qwen3.5:122b | `pad-128k-avg@qwen3.5:122b` \u2212 `full@qwen3.5:122b` | -0.0245 [-0.0564, +0.0049] | covers zero | 0.1803 | no |",
-  "| XD-8k | qwen3.5:122b | `pad-8k-avg@qwen3.5:122b` \u2212 `full@qwen3.5:122b` | +0.0074 [-0.0098, +0.0270] | covers zero | 0.6172 | no |",
-  "| XD-32k | qwen3.5:122b | `pad-32k-avg@qwen3.5:122b` \u2212 `full@qwen3.5:122b` | -0.0025 [-0.0319, +0.0270] | covers zero | 1 | no |",
-  "| XD-64k | qwen3.5:122b | `pad-64k-avg@qwen3.5:122b` \u2212 `full@qwen3.5:122b` | -0.0147 [-0.0417, +0.0098] | covers zero | 0.3883 | no |",
-  "| XP-start | qwen3.5:122b | `pad-128k-start@qwen3.5:122b` \u2212 `pad-128k-end@qwen3.5:122b` | +0.0074 [-0.0294, +0.0441] | covers zero | 1 | no |",
-  "| XP-mid | qwen3.5:122b | `pad-128k-mid@qwen3.5:122b` \u2212 `pad-128k-end@qwen3.5:122b` | +0.0074 [-0.0368, +0.0515] | covers zero | 1 | no |",
-  "| XC0 | qwen3.5:122b | `full@qwen3.5:122b` \u2212 `rag@qwen3.5:122b` | +0.0000 [+0.0000, +0.0000] | covers zero | 1 | no |",
-  "| XC1 | qwen3.5:122b | `pad-128k-avg@qwen3.5:122b` \u2212 `full@qwen3.5:122b` | +0.0000 [+0.0000, +0.0000] | covers zero | 1 | no |",
-  "| XR | qwen3.5:122b | `pad-128k-avg@qwen3.5:122b` \u2212 `rag@qwen3.5:122b` | +0.0049 [-0.0417, +0.0515] | covers zero | 0.9186 | no |",
+  "| id | model | comparison | metric | population | \u0394 [95% interval] | word or status | sign-flip p | established |",
+  "|---|---|---|---|---|---|---|---|---|",
+  "| S0 | qwen3.5:27b | `full-cold@qwen3.5:27b` \u2212 `rag@qwen3.5:27b` | success | 136 | +0.0000 [-0.0515, +0.0515] | covers zero | 1 | no |",
+  "| D-Q-8k | qwen3.5:27b | `pad-8k-avg@qwen3.5:27b` \u2212 `full@qwen3.5:27b` | success | 136 | +0.0368 [+0.0000, +0.0760] | covers zero | 0.07169 | no |",
+  "| D-Q-32k | qwen3.5:27b | `pad-32k-avg@qwen3.5:27b` \u2212 `full@qwen3.5:27b` | success | 136 | +0.0172 [-0.0221, +0.0588] | covers zero | 0.4903 | no |",
+  "| D-Q-64k | qwen3.5:27b | `pad-64k-avg@qwen3.5:27b` \u2212 `full@qwen3.5:27b` | success | 136 | +0.0319 [-0.0050, +0.0735] | covers zero | 0.1569 | no |",
+  "| D-G-8k | gemma4:26b | `pad-8k-avg@gemma4:26b` \u2212 `full@gemma4:26b` | success | 136 | +0.0025 [-0.0515, +0.0564] | covers zero | 1 | no |",
+  "| D-G-32k | gemma4:26b | `pad-32k-avg@gemma4:26b` \u2212 `full@gemma4:26b` | success | 136 | -0.0123 [-0.0711, +0.0490] | covers zero | 0.7513 | no |",
+  "| D-G-64k | gemma4:26b | `pad-64k-avg@gemma4:26b` \u2212 `full@gemma4:26b` | success | 136 | -0.0074 [-0.0760, +0.0588] | covers zero | 0.8857 | no |",
+  "| R-Q-8k | qwen3.5:27b | `pad-8k-avg@qwen3.5:27b` \u2212 `rag-8k@qwen3.5:27b` | success | 136 | +0.0441 [+0.0000, +0.0931] | covers zero | 0.06883 | no |",
+  "| R-Q-32k | qwen3.5:27b | `pad-32k-avg@qwen3.5:27b` \u2212 `rag-32k@qwen3.5:27b` | success | 136 | +0.0245 [-0.0270, +0.0784] | covers zero | 0.4127 | no |",
+  "| R-Q-64k | qwen3.5:27b | `pad-64k-avg@qwen3.5:27b` \u2212 `rag-64k@qwen3.5:27b` | success | 136 | +0.0319 [-0.0123, +0.0760] | covers zero | 0.207 | no |",
+  "| R-Q-128k | qwen3.5:27b | `pad-128k-avg@qwen3.5:27b` \u2212 `rag-128k@qwen3.5:27b` | success | 136 | +0.0564 [+0.0147, +0.1005] | above zero | 0.01723 | yes |",
+  "| R-G-8k | gemma4:26b | `pad-8k-avg@gemma4:26b` \u2212 `rag-8k@gemma4:26b` | success | 136 | -0.3284 [-0.4167, -0.2377] | below zero | 8.059e-11 | yes |",
+  "| R-G-32k | gemma4:26b | `pad-32k-avg@gemma4:26b` \u2212 `rag-32k@gemma4:26b` | success | 136 | -0.3431 [-0.4338, -0.2475] | below zero | 1.788e-11 | yes |",
+  "| R-G-64k | gemma4:26b | `pad-64k-avg@gemma4:26b` \u2212 `rag-64k@gemma4:26b` | success | 136 | -0.3456 [-0.4290, -0.2598] | below zero | 1.813e-12 | yes |",
+  "| R-G-128k | gemma4:26b | `pad-128k-avg@gemma4:26b` \u2212 `rag-128k@gemma4:26b` | success | 136 | -0.3480 [-0.4363, -0.2598] | below zero | 3.236e-12 | yes |",
+  "| P-Q-32k-start | qwen3.5:27b | `pad-32k-start@qwen3.5:27b` \u2212 `pad-32k-end@qwen3.5:27b` | success | 136 | +0.0000 [-0.0515, +0.0441] | covers zero | 1 | no |",
+  "| P-Q-32k-mid | qwen3.5:27b | `pad-32k-mid@qwen3.5:27b` \u2212 `pad-32k-end@qwen3.5:27b` | success | 136 | +0.0294 [-0.0075, +0.0735] | covers zero | 0.2891 | no |",
+  "| P-Q-64k-start | qwen3.5:27b | `pad-64k-start@qwen3.5:27b` \u2212 `pad-64k-end@qwen3.5:27b` | success | 136 | +0.0000 [-0.0441, +0.0441] | covers zero | 1 | no |",
+  "| P-Q-64k-mid | qwen3.5:27b | `pad-64k-mid@qwen3.5:27b` \u2212 `pad-64k-end@qwen3.5:27b` | success | 136 | -0.0147 [-0.0588, +0.0294] | covers zero | 0.7539 | no |",
+  "| P-Q-128k-start | qwen3.5:27b | `pad-128k-start@qwen3.5:27b` \u2212 `pad-128k-end@qwen3.5:27b` | success | 136 | +0.0221 [-0.0221, +0.0662] | covers zero | 0.5078 | no |",
+  "| P-Q-128k-mid | qwen3.5:27b | `pad-128k-mid@qwen3.5:27b` \u2212 `pad-128k-end@qwen3.5:27b` | success | 136 | +0.0147 [-0.0294, +0.0588] | covers zero | 0.7539 | no |",
+  "| P-G-32k-start | gemma4:26b | `pad-32k-start@gemma4:26b` \u2212 `pad-32k-end@gemma4:26b` | success | 136 | -0.1176 [-0.1985, -0.0368] | below zero | 0.009041 | yes |",
+  "| P-G-32k-mid | gemma4:26b | `pad-32k-mid@gemma4:26b` \u2212 `pad-32k-end@gemma4:26b` | success | 136 | -0.0956 [-0.1691, -0.0221] | below zero | 0.01916 | yes |",
+  "| P-G-64k-start | gemma4:26b | `pad-64k-start@gemma4:26b` \u2212 `pad-64k-end@gemma4:26b` | success | 136 | -0.0368 [-0.1250, +0.0515] | covers zero | 0.5114 | no |",
+  "| P-G-64k-mid | gemma4:26b | `pad-64k-mid@gemma4:26b` \u2212 `pad-64k-end@gemma4:26b` | success | 136 | +0.0588 [-0.0294, +0.1471] | covers zero | 0.28 | no |",
+  "| P-G-128k-start | gemma4:26b | `pad-128k-start@gemma4:26b` \u2212 `pad-128k-end@gemma4:26b` | success | 136 | -0.0074 [-0.0958, +0.0882] | covers zero | 1 | no |",
+  "| P-G-128k-mid | gemma4:26b | `pad-128k-mid@gemma4:26b` \u2212 `pad-128k-end@gemma4:26b` | success | 136 | +0.0662 [-0.0147, +0.1471] | covers zero | 0.1628 | no |",
+  "| B-Q | qwen3.5:27b | `rag-128k@qwen3.5:27b` \u2212 `rag@qwen3.5:27b` | success | 136 | -0.0147 [-0.0368, +0.0000] | covers zero | 0.5 | no |",
+  "| B-G | gemma4:26b | `rag-128k@gemma4:26b` \u2212 `rag@gemma4:26b` | success | 136 | -0.0074 [-0.0294, +0.0147] | covers zero | 1 | no |",
+  "| T-seedB | qwen3.5:27b | `pad-128k-mid-seedB@qwen3.5:27b` \u2212 `pad-128k-mid@qwen3.5:27b` | success | 136 | -0.0074 [-0.0368, +0.0147] | covers zero | 1 | no |",
+  "| T-fiqa | qwen3.5:27b | `pad-128k-mid-fiqa@qwen3.5:27b` \u2212 `pad-128k-mid@qwen3.5:27b` | success | 136 | +0.0000 [-0.0294, +0.0294] | covers zero | 1 | no |",
+  "| C0-Q | qwen3.5:27b | `full@qwen3.5:27b` \u2212 `rag@qwen3.5:27b` | content-only success | 80 simple_factual | +0.0000 [+0.0000, +0.0000] | covers zero | 1 | no |",
+  "| C1-Q | qwen3.5:27b | `pad-128k-avg@qwen3.5:27b` \u2212 `full@qwen3.5:27b` | content-only success | 80 simple_factual | +0.0000 [+0.0000, +0.0000] | covers zero | 1 | no |",
+  "| C0-G | gemma4:26b | `full@gemma4:26b` \u2212 `rag@gemma4:26b` | content-only success | 80 simple_factual | +0.0000 [+0.0000, +0.0000] | covers zero | 1 | no |",
+  "| C1-G | gemma4:26b | `pad-128k-avg@gemma4:26b` \u2212 `full@gemma4:26b` | content-only success | 80 simple_factual | +0.0000 [+0.0000, +0.0000] | covers zero | 1 | no |",
+  "| G0 | gemma4:26b | `full@gemma4:26b` \u2212 `rag@gemma4:26b` | success | 136 | -0.3456 [-0.4485, -0.2500] | below zero | 9.762e-10 | yes |",
+  "| G1 | gemma4:26b | `pad-128k-avg@gemma4:26b` \u2212 `full@gemma4:26b` | success | 136 | -0.0098 [-0.0858, +0.0637] | covers zero | 0.8461 | no |",
+  "| X0 | qwen3.5:122b | `full@qwen3.5:122b` \u2212 `rag@qwen3.5:122b` | success | 136 | +0.0294 [-0.0221, +0.0809] | covers zero | 0.3877 | no |",
+  "| X1 | qwen3.5:122b | `pad-128k-avg@qwen3.5:122b` \u2212 `full@qwen3.5:122b` | success | 136 | -0.0245 [-0.0564, +0.0049] | covers zero | 0.1803 | no |",
+  "| XD-8k | qwen3.5:122b | `pad-8k-avg@qwen3.5:122b` \u2212 `full@qwen3.5:122b` | success | 136 | +0.0074 [-0.0098, +0.0270] | covers zero | 0.6172 | no |",
+  "| XD-32k | qwen3.5:122b | `pad-32k-avg@qwen3.5:122b` \u2212 `full@qwen3.5:122b` | success | 136 | -0.0025 [-0.0319, +0.0270] | covers zero | 1 | no |",
+  "| XD-64k | qwen3.5:122b | `pad-64k-avg@qwen3.5:122b` \u2212 `full@qwen3.5:122b` | success | 136 | -0.0147 [-0.0417, +0.0098] | covers zero | 0.3883 | no |",
+  "| XP-start | qwen3.5:122b | `pad-128k-start@qwen3.5:122b` \u2212 `pad-128k-end@qwen3.5:122b` | success | 136 | +0.0074 [-0.0294, +0.0441] | covers zero | 1 | no |",
+  "| XP-mid | qwen3.5:122b | `pad-128k-mid@qwen3.5:122b` \u2212 `pad-128k-end@qwen3.5:122b` | success | 136 | +0.0074 [-0.0368, +0.0515] | covers zero | 1 | no |",
+  "| XC0 | qwen3.5:122b | `full@qwen3.5:122b` \u2212 `rag@qwen3.5:122b` | content-only success | 80 simple_factual | +0.0000 [+0.0000, +0.0000] | covers zero | 1 | no |",
+  "| XC1 | qwen3.5:122b | `pad-128k-avg@qwen3.5:122b` \u2212 `full@qwen3.5:122b` | content-only success | 80 simple_factual | +0.0000 [+0.0000, +0.0000] | covers zero | 1 | no |",
+  "| XR | qwen3.5:122b | `pad-128k-avg@qwen3.5:122b` \u2212 `rag@qwen3.5:122b` | success | 136 | +0.0049 [-0.0417, +0.0515] | covers zero | 0.9186 | no |",
   "",
-  "What this does not show: retrieval at real scale: the corpus is 61 files and one short prompt (about 6,481 prompt tokens with the longest question, from the design file), so RAG's advantage on a corpus beyond any context window is not measured; the padding is off-topic, not a bigger corpus of the same kind; hard distractors: abstracts and forum posts on other topics, labelled by their paths; near-duplicate on-topic distractors usually hurt more. Short golds the filter cannot remove (single digits, two-digit numbers, short words) can occur in distractors; documents holding each, per layout (the start layout's documents are the mid and end layouts' too): pad-8k-start: '1' 2, '3' 1, '4' 1, '9' 1; pad-32k-start: '1' 18, '2' 10, '3' 9, '4' 13, '5' 5, '6' 6, '8' 3, '9' 2, '47' 1; pad-64k-start: '1' 39, '2' 28, '3' 25, '4' 24, '5' 20, '6' 13, '8' 4, '9' 6, '47' 2, '53' 2, '54' 2; pad-128k-start: '1' 91, '2' 70, '3' 59, '4' 42, '5' 43, '6' 27, '8' 13, '9' 11, '43' 2, '46' 1, '47' 5, '48' 2, '52' 2, '53' 3, '54' 3; pad-128k-mid-seedB: '1' 77, '2' 73, '3' 60, '4' 42, '5' 43, '6' 35, '8' 23, '9' 13, '43' 1, '47' 1, '48' 2, '54' 1, 'yes' 1; pad-128k-mid-fiqa: '1' 84, '2' 78, '3' 52, '4' 35, '5' 52, '6' 19, '8' 8, '9' 6, '46' 1, '47' 1, '48' 3, '52' 1, '53' 1, 'yes' 38; cache state (qwen3.5:27b): 23 of 136 full replies differ in bytes between warm and cold, so that fraction of answers depends on cache state; label flips 1 of 136 (136); cache state (gemma4:26b): 29 of 136 full replies differ in bytes between warm and cold, so that fraction of answers depends on cache state; label flips 5 of 80 (80 simple_factual); cache state in the padded cells (qwen3.5:27b): 34 of 42 cold re-issues are byte-identical to the scored reply; cache state in the padded cells (gemma4:26b): 29 of 36 cold re-issues are byte-identical to the scored reply; cache state in the padded cells (qwen3.5:122b): 22 of 36 cold re-issues are byte-identical to the scored reply; long context as such on aggregation: a full-context gain there measures RAG's k = 8 in the one jury configuration; per-question needle placement: the whole block moves; a gold file's depth is reported, not controlled; position at 8k, where the block is most of the prompt; reasoning modes, other prompts, other runtimes: reasoning off, one prompt (with its example tag), Q4_K_M, f16 KV, Ollama 0.40.16, one request at a time; gemma4:26b's costs and determinism include Ollama's default speculative decoding from a draft model (its settings and the draft acceptance counts per job are in the header); sampling variance: one greedy decode per question and cell; what a V1 decline contains: any sensitivity to prompt perturbation at the ceiling, not only distraction; production cost: server token counts and seconds on one GPU type per model; no dollars, no served latency under load; memory for a given prompt: the runs allocate KV for the full server context in every cell; judge correctness beyond its gates, and grounding (a correct answer citing a non-gold source counts); over-inclusion: both label rules credit it; measured, not removed; citation-format robustness: gemma's combined-bracket tags count as uncited under the app's contract; staleness under long context in general: full context shows archived files without dates; the strength of the intervals: percentile bootstrap intervals are anti-conservative with few discordant questions; multiplicity: 49 comparisons are declared; only V0 and V1 are the bar, two separate claims."
+  "What this does not show: retrieval at real scale: the corpus is 61 files and one short prompt (about 6,481 prompt tokens with the longest question, from the design file), so RAG's advantage on a corpus beyond any context window is not measured; the padding is off-topic, not a bigger corpus of the same kind; hard distractors: abstracts and forum posts on other topics, labelled by their paths; near-duplicate on-topic distractors usually hurt more. Short golds the filter cannot remove (single digits, two-digit numbers, short words) can occur in distractors; documents holding each, per layout (the start layout's documents are the mid and end layouts' too): pad-8k-start: '1' 2, '3' 1, '4' 1, '9' 1; pad-32k-start: '1' 18, '2' 10, '3' 9, '4' 13, '5' 5, '6' 6, '8' 3, '9' 2, '47' 1; pad-64k-start: '1' 39, '2' 28, '3' 25, '4' 24, '5' 20, '6' 13, '8' 4, '9' 6, '47' 2, '53' 2, '54' 2; pad-128k-start: '1' 91, '2' 70, '3' 59, '4' 42, '5' 43, '6' 27, '8' 13, '9' 11, '43' 2, '46' 1, '47' 5, '48' 2, '52' 2, '53' 3, '54' 3; pad-128k-mid-seedB: '1' 77, '2' 73, '3' 60, '4' 42, '5' 43, '6' 35, '8' 23, '9' 13, '43' 1, '47' 1, '48' 2, '54' 1, 'yes' 1; pad-128k-mid-fiqa: '1' 84, '2' 78, '3' 52, '4' 35, '5' 52, '6' 19, '8' 8, '9' 6, '46' 1, '47' 1, '48' 3, '52' 1, '53' 1, 'yes' 38; cache state (qwen3.5:27b): 23 of 136 full replies differ in bytes between warm and cold, so that fraction of answers depends on cache state; label flips 1 of 136 (136); cache state (gemma4:26b): 29 of 136 full replies differ in bytes between warm and cold, so that fraction of answers depends on cache state; label flips 5 of 80 (80 simple_factual); cache state in the padded cells (qwen3.5:27b): 34 of 42 cold re-issues are byte-identical to the scored reply; cache state in the padded cells (gemma4:26b): 29 of 36 cold re-issues are byte-identical to the scored reply; cache state in the padded cells (qwen3.5:122b): 22 of 36 cold re-issues are byte-identical to the scored reply; long context as such on aggregation: a full-context gain there measures RAG's k = 8 in the one jury configuration; per-question needle placement: the whole block moves; a gold file's depth is reported, not controlled; position at 8k, where the block is most of the prompt; reasoning modes, other prompts, other runtimes: reasoning off, one prompt (with its example tag), Q4_K_M, f16 KV, Ollama 0.40.16, one request at a time; gemma4:26b's costs and determinism include Ollama's default speculative decoding from a draft model (its settings and the draft acceptance counts per job are in the header); sampling variance: one greedy decode per question and cell; what a V1 decline contains: any sensitivity to prompt perturbation at the ceiling, not only distraction; production cost: server token counts and seconds on one GPU type per model; no dollars, no served latency under load; memory for a given prompt: the runs allocate KV for the full server context in every cell; judge correctness beyond its gates, and grounding (a correct answer citing a non-gold source counts); over-inclusion: both label rules credit it; it is counted, not removed. The over-inclusion counts (D13, as stored) are the answers labelled correct whose reply, citations stripped, splits on commas, semicolons and \" and \" into more parts than the gold answer, so they count ordinary multi-clause sentences as well as lists of candidate values; Leakage 6's count of replies naming more distinct values of the gold's type than the gold, defined after the results were seen, is printed beside them; citation-format robustness: gemma's combined-bracket tags count as uncited under the app's contract. The C rows (simple_factual only), the content-only success over 136 and the lenient column show the size of this: qwen3.5:27b full uncited 4 of 136 (rag 0 of 136), lenient-cited 132 (rag 135), content-only 124 of 136 (rag 120 of 135); gemma4:26b full uncited 56 of 136 (rag 6 of 136), lenient-cited 131 (rag 133), content-only 120 of 136 (rag 116 of 133); qwen3.5:122b full uncited 0 of 136 (rag 0 of 136), lenient-cited 135 (rag 134), content-only 122 of 135 (rag 118 of 134); staleness under long context in general: full context shows archived files without dates; the strength of the intervals: percentile bootstrap intervals are anti-conservative with few discordant questions; a margin reading is weaker than its 95% suggests when few questions are discordant (the bar's power statement), and V0 rests on 11 discordant questions of 136; multiplicity: 49 comparisons are declared; only V0 and V1 are the bar, two separate claims."
  ],
  "primaries": {
   "V0": "computed",
   "V1": "computed"
- }
+ },
+ "bar": "## The declared bar (written before any M53 output existed; sha256 recorded in m53/NOTES.md on 2026-11-26; copied byte for byte into the F1 prereg)\n**Dataset and split.**\n- Fixture v1, all 136 gold questions: 80 simple_factual, plus aggregation 10, comparative 8, conditional 8, multi_hop 8, staleness 8, exact_path 8 and semantic 6.\n- Nothing is selected or tuned on fixture v1:\n  - the prompt is the committed one;\n  - the layouts and the re-issue draws come from seeds;\n  - the only data-driven choices (F2) come from dev corpora.\n\n  So the whole fixture is the test set, and there is no tune half.\n- Dev corpora 201 and 202 serve the pilot only and appear in no verdict.\n- SciFact and FiQA contribute documents only. No BEIR query or qrel is read.\n\n**Success (per answer, single greedy decode).**\n- `correct` under this label rule, on the raw reply:\n  - **simple_factual:** bounded exact match, `exact_match_label(strip_citations(raw), gold, bounded=True) == \"correct\"`;\n  - **the other 56 questions:** the gated judge's correctness verdict. This follows M47, because bounded exact match under-credits paraphrase on single-value multi-step golds (M47 finding 6).\n- `partial` counts 0.\n- **Both label rules credit over-inclusion.** Bounded exact match counts the gold wherever it stands alone in the answer, so an answer listing several candidate values that include the gold passes. The judge credited M47's over-inclusion set (M47 NOTES; that judge file is outside git). M53's gate 2 measures the judge's rate in M53's own file, and each cell reports its over-inclusion count.\n- **Failures score 0 and stay in the denominator:**\n  - an empty reply;\n  - an uncited answer (no valid tag by `cited_answer` against `shown`);\n  - NOT IN SOURCES alone (wrong by rule);\n  - an answer call that ended at its cap (`done_reason` \"length\"), whose generation filled the context, or that only the server log flags (`log_only`).\n- **Never a 0** (Protocol, failure rules):\n  - an input cut by the server, which is a configuration defect;\n  - a client timeout, which is re-run once at a longer timeout and is a configuration defect if it recurs. With the 1,024-token answer cap, decode is bounded, so a timeout can only be prefill time. Prefill time grows with L, so scoring a timeout 0 would manufacture decay.\n- **Guard columns** (reported per cell, not in the bar):\n  - bounded exact match on the non-simple single-value golds, and its agreement with the judge;\n  - the judge's agreement with bounded exact match on simple_factual, on Q's judged simple_factual sets (`rag`, `full` and the three `pad-128k-*` cells). This shows any judge drift with prompt length.\n\n**Primary verdicts (two, both qwen3.5:27b with reasoning off; declared before any run):**\n- **V0, can full context replace RAG on this corpus:** `full` minus `rag`, success over the 136 questions.\n- **V1, context rot:** `pad-128k-avg` minus `full`, success over the 136 questions.\n- **V0 and V1 are separate claims,** each at 95%, not corrected for each other. No generated text states them as one joint conclusion.\n\n**Interval and words.**\n- **The interval.** A paired percentile bootstrap. There is one index matrix per population: `resample_indices(n)` (2000 resamples, seed 0, `RandomState`) for each population size n, shared by every comparison and every model within that population:\n  - n = 136 for the 136-question rows;\n  - n = 80 for the C and XC rows, and for every row under the level-3 judge fallback;\n  - each category's own n for the per-category `mean_ci` intervals.\n- **The word** comes from the raw bounds (M46's `verdict_word`), and every reader (README, evidence, PLAN test, `--check`) uses the stored word:\n  - \"above zero\" when lo > 0 strictly;\n  - \"below zero\" when hi < 0 strictly;\n  - \"covers zero\" otherwise. A bound of exactly 0.0 covers zero.\n- **The exact test on every row.** Each of the 49 rows stores M47's exact two-sided sign-flip p, `sign_flip_p(deltas, units)`, with the units given in the verdict table, and the counts of questions with a positive, negative and zero delta.\n- **A difference is \"established\"** only when two conditions hold:\n  - the word is \"above zero\" or \"below zero\";\n  - `sign_flip_p` \u2264 0.05, with the observed mean delta in the word's direction.\n\n  Otherwise a directional word reads \"the interval excludes zero but the exact sign-flip test does not (p = \u2026): not established\". The stored word stays as computed. The results file stores `established` and the reading sentence beside it.\n- **Why both tests.** The percentile bootstrap is anti-conservative when most per-question deltas are zero (M47's committed simulation). A handful of flipped answers, all in one direction, can move its interval off zero while the exact sign-flip p stays above 0.05. `--design` stores a worked example of this as `power_example`.\n\n**Margins and readings.**\n- **A margin is declared because \"covers zero\" is not \"ties\".** \u03b4 = 0.05 in mean success, about 7 of 136 questions. It is a stated judgement, not derived from data. Margin readings are not gated by the sign-flip p, which tests a zero null.\n- **The V0 margin cross-check.** V0, S0, G0 and X0 compare two binary scores per question. Each also stores Newcombe's paired score interval (method 10), computed on CPU from the discordant counts.\n- **The decision table.** Rows V0, S0, G0 and X0 use the V0 column; V1, G1 and X1 use the V1 column. A row's first reading comes from its word and p; the margin reading is added only where stated. Only V0 and V1 are the bar. The other rows carry their exploratory or sensitivity label in every sentence.\n\n| Word | sign-flip p | V0 column (`full` \u2212 `rag`) | V1 column (`pad-128k-avg` \u2212 `full`) |\n|---|---|---|---|\n| above zero | \u2264 0.05 | \"full context answers more questions than RAG: \u0394 [lo, hi], p = \u2026\" (a win). No margin reading | \"padding raised success: \u0394 [lo, hi], p = \u2026\", reported as found. No margin reading |\n| below zero | \u2264 0.05 | \"full context answers fewer questions than RAG: \u0394 [lo, hi], p = \u2026\" (a loss). No margin reading. This takes precedence: an established loss is never also read as \"can replace\" | \"context rot detected: \u0394 [lo, hi], p = \u2026\". No margin reading |\n| above or below zero | > 0.05 | \"the interval excludes zero but the exact sign-flip test does not (p = \u2026): not established\", then the margin reading | the same sentence, then the margin reading |\n| covers zero | any | \"no difference established: \u0394 [lo, hi], p = \u2026\" (a tie), then the margin reading | \"no decay established: \u0394 [lo, hi], p = \u2026\", then the margin reading |\n\n- **V0 margin reading:**\n  - \"full context can replace RAG here (no worse than \u22120.05 at 95%)\" only if the bootstrap lo > \u22120.05 AND the Newcombe lower bound > \u22120.05;\n  - otherwise \"replacement not shown: a loss up to |m| is not excluded\", where m is the lower of the two bounds.\n- **V1 margin reading:**\n  - \"no decay beyond 0.05 at 128k (bootstrap bound)\" only if lo > \u22120.05;\n  - otherwise \"a decay up to |lo| is not excluded\".\n  - No score interval applies to the mean of three positions, so this reading rests on the bootstrap alone, and says so.\n- **Beside every margin reading,** both cells' over-inclusion counts are printed.\n- **V0's sentence also carries:**\n  - the +/\u2212/0 counts for the aggregation questions (10) and the staleness questions (8), when the row's population includes them;\n  - the fixture's size in prompt tokens, from the design file.\n\n  Two known asymmetries point in opposite directions (finding 6), so a V0 tie can be two effects cancelling, and the reader sees both.\n- **Rows without a reading column** (D, R, P, B, T, C, XD, XP and XR) store the word, the counts, the sign-flip p and `established`. Generated text may call any of their differences established only under the rule above, and gives them no margin sentence.\n- **The words \"a win\", \"a loss\" and \"tie\"** are used only as the table assigns them.\n- **A test bans these phrases** in any generated text, README block, evidence row or PLAN row outside the decision table's rules: \"can replace\", \"context rot detected\", \"no decay beyond\", \"answers fewer\", \"answers more\", \"padding raised\", \"a win\" and \"a loss\". It also bans, everywhere, \"lost in the middle\" and any sentence that names a position as better or worse. The P rows are uncorrected exploratory comparisons.\n\n**Power, stated without a number.** With one binary decode per question and most per-question deltas zero, the interval is wide and the bootstrap is anti-conservative near the ceiling. Ties are likely, and a tie is not evidence of equivalence: only the margin readings say that, and they are weaker than their 95% suggests when few questions are discordant. The sign-flip rule above keeps a handful of flipped answers from reading as a finding.\n\n**The declared verdict list.**\n- N = 49, fixed now, and kept at 49 whatever is dropped. A row that does not run reads \"not run\" with its reason, and an unfinished cell reads \"incomplete: not computed\", never imputed.\n- Q = qwen3.5:27b reasoning off, G = gemma4:26b reasoning off, X = qwen3.5:122b reasoning off.\n- Units: 1 when both sides are single binary scores per question; 3 when either side is a mean of three positions.\n\n| Ids | A minus B | Models | Population | Role | Count | Sign-flip units |\n|---|---|---|---|---|---|---|\n| V0 | `full` \u2212 `rag` | Q | 136 | **primary** | 1 | 1 |\n| V1 | `pad-128k-avg` \u2212 `full` | Q | 136 | **primary** | 1 | 3 |\n| S0 | `full-cold` \u2212 `rag` | Q | 136 | sensitivity (cache state: V0 with every `full` reply cold) | 1 | 1 |\n| D | `pad-L-avg` \u2212 `full`, L = 8k, 32k, 64k | Q, G | 136 | exploratory (decay curve) | 6 | 3 |\n| R | `pad-L-avg` \u2212 `rag-L`, all four L | Q, G | 136 | exploratory (long context against RAG over the same haystack) | 8 | 3 |\n| P | `pad-L-start` \u2212 `pad-L-end` and `pad-L-mid` \u2212 `pad-L-end`, L = 32k, 64k, 128k | Q, G | 136 | exploratory (position) | 12 | 1 |\n| B | `rag-128k` \u2212 `rag` | Q, G | 136 | exploratory (RAG under padding) | 2 | 1 |\n| T | `pad-128k-mid-seedB` \u2212 `pad-128k-mid`; `pad-128k-mid-fiqa` \u2212 `pad-128k-mid` | Q | 136 | sensitivity (distractor draw; distractor corpus) | 2 | 1 |\n| C | V0 and V1 recomputed content-only: bounded exact match on `strip_citations(raw)`, ignoring citation validity (truncations still fail) | Q, G | 80 simple_factual | sensitivity (citation format against rot) | 4 | 1 (V0), 3 (V1) |\n| G0, G1 | as V0 and V1 | G | 136 | exploratory (second family) | 2 | 1, 3 |\n| X0, X1 | as V0 and V1 | X | 136 | exploratory (scale point, stretch) | 2 | 1, 3 |\n| XD | `pad-L-avg` \u2212 `full`, L = 8k, 32k, 64k | X | 136 | exploratory | 3 | 3 |\n| XP | `pad-128k-start` \u2212 `pad-128k-end`, `pad-128k-mid` \u2212 `pad-128k-end` | X | 136 | exploratory | 2 | 1 |\n| XC | V0 and V1 content-only | X | 80 | sensitivity | 2 | 1, 3 |\n| XR | `pad-128k-avg` \u2212 `rag` | X | 136 | exploratory | 1 | 3 |\n\n- **Labels.** Every row except V0 and V1 carries \"exploratory (or sensitivity): one of 49 declared comparisons, not corrected for multiplicity\" in the results file and the README. 49 is generated from the list's length. In PLAN.md the label is written in words, because the PLAN test rejects digits outside code spans.\n- **Descriptive only (no verdict word):**\n  - success with `mean_ci` per cell;\n  - per-category tables (n = 6 to 80);\n  - success against gold depth;\n  - the 8k position rows;\n  - the distractor-citation rate;\n  - the count of replies citing the prompt's example tag `[configs/run_047.yaml:0-255]`, which is invalid in every cell because the real chunk is 0-256;\n  - the lenient-citation column (Protocol);\n  - content-only success over all 136 questions (Q and G), from the labelled export of uncited answers;\n  - warm-against-cold flips on `full` (Q and G): bytes on all 136, and labels (Q on all 136, G on the 80 simple_factual), each a count with a Wilson 95% interval;\n  - the determinism count per padded cell;\n  - byte identity of Q's `rag` replies against M47's twin rows (finding 9), computed after F2 from bytes only.\n\n**The generated answer to \"do we still need RAG?\"** One paragraph per model, from V0 (or G0, X0), V1 (or G1, X1), the R row at 128k and the cost ratios, by the rules above and nothing else:\n- the input tokens per question of `pad-128k-*` over `rag`;\n- cold time to first token of `pad-128k-*` over `rag`;\n- warm time to first token of `pad-128k-*` over `rag`.\n\nEach sentence names which inputs are primary and which exploratory. The paragraph states V0's and V1's readings as two separate sentences, never one joint conclusion.\n\n**The judge's validity, in M53's own judge file** (`bench/results/long_context_judge_gpt-oss-120b.json`, `judge_stored`, `--no-pairs`):\n1. Gate 1, re-run in the file: jury_v2's 160 calibration answers, kappa \u2265 0.6.\n2. Gate 2: M47's four sanity sets judged in the same file, read by `gate2`. It requires binary kappa \u2265 0.6, and at most floor(n_truncated / 10) truncated golds labelled correct. The over-inclusion rate is computed in this file and reported, not gated.\n3. Fallback order (`judge_plan`):\n   - level 1: gpt-oss:120b;\n   - level 2: gemma4:26b judges the qwen sets and qwen2.5:7b (old store, 0.34.3) judges the gemma sets, each gated in its own file. Only within-model verdicts are published;\n   - level 3: no judge. The bar's population becomes the 80 simple_factual questions (bounded exact match). `bar_population` and `bar_label_rule` in the header say so, and the label \"judge failed its gates; a smaller population\" is printed.\n4. `family()` is checked on every verdict read: no answer is labelled by a judge of its own family. Verdicts are never copied from M47's judge file.\n\n"
 }
