@@ -19,10 +19,11 @@ from pathlib import Path
 FULL = "hybrid+rerank+router+staleness"
 ROUTER_OFF, ROUTER_ON = "hybrid+rerank", "hybrid+rerank+router"
 REFERENCE = "bm25_only"
-BLOCKS = ("bench-headline", "bench-table", "demo-stats", "bench-rrf-sweep-hash", "bench-neural", "bench-file-depth", "bench-models-2026", "bench-models-2026-cpu", "bench-beir", "bench-beir-bm25", "bench-beir-fiqa", "bench-beir-models-2026", "bench-beir-fiqa-models-2026", "bench-served-scale", "bench-pgvector-hnsw", "bench-parity", "api-latency", "bench-jury", "bench-jury-v3", "agent-injection", "agent-injection-v3", "agent-injection-v3-models-2026", "agent-injection-adaptive", "bench-frontier", "bench-frontier-neural", "bench-rerank-arms", "search-policy", "bench-small-rerankers", "bench-small-rerankers-shapes", "bench-late-interaction", "bench-adapted-embedders", "bench-llm-query-arms", "bench-llm-rerank")
-FILES = {"README.md": ("bench-headline", "bench-table", "bench-rrf-sweep-hash", "bench-neural", "bench-file-depth", "bench-models-2026", "bench-models-2026-cpu", "bench-beir", "bench-beir-bm25", "bench-beir-fiqa", "bench-beir-models-2026", "bench-beir-fiqa-models-2026", "bench-served-scale", "bench-pgvector-hnsw", "bench-parity", "api-latency", "bench-jury", "bench-jury-v3", "agent-injection", "agent-injection-v3", "agent-injection-v3-models-2026", "agent-injection-adaptive", "bench-frontier", "bench-frontier-neural", "bench-rerank-arms", "search-policy", "bench-small-rerankers", "bench-small-rerankers-shapes", "bench-late-interaction", "bench-adapted-embedders", "bench-llm-query-arms", "bench-llm-rerank"), "doc/demo.html": ("demo-stats",)}
+BLOCKS = ("bench-headline", "bench-table", "demo-stats", "bench-rrf-sweep-hash", "bench-neural", "bench-file-depth", "bench-models-2026", "bench-models-2026-cpu", "bench-beir", "bench-beir-bm25", "bench-beir-fiqa", "bench-beir-models-2026", "bench-beir-fiqa-models-2026", "bench-served-scale", "bench-pgvector-hnsw", "bench-parity", "api-latency", "bench-jury", "bench-jury-v3", "agent-injection", "agent-injection-v3", "agent-injection-v3-models-2026", "agent-injection-adaptive", "bench-frontier", "bench-frontier-neural", "bench-rerank-arms", "search-policy", "bench-small-rerankers", "bench-small-rerankers-shapes", "bench-late-interaction", "bench-adapted-embedders", "bench-llm-query-arms", "bench-agent-loops", "bench-llm-rerank")
+FILES = {"README.md": ("bench-headline", "bench-table", "bench-rrf-sweep-hash", "bench-neural", "bench-file-depth", "bench-models-2026", "bench-models-2026-cpu", "bench-beir", "bench-beir-bm25", "bench-beir-fiqa", "bench-beir-models-2026", "bench-beir-fiqa-models-2026", "bench-served-scale", "bench-pgvector-hnsw", "bench-parity", "api-latency", "bench-jury", "bench-jury-v3", "agent-injection", "agent-injection-v3", "agent-injection-v3-models-2026", "agent-injection-adaptive", "bench-frontier", "bench-frontier-neural", "bench-rerank-arms", "search-policy", "bench-small-rerankers", "bench-small-rerankers-shapes", "bench-late-interaction", "bench-adapted-embedders", "bench-llm-query-arms", "bench-agent-loops", "bench-llm-rerank"), "doc/demo.html": ("demo-stats",)}
 RERANK_ARMS_FILE = "bench/results/rerank_arms.json"
 SEARCH_POLICY_FILE = "bench/results/search_policy.json"  # M44: the RL search policy, trained once
+AGENT_LOOPS_FILE = "bench/results/agent_loops.json"  # M47: agent loops against single-shot RAG, open LLMs as the policy
 FRONTIER_FILE = "bench/results/frontier.json"
 FRONTIER_NEURAL_FILE = "bench/results/frontier_neural.json"
 JURY_FILE = "bench/results/jury_v2.json"  # M29; bench/results/jury.json is the M4 run, linked from the block
@@ -84,6 +85,7 @@ LLM_QUERY_FILE = "bench/results/llm_query_arms.json"
 BEIR_LLM_QUERY_FILE = "bench/results/beir_scifact_llm_query_arms.json"
 BEIR_FIQA_LLM_QUERY_FILE = "bench/results/beir_fiqa_llm_query_arms.json"
 LLM_QUERY_AUDIT_FILE = "bench/results/llm_query_audit.json"
+LLM_QUERY_AUDIT_122B_FILE = "bench/results/llm_query_audit_122b.json"  # the qwen3.5:122b stretch audited alone (make llm-query-audit MODEL=qwen3.5-122b)
 LLM_QUERY_DATASETS = (("fixture", "fixture v1, held-out"), ("scifact", "BEIR SciFact"), ("fiqa", "BEIR FiQA"))
 # the cost and LLM-fallback blocks are computed over every query of a dataset (parents.json.gz), the fixture's 136 too
 LLM_QUERY_COST_LABELS = {"fixture": "fixture v1, all questions", "scifact": "BEIR SciFact", "fiqa": "BEIR FiQA"}
@@ -119,6 +121,7 @@ SOURCES = {
     "bench-frontier-neural": FRONTIER_NEURAL_FILE,
     "bench-rerank-arms": RERANK_ARMS_FILE,
     "search-policy": SEARCH_POLICY_FILE,
+    "bench-agent-loops": f"{AGENT_LOOPS_FILE} and bench/prereg/agent_loops.md",
     "bench-small-rerankers": f"{SMALL_RERANKERS_FILE}, {BEIR_SMALL_RERANKERS_FILE}, {BEIR_FIQA_SMALL_RERANKERS_FILE}, {SMALL_RERANKERS_CPU_FILE} and bench/distill/",
     "bench-small-rerankers-shapes": ("bench/results/small_rerankers_shapes_frontier.json, the three small_rerankers_shapes results files, "
                                      "small_rerankers_shapes_exposure.json and small_rerankers_shapes_replicate.json"),
@@ -126,7 +129,7 @@ SOURCES = {
     "bench-adapted-embedders": ("bench/results/adapted_embedders.json, bench/results/beir_scifact_adapted_embedders.json, "
                                 "bench/results/beir_fiqa_adapted_embedders.json, bench/results/adapted_embedders_cpu.json, the *_adapted_embedders_base.json "
                                 "files and bench/distill/"),
-    "bench-llm-query-arms": f"{LLM_QUERY_FILE}, {BEIR_LLM_QUERY_FILE}, {BEIR_FIQA_LLM_QUERY_FILE} and bench/llm_query/",
+    "bench-llm-query-arms": f"{LLM_QUERY_FILE}, {BEIR_LLM_QUERY_FILE}, {BEIR_FIQA_LLM_QUERY_FILE}, the qwen3.5:122b stretch's *_122b.json files and bench/llm_query/",
     "bench-llm-rerank": "bench/results/llm_rerank*.json, bench/results/beir_*_llm_rerank*.json and bench/llm_rerank/",
 }
 NEURAL_REFERENCE = "bm25_only"
@@ -2871,6 +2874,170 @@ def _jury_v3_judges(root: Path | None) -> dict[str, dict | None]:
     return out
 
 
+def _think_rule_why(blob: dict) -> str:
+    """Which criterion of the pilot's think-mode rule sent gemma to the reasoning-on branch (from the results file)."""
+    t = (blob.get("reasoning_on") or {}).get("think_rule") or {}
+    c = t.get("criteria") or {}
+    if not c:
+        return ""
+    eu, th, gr = c["answers_empty_or_uncited_below"], c["thinking_empty_on_every_call"], c["grader_parse_at_least"]
+    say = {"answers_empty_or_uncited_below": f"answers empty or uncited in {eu['count']} of {eu['n']} (think false is kept below {eu['threshold']})",
+           "thinking_empty_on_every_call": f"thinking returned on {th['calls_with_thinking']} of {th['calls']} think-false calls",
+           "grader_parse_at_least": f"grader replies parsed at {gr['parse_rate']} (at least {gr['threshold']} of {gr['min_calls']} or more)"}
+    out = "; the pilot's think-mode rule failed on " + "; ".join(say[k] for k in t.get("failed") or [])
+    return out + (", while thinking was empty on every think-false call" if th["holds"] else "")
+
+
+def _citation_form_why(blob: dict, model: str) -> str:
+    """For a model under the reasoning-on branch: how many of its uncited sampled answers, and of the pilot's empty or
+    uncited answers behind its think-mode outcome, put several citation tags in one bracket (from the results file)."""
+    got, n = 0, 0
+    for cfg, block in (blob.get("per_arm") or {}).items():
+        if cfg.split("@", 1)[1] == model:
+            c = (block.get("grounding") or {}).get("uncited_multi_tag_bracket") or {}
+            got, n = got + c.get("with_a_multi_tag_bracket", 0), n + c.get("uncited", 0)
+    forms = ((blob.get("reasoning_on") or {}).get("pilot_answer_forms") or {}).get("by_model") or {}
+    pilot = forms.get(model.removesuffix("-think")) or {}
+    if not got and not pilot.get("uncited_with_a_multi_tag_bracket"):
+        return ""
+    ac = next((x["id"] for x in blob["verdicts"] if x["config"] == f"deep-research+llm@{model}"
+               and x["reference"].split("@")[0] == "single-shot-wide" and x["statistic"] == "pass^1" and x["label_rule"] == blob["bar_label_rule"]), None)
+    out = (f"; {got} of its {n} uncited sampled answers put several citation tags in one bracket, a form the committed citation "
+           "parser scores as uncited")
+    if pilot.get("uncited_with_a_multi_tag_bracket"):
+        out += f" (as do {pilot['uncited_with_a_multi_tag_bracket']} of the {pilot['empty_or_uncited']} pilot answers above)"
+    return out + "; its rows" + (f", {ac} among them," if ac else "") + " count those answers as failures, as declared"
+
+
+def _gpus(blob: dict, model: str) -> list[str]:
+    """The GPUs a model's fixture-stage jobs ran on, from the results file's job segments."""
+    base = model.removesuffix("-think")
+    return sorted({str(s["gpu"]) for s in blob.get("segments") or [] if s.get("model") == base and s.get("stage") in ("P0", "P2") and s.get("gpu")})
+
+
+def agent_loops_table(blob: dict | None) -> str:
+    """M47: the agent loops against single-shot RAG, one table per model, from bench/results/agent_loops.json and nothing
+    else: multi-step success with its interval, the delta against the context-matched control, against the as-built
+    loop and against single-shot with the stored words, pass^5 and the simple-factual no-harm delta, grounding, cost and
+    each table's GPU; the declared primary marked, every other verdict labelled exploratory with the count; the judge
+    and its gates; per-category intervals; the retrieval loops' search counts; the generated reading sentences; the
+    replication and sensitivity rows; the rows not run; the chart; what the result does not show. Every declared
+    verdict appears by its id."""
+    if not blob:
+        return f"_{AGENT_LOOPS_FILE} is missing; the runs are `make bench-agent-loops-run` on a GPU, then `make bench-agent-loops`._"
+    v = {x["id"]: x for x in blob["verdicts"]}
+    by_cfg: dict[tuple[str, str, str, str], dict] = {}
+    for x in blob["verdicts"]:
+        by_cfg.setdefault((x["config"], x["reference"].split("@")[0], x["statistic"], x["label_rule"]), x)
+
+    def iv(x: dict | None, word: bool = True) -> str:
+        if not x:
+            return "—"
+        if x.get("status") != "computed":
+            return f"{x.get('status', '—')} ({x['id']})"
+        tag = "" if x["role"] in ("primary", "replication of the primary") else f" ({x['id']})"
+        tag = f" (**{x['id']}, declared primary**)" if x["role"] == "primary" else tag
+        return f"{x['delta']:+.3f} [{x['lo']:+.3f}, {x['hi']:+.3f}]" + (f" {x['word']}" if word else "") + tag
+
+    def ci(b: dict | None) -> str:
+        if not b or b.get("mean") is None:
+            return "—"
+        return f"{b['mean']:.3f} [{b['lo']:.3f}, {b['hi']:.3f}]"
+
+    rule, pop = blob["bar_label_rule"], blob["bar_population"]
+    judges = []
+    for f in (blob["judge"].get("files") or []) if blob["judge"].get("judge_label_used") else []:
+        g1, g2 = f.get("gate") or {}, f.get("gate2") or {}
+        judges.append(f"{f.get('judge')} (`{f.get('file')}`, {f.get('segments')} segments): gate 1, calibration on {g1.get('n')} stored "
+                      f"answers against exact match, kappa {g1.get('kappa')}, {'passes' if g1.get('passes') else 'fails'}; gate 2, "
+                      f"model-free sanity sets built from the gold file, binary kappa {g2.get('kappa_binary')} on {g2.get('n')} with "
+                      f"{g2.get('truncated_labelled_correct')} of {g2.get('n_truncated')} truncated golds labelled correct (at most "
+                      f"{g2.get('truncated_correct_allowed')} allowed), {'passes' if g2.get('passes') else 'fails'}; it labels "
+                      f"{g2.get('over_inclusion_rate_correct')} of the over-inclusion set (a gold plus one part of another gold) "
+                      "correct, reported, not gated")
+    lines = [f"The bar and all {blob['n_declared']} comparisons were declared in "
+             f"[bench/prereg/agent_loops.md](bench/prereg/agent_loops.md) before any run (F1 `{(blob['freeze']['F1'] or '')[:7]}`, "
+             f"F2 `{(blob['freeze']['F2'] or '')[:7]}`). Success is pass^1 over sampled trials 1 to 5; "
+             f"label rule `{rule}` on `{pop}`" + ("" if blob["judge"]["judge_label_used"] else f" ({blob['judge']['fallback']})") + ". "
+             + (f"The multi-step labels are the judge's: {'; and '.join(judges)}. " if judges else "")
+             + (f"Judge: {blob['judge']['published']}. " if blob["judge"].get("published") else "")
+             + f"Every verdict except V0 and R0 is {blob['exploratory_label']}. LLM seconds compare the arms within one table: "
+             "every arm of a question ran in the same job (same node, GPU and threads); the tables ran on the GPUs their headings "
+             "name, so that column does not compare models."]
+    # a model under gemma's reasoning-on branch carries the -think label in its configs
+    for model in (m + sfx for m in ("qwen3.5:27b", "gemma4:26b", "qwen3.5:122b") for sfx in ("", "-think")):
+        arms = [a for a in ("single-shot", "single-shot-wide", "retrieval-loop", "retrieval-loop+llm", "deep-research", "deep-research+llm")
+                if f"{a}@{model}" in blob["per_arm"]]
+        if not arms:
+            continue
+        notes = (["P2, exploratory scale point"] if model == "qwen3.5:122b" else []) + (
+            ["reasoning on: four arms on the multi-step questions; its simple-factual rows were not run" + _think_rule_why(blob)
+             + _citation_form_why(blob, model)] if model.endswith("-think") else [])
+        gpus = _gpus(blob, model)
+        notes += [f"ran on {', '.join(gpus)}"] if gpus else []
+        lines += ["", f"**{model}**" + (f" ({'; '.join(notes)})" if notes else ""), "",
+                  "| arm | multi-step success | vs context-matched control (single-shot-wide) | vs as-built loop | vs single-shot | pass^5 | simple-factual vs single-shot | uncited | low-confidence | cited in shown | calls / multi-step q | tokens / multi-step q | LLM s / multi-step q |",
+                  "|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
+        for a in arms:
+            pa = blob["per_arm"][f"{a}@{model}"]
+            ms = pa.get(pop if pop in pa else "multi_step") or {}
+            vc = by_cfg.get((f"{a}@{model}", "single-shot-wide", "pass^1", rule)) if a == "deep-research+llm" else None
+            built = {"retrieval-loop+llm": "retrieval-loop", "deep-research+llm": "deep-research"}.get(a)
+            vb = by_cfg.get((f"{a}@{model}", built, "pass^1", rule)) if built else None
+            vp = by_cfg.get((f"{a}@{model}", "single-shot", "pass^1", rule)) if a != "single-shot" else None
+            v5 = by_cfg.get((f"{a}@{model}", "single-shot", "pass^5", rule))
+            vh = by_cfg.get((f"{a}@{model}", "single-shot", "pass^1", "em_bounded"))
+            g, c = pa.get("grounding", {}), pa.get("cost_per_question_multi_step") or {}  # cost on the success's population
+            label = f"{a} (as built)" if a in ("retrieval-loop", "deep-research") else a
+            lines.append(f"| {label} | {ci(ms.get('success_pass1'))} | {iv(vc)} | {iv(vb)} | {iv(vp)} | {iv(v5)} | {iv(vh)} | "
+                         f"{g.get('uncited_rate')} | {pa.get('low_confidence_rate')} | {g.get('cited_in_retrieved')} | "
+                         f"{c.get('llm_calls')} | {(c.get('prompt_tokens') or 0) + (c.get('output_tokens') or 0):.0f} | {c.get('llm_seconds')} |")
+    cats = blob.get("per_category") or {}
+    if cats:
+        lines += ["", "Per category (descriptive, intervals only; n = 8 to 10 each):", "",
+                  "| config | aggregation | comparative | conditional | multi_hop |", "|---|---|---|---|---|"]
+        for cfg, block in cats.items():
+            lines.append(f"| {cfg} | " + " | ".join(ci(block.get(c)) for c in ("aggregation", "comparative", "conditional", "multi_hop")) + " |")
+    loops = [(cfg, block["loop"]) for cfg, block in blob["per_arm"].items() if cfg.split("@")[0] in ("retrieval-loop", "retrieval-loop+llm") and block.get("loop")]
+    if loops:
+        lines += ["", "Searches before the answer in the retrieval loops (sampled trials, every question the arm ran; the loop stops "
+                  "when its grader says the sources are enough, or after three searches):", ""]
+        for cfg, lp in loops:
+            it = lp.get("iterations") or {}
+            lines.append(f"- {cfg}: " + ", ".join(f"{k} search{'es' if str(k) != '1' else ''} in {n}" for k, n in it.items())
+                         + f" of {sum(it.values())} episodes; stop reasons " + ", ".join(f"{k} {n}" for k, n in (lp.get("stop") or {}).items()))
+    if blob.get("reading"):
+        lines += ["", "Reading (generated from the declared rules; LLM-policy arms only):", ""]
+        lines += [f"- {r['sentence']}" for r in blob["reading"]]
+    rep = blob.get("replication") or {}
+    if rep.get("R0_vs_V0"):
+        lines += ["", f"Replication of the primary on the variant corpora (R0): {iv(v.get('R0'))}; {rep['R0_vs_V0']}."]
+    r1 = [(r, s) for r, s in (("R1.1", "S1.1"), ("R1.2", "S1.2")) if r in v]
+    if r1:
+        lines += ["", "Replication of S1 on the variant corpora (qwen3.5:27b, the same template-level bootstrap):", ""]
+        lines += [f"- {v[r]['config'].split('@')[0]} vs single-shot: {iv(v[r])}; replication of {s}: {rep.get(f'{r}_vs_{s}') or 'not read'}"
+                  for r, s in r1]
+    sens = [x for x in blob["verdicts"] if x["id"].split(".")[0] in ("E", "N")]
+    if sens:
+        lines += ["", "Sensitivity rows (E: bounded exact match replaces the judge on the single-value multi-step golds; N: an "
+                  "episode with a rule-written query takes the control's success):", ""]
+        lines += [f"- {x['config']} vs {x['reference'].split('@')[0]}: {iv(x)}"
+                  + (f"; {x['neutralised_share']} of the episodes neutralised" if x.get("neutralised_share") is not None else "")
+                  for x in sens]
+    absent: dict[str, list[str]] = {}
+    for x in blob["verdicts"]:
+        if x.get("status") != "computed":
+            absent.setdefault(str(x.get("reason") or x.get("status")), []).append(x["id"])
+    if absent:
+        lines += ["", "Declared rows without a value:", ""] + [f"- {', '.join(ids)}: {why}" for why, ids in absent.items()]
+    lines += ["", "![success against tokens per question](doc/figures/agent-loops.svg)", "",
+              "What this does not show: " + "; ".join(blob["does_not_show"]) + ".", "",
+              f"Results: [{AGENT_LOOPS_FILE}]({AGENT_LOOPS_FILE}) (commit `{blob['git_sha']}`) · every episode: "
+              f"[agent_loops.trajectories.jsonl.gz](bench/results/agent_loops.trajectories.jsonl.gz) · "
+              "`make bench-agent-loops-check` re-scores it on a CPU."]
+    return "\n".join(lines)
+
+
 def _load(root: Path | None, rel: str) -> dict | None:
     if root is None:
         return None
@@ -4278,13 +4445,26 @@ def _llm_rows(blobs: dict, dataset: str) -> dict:
     return {r["config"]: r for r in (blobs.get(dataset) or {}).get("rows") or []}
 
 
-def _llm_query_parser_digits(root: Path, spec) -> str:
+def _llm_query_audited(root: Path, rel: str = LLM_QUERY_AUDIT_FILE) -> list[str]:
+    """The model tags whose outputs a committed audit file read (its `models`, else the models of its parser-digit block);
+    empty when the file is not committed."""
+    path = root / rel
+    if not path.exists():
+        return []
+    blob = json.loads(path.read_text())
+    if blob.get("models"):
+        return list(blob["models"])
+    return list(dict.fromkeys(t for by_model in ((blob.get("parser_digits") or {}).get("datasets") or {}).values() for t in by_model))
+
+
+def _llm_query_parser_digits(root: Path, spec, rel: str = LLM_QUERY_AUDIT_FILE, command: str = "make llm-query-audit") -> str:
     """The audit's (e) count, when the audit file has it: kept LLM lines whose leading digits the declared (frozen)
-    parser stripped. Not a fallback: the arm used the line, altered."""
-    path = root / LLM_QUERY_AUDIT_FILE
+    parser stripped. Not a fallback: the arm used the line, altered. "None elsewhere" covers the models audited only."""
+    path = root / rel
     digits = json.loads(path.read_text()).get("parser_digits") if path.exists() else None
     if not digits:
         return ""
+    audited = _and([spec.MODELS[t]["name"] for t in _llm_query_audited(root, rel)])
     kinds = {"multiquery": "multi-query alternatives", "decompose": "decomposition sub-questions"}
     hits = [f"{LLM_QUERY_COST_LABELS[d]} {spec.MODELS[t]['name']} {kinds[k]}: {x['kept_lines_losing_digits']} of {x['kept_lines']} kept "
             f"lines, in {x['queries']} queries"
@@ -4293,9 +4473,162 @@ def _llm_query_parser_digits(root: Path, spec) -> str:
     total = digits["total"]
     return ("Kept but altered (not a fallback): the declared parser's numbering-and-bullet strip also removed leading digits that "
             "belong to the text (\"401k plan\" became \"k plan\") from " + f"{total['kept_lines_losing_digits']} kept LLM lines in "
-            f"{total['model_query_pairs']} (model, query) pairs" + (": " + "; ".join(hits) + "; none in any other dataset, model or kind" if hits else "")
+            f"{total['model_query_pairs']} (model, query) pairs" + (": " + "; ".join(hits) + f"; none in any other dataset, model or kind of the models audited ({audited})" if hits else "")
             + ". The parser is frozen at D1, so the scored rows used these lines as altered; a corrected parser would be a second "
-            f"attempt and was not run, so their effect is not measured (`make llm-query-audit`, {LLM_QUERY_AUDIT_FILE} `parser_digits`).")
+            f"attempt and was not run, so their effect is not measured (`{command}`, {rel} `parser_digits`).")
+
+
+_AUDIT_KINDS = {"hyde": "HyDE", "multiquery": "multi-query", "decompose": "decomposition", "rewrite": "rewrite"}
+
+
+def _p4(x) -> str:
+    return "—" if x is None else f"{x:.4f}"
+
+
+def _llm_query_stretch_audit(root: Path, spec) -> str:
+    """The qwen3.5:122b stretch's own audit file (`make llm-query-audit MODEL=qwen3.5-122b`), when it is committed: the
+    bar audit's descriptive counts for the stretch's outputs (verbatim runs with relevant BEIR documents and (c)'s biased
+    subgroup delta, gold answers and paths in the fixture outputs, the grader against qrels, the parser's digit strip),
+    then its (e) sentence when the strip altered a kept line. '' with no file."""
+    path = root / LLM_QUERY_AUDIT_122B_FILE
+    if not path.exists():
+        return ""
+    blob = json.loads(path.read_text())
+    tag, labels = spec.STRETCH_MODEL, dict(LLM_QUERY_DATASETS)
+    command = f"make llm-query-audit MODEL={tag}"
+    parts = []
+    verbatim = [(d, (b.get("models") or {}).get(tag), b.get("span")) for d, b in (blob.get("beir_verbatim") or {}).items()]
+    verbatim = [(d, m, span) for d, m, span in verbatim if m]
+    if verbatim:
+        parts.append(f"HyDE passages that share a run of {verbatim[0][2]} or more words verbatim with a relevant document: " + "; ".join(
+            f"{labels[d]} {m['relevant']['hits']} of {m['relevant']['n']} (longest run {m['relevant']['max_run']} words; with P0's top "
+            f"non-relevant document {m['p0_top_nonrelevant']['hits']}, longest {m['p0_top_nonrelevant']['max_run']})" for d, m, _ in verbatim))
+        sub = [(d, m["hyde_delta_vs_P0"]) for d, m, _ in verbatim if m.get("hyde_delta_vs_P0")]
+        if sub:
+            parts.append("the HyDE no-reranker delta against P0 (mean nDCG@10) on the queries with no such run, a subgroup chosen by reading "
+                         "the qrels, so biased and descriptive only: " + "; ".join(
+                             f"{labels[d]} {x['without_a_run']['mean']:+.4f} on {x['without_a_run']['n']} of {x['all']['n']} queries "
+                             f"(all: {x['all']['mean']:+.4f})" for d, x in sub))
+    fixture = blob.get("fixture") or {}
+    answers = ((fixture.get("answers") or {}).get("models") or {}).get(tag)
+    if answers:
+        q = fixture["answers"]["question_text"]
+        parts.append("fixture outputs that hold the gold answer of a simple factual question: " + ", ".join(
+            f"{_AUDIT_KINDS.get(k, k)} {v['hits']} of {v['n']}" for k, v in answers.items()) + f" (the question text itself: {q['hits']} of {q['n']})")
+    paths = ((fixture.get("paths") or {}).get("models") or {}).get(tag)
+    if paths:
+        parts.append("fixture outputs that name a gold file the question does not: " + ", ".join(
+            f"{_AUDIT_KINDS.get(k, k)} {v['gold']['hits']} of {v['gold']['n']} (control {v['control']['hits']} of {v['control']['n']})"
+            for k, v in paths.items()))
+    grader = [(d, ((blob.get("grader_vs_qrels") or {}).get(d) or {}).get(tag)) for d, _ in LLM_QUERY_DATASETS]
+    grader = [(d, g) for d, g in grader if g]
+    if grader:
+        parts.append('the grader\'s "yes" against the relevant units, precision / recall (unjudged is not irrelevant on SciFact): ' + "; ".join(
+            f"{LLM_QUERY_COST_LABELS[d]} {_p4(g['precision_of_yes'])} / {_p4(g['recall_of_yes'])}" for d, g in grader))
+    digits = (blob.get("parser_digits") or {}).get("total") or {}
+    if blob.get("parser_digits") and not digits.get("kept_lines_losing_digits"):
+        parts.append("kept lines that the parser altered: none of its kept multi-query or decomposition lines lost a digit to the "
+                     "numbering-and-bullet strip")
+    text = (f"The {spec.MODELS[tag]['name']} outputs, audited on their own (`{command}`, {LLM_QUERY_AUDIT_122B_FILE}; descriptive, as for "
+            "the bar models): " + "; ".join(parts) + ".")
+    if digits.get("kept_lines_losing_digits"):
+        text += "\n\n" + _llm_query_parser_digits(root, spec, LLM_QUERY_AUDIT_122B_FILE, command)
+    return text
+
+
+def _llm_query_generation_setups(manifest: dict) -> dict[str, list[tuple]]:
+    """Per model tag, the distinct (GPU, CPUs, threads) its cache shards were generated with, from a merge manifest
+    (each shard's server records; CPUs and threads None where a shard has none)."""
+    out: dict[str, list[tuple]] = {}
+    for key, f in (manifest.get("files") or {}).items():
+        tag = key.split(".", 1)[1]  # "<dataset>.<model tag>"
+        for shard in f.get("shards") or []:
+            for server in shard.get("server") or [{"gpu": g} for g in shard.get("gpu") or []]:
+                setup = (server.get("gpu"), server.get("cpus"), server.get("threads"))
+                if setup not in out.setdefault(tag, []):
+                    out[tag].append(setup)
+    return out
+
+
+def _setup_text(setup: tuple) -> str:
+    gpu, cpus, threads = setup
+    return (gpu or "an unrecorded GPU") + (f" at {cpus} CPUs and {threads} threads" if cpus is not None else " (CPUs and threads not recorded)")
+
+
+def _llm_query_stretch_hardware(root: Path, spec) -> str:
+    """Where the stretch's outputs and qwen3.5:27b's were generated, from the two cache manifests, and what a difference
+    means for the column against qwen3.5:27b: temperature-0 outputs are not claimed to repeat across hardware (the cache is
+    the record), so a difference there is not the model size alone, and latency compares only within one GPU type. The
+    results files' does_not_show list is the bar's (frozen part (a)), so this is said here. '' without both manifests."""
+    def setups(name: str) -> dict:
+        path = root / "bench" / "llm_query" / name
+        return _llm_query_generation_setups(json.loads(path.read_text())) if path.exists() else {}
+
+    mine, main = setups("manifest_122b.json").get(spec.STRETCH_MODEL), setups("manifest.json").get(spec.MAIN_MODEL)
+    if not mine or not main:
+        return ""
+    name = {t: spec.MODELS[t]["name"] for t in (spec.STRETCH_MODEL, spec.MAIN_MODEL)}
+    text = (f"Generation hardware, from the cache manifests (`bench/llm_query/manifest_122b.json`, `bench/llm_query/manifest.json`): "
+            f"{name[spec.STRETCH_MODEL]} on {_and([_setup_text(x) for x in mine])}; {name[spec.MAIN_MODEL]} on {_and([_setup_text(x) for x in main])}")
+    differs = [w for w, on in (("GPU type", {x[0] for x in mine} != {x[0] for x in main}),
+                               ("CPU thread count", {x[1:] for x in mine} != {x[1:] for x in main})) if on]
+    if not differs:
+        return text + ": the same GPU type and CPU threads."
+    return (text + f". So the column against {name[spec.MAIN_MODEL]} compares outputs generated on a different {' and '.join(differs)} as well as by a "
+            "different model size: temperature-0 outputs are not claimed to repeat across hardware, so a difference there is not the model "
+            f"size alone, and the stretch's LLM latency is not comparable with the bar models'.")
+
+
+def _llm_query_stretch_dense(stretch: dict, spec) -> str:
+    """BEIR: each no-reranker stretch arm whose stored word against P0 is "above zero", with its stored mean nDCG@10 beside
+    dense@bge-small's and P0's. The frozen scoring computes no stretch interval against dense@bge-small (that secondary is
+    the bar models'), so these are means only; on FiQA P0 is below dense@bge-small. '' when no such arm."""
+    from app.eval import llm_query_bar as bar
+
+    parts = []
+    for d, label in LLM_QUERY_DATASETS:
+        if d == "fixture" or d not in stretch:
+            continue
+        scope = stretch[d]["scopes"][bar.BAR_SCOPE[d]]
+        means = {r["config"]: r["ci"]["ndcg@10"]["mean"] for r in scope["rows"]}
+        if spec.DENSE not in means:
+            continue
+        wins = [r["config"] for r in stretch[d]["rows"] if r.get("kind") == "stretch" and r.get("placement") == "none"
+                and bar.stored_word(bar.find_block(scope, r["config"], r["parent"])) == "above zero"]
+        dense = means[spec.DENSE]
+        if wins:
+            parts.append(f"{label}: " + "; ".join(
+                f"`{c}` {means[c]:.4f}, {'above' if means[c] > dense else 'below' if means[c] < dense else 'equal to'} `{spec.DENSE}` {dense:.4f}"
+                for c in wins) + (f" (`{spec.P0}` {means[spec.P0]:.4f})" if spec.P0 in means else ""))
+    if not parts:
+        return ""
+    return ("Against dense retrieval alone: the stretch has no paired interval against `dense@bge-small` (the scoring computes that "
+            "secondary for the bar models only), so a no-reranker stretch arm above zero against P0 is not shown to beat dense retrieval "
+            "alone. The stored mean nDCG@10 of each such arm beside it, means only and no interval: " + "; ".join(parts) + ".")
+
+
+def _llm_query_stretch_changed(stretch: dict, spec) -> str:
+    """Every stretch cell whose stored word is not "covers zero", with the queries whose nDCG@10 differs between its two
+    rows and its paired sign-flip permutation p, both stored: the percentile bootstrap can exclude zero from a handful of
+    changed queries. '' when every cell covers zero."""
+    from app.eval import llm_query_bar as bar
+
+    lines = []
+    for d, label in LLM_QUERY_DATASETS:
+        if d not in stretch:
+            continue
+        scope = stretch[d]["scopes"][bar.BAR_SCOPE[d]]
+        for c in scope["comparisons"]:
+            if c.get("kind") != "stretch" or c.get("verdict") == "covers zero":
+                continue
+            against = f"{spec.MODELS[spec.MAIN_MODEL]['name']} at the same arm" if f"[{spec.MAIN_MODEL}]" in c["other"] else "the parent"
+            lines.append(f"| {label} | `{c['row']}` | {against} | {c['verdict']} | {c.get('n_changed', '—')} of {scope.get('n', '?')} | "
+                         f"{_p4(c.get('permutation_p'))} |")
+    if not lines:
+        return ""
+    return "\n".join(["Stretch cells that exclude zero, with the queries whose nDCG@10 changed and the paired sign-flip permutation p (both "
+                      "stored; the percentile bootstrap can exclude zero from a handful of changed queries):", "",
+                      "| dataset | row | against | word | queries changed | permutation p |", "|---|---|---|:---:|---:|---:|", *lines])
 
 
 def _llm_query_stretch_status(spec, stretch: dict) -> str:
@@ -4400,7 +4733,6 @@ def llm_query_arms_table(root: Path | None) -> str:
             cells.append(f"{bar.fmt_block(blk)} {blk['verdict']}" if blk else "—")
         lines.append(f"| `{a}` minus `{b}` | {kind.split(':', 1)[1]} | " + " | ".join(cells) + " |")
     # notes
-    total = bar.n_intervals(blobs)
     said = {"reproduces": "the parents reproduce the committed rows in every per-query score and every available ranking hash",
             "failed": "the parents did NOT reproduce the committed rows, so its cells are withheld"}
     notes = [f"{label}: {said.get(blobs[d]['reproduction']['status'], 'the parents ' + blobs[d]['reproduction']['status'])}" for d, label in present]
@@ -4414,7 +4746,7 @@ def llm_query_arms_table(root: Path | None) -> str:
         sp = [(d, label) for d, label in LLM_QUERY_DATASETS if d in stretch]
         lines += ["", f"**{spec.MODELS[spec.STRETCH_MODEL]['name']}, the stretch** (a scale comparison only: verdict words, no decision, "
                       "no evidence row; its own files and caches). Against the parent, and against qwen3.5:27b at the same arm, recomputed "
-                      "in the same run:", "",
+                      "in the same run (where each model's outputs were generated is under the table):", "",
                   "| row | " + " | ".join(f"{label}: vs parent | vs qwen3.5:27b" for _, label in sp) + " |", "|---|" + "---:|---:|" * len(sp)]
         for r in next(iter(stretch.values()))["rows"]:
             if r.get("kind") != "stretch":
@@ -4426,12 +4758,33 @@ def llm_query_arms_table(root: Path | None) -> str:
                 vq = bar.find_block(scope, r["config"], spec.arm_name(r["technique"], r["placement"], spec.MAIN_MODEL))
                 cells.append(f"{bar.fmt_block(vp)} {(vp or {}).get('verdict', '')} | {bar.fmt_block(vq)} {(vq or {}).get('verdict', '')}")
             lines.append(f"| `{r['config']}` | " + " | ".join(cells) + " |")
+        for extra in (_llm_query_stretch_hardware(root, spec), _llm_query_stretch_changed(stretch, spec), _llm_query_stretch_dense(stretch, spec)):
+            lines += ["", extra] if extra else []
+        sfall = [f"{LLM_QUERY_COST_LABELS[d]} `{r['config']}`: {'; '.join(r['llm_fallbacks'])}"
+                 for d, _ in sp for r in stretch[d]["rows"] if r.get("kind") == "stretch" and r.get("llm_fallbacks")]
+        lines += ["", "Stretch LLM fallbacks (what the arm did instead): " + ("; ".join(sfall) if sfall else "none") + "."]
         others = sorted({r["config"] for b in stretch.values() for r in b["rows"] if r.get("kind") != "stretch"})
-        lines += ["", "Recomputed in the stretch runs as references: " + ", ".join(f"`{n}`" for n in others) + "."]
-    from app.eval.llm_query_gen import arm_qvalues, minimum_detectable_deltas
+        lines += ["", "Recomputed in the stretch runs as references: " + ", ".join(f"`{n}`" for n in others) + ".",
+                  "", "Stretch results: " + " · ".join(f"[{bar.STRETCH_RESULTS[d]}]({bar.STRETCH_RESULTS[d]})" for d, _ in sp)
+                  + f" (each with its per-query sidecar; scored with no LLM from `bench/llm_query/*.{spec.STRETCH_MODEL}.jsonl.gz`, manifest "
+                    "`bench/llm_query/manifest_122b.json`; "
+                  + "; ".join(f"{label}: `{LLM_QUERY_COMMANDS[d]} MODEL={spec.STRETCH_MODEL}`, {_device(stretch[d])}, results sha {_sha(stretch[d])}"
+                              for d, label in sp) + ")."]
+        audited = _llm_query_audited(root)
+        mine = _llm_query_stretch_audit(root, spec)
+        if mine:
+            lines += ["", mine]
+        elif audited and spec.STRETCH_MODEL not in audited:
+            lines += ["", f"The {spec.MODELS[spec.STRETCH_MODEL]['name']} outputs were not audited (`make llm-query-audit` read "
+                          f"{_and([spec.MODELS[t]['name'] for t in audited])}): its memorisation shares and its kept lines that the parser "
+                          "altered are not counted."]
+    from app.eval.llm_query_gen import arm_qvalues, milestone_blobs, minimum_detectable_deltas
 
     mde = minimum_detectable_deltas(root)
-    qs = arm_qvalues(blobs)
+    every = milestone_blobs(root)  # the stretch's files count in N and in the Benjamini-Hochberg family, never in a decision
+    total = bar.n_intervals(every)
+    stretch_n = bar.n_intervals({d: b for d, b in every.items() if d.endswith("-122b")}).get("total", 0)
+    qs = arm_qvalues(every)
     arm_cells = [c for c in qs if c["kind"] == "arm" and c["scope"] in ("held_out", "test")]
     lines += ["", "Indicative minimum detectable nDCG@10 delta, 2.8 × the SD of the per-query P1 − P0 differences / √n from M43's committed "
                   "sidecars (a scale for reading \"covers zero\", not a power analysis of each arm): "
@@ -4439,8 +4792,9 @@ def llm_query_arms_table(root: Path | None) -> str:
               "", f"A paired sign-flip permutation test per cell, descriptive: {sum(1 for c in arm_cells if c['q'] <= 0.05)} of the {len(arm_cells)} "
                   f"arm cells of the two models have a Benjamini-Hochberg q-value at most 0.05 across all {len(qs)} intervals."]
     lines += ["", "Do the recomputed parents reproduce the committed rows? " + "; ".join(notes) + ".",
-              "", f"{total.get('total', 0)} paired nDCG@10 intervals in the milestone's files, none corrected for multiplicity; each "
-                  "evidence row names its arm, not a selected cell.",
+              "", f"{total.get('total', 0)} paired nDCG@10 intervals in the milestone's files"
+                  + (f" ({stretch_n} of them in the {spec.MODELS[spec.STRETCH_MODEL]['name']} stretch's files)" if stretch_n else "")
+                  + ", none corrected for multiplicity; each evidence row names its arm, not a selected cell.",
               "", "LLM fallbacks (each call that failed, came back empty, did not parse or was cut, and what the arm did instead): "
                   + ("; ".join(fallbacks) if fallbacks else "none") + "."]
     digits = _llm_query_parser_digits(root, spec)
@@ -4490,6 +4844,7 @@ def render(blob: dict, root: Path | None = None) -> dict[str, str]:
         "bench-rerank-arms": rerank_arms_table(_load(root, RERANK_ARMS_FILE)),
         "search-policy": search_policy_table(_load(root, SEARCH_POLICY_FILE)),
         "bench-small-rerankers": small_rerankers_table(root),
+        "bench-agent-loops": agent_loops_table(_load(root, AGENT_LOOPS_FILE)),
         "bench-small-rerankers-shapes": small_rerankers_shapes_table(root),
         "bench-late-interaction": late_interaction_table(root),
         "bench-adapted-embedders": adapted_embedders_table(root),

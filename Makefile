@@ -307,6 +307,61 @@ search-policy-eval: ## M44: the held-out arms on a GPU (untrained, single-shot R
 search-policy-rescore: ## recompute bench/results/search_policy.json from its sidecars on a CPU (every episode scored again, every interval redrawn; no model, no torch); exit 1 unless every value equals the file
 	$(PYTHON) -m app.rl.results --check
 
+# ---- agent loops against single-shot RAG (M47): app/eval/agent_loops.py ----------------------------------------
+# The pre-registration is bench/prereg/agent_loops.md (F1, appended once at F2); GPU work runs through the Slurm scripts
+# named in its header. AGENT_LOOPS_WORK is a directory OUTSIDE the repository (variant corpora, trajectories in flight).
+.PHONY: bench-agent-loops-design bench-agent-loops-corpora bench-agent-loops-preflight bench-agent-loops-run bench-agent-loops-pilot bench-agent-loops-pilot-pack bench-agent-loops-pilot-check bench-agent-loops-pack bench-agent-loops-export bench-agent-loops-judge bench-agent-loops bench-agent-loops-check
+AGENT_LOOPS_WORK ?=
+bench-agent-loops-design: ## M47: the outcome-free design reads and the bootstrap simulation of the declared verdict rule (CPU, hash embedder, no model) -> bench/results/agent_loops_design.json
+	$(PYTHON) -m app.eval.agent_loops --design-findings --bootstrap-sim
+
+AGENT_LOOPS_CORPORA ?= $(AGENT_LOOPS_WORK)/corpora
+AGENT_LOOPS_CACHE ?= bench/results/agent_loops.search_cache.json.gz
+AGENT_LOOPS_STAGE ?= P0
+AGENT_LOOPS_MODEL ?= qwen3.5:27b
+AGENT_LOOPS_CORPUS ?= fixture
+AGENT_LOOPS_TRIALS ?= 1
+AGENT_LOOPS_SHARD ?= h0
+AGENT_LOOPS_THINK ?= model
+bench-agent-loops-corpora: ## M47: the dev (201, 202) and replication (101-104) variant corpora, written by the fixture's builder outside the repository -> $(AGENT_LOOPS_CORPORA)
+	$(PYTHON) -m app.rl.corpora --seeds 101-104,201,202 --out $(AGENT_LOOPS_CORPORA)
+
+bench-agent-loops-preflight: ## M47 (GPU, retrieval only, no LLM; refuses unless HEAD descends from F1): search(q) for every query string that needs no LLM on fixture v1 and the variant corpora, the jury_v3 parity check and the wide prompts' lengths -> $(AGENT_LOOPS_CACHE)
+	$(PYTHON) -m app.eval.agent_loops_run preflight --corpora-dir $(AGENT_LOOPS_CORPORA) --corpora fixture,v0101,v0102,v0103,v0104,v0201,v0202 --out $(AGENT_LOOPS_CACHE)
+
+bench-agent-loops-run: ## M47 (GPU, Ollama): one shard of episodes, every arm, resumed from its files: AGENT_LOOPS_STAGE=pilot|P0|P1|P2 AGENT_LOOPS_MODEL AGENT_LOOPS_CORPUS AGENT_LOOPS_TRIALS AGENT_LOOPS_SHARD -> $(AGENT_LOOPS_WORK)/trajectories
+	$(PYTHON) -m app.eval.agent_loops_run run --stage $(AGENT_LOOPS_STAGE) --model $(AGENT_LOOPS_MODEL) --corpus $(AGENT_LOOPS_CORPUS) --trials $(AGENT_LOOPS_TRIALS) --shard $(AGENT_LOOPS_SHARD) --think $(AGENT_LOOPS_THINK) --work $(AGENT_LOOPS_WORK) --corpora-dir $(AGENT_LOOPS_CORPORA) $(if $(filter pilot,$(AGENT_LOOPS_STAGE)),,--search-cache $(AGENT_LOOPS_CACHE)) --resume
+
+AGENT_LOOPS_BRANCH_PROBE ?=
+bench-agent-loops-pilot: ## M47 (CPU): the pilot summary from the dev-corpus trajectories, the cache probes, the kept server logs, the preflight's prompt lengths and (AGENT_LOOPS_BRANCH_PROBE) gemma's reasoning-on branch probe -> bench/results/agent_loops_pilot.json
+	$(PYTHON) -m app.eval.agent_loops --pilot-summary --work $(AGENT_LOOPS_WORK) $(if $(AGENT_LOOPS_BRANCH_PROBE),--branch-probe $(AGENT_LOOPS_BRANCH_PROBE),)
+
+bench-agent-loops-pilot-pack: ## M47 (CPU): the pilot's and the branch probe's inputs (AGENT_LOOPS_WORK, AGENT_LOOPS_BRANCH_PROBE, the kept server logs beside them) into sidecars -> bench/results/agent_loops_pilot.{trajectories.jsonl.gz,inputs.json.gz}, agent_loops_branch_probe.trajectories.jsonl.gz
+	$(PYTHON) -m app.eval.agent_loops --pack-pilot --work $(AGENT_LOOPS_WORK) --branch-probe $(AGENT_LOOPS_BRANCH_PROBE)
+
+bench-agent-loops-pilot-check: ## M47 (CPU, no model): bench/results/agent_loops_pilot.json (F2's values) recomputed from its committed inputs; exit 1 on any difference
+	$(PYTHON) -m app.eval.agent_loops --pilot-check
+
+AGENT_LOOPS_STAGES ?= P0
+AGENT_LOOPS_GROUPS ?=
+AGENT_LOOPS_JUDGE ?= gpt-oss:120b
+AGENT_LOOPS_JUDGE_FLAGS ?=
+bench-agent-loops-pack: ## M47 (CPU): collect AGENT_LOOPS_STAGES' trajectories (every attempt) and job segments from AGENT_LOOPS_WORK into the sidecars -> bench/results/agent_loops.{trajectories.jsonl.gz,chunks.json.gz,segments.json}
+	$(PYTHON) -m app.eval.agent_loops --pack $(AGENT_LOOPS_STAGES) --work $(AGENT_LOOPS_WORK) --corpora-dir $(AGENT_LOOPS_CORPORA)
+
+bench-agent-loops-export: ## M47 (CPU): the judge's input sets of the complete groups AGENT_LOOPS_GROUPS (e.g. P0:qwen3.5:27b) and the gate-2 sanity sets; an existing file must come out byte-identical -> bench/results/agent_loops_answers/
+	$(PYTHON) -m app.eval.agent_loops --export sanity,$(AGENT_LOOPS_GROUPS)
+
+bench-agent-loops-judge: ## M47 (GPU, Ollama; refuses unless HEAD descends from F2): the judge, gated on jury_v2's calibration answers, over the answer sets in the declared order (AGENT_LOOPS_JUDGE_FLAGS=--resume continues a file) -> bench/results/agent_loops_judge_<judge>.json
+	$(PYTHON) -m app.eval.agent_loops --freeze-check F2
+	$(PYTHON) -m app.eval.judge_stored --judge $(AGENT_LOOPS_JUDGE) --answers $$($(PYTHON) -m app.eval.agent_loops --answer-files | tr ' ' ',') --out bench/results/agent_loops_judge_$(subst :,-,$(AGENT_LOOPS_JUDGE)).json --no-pairs $(AGENT_LOOPS_JUDGE_FLAGS)
+
+bench-agent-loops: ## M47 (CPU): the results file from the sidecars and the judge files -> bench/results/agent_loops.json
+	$(PYTHON) -m app.eval.agent_loops --assemble
+
+bench-agent-loops-check: ## M47 (CPU, no model, no torch): the freeze, every prompt rebuilt from the chunk table, every value of bench/results/agent_loops.json recomputed, the bootstrap simulation, judge_stored --check on each judge file; exit 1 on any difference
+	$(PYTHON) -m app.eval.agent_loops --check
+
 TRUSTED_ACTIONS_OUT ?= bench/results/trusted_actions_v2.json
 bench-trusted-actions: ## approval-gate regression on temporary fixtures (no LLM); each row names the refusing check -> $(TRUSTED_ACTIONS_OUT)
 	$(PYTHON) -m app.eval.trusted_actions --output $(TRUSTED_ACTIONS_OUT)
@@ -458,8 +513,8 @@ llm-query-arms-bar: ## the declared bar, the replication labels and the placemen
 	$(PYTHON) -m app.eval.llm_query_bar --bar
 
 .PHONY: llm-query-audit
-llm-query-audit: ## the memorisation and grader audit from the cached outputs: gold answers and paths in the outputs (fixture), verbatim runs shared with relevant documents (BEIR), the grader against qrels; descriptive (CPU; reads the BEIR qrels) -> bench/results/llm_query_audit.json
-	$(PYTHON) -m app.eval.llm_query_audit --data-dir $(BEIR_DATA_DIR) $(if $(MODELS),--models $(MODELS))
+llm-query-audit: ## the memorisation and grader audit from the cached outputs: gold answers and paths in the outputs (fixture), verbatim runs shared with relevant documents (BEIR), the grader against qrels; descriptive (CPU; reads the BEIR qrels) -> bench/results/llm_query_audit$(LLM_QUERY_STRETCH).json (MODEL=qwen3.5-122b: the stretch's outputs alone, in their own file)
+	$(PYTHON) -m app.eval.llm_query_audit --data-dir $(BEIR_DATA_DIR) $(if $(MODEL),--models $(MODEL),$(if $(MODELS),--models $(MODELS))) $(if $(LLM_QUERY_STRETCH),--out bench/results/llm_query_audit$(LLM_QUERY_STRETCH).json)
 
 .PHONY: llm-query-arms-check
 llm-query-arms-check: ## every test generation shard and scoring run is at D1 or a descendant with parts (a)-(d) byte-identical to D1; D1 descends from D0; D0..D1 changed (a) only in NUM_PREDICT and (c) not at all (bench/llm_query/declaration.json)

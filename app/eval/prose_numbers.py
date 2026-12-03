@@ -109,6 +109,7 @@ NOT_RESULTS: dict[str, tuple[tuple[str, str], ...]] = {
         ("pgvector 0.8 or later", "a library version"),
         ("Phase 10", "a section number of PLAN.md"),
         ("2026 open models", "a year: the open models current in 2026, the agents of M50's injection run"),
+        ("Quadro RTX 8000", "a GPU's name (M46B: where the bar models' outputs were generated)"),
     ),
     README: (
         ("independent 2026 work", "a year"),
