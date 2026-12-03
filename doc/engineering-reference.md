@@ -2068,7 +2068,11 @@ applied staleness Tier 1 to the retrieved paths it returned but not to the hits.
 The chunks shown to the generator, and the extractive answer, the calibration
 answers and the checks made from them, are therefore the chunks before Tier 1,
 although the configuration names it; only the stored `retrieved_paths` had Tier 1
-applied. M47 found it ([Agent loops](#agent-loops-against-single-shot-rag-m47)).
+applied. The calibration answers are also the stored reference of every later
+judge's gate (the jury_v3 judges below, and the judge files of M47 and M53): a gate
+compares a judge's verdicts with exact match on those stored answers as they were
+generated, and the M47 and M53 blocks do not mark it. M47 found the defect
+([Agent loops](#agent-loops-against-single-shot-rag-m47)).
 It is fixed: `BenchConfig.staleness_on_hits` writes the post-staleness list back
 to the result, the jury configuration sets it, and a file written since records
 it in its configuration. The committed files were not re-run (that needs the GPU
