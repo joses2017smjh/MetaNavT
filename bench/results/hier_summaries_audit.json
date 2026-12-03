@@ -1,7 +1,7 @@
 {
  "schema": "hier-summaries-audit-v1",
- "git_sha": "fd74482",
- "timestamp": "2026-12-02T22:17:03.073660+00:00",
+ "git_sha": "7708fda",
+ "timestamp": "2026-12-03T01:38:41.972059+00:00",
  "prompt_binding": {
   "rule": "every answer's and summary's prompt rebuilt from bench/hier and the leaves; sha256 and cache key equal",
   "problems": [],
@@ -1502,8 +1502,690 @@
    }
   }
  },
+ "generation": {
+  "about": "Descriptive, from bench/hier alone (no gold, no metric; decides nothing): what generation cost and how often a call stopped at its token cap, with the units named. A summary *node record* is one tree node; a *request* is one call to the server: a corpus's cache holds one call per prompt, so nodes of one corpus with the same prompt (a cluster that is exactly one folder's chunks, say) share a request, and *distinct prompts* counts equal prompts on different corpora once. Per tree and level: nodes, nodes cut at the cap, the requests the tree's nodes used and their server seconds (the server's total_duration, prompt evaluation plus generation, summed). Per reader row: answers, median and p95 client latency and mean prompt tokens per GPU type (a corpus ran on one type; the results files pool the types). On the fixture's simple_factual questions: how many prompts and replies of each arm differ from P0's. The determinism re-issue per dataset (from the manifest). Per role A template unit of the variants, its cells (from the sidecar).",
+  "num_predict": {
+   "summary": 256,
+   "answer": 256
+  },
+  "units": {
+   "node_records": "one per tree node (summaries) or per (row, question) (answers)",
+   "requests": "calls to the server: distinct (corpus, prompt key) pairs",
+   "distinct_prompts": "distinct prompt keys over every corpus of the dataset",
+   "truncated": "done_reason 'length': the reply stopped at num_predict and is used as written",
+   "server_seconds": "the server's total_duration summed over requests (prompt evaluation and generation)",
+   "latency_ms": "the client's wall time per answer record (wall_ms); p50 and p95 per GPU type"
+  },
+  "datasets": {
+   "fixture": {
+    "summaries": {
+     "node_records": 86,
+     "distinct_prompts": 77,
+     "requests": 77,
+     "truncated_node_records": 35,
+     "truncated_requests": 27,
+     "server_seconds": 771.7,
+     "by_tree": {
+      "cluster": {
+       "nodes": 5,
+       "truncated": 5,
+       "by_level": {
+        "cluster": {
+         "nodes": 4,
+         "truncated": 4
+        },
+        "corpus": {
+         "nodes": 1,
+         "truncated": 1
+        }
+       },
+       "requests": 5,
+       "requests_shared_with_another_tree": 4,
+       "server_seconds": 64.4
+      },
+      "cluster-s1": {
+       "nodes": 5,
+       "truncated": 5,
+       "by_level": {
+        "cluster": {
+         "nodes": 4,
+         "truncated": 4
+        },
+        "corpus": {
+         "nodes": 1,
+         "truncated": 1
+        }
+       },
+       "requests": 5,
+       "requests_shared_with_another_tree": 1,
+       "server_seconds": 64.6
+      },
+      "cluster-s2": {
+       "nodes": 5,
+       "truncated": 5,
+       "by_level": {
+        "cluster": {
+         "nodes": 4,
+         "truncated": 4
+        },
+        "corpus": {
+         "nodes": 1,
+         "truncated": 1
+        }
+       },
+       "requests": 5,
+       "requests_shared_with_another_tree": 4,
+       "server_seconds": 64.4
+      },
+      "path": {
+       "nodes": 71,
+       "truncated": 20,
+       "by_level": {
+        "corpus": {
+         "nodes": 1,
+         "truncated": 1
+        },
+        "file": {
+         "nodes": 61,
+         "truncated": 12
+        },
+        "folder": {
+         "nodes": 9,
+         "truncated": 7
+        }
+       },
+       "requests": 69,
+       "requests_shared_with_another_tree": 2,
+       "server_seconds": 668.3
+      }
+     }
+    },
+    "answers": {
+     "node_records": 682,
+     "requests": 523,
+     "server_seconds": 2748.0,
+     "by_row": {
+      "P0": {
+       "answers": 114,
+       "truncated": 0,
+       "by_gpu": {
+        "quadro-rtx-8000": {
+         "gpu": "Quadro RTX 8000",
+         "answers": 114,
+         "corpora": 1,
+         "latency_ms_p50": 4222.8,
+         "latency_ms_p95": 6743.8,
+         "mean_prompt_tokens": 949.1
+        }
+       }
+      },
+      "H0": {
+       "answers": 34,
+       "truncated": 0,
+       "by_gpu": {
+        "quadro-rtx-8000": {
+         "gpu": "Quadro RTX 8000",
+         "answers": 34,
+         "corpora": 1,
+         "latency_ms_p50": 5224.9,
+         "latency_ms_p95": 7774.7,
+         "mean_prompt_tokens": 921.2
+        }
+       }
+      },
+      "H1": {
+       "answers": 114,
+       "truncated": 1,
+       "by_gpu": {
+        "quadro-rtx-8000": {
+         "gpu": "Quadro RTX 8000",
+         "answers": 114,
+         "corpora": 1,
+         "latency_ms_p50": 4073.7,
+         "latency_ms_p95": 6562.2,
+         "mean_prompt_tokens": 907.7
+        }
+       }
+      },
+      "H2": {
+       "answers": 114,
+       "truncated": 0,
+       "by_gpu": {
+        "quadro-rtx-8000": {
+         "gpu": "Quadro RTX 8000",
+         "answers": 114,
+         "corpora": 1,
+         "latency_ms_p50": 4243.4,
+         "latency_ms_p95": 6935.2,
+         "mean_prompt_tokens": 1066.9
+        }
+       }
+      },
+      "H3": {
+       "answers": 34,
+       "truncated": 1,
+       "by_gpu": {
+        "quadro-rtx-8000": {
+         "gpu": "Quadro RTX 8000",
+         "answers": 34,
+         "corpora": 1,
+         "latency_ms_p50": 6413.1,
+         "latency_ms_p95": 10612.7,
+         "mean_prompt_tokens": 1758.5
+        }
+       }
+      },
+      "H4": {
+       "answers": 34,
+       "truncated": 0,
+       "by_gpu": {
+        "quadro-rtx-8000": {
+         "gpu": "Quadro RTX 8000",
+         "answers": 34,
+         "corpora": 1,
+         "latency_ms_p50": 5274.9,
+         "latency_ms_p95": 10758.8,
+         "mean_prompt_tokens": 994.5
+        }
+       }
+      },
+      "G1": {
+       "answers": 34,
+       "truncated": 1,
+       "by_gpu": {
+        "quadro-rtx-8000": {
+         "gpu": "Quadro RTX 8000",
+         "answers": 34,
+         "corpora": 1,
+         "latency_ms_p50": 5071.4,
+         "latency_ms_p95": 7659.2,
+         "mean_prompt_tokens": 934.2
+        }
+       }
+      },
+      "G2": {
+       "answers": 34,
+       "truncated": 0,
+       "by_gpu": {
+        "quadro-rtx-8000": {
+         "gpu": "Quadro RTX 8000",
+         "answers": 34,
+         "corpora": 1,
+         "latency_ms_p50": 5101.5,
+         "latency_ms_p95": 8089.3,
+         "mean_prompt_tokens": 1036.2
+        }
+       }
+      },
+      "S1": {
+       "answers": 34,
+       "truncated": 0,
+       "by_gpu": {
+        "quadro-rtx-8000": {
+         "gpu": "Quadro RTX 8000",
+         "answers": 34,
+         "corpora": 1,
+         "latency_ms_p50": 5464.4,
+         "latency_ms_p95": 8273.2,
+         "mean_prompt_tokens": 1106.1
+        }
+       }
+      },
+      "S2": {
+       "answers": 34,
+       "truncated": 0,
+       "by_gpu": {
+        "quadro-rtx-8000": {
+         "gpu": "Quadro RTX 8000",
+         "answers": 34,
+         "corpora": 1,
+         "latency_ms_p50": 5382.9,
+         "latency_ms_p95": 10028.7,
+         "mean_prompt_tokens": 1189.4
+        }
+       }
+      },
+      "P0b(H1)": {
+       "answers": 34,
+       "truncated": 0,
+       "by_gpu": {
+        "quadro-rtx-8000": {
+         "gpu": "Quadro RTX 8000",
+         "answers": 34,
+         "corpora": 1,
+         "latency_ms_p50": 5329.5,
+         "latency_ms_p95": 8776.3,
+         "mean_prompt_tokens": 947.4
+        }
+       }
+      },
+      "P0b(H2)": {
+       "answers": 34,
+       "truncated": 1,
+       "by_gpu": {
+        "quadro-rtx-8000": {
+         "gpu": "Quadro RTX 8000",
+         "answers": 34,
+         "corpora": 1,
+         "latency_ms_p50": 5507.2,
+         "latency_ms_p95": 11233.3,
+         "mean_prompt_tokens": 1226.9
+        }
+       }
+      },
+      "W": {
+       "answers": 34,
+       "truncated": 3,
+       "by_gpu": {
+        "quadro-rtx-8000": {
+         "gpu": "Quadro RTX 8000",
+         "answers": 34,
+         "corpora": 1,
+         "latency_ms_p50": 6455.2,
+         "latency_ms_p95": 12904.1,
+         "mean_prompt_tokens": 6651.7
+        }
+       }
+      }
+     }
+    },
+    "gpu_per_corpus": {
+     "fixture": "Quadro RTX 8000"
+    },
+    "determinism": {
+     "rule": "each corpus re-issues n cached calls once at the end of its job and compares the replies byte for byte",
+     "corpora": 1,
+     "n_per_corpus": [
+      20
+     ],
+     "byte_identical_min": 18,
+     "byte_identical_max": 18,
+     "byte_identical_sum": 18,
+     "reissued_sum": 20
+    },
+    "simple_factual_vs_p0": {
+     "H1": {
+      "questions": 80,
+      "prompt_differs": 80,
+      "reply_differs": 76
+     },
+     "H2": {
+      "questions": 80,
+      "prompt_differs": 60,
+      "reply_differs": 43
+     }
+    }
+   },
+   "variants": {
+    "summaries": {
+     "node_records": 1816,
+     "distinct_prompts": 1658,
+     "requests": 1732,
+     "truncated_node_records": 598,
+     "truncated_requests": 538,
+     "server_seconds": 16596.2,
+     "by_tree": {
+      "cluster": {
+       "nodes": 112,
+       "truncated": 112,
+       "by_level": {
+        "cluster": {
+         "nodes": 88,
+         "truncated": 88
+        },
+        "corpus": {
+         "nodes": 24,
+         "truncated": 24
+        }
+       },
+       "requests": 112,
+       "requests_shared_with_another_tree": 36,
+       "server_seconds": 1391.2
+      },
+      "path": {
+       "nodes": 1704,
+       "truncated": 486,
+       "by_level": {
+        "corpus": {
+         "nodes": 24,
+         "truncated": 24
+        },
+        "file": {
+         "nodes": 1464,
+         "truncated": 273
+        },
+        "folder": {
+         "nodes": 216,
+         "truncated": 189
+        }
+       },
+       "requests": 1656,
+       "requests_shared_with_another_tree": 36,
+       "server_seconds": 15643.4
+      }
+     }
+    },
+    "answers": {
+     "node_records": 8976,
+     "requests": 5730,
+     "server_seconds": 32411.0,
+     "by_row": {
+      "P0": {
+       "answers": 816,
+       "truncated": 1,
+       "by_gpu": {
+        "nvidia-a40": {
+         "gpu": "NVIDIA A40",
+         "answers": 136,
+         "corpora": 4,
+         "latency_ms_p50": 3589.1,
+         "latency_ms_p95": 6029.1,
+         "mean_prompt_tokens": 927.6
+        },
+        "quadro-rtx-8000": {
+         "gpu": "Quadro RTX 8000",
+         "answers": 680,
+         "corpora": 20,
+         "latency_ms_p50": 5073.2,
+         "latency_ms_p95": 8166.6,
+         "mean_prompt_tokens": 923.0
+        }
+       }
+      },
+      "H0": {
+       "answers": 816,
+       "truncated": 1,
+       "by_gpu": {
+        "nvidia-a40": {
+         "gpu": "NVIDIA A40",
+         "answers": 136,
+         "corpora": 4,
+         "latency_ms_p50": 3589.1,
+         "latency_ms_p95": 6029.1,
+         "mean_prompt_tokens": 927.6
+        },
+        "quadro-rtx-8000": {
+         "gpu": "Quadro RTX 8000",
+         "answers": 680,
+         "corpora": 20,
+         "latency_ms_p50": 5073.2,
+         "latency_ms_p95": 8166.6,
+         "mean_prompt_tokens": 923.0
+        }
+       }
+      },
+      "H1": {
+       "answers": 816,
+       "truncated": 4,
+       "by_gpu": {
+        "nvidia-a40": {
+         "gpu": "NVIDIA A40",
+         "answers": 136,
+         "corpora": 4,
+         "latency_ms_p50": 3545.0,
+         "latency_ms_p95": 6004.7,
+         "mean_prompt_tokens": 993.0
+        },
+        "quadro-rtx-8000": {
+         "gpu": "Quadro RTX 8000",
+         "answers": 680,
+         "corpora": 20,
+         "latency_ms_p50": 5064.1,
+         "latency_ms_p95": 8032.8,
+         "mean_prompt_tokens": 983.7
+        }
+       }
+      },
+      "H2": {
+       "answers": 816,
+       "truncated": 0,
+       "by_gpu": {
+        "nvidia-a40": {
+         "gpu": "NVIDIA A40",
+         "answers": 136,
+         "corpora": 4,
+         "latency_ms_p50": 3713.1,
+         "latency_ms_p95": 6298.2,
+         "mean_prompt_tokens": 1106.5
+        },
+        "quadro-rtx-8000": {
+         "gpu": "Quadro RTX 8000",
+         "answers": 680,
+         "corpora": 20,
+         "latency_ms_p50": 5276.3,
+         "latency_ms_p95": 8304.8,
+         "mean_prompt_tokens": 1118.3
+        }
+       }
+      },
+      "H3": {
+       "answers": 816,
+       "truncated": 3,
+       "by_gpu": {
+        "nvidia-a40": {
+         "gpu": "NVIDIA A40",
+         "answers": 136,
+         "corpora": 4,
+         "latency_ms_p50": 4462.6,
+         "latency_ms_p95": 6496.0,
+         "mean_prompt_tokens": 1771.8
+        },
+        "quadro-rtx-8000": {
+         "gpu": "Quadro RTX 8000",
+         "answers": 680,
+         "corpora": 20,
+         "latency_ms_p50": 6650.9,
+         "latency_ms_p95": 9566.6,
+         "mean_prompt_tokens": 1785.0
+        }
+       }
+      },
+      "H4": {
+       "answers": 816,
+       "truncated": 1,
+       "by_gpu": {
+        "nvidia-a40": {
+         "gpu": "NVIDIA A40",
+         "answers": 136,
+         "corpora": 4,
+         "latency_ms_p50": 3674.4,
+         "latency_ms_p95": 6380.8,
+         "mean_prompt_tokens": 987.8
+        },
+        "quadro-rtx-8000": {
+         "gpu": "Quadro RTX 8000",
+         "answers": 680,
+         "corpora": 20,
+         "latency_ms_p50": 5160.0,
+         "latency_ms_p95": 8153.2,
+         "mean_prompt_tokens": 984.2
+        }
+       }
+      },
+      "G1": {
+       "answers": 816,
+       "truncated": 4,
+       "by_gpu": {
+        "nvidia-a40": {
+         "gpu": "NVIDIA A40",
+         "answers": 136,
+         "corpora": 4,
+         "latency_ms_p50": 3572.6,
+         "latency_ms_p95": 6670.6,
+         "mean_prompt_tokens": 955.1
+        },
+        "quadro-rtx-8000": {
+         "gpu": "Quadro RTX 8000",
+         "answers": 680,
+         "corpora": 20,
+         "latency_ms_p50": 5024.4,
+         "latency_ms_p95": 8127.2,
+         "mean_prompt_tokens": 953.0
+        }
+       }
+      },
+      "G2": {
+       "answers": 816,
+       "truncated": 0,
+       "by_gpu": {
+        "nvidia-a40": {
+         "gpu": "NVIDIA A40",
+         "answers": 136,
+         "corpora": 4,
+         "latency_ms_p50": 3625.1,
+         "latency_ms_p95": 6404.8,
+         "mean_prompt_tokens": 1041.6
+        },
+        "quadro-rtx-8000": {
+         "gpu": "Quadro RTX 8000",
+         "answers": 680,
+         "corpora": 20,
+         "latency_ms_p50": 5109.1,
+         "latency_ms_p95": 8290.3,
+         "mean_prompt_tokens": 1050.8
+        }
+       }
+      },
+      "P0b(H1)": {
+       "answers": 816,
+       "truncated": 4,
+       "by_gpu": {
+        "nvidia-a40": {
+         "gpu": "NVIDIA A40",
+         "answers": 136,
+         "corpora": 4,
+         "latency_ms_p50": 3627.6,
+         "latency_ms_p95": 5614.2,
+         "mean_prompt_tokens": 989.0
+        },
+        "quadro-rtx-8000": {
+         "gpu": "Quadro RTX 8000",
+         "answers": 680,
+         "corpora": 20,
+         "latency_ms_p50": 5086.0,
+         "latency_ms_p95": 8830.5,
+         "mean_prompt_tokens": 981.7
+        }
+       }
+      },
+      "P0b(H2)": {
+       "answers": 816,
+       "truncated": 6,
+       "by_gpu": {
+        "nvidia-a40": {
+         "gpu": "NVIDIA A40",
+         "answers": 136,
+         "corpora": 4,
+         "latency_ms_p50": 3814.8,
+         "latency_ms_p95": 6934.1,
+         "mean_prompt_tokens": 1198.5
+        },
+        "quadro-rtx-8000": {
+         "gpu": "Quadro RTX 8000",
+         "answers": 680,
+         "corpora": 20,
+         "latency_ms_p50": 5410.6,
+         "latency_ms_p95": 10172.2,
+         "mean_prompt_tokens": 1225.6
+        }
+       }
+      },
+      "W": {
+       "answers": 816,
+       "truncated": 62,
+       "by_gpu": {
+        "nvidia-a40": {
+         "gpu": "NVIDIA A40",
+         "answers": 136,
+         "corpora": 4,
+         "latency_ms_p50": 4658.2,
+         "latency_ms_p95": 9533.5,
+         "mean_prompt_tokens": 6733.4
+        },
+        "quadro-rtx-8000": {
+         "gpu": "Quadro RTX 8000",
+         "answers": 680,
+         "corpora": 20,
+         "latency_ms_p50": 6589.0,
+         "latency_ms_p95": 12887.5,
+         "mean_prompt_tokens": 6696.5
+        }
+       }
+      }
+     }
+    },
+    "gpu_per_corpus": {
+     "0501": "Quadro RTX 8000",
+     "0502": "Quadro RTX 8000",
+     "0503": "Quadro RTX 8000",
+     "0504": "Quadro RTX 8000",
+     "0505": "Quadro RTX 8000",
+     "0506": "Quadro RTX 8000",
+     "0507": "Quadro RTX 8000",
+     "0508": "Quadro RTX 8000",
+     "0509": "Quadro RTX 8000",
+     "0510": "Quadro RTX 8000",
+     "0511": "Quadro RTX 8000",
+     "0512": "Quadro RTX 8000",
+     "0513": "Quadro RTX 8000",
+     "0514": "Quadro RTX 8000",
+     "0515": "Quadro RTX 8000",
+     "0516": "Quadro RTX 8000",
+     "0517": "Quadro RTX 8000",
+     "0518": "Quadro RTX 8000",
+     "0519": "Quadro RTX 8000",
+     "0520": "Quadro RTX 8000",
+     "0521": "NVIDIA A40",
+     "0522": "NVIDIA A40",
+     "0523": "NVIDIA A40",
+     "0524": "NVIDIA A40"
+    },
+    "determinism": {
+     "rule": "each corpus re-issues n cached calls once at the end of its job and compares the replies byte for byte",
+     "corpora": 24,
+     "n_per_corpus": [
+      20
+     ],
+     "byte_identical_min": 13,
+     "byte_identical_max": 20,
+     "byte_identical_sum": 402,
+     "reissued_sum": 480
+    },
+    "role_a_units": {
+     "template_units": 22,
+     "cells": 434,
+     "units_with_fewer_cells_than_corpora": 6,
+     "cells_per_unit": {
+      "aggregation.average_pairs": 24,
+      "aggregation.runs_3_pairs": 24,
+      "aggregation.runs_bark": 24,
+      "aggregation.runs_beat_baseline": 24,
+      "aggregation.runs_fusion_on": 24,
+      "aggregation.runs_headline_encoder": 24,
+      "aggregation.runs_learning_rate": 24,
+      "aggregation.runs_third_encoder": 24,
+      "aggregation.unique_barks": 24,
+      "comparative.best_encoder": 24,
+      "comparative.highest_rmse_run": 24,
+      "comparative.lowest_ablation": 24,
+      "comparative.lowest_rmse_run": 24,
+      "comparative.run_vs_baseline": 24,
+      "comparative.worse_ablation": 24,
+      "multi_hop.best_run_checkpoint": 24,
+      "conditional.encoder_fusion_on_1_pair": 17,
+      "conditional.rmse_third_encoder_fusion_on": 15,
+      "conditional.lr_bark_3_pairs": 7,
+      "conditional.lr_second_encoder_fusion_off": 7,
+      "conditional.fusion_on_bark_runs": 3,
+      "conditional.barks_headline_encoder_3_pairs": 1
+     }
+    }
+   }
+  }
+ },
  "does_not_show": [
   "Descriptive only: no interval, no decision. A count can be correct without the gold string in the context because the reader counts; the split by category shows where.",
-  "Pretraining exposure of fixture v1 cannot be excluded; the split by same text and same answer bounds it only on the variants."
+  "Pretraining exposure of fixture v1 cannot be excluded; the split by same text and same answer bounds it only on the variants.",
+  "The generation block counts calls, cuts and time; it scores nothing. Latency is on HPC GPUs, one request at a time, per GPU type (each corpus ran on one type), not on the demo host. A summary cut at its token cap is used as written, and how much a longer cap would change is not measured."
  ]
 }

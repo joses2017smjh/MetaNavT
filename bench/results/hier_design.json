@@ -1,6 +1,8 @@
 {
  "schema": "hier-design-v1",
  "about": "M54, part (e): the design findings, recomputed (make hier-design-findings -> bench/results/hier_design.json).",
+ "git_sha": "7708fda",
+ "working_tree_dirty": false,
  "1_route_level": {
   "fixture": {
    "chunk": 136
@@ -227,5 +229,10 @@
    }
   }
  },
- "not_blind": "computed from fixture v1's gold (read at design) and the dev seeds' gold (pure functions); no test seed"
+ "not_blind": "computed from fixture v1's gold (read at design) and the dev seeds' gold (pure functions); no test seed",
+ "does_not_show": [
+  "Design findings only: nothing here is a result of M54's rows. No M54 row is scored, no LLM is called and no test seed is generated; the M54 results are bench/results/hier_summaries.json and hier_summaries_variants.json.",
+  "The SciFact and FiQA cost figures are estimates from corpus sizes and M46's committed rates, labelled as such; no summary was generated on either corpus, and the rates are not M54's measured ones (the probe measured those later).",
+  "Finding 8's token counts and the cluster step on the dev seeds are the probe's (bench/hier/probe.json), not this file's."
+ ]
 }
