@@ -77,9 +77,53 @@
   "n_byte_identical": 20
  },
  {
+  "job": "22203461",
+  "model": "qwen3.5-27b",
+  "worklist": "fiqa.listwise",
+  "shard": "1/2",
+  "gpu": [
+   "Quadro RTX 8000"
+  ],
+  "n_reissued": 20,
+  "n_byte_identical": 20
+ },
+ {
+  "job": "22203462",
+  "model": "qwen3.5-27b",
+  "worklist": "fiqa.listwise",
+  "shard": "2/2",
+  "gpu": [
+   "Quadro RTX 8000"
+  ],
+  "n_reissued": 20,
+  "n_byte_identical": 20
+ },
+ {
   "job": "22203460",
   "model": "qwen3.5-27b",
   "worklist": "fixture.listwise",
+  "shard": "1/1",
+  "gpu": [
+   "Quadro RTX 8000"
+  ],
+  "n_reissued": 20,
+  "n_byte_identical": 20
+ },
+ {
+  "job": "22203460",
+  "model": "qwen3.5-27b",
+  "worklist": "fixture.listwise.path",
+  "shard": "1/1",
+  "gpu": [
+   "Quadro RTX 8000"
+  ],
+  "n_reissued": 20,
+  "n_byte_identical": 20
+ },
+ {
+  "job": "22203460",
+  "model": "qwen3.5-27b",
+  "worklist": "scifact.listwise",
   "shard": "1/1",
   "gpu": [
    "Quadro RTX 8000"
