@@ -41,6 +41,7 @@ FILES = {
     "rrf_sweep": "bench/results/rrf_sweep.json",
     "search_policy": "bench/results/search_policy.json",  # M44: the RL search policy, trained once
     "agent_loops": "bench/results/agent_loops.json",  # M47: agent loops against single-shot RAG, open LLMs as the policy
+    "long_context": "bench/results/long_context.json",  # M53: long context against RAG, and context rot
     "hybrid_drops": "bench/results/hybrid_drops_bge_base.json",
     "file_depth": "bench/results/file_depth.json",  # M37: the file-depth rows beside their chunk-cut parents
     # M41: the current open models beside their bge parents, recomputed in each run
@@ -188,6 +189,7 @@ def claims(root: Path = ROOT) -> list[dict]:
     out += _rrf_sweep_claims(root)
     out += _search_policy_claims(root)
     out += _agent_loops_claims(root)
+    out += _long_context_claims(root)
     out += _hybrid_drops_claims(root)
     out += _file_depth_claims(root)
     out += _models_2026_claims(root)
@@ -841,6 +843,30 @@ def _search_policy_claims(root: Path = ROOT) -> list[dict]:
                        "under the same prompt, paired delta in exact match (the bar declared before training)"),
              "value": f"{primary['delta']:+.4f}", "ci": f"[{primary['lo']:+.4f}, {primary['hi']:+.4f}]", "n": blob["split"]["n_held_out"],
              "command": "make search-policy-eval", "source": f"{FILES['search_policy']} @ {blob['git_sha']}", "not_shown": "; ".join(words)}]
+
+
+def _long_context_claims(root: Path = ROOT) -> list[dict]:
+    """M53: one row each for the two declared primaries, V0 and V1, whatever their verdicts, printing the stored reading
+    sentences (so a result that is not established says so) and the notes the results file stores beside them (what the
+    over-inclusion count measures; for V0 its discordant counts and S0's sentences); no exploratory row gets one."""
+    blob = _load(FILES["long_context"], root)
+    if not blob:
+        return []
+    src = f"{FILES['long_context']} @ {blob['git_sha']}"
+    what = {"V0": "the whole corpus in the prompt (`full`) minus RAG (`rag`, the jury configuration's top 8)",
+            "V1": ("128k of off-topic padding around the whole corpus (each question's mean over the three block positions) minus "
+                   "the whole corpus alone (`full`)")}
+    out = []
+    for v in blob["verdicts"]:
+        if v["id"] not in ("V0", "V1") or v.get("status") != "computed":
+            continue
+        words = ["reading: " + "; ".join(v["reading_sentences"]), *(blob.get("reading_notes") or {}).get(v["id"], []),
+                 "V0 and V1 are two separate claims, each at 95%, not corrected for each other", blob["does_not_show"][0]]
+        out.append({"claim": (f"Fixture v1 ({blob['bar_population']} questions), qwen3.5:27b reasoning off: {what[v['id']]}, paired delta "
+                              f"in answer success ({blob['bar_label_rule']}; {v['id']}, the bar declared before any run)"),
+                    "value": f"{v['delta']:+.4f}", "ci": f"[{v['lo']:+.4f}, {v['hi']:+.4f}]", "n": v["n"],
+                    "command": "make bench-long-context", "source": src, "not_shown": "; ".join(words)})
+    return out
 
 
 def _agent_loops_claims(root: Path = ROOT) -> list[dict]:

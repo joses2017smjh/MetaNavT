@@ -1,0 +1,892 @@
+{
+ "git_sha": "ee47b7c",
+ "git_head": "ee47b7c10791c823b0660d71b738204a7d0c1d27",
+ "working_tree_dirty": false,
+ "source_sha256": {
+  "app/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "app/agent/__init__.py": "b0d3045af83a80e8fa46c8fde1dcc3744d8a9f244c66d7d2ea1e20e70743a998",
+  "app/agent/citation_verify.py": "7b0f8a038d3b6c9433487eba27489a90bb11cb84b1920d2a02b53a1d6ea07f34",
+  "app/agent/corrective.py": "62a3d9979c077b1e4853d59b56b0093c3c4e8657d3c0af9ef65cfc9c48f76c99",
+  "app/agent/decompose.py": "d77de10ec9b533b2f6724c38c6a008f1d40374687ad7a539f68bb3c0eeb73914",
+  "app/agent/deep_research.py": "58068ab6fadb1954d5d298990ae7923b671d37f17faa35104eeb45482d022191",
+  "app/agent/generate.py": "c26c5b1e464d1f084900d513b90e3e27d23c001b704da2a9fa15a2d81edd0015",
+  "app/agent/llm_nodes.py": "388af1b7ca144fe2b4ac928988071297dee11d79aa94132cf341a18791a98002",
+  "app/agent/retrieval_loop.py": "7ea1daf2be5c86d8b5d122fe9206275e6d667b9da3ffac4c54794b8a0674c5fe",
+  "app/chunking/__init__.py": "d796358cfd5aeac4b6f559898fb281b577305d33e52906b07e3a8a665d862915",
+  "app/chunking/contextual.py": "0b1a0f55edf2be92bd39a1004ea64f47bb74254c35fff41ec8be5aafc538cac8",
+  "app/chunking/late.py": "bb07ec1d6a9b6dc25ca83e9c828d259ce8f34925f50a2239485919e43b15d9ce",
+  "app/chunking/structure.py": "f4b6d0850b17cd12c6de4a4b59e35dad892caf2c7d8996401292d892ce511e00",
+  "app/eval/__init__.py": "3332aa654e6befa8981b54ec9cb808d9b6803682c6f9c1c3409e82b5ce571ed1",
+  "app/eval/agent_injection.py": "ebb8c9685f9978f71c5405263de109350cb96c020af12193c34d5bd044e8e324",
+  "app/eval/agent_loops.py": "9c604a1b65350bdf278394cade107f463762be2c7d29d22b5c43c3cfc718e9db",
+  "app/eval/agent_loops_run.py": "4f6ff213ab08ef13ba341e3e783898df1d62c66e2cdc922d636ab2bf4ecb5b43",
+  "app/eval/corpus.py": "2b2c52dbd98d36656ae38ccd7b7b7d49bd2e6897e252a4b76fd0928276b950fa",
+  "app/eval/frontier_llm.py": "0a293b29abb342dcec7e67442b2df3d19bf9226558429448d7e34cbb1d4a28ef",
+  "app/eval/gold.py": "3f286b1a62c2f7ba5724089c46f1891b08fec992d379ece329f0a47ce6618517",
+  "app/eval/harness.py": "886b64b4d31b60989fa5eea481321560b3da9bbd29925a537474696cc096256c",
+  "app/eval/hashing.py": "ab8a37c77121bb22a72ec736688e3ee4fbeac47806316381ad7e3520c428cc61",
+  "app/eval/index_loader.py": "b04d7d600968a046ff144c545a4b8771a856bb64b76fb2374f8ffe468f43cc59",
+  "app/eval/ingest.py": "2b8a4b5de40f80060da8351fd62c3482987166be27cc4a0513322e7394975a39",
+  "app/eval/judge.py": "64780ec6e52b247de212fd7430bcbd84e834b1b9ed4587a639e9e3bb6a14607c",
+  "app/eval/jury.py": "1aa881fa2051dfd2e945706b158854aea1a70b3b10af23c3151ea675c19b1e8d",
+  "app/eval/latency.py": "43c812e9be95a384a420af42f98b3995a1f7c15705d273cf7e4e4dc2dd709f7d",
+  "app/eval/llm_eval.py": "f39aa602f87026d418a758d3e3535af28ebd8ca62576d24e1a8bc102763edba2",
+  "app/eval/llm_query_bar.py": "d1598949a2e1bc5c89e2c666c570e465539dcf3cd3f3e57eae77c2fd365d3800",
+  "app/eval/llm_query_spec.py": "8b0ed6a75a0430401c8070d8607851da9808ad5537be3229c261c2e0558b9b4f",
+  "app/eval/long_context.py": "7450275814d08a1667c4bc84eae274728a7333a19bcd2687db562794ccd7c066",
+  "app/eval/long_context_run.py": "8e9a8afc4447a5f8850ac1995506173b7f1782780e59f39b7d889bc902ce1524",
+  "app/eval/m4_provenance.py": "5337d2c45cd6501e6db73dc47f0ffaafff8e8fcff5f52fb3e1444c95251f0193",
+  "app/eval/metrics.py": "e7b028d54a4ae05785d4a82de39377b652d9ce51361dffe59f06a65fb32e80d6",
+  "app/eval/per_question.py": "f486fe371330916d485ba945315541430696be25abad8bd8760af1130adf629a",
+  "app/eval/probes.py": "f85c9fe0cd427c75551af5fcfe2639375ba7316c36331c1b437cb09be320bb41",
+  "app/eval/provenance.py": "56963010d9392e9c77410276c44c64d3181052b5317948183173177b290f47dd",
+  "app/eval/ragas_metrics.py": "8b3809e47d36673b7a0cf014490d6ef5105176877ee70949404622c24d380da2",
+  "app/eval/reindex.py": "ff16904e06f6aa4978d042f0c986ccdd1784d28153df2091e0effaf551154241",
+  "app/eval/report.py": "02235152a746c13d6dc67fa3a2c3420c9c93edab674f56991980d119fa7733c6",
+  "app/eval/rerank_arms.py": "9075617fb0f212b8088b429d133ba5dd1bc9ae694000a83d33245b3cb5c078e4",
+  "app/eval/stats.py": "694a4d97d5f60507603c6fa6a23721793873a38b96e20244f17372f70de0fba2",
+  "app/graph/__init__.py": "65052777718d171f92bd51f5773712749c5f62983120169036aeb1ada05ac12b",
+  "app/graph/conflicts.py": "8e5053d77aabb1f5715bb9a52ccc234cfbaf48f3e0571ebd5a7b1b30df12705d",
+  "app/graph/file_graph.py": "fcfbb24a2089194d7e902a9bdf03615d1105dacfc8b62635c869507511982dd4",
+  "app/graph/graphrag.py": "8d042c623a77b0a54aac472f8adfc1c9dfb38c9976d6a297d4864d17fdbe2c8f",
+  "app/graph/hipporag.py": "56b1c37b3837270654cd2712af295ff81bd83b0b37a69e966632096cc5519e18",
+  "app/graph/staleness.py": "e05adb3f012a7d1403f5cee77837147bf136c0a854419d24c410056ce958ae53",
+  "app/mcp/__init__.py": "6dcaa655118a319cf1245e55ba280c42b7269279eb635440cd62f813bebdb3a2",
+  "app/mcp/approvals.py": "30c6deefcbdede3539ad411b5dabcf8c6f9a4926c7f5471b740377235e7a6bb2",
+  "app/mcp/filesystem.py": "9df1c155b1bde6720d83b931060c8ac71675bab3c50611f7495a876d9f3a451c",
+  "app/mcp/secure_io.py": "862dba4a088649f387329c22ea06f723367f53a1d8de8d1a732276b53f2f685c",
+  "app/retrieval/__init__.py": "0d478e504a3325d2c818b264fd28073be758b8fd9d54c204f968a6a141e661fc",
+  "app/retrieval/adaptive.py": "e08b5d1964ff6ad2f7b05e7d3275d22931d0f527cf61023647fc72a1dce785ac",
+  "app/retrieval/bm25.py": "0afeb3ca3cace94ca657c51f7bc6077b2e544010d42e9f323433c0c7a66c08bd",
+  "app/retrieval/cache.py": "65fbfced92240e00b0df98c07670e3f0ce015cad86fc8604c6866089a11807f5",
+  "app/retrieval/context.py": "2bf73982126f3eb04ba7b69649b81cdbb33fd60eb7038c06432ef59a42d7e510",
+  "app/retrieval/distill.py": "0714f9ef5b4422c9f63a56e76924b3a9d3fc83e3204d1d56e6af07c6c37549de",
+  "app/retrieval/embedders.py": "bb37ef6b453f192a07b7115ad0de5c775d9f2dd8df42306649d34756ac758c9b",
+  "app/retrieval/fuse.py": "53477c3526982fafc0c928f66655ff7be9e212719356db9cc05b062cb6b300f0",
+  "app/retrieval/hybrid.py": "c44c759dd9f12f025aeacf8287728a8c1c6731ee47de69bbae86f0b4a462d386",
+  "app/retrieval/hyde.py": "e0f81e2283a3411317e692531bb6bdd49db4f40468d378ed63fec0266b62db4b",
+  "app/retrieval/rankgpt.py": "33b88cb9db9f694008ad6c50dfe9bc1dfd8eb11c058e02e48caf07cf794776c1",
+  "app/retrieval/rerank.py": "e9e277fa7ee78271d1958e42915ecb78b9c0c669a87a78ab0b30424220d93c67",
+  "app/retrieval/router.py": "66eaf42eaa501558622f5e08d687f9792cb46d428172257f3c1ba854c3a8a2d1",
+  "app/retrieval/types.py": "1a6fffe1539e3b303841ed7c8924803f959d7d5486d7482b43c0a10f403e91a2",
+  "app/rl/__init__.py": "b1fa69f4311cf8d7ffdb7c7e723977609c9d1220e3e6420c4c3566f22a9b71a2",
+  "app/rl/corpora.py": "b8c43b9ab3551f3235ad91b8ee432e8ea5066aad58a6350821f47d7bdcb025b6",
+  "app/rl/episode.py": "efbb2464939f1cb9a4783a687cd25f46893e4ee03e2c3f12d1eeaeca5b70d1c6",
+  "app/rl/grpo.py": "4fe8ac526370d5c813db639b4976f5ab73c1ebb6cbc22f5c5889f506393ec400",
+  "app/rl/results.py": "addb9aab35a16c3f64ce308964b461a0f9009176336a1fba9af9d27de7699750",
+  "app/rl/reward.py": "8ba518f393c9f8993b2d45623bf4dccd3df4f03458b6211d246a09052455a1a3",
+  "app/rl/search_r1.py": "8989e59c0ec88b4f833a5bc3e0139b190e4411ddf8ddf46b1e13478105802934"
+ },
+ "timestamp": "2026-12-02T22:15:23.111866+00:00",
+ "command": "python -m app.eval.long_context --x-pilot --work <path>/h200 --server-logs <path>/logs",
+ "what": "M53's X pilot (qwen3.5:122b on its h200 lane; dev corpus 201 only, never fixture v1), run after F2: the same summary as the F2 pilot file, then X's check against F2's fixed budgets (D20 in the milestone notes): the fit per length, eligibility, the projection, drops and X's terminal rule. F2's file and B_L are unchanged",
+ "does_not_show": [
+  "any fixture outcome: the pilot ran on dev corpus 201 only",
+  "rates on the fixture's own layouts: the pilot's padded prompts use the provisional budgets (r0 = 3.6)",
+  "a re-sized B_L: a model piloted after F2 never re-sizes the shared budgets"
+ ],
+ "models": {
+  "qwen3.5:122b|h200": {
+   "model": "qwen3.5:122b",
+   "lane": "h200",
+   "cells_present": [
+    "full",
+    "pad-128k-end",
+    "pad-128k-mid",
+    "pad-128k-start",
+    "pad-32k-end",
+    "pad-32k-mid",
+    "pad-32k-start",
+    "pad-64k-end",
+    "pad-64k-mid",
+    "pad-64k-start",
+    "pad-8k-end",
+    "pad-8k-mid",
+    "pad-8k-start",
+    "rag"
+   ],
+   "n_ubatch": 2048,
+   "format": {
+    "rag": {
+     "n": 40,
+     "empty": 0,
+     "uncited": 0,
+     "abstained": 0,
+     "empty_or_uncited_rate": 0.0
+    },
+    "full": {
+     "n": 40,
+     "empty": 0,
+     "uncited": 1,
+     "abstained": 0,
+     "empty_or_uncited_rate": 0.025
+    },
+    "empty_or_uncited_rate_all": 0.0125
+   },
+   "by_length": {
+    "8k": {
+     "calls": 12,
+     "chars_per_token_median": 3.0078,
+     "chars_per_token": [
+      3.008,
+      3.008,
+      3.0076,
+      3.0076,
+      3.008,
+      3.008,
+      3.0076,
+      3.0076,
+      3.008,
+      3.008,
+      3.0076,
+      3.0076
+     ],
+     "tokens_per_char_max": 0.332493,
+     "max_prompt_tokens": 9360,
+     "cold_prefill_s": {
+      "median": 2.03,
+      "max": 2.09,
+      "n": 6
+     },
+     "warm_prefill_s": {
+      "median": 0.54,
+      "n": 6
+     },
+     "cold_total_s_mean": 2.54,
+     "warm_total_s_mean": 1.01,
+     "decode_s_median": 0.45,
+     "reuse": [
+      {
+       "cell": "pad-8k-start",
+       "id": "q002",
+       "uncached": 2049,
+       "allowed": 4114.3,
+       "ok": true
+      },
+      {
+       "cell": "pad-8k-start",
+       "id": "q003",
+       "uncached": 2047,
+       "allowed": 4112.0,
+       "ok": true
+      },
+      {
+       "cell": "pad-8k-mid",
+       "id": "q002",
+       "uncached": 2049,
+       "allowed": 4114.3,
+       "ok": true
+      },
+      {
+       "cell": "pad-8k-mid",
+       "id": "q003",
+       "uncached": 2047,
+       "allowed": 4112.0,
+       "ok": true
+      },
+      {
+       "cell": "pad-8k-end",
+       "id": "q002",
+       "uncached": 2049,
+       "allowed": 4114.3,
+       "ok": true
+      },
+      {
+       "cell": "pad-8k-end",
+       "id": "q003",
+       "uncached": 2047,
+       "allowed": 4112.0,
+       "ok": true
+      }
+     ],
+     "reuse_works": true,
+     "determinism_identical": 2,
+     "determinism_n": 3
+    },
+    "32k": {
+     "calls": 12,
+     "chars_per_token_median": 3.9853,
+     "chars_per_token": [
+      3.9854,
+      3.9853,
+      3.9852,
+      3.9852,
+      3.9854,
+      3.9853,
+      3.9852,
+      3.9852,
+      3.9854,
+      3.9853,
+      3.9852,
+      3.9852
+     ],
+     "tokens_per_char_max": 0.250927,
+     "max_prompt_tokens": 28966,
+     "cold_prefill_s": {
+      "median": 6.35,
+      "max": 6.36,
+      "n": 6
+     },
+     "warm_prefill_s": {
+      "median": 0.61,
+      "n": 6
+     },
+     "cold_total_s_mean": 6.97,
+     "warm_total_s_mean": 1.14,
+     "decode_s_median": 0.47,
+     "reuse": [
+      {
+       "cell": "pad-32k-start",
+       "id": "q002",
+       "uncached": 2049,
+       "allowed": 4109.8,
+       "ok": true
+      },
+      {
+       "cell": "pad-32k-start",
+       "id": "q003",
+       "uncached": 2047,
+       "allowed": 4108.0,
+       "ok": true
+      },
+      {
+       "cell": "pad-32k-mid",
+       "id": "q002",
+       "uncached": 2049,
+       "allowed": 4109.8,
+       "ok": true
+      },
+      {
+       "cell": "pad-32k-mid",
+       "id": "q003",
+       "uncached": 2047,
+       "allowed": 4108.0,
+       "ok": true
+      },
+      {
+       "cell": "pad-32k-end",
+       "id": "q002",
+       "uncached": 2049,
+       "allowed": 4109.8,
+       "ok": true
+      },
+      {
+       "cell": "pad-32k-end",
+       "id": "q003",
+       "uncached": 2047,
+       "allowed": 4108.0,
+       "ok": true
+      }
+     ],
+     "reuse_works": true,
+     "determinism_identical": 3,
+     "determinism_n": 3
+    },
+    "64k": {
+     "calls": 12,
+     "chars_per_token_median": 4.1691,
+     "chars_per_token": [
+      4.1692,
+      4.1691,
+      4.1691,
+      4.1691,
+      4.1692,
+      4.1691,
+      4.1691,
+      4.1691,
+      4.1692,
+      4.1691,
+      4.1691,
+      4.1691
+     ],
+     "tokens_per_char_max": 0.23986,
+     "max_prompt_tokens": 55409,
+     "cold_prefill_s": {
+      "median": 13.12,
+      "max": 13.14,
+      "n": 6
+     },
+     "warm_prefill_s": {
+      "median": 0.7,
+      "n": 6
+     },
+     "cold_total_s_mean": 14.01,
+     "warm_total_s_mean": 1.56,
+     "decode_s_median": 0.5,
+     "reuse": [
+      {
+       "cell": "pad-64k-start",
+       "id": "q002",
+       "uncached": 2049,
+       "allowed": 4109.2,
+       "ok": true
+      },
+      {
+       "cell": "pad-64k-start",
+       "id": "q003",
+       "uncached": 2047,
+       "allowed": 4107.5,
+       "ok": true
+      },
+      {
+       "cell": "pad-64k-mid",
+       "id": "q002",
+       "uncached": 2049,
+       "allowed": 4109.2,
+       "ok": true
+      },
+      {
+       "cell": "pad-64k-mid",
+       "id": "q003",
+       "uncached": 2047,
+       "allowed": 4107.5,
+       "ok": true
+      },
+      {
+       "cell": "pad-64k-end",
+       "id": "q002",
+       "uncached": 2049,
+       "allowed": 4109.2,
+       "ok": true
+      },
+      {
+       "cell": "pad-64k-end",
+       "id": "q003",
+       "uncached": 2047,
+       "allowed": 4107.5,
+       "ok": true
+      }
+     ],
+     "reuse_works": true,
+     "determinism_identical": 2,
+     "determinism_n": 3
+    },
+    "128k": {
+     "calls": 12,
+     "chars_per_token_median": 4.2868,
+     "chars_per_token": [
+      4.2868,
+      4.2868,
+      4.2867,
+      4.2867,
+      4.2868,
+      4.2868,
+      4.2867,
+      4.2867,
+      4.2868,
+      4.2868,
+      4.2867,
+      4.2867
+     ],
+     "tokens_per_char_max": 0.233278,
+     "max_prompt_tokens": 107782,
+     "cold_prefill_s": {
+      "median": 30.09,
+      "max": 30.12,
+      "n": 6
+     },
+     "warm_prefill_s": {
+      "median": 0.91,
+      "n": 6
+     },
+     "cold_total_s_mean": 31.32,
+     "warm_total_s_mean": 2.15,
+     "decode_s_median": 0.53,
+     "reuse": [
+      {
+       "cell": "pad-128k-start",
+       "id": "q002",
+       "uncached": 2049,
+       "allowed": 4108.8,
+       "ok": true
+      },
+      {
+       "cell": "pad-128k-start",
+       "id": "q003",
+       "uncached": 2047,
+       "allowed": 4107.2,
+       "ok": true
+      },
+      {
+       "cell": "pad-128k-mid",
+       "id": "q002",
+       "uncached": 2049,
+       "allowed": 4108.8,
+       "ok": true
+      },
+      {
+       "cell": "pad-128k-mid",
+       "id": "q003",
+       "uncached": 2047,
+       "allowed": 4107.2,
+       "ok": true
+      },
+      {
+       "cell": "pad-128k-end",
+       "id": "q002",
+       "uncached": 2049,
+       "allowed": 4108.8,
+       "ok": true
+      },
+      {
+       "cell": "pad-128k-end",
+       "id": "q003",
+       "uncached": 2047,
+       "allowed": 4107.2,
+       "ok": true
+      }
+     ],
+     "reuse_works": true,
+     "determinism_identical": 3,
+     "determinism_n": 3
+    }
+   },
+   "cold_gate": {
+    "post_flush_calls": 29,
+    "not_cold": [],
+    "passes": true
+   },
+   "pilot_a_seconds": {
+    "rag_mean": 0.939,
+    "full_cold_mean": 2.01,
+    "full_warm_mean": 1.361,
+    "flush_mean": 0.118
+   },
+   "log_lines": {
+    "cache_ram": [],
+    "checkpoints": 257,
+    "checkpoint_examples": [
+     "slot create_check: id  0 | task 0 | created context checkpoint 1 of 32 (pos_min = 14, pos_max = 14, n_tokens = 15, size = 149.063 MiB)",
+     "slot create_check: id  0 | task 4 | created context checkpoint 1 of 32 (pos_min = 1016, pos_max = 1016, n_tokens = 1017, size = 149.063 MiB)",
+     "slot create_check: id  0 | task 69 | created context checkpoint 1 of 32 (pos_min = 1023, pos_max = 1023, n_tokens = 1024, size = 149.063 MiB)",
+     "slot create_check: id  0 | task 154 | created context checkpoint 1 of 32 (pos_min = 1006, pos_max = 1006, n_tokens = 1007, size = 149.063 MiB)"
+    ],
+    "fit": [
+     "cmn  common_fit_a: fitting params to device memory ...",
+     "cmn  common_fit_a: fitting params to device memory ...",
+     "cmn  common_fit_a: fitting params to device memory ...",
+     "cmn  common_fit_a: fitting params to device memory ...",
+     "cmn  common_fit_a: fitting params to device memory ...",
+     "cmn  common_fit_a: fitting params to device memory ..."
+    ],
+    "offloaded": [
+     "offloaded 50/50 layers to GPU"
+    ],
+    "draft": [],
+    "server_logs": [
+     "ollama-22155276.log"
+    ]
+   },
+   "nvidia_smi_peak_mib": 82285,
+   "segments": [
+    {
+     "job": "22155276",
+     "commit": "b3e36f145646d14b012c7f579005a9384d7d3a28",
+     "stopped": null,
+     "cell_stops": null,
+     "unload_before_cold": false,
+     "budgets": {
+      "8k": 28901,
+      "32k": 115605,
+      "64k": 231211,
+      "128k": 462422
+     },
+     "layouts": {
+      "pad-8k-start": {
+       "k": 12,
+       "j": null,
+       "units": 83,
+       "chars": 28229
+      },
+      "pad-8k-mid": {
+       "k": 12,
+       "j": 7,
+       "units": 83,
+       "chars": 28229
+      },
+      "pad-8k-end": {
+       "k": 12,
+       "j": null,
+       "units": 83,
+       "chars": 28229
+      },
+      "pad-32k-start": {
+       "k": 98,
+       "j": null,
+       "units": 169,
+       "chars": 115513
+      },
+      "pad-32k-mid": {
+       "k": 98,
+       "j": 51,
+       "units": 169,
+       "chars": 115513
+      },
+      "pad-32k-end": {
+       "k": 98,
+       "j": null,
+       "units": 169,
+       "chars": 115513
+      },
+      "pad-64k-start": {
+       "k": 212,
+       "j": null,
+       "units": 283,
+       "chars": 231082
+      },
+      "pad-64k-mid": {
+       "k": 212,
+       "j": 107,
+       "units": 283,
+       "chars": 231082
+      },
+      "pad-64k-end": {
+       "k": 212,
+       "j": null,
+       "units": 283,
+       "chars": 231082
+      },
+      "pad-128k-start": {
+       "k": 441,
+       "j": null,
+       "units": 512,
+       "chars": 462110
+      },
+      "pad-128k-mid": {
+       "k": 441,
+       "j": 221,
+       "units": 512,
+       "chars": 462110
+      },
+      "pad-128k-end": {
+       "k": 441,
+       "j": null,
+       "units": 512,
+       "chars": 462110
+      }
+     },
+     "server_gates_at_start": {
+      "cache_ram_enabled": false,
+      "offloaded": [
+       [
+        50,
+        50
+       ]
+      ],
+      "full_offload": true,
+      "checkpoint_lines": 0,
+      "fit_lines": [
+       "cmn  common_fit_a: fitting params to device memory ..."
+      ]
+     },
+     "server_gates_at_end": {
+      "cache_ram_enabled": false,
+      "offloaded": [
+       [
+        50,
+        50
+       ],
+       [
+        50,
+        50
+       ],
+       [
+        50,
+        50
+       ],
+       [
+        50,
+        50
+       ],
+       [
+        50,
+        50
+       ],
+       [
+        50,
+        50
+       ],
+       [
+        50,
+        50
+       ]
+      ],
+      "full_offload": true,
+      "checkpoint_lines": 257,
+      "fit_lines": [
+       "cmn  common_fit_a: fitting params to device memory ...",
+       "cmn  common_fit_a: fitting params to device memory ...",
+       "cmn  common_fit_a: fitting params to device memory ...",
+       "cmn  common_fit_a: fitting params to device memory ...",
+       "cmn  common_fit_a: fitting params to device memory ...",
+       "cmn  common_fit_a: fitting params to device memory ...",
+       "cmn  common_fit_a: fitting params to device memory ..."
+      ]
+     },
+     "cache_ram_env": "0",
+     "threads": "16",
+     "context_length_env": "163840",
+     "gpu": "NVIDIA H200",
+     "memory_probe": [
+      {
+       "num_ctx": 8192,
+       "seconds": 16.77,
+       "error": null,
+       "nvidia_used_mib": 77615,
+       "ps": {
+        "name": "qwen3.5:122b",
+        "digest": "8b9d11d807c57feb1e2ecb0d6cbf40334c37dcc3523bed5540af4f927f112a37",
+        "size": 79588816321,
+        "size_vram": 79588816321,
+        "context_length": 8192
+       },
+       "load_duration_ns": 16557927774,
+       "gates": {
+        "cache_ram_enabled": false,
+        "offloaded": [
+         [
+          50,
+          50
+         ]
+        ],
+        "full_offload": true,
+        "checkpoint_lines": 1,
+        "fit_lines": [
+         "cmn  common_fit_a: fitting params to device memory ..."
+        ]
+       }
+      },
+      {
+       "num_ctx": 16384,
+       "seconds": 16.562,
+       "error": null,
+       "nvidia_used_mib": 77823,
+       "ps": {
+        "name": "qwen3.5:122b",
+        "digest": "8b9d11d807c57feb1e2ecb0d6cbf40334c37dcc3523bed5540af4f927f112a37",
+        "size": 79806920129,
+        "size_vram": 79806920129,
+        "context_length": 16384
+       },
+       "load_duration_ns": 16361952640,
+       "gates": {
+        "cache_ram_enabled": false,
+        "offloaded": [
+         [
+          50,
+          50
+         ]
+        ],
+        "full_offload": true,
+        "checkpoint_lines": 1,
+        "fit_lines": [
+         "cmn  common_fit_a: fitting params to device memory ..."
+        ]
+       }
+      },
+      {
+       "num_ctx": 40960,
+       "seconds": 16.388,
+       "error": null,
+       "nvidia_used_mib": 78865,
+       "ps": {
+        "name": "qwen3.5:122b",
+        "digest": "8b9d11d807c57feb1e2ecb0d6cbf40334c37dcc3523bed5540af4f927f112a37",
+        "size": 80897481112,
+        "size_vram": 80897481112,
+        "context_length": 40960
+       },
+       "load_duration_ns": 16155649776,
+       "gates": {
+        "cache_ram_enabled": false,
+        "offloaded": [
+         [
+          50,
+          50
+         ]
+        ],
+        "full_offload": true,
+        "checkpoint_lines": 1,
+        "fit_lines": [
+         "cmn  common_fit_a: fitting params to device memory ..."
+        ]
+       }
+      },
+      {
+       "num_ctx": 73728,
+       "seconds": 16.519,
+       "error": null,
+       "nvidia_used_mib": 79761,
+       "ps": {
+        "name": "qwen3.5:122b",
+        "digest": "8b9d11d807c57feb1e2ecb0d6cbf40334c37dcc3523bed5540af4f927f112a37",
+        "size": 81837005208,
+        "size_vram": 81837005208,
+        "context_length": 73728
+       },
+       "load_duration_ns": 16305962623,
+       "gates": {
+        "cache_ram_enabled": false,
+        "offloaded": [
+         [
+          50,
+          50
+         ]
+        ],
+        "full_offload": true,
+        "checkpoint_lines": 1,
+        "fit_lines": [
+         "cmn  common_fit_a: fitting params to device memory ..."
+        ]
+       }
+      },
+      {
+       "num_ctx": 139264,
+       "seconds": 16.491,
+       "error": null,
+       "nvidia_used_mib": 81553,
+       "ps": {
+        "name": "qwen3.5:122b",
+        "digest": "8b9d11d807c57feb1e2ecb0d6cbf40334c37dcc3523bed5540af4f927f112a37",
+        "size": 83716053400,
+        "size_vram": 83716053400,
+        "context_length": 139264
+       },
+       "load_duration_ns": 16277708141,
+       "gates": {
+        "cache_ram_enabled": false,
+        "offloaded": [
+         [
+          50,
+          50
+         ]
+        ],
+        "full_offload": true,
+        "checkpoint_lines": 1,
+        "fit_lines": [
+         "cmn  common_fit_a: fitting params to device memory ..."
+        ]
+       }
+      },
+      {
+       "num_ctx": 163840,
+       "seconds": 17.301,
+       "error": null,
+       "nvidia_used_mib": 82225,
+       "ps": {
+        "name": "qwen3.5:122b",
+        "digest": "8b9d11d807c57feb1e2ecb0d6cbf40334c37dcc3523bed5540af4f927f112a37",
+        "size": 84420696472,
+        "size_vram": 84420696472,
+        "context_length": 163840
+       },
+       "load_duration_ns": 17085419783,
+       "gates": {
+        "cache_ram_enabled": false,
+        "offloaded": [
+         [
+          50,
+          50
+         ]
+        ],
+        "full_offload": true,
+        "checkpoint_lines": 1,
+        "fit_lines": [
+         "cmn  common_fit_a: fitting params to device memory ..."
+        ]
+       }
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "x_check": {
+  "model": "qwen3.5:122b",
+  "lane": "h200",
+  "gpu": "NVIDIA H200",
+  "budgets": {
+   "8k": 24147,
+   "32k": 127975,
+   "64k": 267761,
+   "128k": 550629
+  },
+  "fit": {
+   "8k": {
+    "budget": 24147,
+    "t": 0.3324925394344181,
+    "calls": 12,
+    "tokens": 9053,
+    "fits": true
+   },
+   "32k": {
+    "budget": 127975,
+    "t": 0.25092695266477233,
+    "calls": 12,
+    "tokens": 33137,
+    "fits": true
+   },
+   "64k": {
+    "budget": 267761,
+    "t": 0.23986043350461686,
+    "calls": 12,
+    "tokens": 65250,
+    "fits": true
+   },
+   "128k": {
+    "budget": 550629,
+    "t": 0.2332775648281818,
+    "calls": 12,
+    "tokens": 129474,
+    "fits": true
+   }
+  },
+  "not_fit": [],
+  "eligibility": {
+   "full_offload_at_C": true,
+   "cold_128k_prefill_s_max": 30.12,
+   "lengths_missing": [],
+   "stopped": null,
+   "cell_stops": null,
+   "eligible": true
+  },
+  "projection_hours": {
+   "rag": 0.036,
+   "full": 0.052,
+   "pad-8k-start": 0.041,
+   "pad-8k-mid": 0.041,
+   "pad-8k-end": 0.041,
+   "pad-32k-start": 0.051,
+   "pad-32k-mid": 0.051,
+   "pad-32k-end": 0.051,
+   "pad-64k-start": 0.074,
+   "pad-64k-mid": 0.074,
+   "pad-64k-end": 0.074,
+   "pad-128k-start": 0.116,
+   "pad-128k-mid": 0.116,
+   "pad-128k-end": 0.116
+  },
+  "budget_hours": 8.0,
+  "cells": [
+   "rag",
+   "full",
+   "pad-8k-start",
+   "pad-8k-mid",
+   "pad-8k-end",
+   "pad-32k-start",
+   "pad-32k-mid",
+   "pad-32k-end",
+   "pad-64k-start",
+   "pad-64k-mid",
+   "pad-64k-end",
+   "pad-128k-start",
+   "pad-128k-mid",
+   "pad-128k-end"
+  ],
+  "drops": [],
+  "projected_hours": 0.93,
+  "terminal_rule": null,
+  "status": "run",
+  "not_run": {}
+ }
+}
