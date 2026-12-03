@@ -125,6 +125,7 @@ def test_every_row_printed_from_such_a_file_carries_the_note():
     for name in ("bench-jury", "bench-jury-v3"):
         text = blocks[name]
         assert f"Rows and tables marked *{report.STALENESS_PATHS_ONLY_NOTE}*" in text and "not re-run" in text, name
+        assert report.staleness_paths_only_text(ROOT) in text, name
         rows = [line for line in text.splitlines() if line.startswith("| ")]
         for line in rows:
             if any(f"]({f})" in line.split(" | ")[0] + line.split(" | ")[1] for f in report.STALENESS_PATHS_ONLY):
@@ -134,6 +135,70 @@ def test_every_row_printed_from_such_a_file_carries_the_note():
     rows = [c for c in evidence.claims(ROOT) if c["source"].split(" @ ")[0] in report.STALENESS_PATHS_ONLY
             or "jury_v3_judge_" in c["source"]]
     assert rows and all(report.STALENESS_PATHS_ONLY_CLAUSE in c["not_shown"] for c in rows)
+
+
+def test_m47s_search_is_the_jury_files_retrieval_and_counts_their_old_context():
+    """The count the jury blocks print comes from agent_loops.json (m42_comparison): M47's single-shot trial-0 searches,
+    index.retrieve(q, k=50) with the jury configuration's settings and its bge-small and bge-reranker-v2-m3 revisions,
+    stored as chunk positions. Mapped onto the chunks M47 stored, with Tier 1 applied as harness._retrieve applies it, their
+    paths are the retrieved paths stored in every tagged file but jury.json, on every question; and the top 8 before Tier 1
+    differs from the top 8 after it (the shown chunks M47 stored) on exactly the questions m42_comparison counts. The index
+    is built with the hash embedder only for the chunks' mtimes (the version clusters); no hit comes from it."""
+    import gzip
+
+    from app.eval import agent_loops
+    from app.eval.report import EARLIER_JURY_FILE, STALENESS_PATHS_ONLY
+    from app.retrieval.types import RetrievalHit
+
+    results = ROOT / "bench" / "results"
+    m47 = json.loads((results / "agent_loops.json").read_text())
+    stored_chunks = json.loads(gzip.decompress((results / "agent_loops.chunks.json.gz").read_bytes()))["fixture"]
+    index = build_index(FILES, embedder_name="hash", retrieve_k=50, rerank_n=TOP_N, enable_router=True, enable_rerank=False,
+                        reranker="overlap", chunk_strategy="auto")
+    assert [c["id"] for c in stored_chunks] == [c.chunk_id for c in index.chunks]
+    chunks, clusters = index.chunks, cluster_versions(index.chunks)
+    question = {q.id: q.question for q in load_gold(ROOT / "bench" / "gold" / "questions.jsonl")}
+
+    files = {f: json.loads((ROOT / f).read_text()) for f in STALENESS_PATHS_ONLY}
+    keys = ("retrieve_k", "rerank_n", "enable_router", "enable_rerank", "mode", "embedder", "reranker", "staleness_tier1",
+            "staleness_before_rerank", "chunk_strategy", "graph_hops", "hyde", "multi_query", "decompose", "corrective")
+    for f, blob in files.items():
+        assert {k: blob["config"].get(k) for k in keys} == {k: m47["retrieval"].get(k) for k in keys}, f
+        assert blob["models"]["embedder"]["revision"] == m47["retrieval_models"]["BAAI/bge-small-en-v1.5"], f
+        assert blob["models"]["reranker"]["revision"] == m47["retrieval_models"]["BAAI/bge-reranker-v2-m3"], f
+
+    paths_after: dict[str, list[str]] = {}
+    groups = {"top8_coincide": 0, "top8_differ": 0}
+    with gzip.open(results / "agent_loops.trajectories.jsonl.gz", "rt") as fh:
+        episodes = [e for e in map(json.loads, fh)
+                    if (e["stage"], e["model"], e["arm"], e["trial"], e["corpus"]) == ("P0", "qwen3.5:27b", "single-shot", 0, "fixture")]
+    for e in episodes:
+        top50 = e["searches"][0]["top50"]
+        hits = [RetrievalHit(chunk=chunks[p], score=0.0, rank=i) for i, p in enumerate(top50, start=1)]
+        after = prefer_current(hits, clusters, question[e["id"]])
+        after8 = [top50[hits.index(h)] for h in after[:TOP_N]]
+        assert e["answer"]["shown"] == after8, e["id"]
+        groups["top8_coincide" if top50[:TOP_N] == after8 else "top8_differ"] += 1
+        paths_after[e["id"]] = _paths_from_hits(after)[:TOP_N]
+    assert agent_loops.SEARCH_K == 50 and len(episodes) == len(paths_after)
+    assert groups == {k: v["n"] for k, v in m47["m42_comparison"]["groups"].items()}
+    for f, blob in files.items():
+        same = [r["retrieved_paths"] == paths_after[r["id"]] for r in blob["rows"]]
+        assert all(same) if f != EARLIER_JURY_FILE else not all(same), f
+
+
+def test_the_blocks_count_the_old_context_with_the_runs_own_models():
+    """The note's explanation prints the count read from agent_loops.json (the jury configuration's models through M47's
+    search), keeps M47's design read labelled as the fallback, and says jury.json has no count and its rescore refuses."""
+    from app.eval import report
+
+    groups = json.loads((ROOT / "bench" / "results" / "agent_loops.json").read_text())["m42_comparison"]["groups"]
+    differ, n = groups["top8_differ"]["n"], groups["top8_differ"]["n"] + groups["top8_coincide"]["n"]
+    design = json.loads((ROOT / "bench" / "results" / "agent_loops_design.json").read_text())["findings"]["finding_4_staleness_context"]
+    text = report.staleness_paths_only_text(ROOT)
+    assert f"differ from those after it on {differ} of {n} questions ([{report.AGENT_LOOPS_FILE}]" in text
+    assert f"on fallbacks (the hash embedder, no reranker) counts {design['top8_chunks_differ_from_pre_staleness']} of {design['n']}" in text
+    assert "not measured" not in text and "no count is given for it" in text and f"the rescore of {report.EARLIER_JURY_FILE} refuses" in text
 
 
 def test_the_switch_and_the_triples_log_are_not_combined(env):

@@ -1185,21 +1185,30 @@ def staleness_tag(file: str | None, what: str = "") -> str:
 
 
 def staleness_paths_only_text(root: Path | None) -> str:
-    """What the note beside a row means, said once in each block that prints one; M47's count of the defect comes from
-    its design file (finding 4), with its fallbacks named. '' without a root."""
+    """What the note beside a row means, said once in each block that prints one. How often the context differs comes
+    from M47's results file (m42_comparison: its single-shot trial 0 searched with these runs' models, revisions and
+    settings, and its paths after Tier 1 are the ones stored in every tagged file but jury.json, which
+    tests/eval/test_retrieve_staleness_hits.py checks), and from its design file (finding 4, on fallbacks). '' without a
+    root."""
     if root is None:
         return ""
+    groups = ((_load(root, AGENT_LOOPS_FILE) or {}).get("m42_comparison") or {}).get("groups") or {}
+    same, differ = ((groups.get(k) or {}).get("n") for k in ("top8_coincide", "top8_differ"))
     f4 = ((_load(root, AGENT_LOOPS_DESIGN_FILE) or {}).get("findings") or {}).get("finding_4_staleness_context")
-    count = (" How often that context differs was counted only by M47's design read, with the hash embedder and no reranker "
-             f"(fallbacks, not these runs' bge-small and bge-reranker-v2-m3): the top 8 chunks before Tier 1 differ from those after it on "
-             f"{f4['top8_chunks_differ_from_pre_staleness']} of {f4['n']} questions ([{AGENT_LOOPS_DESIGN_FILE}]({AGENT_LOOPS_DESIGN_FILE})). "
-             "The count for these runs' own retrieval was not measured.") if f4 else ""
+    count = (" How often that context differs: M47's search ran this configuration with the same bge-small and bge-reranker-v2-m3 "
+             f"revisions and settings, and its paths after Tier 1 equal the retrieved paths stored in {JURY_FILE} and the jury_v3 "
+             f"answer files; with that search the top 8 chunks before Tier 1 differ from those after it on {differ} of {same + differ} questions "
+             f"([{AGENT_LOOPS_FILE}]({AGENT_LOOPS_FILE}), m42_comparison). {EARLIER_JURY_FILE}'s stored paths do not match that search, "
+             "so no count is given for it.") if same is not None and differ is not None else ""
+    count += (f" M47's design read on fallbacks (the hash embedder, no reranker) counts {f4['top8_chunks_differ_from_pre_staleness']} of "
+              f"{f4['n']} ([{AGENT_LOOPS_DESIGN_FILE}]({AGENT_LOOPS_DESIGN_FILE})).") if f4 else ""
     return (f"Rows and tables marked *{STALENESS_PATHS_ONLY_NOTE}*: those answers were generated through harness._retrieve before a defect in it was "
             "fixed. It applied staleness Tier 1 to the retrieved paths only, not to the chunks, although the configuration names it: the "
             "top 8 chunks the generator was shown, and the extractive answer, the calibration answers and the checks made from them, are "
             "the ones before Tier 1; only the stored retrieved paths had it applied. The defect is fixed in this repository "
             "(BenchConfig.staleness_on_hits, set in the jury configuration), so a new run would show the generator the chunks after "
-            "Tier 1. These rows were not re-run, and a rescore of their files rebuilds the context they were generated from." + count)
+            f"Tier 1. These rows were not re-run, and a rescore of their files rebuilds the context they were generated from (the rescore "
+            f"of {EARLIER_JURY_FILE} refuses: its stored retrieval no longer matches today's)." + count)
 
 
 def jury_v2_table(blob: dict, later_judges: dict[str, dict | None] | None = None, staleness_text: str = "") -> str:
