@@ -1,0 +1,222 @@
+[
+ {
+  "job": "22203468",
+  "model": "gpt-oss-120b",
+  "worklist": "fiqa.listwise",
+  "shard": "1/1",
+  "gpu": [
+   "NVIDIA H200"
+  ],
+  "n_reissued": 20,
+  "n_byte_identical": 20
+ },
+ {
+  "job": "22203468",
+  "model": "gpt-oss-120b",
+  "worklist": "fixture.listwise",
+  "shard": "1/1",
+  "gpu": [
+   "NVIDIA H200"
+  ],
+  "n_reissued": 20,
+  "n_byte_identical": 14
+ },
+ {
+  "job": "22203468",
+  "model": "gpt-oss-120b",
+  "worklist": "fixture.listwise.path",
+  "shard": "1/1",
+  "gpu": [
+   "NVIDIA H200"
+  ],
+  "n_reissued": 20,
+  "n_byte_identical": 12
+ },
+ {
+  "job": "22203468",
+  "model": "gpt-oss-120b",
+  "worklist": "scifact.listwise",
+  "shard": "1/1",
+  "gpu": [
+   "NVIDIA H200"
+  ],
+  "n_reissued": 20,
+  "n_byte_identical": 20
+ },
+ {
+  "job": "22203467",
+  "model": "qwen2.5-7b",
+  "worklist": "fiqa.listwise",
+  "shard": "1/1",
+  "gpu": [
+   "Quadro RTX 8000"
+  ],
+  "n_reissued": 20,
+  "n_byte_identical": 19
+ },
+ {
+  "job": "22203467",
+  "model": "qwen2.5-7b",
+  "worklist": "fixture.listwise",
+  "shard": "1/1",
+  "gpu": [
+   "Quadro RTX 8000"
+  ],
+  "n_reissued": 20,
+  "n_byte_identical": 12
+ },
+ {
+  "job": "22203467",
+  "model": "qwen2.5-7b",
+  "worklist": "scifact.listwise",
+  "shard": "1/1",
+  "gpu": [
+   "Quadro RTX 8000"
+  ],
+  "n_reissued": 20,
+  "n_byte_identical": 20
+ },
+ {
+  "job": "22204023",
+  "model": "qwen3.5-122b",
+  "worklist": "fiqa.listwise",
+  "shard": "1/1",
+  "gpu": [
+   "NVIDIA H200"
+  ],
+  "n_reissued": 20,
+  "n_byte_identical": 20
+ },
+ {
+  "job": "22204023",
+  "model": "qwen3.5-122b",
+  "worklist": "fixture.listwise",
+  "shard": "1/1",
+  "gpu": [
+   "NVIDIA H200"
+  ],
+  "n_reissued": 20,
+  "n_byte_identical": 20
+ },
+ {
+  "job": "22204023",
+  "model": "qwen3.5-122b",
+  "worklist": "scifact.listwise",
+  "shard": "1/1",
+  "gpu": [
+   "NVIDIA H200"
+  ],
+  "n_reissued": 20,
+  "n_byte_identical": 20
+ },
+ {
+  "job": "22203461",
+  "model": "qwen3.5-27b",
+  "worklist": "fiqa.listwise",
+  "shard": "1/2",
+  "gpu": [
+   "Quadro RTX 8000"
+  ],
+  "n_reissued": 20,
+  "n_byte_identical": 20
+ },
+ {
+  "job": "22203462",
+  "model": "qwen3.5-27b",
+  "worklist": "fiqa.listwise",
+  "shard": "2/2",
+  "gpu": [
+   "Quadro RTX 8000"
+  ],
+  "n_reissued": 20,
+  "n_byte_identical": 20
+ },
+ {
+  "job": "22203465",
+  "model": "qwen3.5-27b",
+  "worklist": "fiqa.pointwise",
+  "shard": "1/2",
+  "gpu": [
+   "Quadro RTX 8000"
+  ],
+  "n_reissued": 20,
+  "n_byte_identical": 20
+ },
+ {
+  "job": "22203466",
+  "model": "qwen3.5-27b",
+  "worklist": "fiqa.pointwise",
+  "shard": "2/2",
+  "gpu": [
+   "Quadro RTX 8000"
+  ],
+  "n_reissued": 20,
+  "n_byte_identical": 20
+ },
+ {
+  "job": "22203460",
+  "model": "qwen3.5-27b",
+  "worklist": "fixture.listwise",
+  "shard": "1/1",
+  "gpu": [
+   "Quadro RTX 8000"
+  ],
+  "n_reissued": 20,
+  "n_byte_identical": 20
+ },
+ {
+  "job": "22203460",
+  "model": "qwen3.5-27b",
+  "worklist": "fixture.listwise.path",
+  "shard": "1/1",
+  "gpu": [
+   "Quadro RTX 8000"
+  ],
+  "n_reissued": 20,
+  "n_byte_identical": 20
+ },
+ {
+  "job": "22203463",
+  "model": "qwen3.5-27b",
+  "worklist": "fixture.pointwise",
+  "shard": "1/1",
+  "gpu": [
+   "Quadro RTX 8000"
+  ],
+  "n_reissued": 20,
+  "n_byte_identical": 20
+ },
+ {
+  "job": "22203463",
+  "model": "qwen3.5-27b",
+  "worklist": "fixture.pointwise.path",
+  "shard": "1/1",
+  "gpu": [
+   "Quadro RTX 8000"
+  ],
+  "n_reissued": 20,
+  "n_byte_identical": 20
+ },
+ {
+  "job": "22203460",
+  "model": "qwen3.5-27b",
+  "worklist": "scifact.listwise",
+  "shard": "1/1",
+  "gpu": [
+   "Quadro RTX 8000"
+  ],
+  "n_reissued": 20,
+  "n_byte_identical": 20
+ },
+ {
+  "job": "22203464",
+  "model": "qwen3.5-27b",
+  "worklist": "scifact.pointwise",
+  "shard": "1/1",
+  "gpu": [
+   "Quadro RTX 8000"
+  ],
+  "n_reissued": 20,
+  "n_byte_identical": 20
+ }
+]

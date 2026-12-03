@@ -1655,6 +1655,177 @@ size; it has no paired interval against dense@bge-small; and its results files
 carry the bar's does-not-show list, frozen with the code, so its own limits are
 stated here and in the README. No correction for multiplicity.
 
+## Prompted open LLMs as rerankers
+
+Row seven of PLAN.md measured listwise reranking by an LLM once (M16): qwen2.5:7b
+over the fused top twenty, each passage cut to its path and a short excerpt,
+against a cross-encoder that read all fifty fused chunks whole. M52 asks the
+question again with current open models and at the same depth: is a prompted,
+zero-shot open LLM a better reranker than a fine-tuned one, and at what cost?
+The rows, their intervals and the cost are in [the generated
+block](../README.md#bench-llm-rerank), with a chart of each LLM row's change
+against X2 by GPU time. Nothing here changes a served default. The design below
+was declared before any LLM call; what the run found follows it.
+
+**The same twenty units, and how far the text is the same.** Every reranker in
+this section reorders exactly the twenty units `head_rerank` gives (the first
+twenty of the fused first-stage list of `hybrid@bge-small`, P0, before BEIR's
+identical-id filter); the tail keeps fused order and the list is cut at the
+parent's length. The fine-tuned references are X1,
+`hybrid+bge-rerank@bge-small/fp32-512/top20` (bge-reranker-v2-m3, an encoder
+cross-encoder and the served reranker), and X2,
+`hybrid+mxbai-rerank-large-v2@bge-small/fp32-512/top20` (mxbai-rerank-large-v2,
+a Qwen2 decoder of about one and a half billion parameters fine-tuned to score
+one query and passage at a time). On the fixture every bar row reads the chunk
+text alone, the string X1 and X2 score, and no fixture chunk is long enough for
+either side to cut it; a file path shown to the LLM only is a labelled
+secondary row, because four held-out questions name a gold file whose text does
+not contain its own path. On BEIR both sides read title and text, but not the
+same amount of it: the LLMs read it cut at two thousand characters, while X1 and
+X2 read the query and passage together cut at five hundred and twelve tokens of
+their own tokenizers, about the same budget but not the same string. So on the
+fixture a difference between an LLM row and X2 is the reranker alone; on BEIR it
+is the reranker together with that difference in what it reads. The listwise
+LLMs also read the twenty units in P0's fused order, which X1, X2 and the
+pointwise row do not read, because they score one unit at a time (the pointwise
+row breaks a tie in fused order); the effect of that order is not measured.
+
+**The arms and the prompts.** qwen3.5:27b listwise (L27) and gpt-oss:120b
+listwise (G120) receive M16's RankGPT instruction verbatim
+(`app/retrieval/rankgpt.py`); qwen3.5:27b pointwise (P27) answers M46's yes/no
+relevance prompt once per unit, scored by the probability of yes over yes and
+no at the first generated position (a per-unit binary fallback, and a neutral
+score for an unusable call, are counted). M46 already scored that prompt and
+model on these test queries, so P27 is not blind, and it carries a label saying
+so wherever it appears. The strict reader is primary: only a reply that is a
+full chain of the twenty ids reorders, anything else keeps the fused order and
+is counted by reason; a repaired reading that completes a partial chain is a
+labelled secondary, so how much the parser decides is visible. qwen3.5 runs
+with reasoning off. gpt-oss does not honour a request to turn reasoning off
+(M42), so its declared setting is the lowest reasoning level
+(`GPT_OSS_THINK`); had the server rejected that value on the probe's
+development queries, probe rule (iii) would have sent no reasoning setting at
+all. It did not: both probes finished, the one of gpt-oss within two days of its
+submission, and no probe rule fired for any model, so every model ran with the
+values declared before the probes, and every gpt-oss row records the effort it
+ran with (low). Every request is temperature zero, seed zero, one at a time
+through Ollama with a context long enough for twenty BEIR passages. Every reply
+is cached in `bench/llm_rerank/` with its token counts and timing, so every row
+re-scores on a CPU with no model (`make llm-rerank-rescore`), and
+`make bench-llm-rerank` with `LLM_RERANK_OUT` set re-derives every results file
+from the caches and the qrels.
+
+**The bar, declared before any LLM call.** `app/eval/llm_rerank_spec.py` and
+`app/eval/llm_rerank_bar.py` hold it. Each cell is an arm minus a reference (P0,
+X1 or X2) on one dataset (fixture v1's held-out half, SciFact test, FiQA test),
+a paired bootstrap interval of nDCG@10 whose word (above zero, covers zero,
+below zero) is stored with it. An arm is better than a reference when it is
+above zero on both BEIR sets and not below zero on the fixture; worse is the
+mirror; opposite clear results are named (split on BEIR, fixture opposite,
+mixed) and are never read as a tie, and only "not separated" is a tie. The
+answer to the question reads the outcome against X2 first and against X1 second.
+After the bar was declared and before any LLM call on a test query, P0, X1 and
+X2 were re-measured once, on a Quadro RTX card (the GPU type the qwen3.5:27b and
+qwen2.5:7b rows generated on; gpt-oss and the larger qwen generated on an H200
+in the dgxh partition, and every arm is compared with this one re-measurement;
+the spec block of each results file still names the H100 placement declared for
+those two before the run, while each of their rows' cost block names the H200). It was
+compared with M43's committed per-query scores of all three, with M43's rounded
+means and whole-run ranking hashes for X2 (the hashes exist on BEIR only), and
+with M46's per-query ranking hashes for P0 and X1
+(`bench/llm_rerank/reproduction.json`); a reference that did not reproduce
+would have withheld its cells. All three reproduced on every dataset, so no cell is
+withheld and X2 carries no label.
+
+**What X1 and X2 are, and what is not in the bar.** X2 is itself a small LLM
+fine-tuned for reranking, so "better than X2" is better than a small fine-tuned
+LLM reranker. A larger fine-tuned LLM reranker, Qwen3-Reranker-8B, was measured
+by M41 in bf16 on an A40 with no per-query sidecar, so it cannot be paired and
+is printed beside the answer only.
+
+**What the run found.** Against X2, neither headline arm is better.
+qwen3.5:27b listwise (L27) is not separated from it: its cells cover zero on the
+fixture and on SciFact, and on FiQA it is below zero by
+-0.0242 [-0.0383, -0.0099].<!-- num: bench/results/beir_fiqa_llm_rerank.json#/scopes/test/comparisons/0/ndcg@10/delta; #/scopes/test/comparisons/0/ndcg@10/lo; #/scopes/test/comparisons/0/ndcg@10/hi -->
+gpt-oss:120b listwise (G120) is mixed: above zero on the fixture,
++0.0484 [+0.0135, +0.0865],<!-- num: bench/results/llm_rerank_g120.json#/scopes/held_out/comparisons/0/ndcg@10/delta; #/scopes/held_out/comparisons/0/ndcg@10/lo; #/scopes/held_out/comparisons/0/ndcg@10/hi -->
+covering zero on SciFact and below zero on FiQA,
+-0.0201 [-0.0334, -0.0080].<!-- num: bench/results/beir_fiqa_llm_rerank_g120.json#/scopes/test/comparisons/0/ndcg@10/delta; #/scopes/test/comparisons/0/ndcg@10/lo; #/scopes/test/comparisons/0/ndcg@10/hi -->
+Against X1, the served encoder cross-encoder, every arm is better (above zero on
+both BEIR sets and not below zero on the fixture), so both answers read "only
+against the served cross-encoder": over the same twenty units, a prompted,
+zero-shot open LLM was better than bge-reranker-v2-m3 by the bar and was not
+shown better than mxbai-rerank-large-v2, a small LLM fine-tuned for reranking.
+The pointwise arm (P27) reads like L27, not separated from X2 and better than
+X1, and it is not blind. Every arm is better than no reranker. On BEIR the
+strict reader decided little: for both headline arms the repaired reading's
+words against X2 equal the strict ones on SciFact and FiQA. On the fixture, where
+L27 kept the fused order on more queries, its repaired reading is above zero
+against X2 while the strict one covers zero; the repaired reading is a labelled
+secondary and decides nothing. The counts of queries that kept the fused order
+are printed beside each answer. The cost differs: on SciFact, L27 took
+13.66 GPU-seconds per query at the median on the Quadro RTX card,<!-- num: bench/results/beir_scifact_llm_rerank.json#/rows/3/cost/gpu_s_per_query/p50 -->
+where X2 took 2.508 s per list over twenty development lists timed in the same job<!-- num: bench/llm_rerank/ce_timing.json#/10/x2/p50|/1000 -->
+(the stored ratios use that entry; over every SciFact test list in the parents job, X2 took 2.553 s on the same card),<!-- num: bench/llm_rerank/ce_timing.json#/2/x2/p50|/1000 -->
+and G120 took 2.90 GPU-seconds per query on an H200,<!-- num: bench/results/beir_scifact_llm_rerank_g120.json#/rows/4/cost/gpu_s_per_query/p50 -->
+where X2 took 0.621 s per list over twenty development lists in the same job.<!-- num: bench/llm_rerank/ce_timing.json#/22/x2/p50|/1000 -->
+The stretch row (qwen3.5:122b) and the continuity row (qwen2.5:7b at M52's
+prompt) have verdict words only; they are in the block.
+
+**Two things a re-run will show.** `make llm-rerank-check` reports one problem
+on this branch: a later merge of the main branch changed
+`app/eval/llm_query_gen.py`, one of the M46 modules whose hash was pinned when
+the bar was declared. M52 calls none of the functions that changed, every file
+was scored before that merge, and with the merged code every results file still
+re-derives identically from the caches and the qrels, so the check is left as
+declared and keeps reporting the change. And all but the first results file
+record a working tree with changes: the files were scored one after another into
+the same checkout, so each later run saw the earlier files still untracked.
+What a file records instead is the sha256 of each module the run had imported
+when its header was written: the spec, the parser and the scoring module
+(`llm_rerank_spec.py`, `llm_rerank_parse.py`, `llm_rerank.py`), `rankgpt.py` and
+the pinned M46 modules loaded by then, which the check compares with the
+declaration. `llm_query_bar.py`, which computes every interval, word and
+permutation p, is imported after that point, so it is in no file's record and
+the check never compares it; that the stored values are what this code computes
+is shown instead by `make llm-rerank-rescore` and by re-deriving every file from
+the caches and the qrels on a clone.
+
+**Repeat calls.** At the end of each generation job, twenty cached calls were
+re-issued on the same node and compared byte for byte with the cached replies
+(`bench/llm_rerank/determinism.json`). Every qwen3.5 reply came back the same.
+gpt-oss:120b returned the cached reply on 14 of 20 fixture calls<!-- num: bench/llm_rerank/determinism.json#/1/n_byte_identical; #/1/n_reissued -->
+and on 12 of 20 calls of its path variant,<!-- num: bench/llm_rerank/determinism.json#/2/n_byte_identical; #/2/n_reissued -->
+and qwen2.5:7b on 12 of 20 fixture calls<!-- num: bench/llm_rerank/determinism.json#/5/n_byte_identical; #/5/n_reissued -->
+and 19 of 20 FiQA calls.<!-- num: bench/llm_rerank/determinism.json#/4/n_byte_identical; #/4/n_reissued -->
+So the rows of those two models are one sample each from a server that did not
+return the same reply to the same request within one job. Among them is G120's
+fixture cell against X2, the cell that makes its outcome against X2 mixed rather
+than not separated. The committed cache is the record, and a new generation run
+may differ. The repeats ran in the same job, so the date gpt-oss writes into its
+system prompt was the same; the cause is not measured.
+
+**What this does not show.** In words, the items of the results files'
+`does_not_show`: ranking quality only (no answer quality, and no latency on the
+demo host); intervals that cover query sampling only, with one temperature-zero
+output per prompt on one GPU type; one untuned prompt per method, shared by all
+datasets; prompted, zero-shot models only (a lower bound for prompt-engineered
+or fine-tuned LLM rerankers); X2, itself a small fine-tuned LLM reranker, chosen
+as the best of the rerankers measured at `fp32-512/top20` with per-query scores
+on these same test sets, so its lead is optimistic and "better than X2" is a
+conservative bar (Qwen3-Reranker-8B, measured in bf16 with no per-query scores,
+has higher BEIR means; the results files' own sentence, fixed before the run,
+says "the best of the rerankers M41 and M43 measured" and is left as written); depth twenty in one
+window, and P0's input order only; quantised models served one request at a
+time, with cost in tokens and GPU-seconds rather than money; gpt-oss with
+reasoning on and the qwen models with it off; gpt-oss's system prompt carries
+the date, so a run on another day may differ, and the committed cache is the
+record; pointwise on qwen3.5:27b only, its score uncalibrated, and not blind,
+since M46 already scored that prompt and model on these test queries;
+pretraining or fine-tuning exposure to BEIR not excluded; a small, synthetic
+fixture near its ceiling; bge-small hybrid as the only first stage; no
+multiplicity correction in the decision.
+
 ## The API serves the benchmarked pipeline
 
 `POST /api/retrieve/` is the same hybrid pipeline over Postgres + pgvector:

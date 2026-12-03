@@ -43,6 +43,11 @@ ADAPTED_PHASE = "1.8"
 INJECTION_COMPARE_FILE = "bench/results/agent_injection_v3_models_2026_compare.json"
 # M46: the same row name is in three files, so a claim prefixes the dataset; the word is the one each file stores
 # (read from the raw interval bounds), never report.verdict() on the rounded block
+# M52: the bar cells of the prompted LLM rerankers (main and g120 files), "<dataset>:<row>" as M46's, with the stored word;
+# a withheld cell gives no word (PLAN says it in words). The answers are "`qwen3.5:27b` listwise answer: <word>".
+M52_FILES = {"main": ("bench/results/llm_rerank.json", "bench/results/beir_scifact_llm_rerank.json", "bench/results/beir_fiqa_llm_rerank.json"),
+             "g120": ("bench/results/llm_rerank_g120.json", "bench/results/beir_scifact_llm_rerank_g120.json",
+                      "bench/results/beir_fiqa_llm_rerank_g120.json")}
 M46_FILES = {"fixture-held-out": ("bench/results/llm_query_arms.json", "held_out"), "scifact": ("bench/results/beir_scifact_llm_query_arms.json", "test"),
              "fiqa": ("bench/results/beir_fiqa_llm_query_arms.json", "test")}
 
@@ -110,6 +115,8 @@ def recorded_verdicts(root: Path = ROOT) -> dict[tuple[str, str], set[str]]:
         out.setdefault((v["config"], v["reference"]), set()).add(v["word"])
     for v in late_interaction_verdicts(root):
         out.setdefault((v["config"], v["reference"]), set()).add(v["interval"])
+    for v in m52_verdicts(root):
+        out.setdefault((v["config"], v["reference"]), set()).add(v["word"])
     for v in injection_verdicts(root):
         out.setdefault((v["config"], v["reference"]), set()).add(v["interval"])
     for v in long_context_verdicts(root):
@@ -149,6 +156,29 @@ def m46_verdicts(root: Path = ROOT) -> list[dict]:
             if c["kind"] == "arm":
                 out.append({"config": f"{prefix}:{c['row']}", "reference": c["other"], "word": c["verdict"]})
     return out
+
+
+def m52_verdicts(root: Path = ROOT) -> list[dict]:
+    """M52: every bar cell (L27, P27 and, once its files exist, G120, against P0, X1 and X2) per dataset, with the word its
+    results file stores; none before the files exist."""
+    from app.eval import llm_rerank_report
+
+    if not any((root / rel).exists() for rels in M52_FILES.values() for rel in rels):
+        return []
+    return llm_rerank_report.plan_verdicts(root)
+
+
+def m52_answers(root: Path = ROOT) -> dict[str, str]:
+    """M52: the answer of each headline arm whose files exist, from the read-time rules (app/eval/llm_rerank_bar.py)."""
+    from app.eval import llm_rerank_bar as bar
+    from app.eval import llm_rerank_spec as spec
+
+    blobs = bar.load_blobs(root)
+    if not blobs:
+        return {}
+    repro = bar.load_reproduction(root)
+    return {spec.MODELS[spec.ARM_SPECS[arm][1]]["name"]: bar.headline(blobs, repro, arm)["answer"] for arm in spec.HEADLINE_ARMS
+            if bar.arm_family(arm) in blobs}
 
 
 def late_interaction_verdicts(root: Path = ROOT) -> list[dict]:
@@ -209,6 +239,7 @@ def evaluated_arms(root: Path = ROOT) -> set[tuple[str, str]]:
         pairs |= {(f"hybrid@{BAR_ARM}", "hybrid@bge-small"), (f"dense_only@{BAR_ARM}", "dense_only@bge-small")}
     pairs |= {(v["config"], v["reference"]) for v in injection_verdicts(root)}
     pairs |= {(v["config"], v["reference"]) for v in m46_verdicts(root)}  # both models' arms, so a loser of either stays
+    pairs |= {(v["config"], v["reference"]) for v in m52_verdicts(root)}  # M52: every bar arm vs P0, X1 and X2 (G120 once its files exist)
     pairs |= {(v["config"], v["reference"]) for v in late_interaction_verdicts(root) if v["plan"]}  # M49: PLAN_FLAGS, all eighteen
     pairs |= {(v["config"], v["reference"]) for v in long_context_verdicts(root)}
     return pairs
@@ -418,3 +449,16 @@ def test_row_4_2_states_the_outcome_the_bar_computes_from_the_committed_files():
         assert clause in status, clause
     for tag in out["not_measured"]:
         assert f"`{tag}` not measured" in status
+
+
+def test_the_m52_answers_in_row_7_are_the_ones_the_bar_computes():
+    answers = m52_answers()
+    if not answers:
+        pytest.skip("no M52 results file yet")
+    status = status_rows((ROOT / "PLAN.md").read_text())["7"][1]
+    for model, word in answers.items():
+        assert f"`{model}` listwise answer: {word}" in status
+    # X2 is the strongest only among the rows with per-query sidecars at its shape: M41's Qwen3-Reranker-8B (bf16, top
+    # twenty, no sidecar) has higher BEIR means, so the row qualifies it as the brief does; M52's text is its own sentence
+    assert "(the strongest committed fine-tuned reranker at `fp32-512/top20` with per-query sidecars)" in status
+    assert "row `1.2b`. M52 (" in status
