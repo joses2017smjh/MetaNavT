@@ -82,6 +82,11 @@ def test_verdicts_from_constructed_labels():
     assert "the fixture is about 6,481 prompt tokens" in v["V0"]["reading_sentences"][-1]
     assert v["V1"]["status"] == "computed" and v["V1"]["units"] == 3
     assert v["S0"]["status"] == "incomplete: not computed" and v["G0"]["status"] == "incomplete: not computed"
+    over = {(Q, "full"): 2, (Q, "pad-128k-mid"): 1}  # a cell with none prints 0; a mean side prints its three cells
+    v = {x["id"]: x for x in res.compute_verdicts(_labels(), GOLD, over, None)}
+    assert f"over-inclusion counts: full@{Q} 2, rag@{Q} 0" in v["V0"]["reading_sentences"]
+    assert (f"over-inclusion counts: pad-128k-start@{Q} 0, pad-128k-mid@{Q} 1, pad-128k-end@{Q} 0, full@{Q} 2"
+            in v["V1"]["reading_sentences"])
     assert len(v) == lc.N_DECLARED
     four = [q.id for q in GOLD if q.category == lc.SIMPLE][:4]
     v = {x["id"]: x for x in res.compute_verdicts(_labels(four), GOLD, {}, None)}
@@ -194,6 +199,9 @@ def test_pack_export_assemble_and_check_end_to_end(tmp_path, monkeypatch):
     assert blob["header"]["f2_disclosures"]["r_rounding"]["32k"]["r_f2"] == 3.9852
     assert blob["readme_block"][0].startswith("**qwen3.5:27b, reasoning off.** whole corpus in the prompt against RAG (V0, primary): no difference")
     assert any(x.startswith("**V0**") for x in blob["readme_block"])
+    from app.eval import figures
+
+    assert f"(doc/figures/{figures.LONG_CONTEXT_FIGURE})" in " ".join(blob["readme_block"])  # the chart make figures writes
     assert sum(1 for x in blob["readme_block"] if x.startswith("| ") and x.split(" | ")[0][2:] in v) == lc.N_DECLARED - 2  # every other row listed
     f = blob["warm_cold_flips"][Q]
     assert f["status"] == "computed" and f["bytes_differ"]["k"] == 0 and f["full_cold_not_cold"] == 0 and f["label_population"] == "136"

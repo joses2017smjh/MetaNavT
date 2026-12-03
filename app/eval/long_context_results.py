@@ -44,6 +44,7 @@ SF_GUARD_CELLS = ("rag", "full", "pad-128k-start", "pad-128k-mid", "pad-128k-end
 
 
 # ---- pack ------------------------------------------------------------------------------------------------------------
+LONG_CONTEXT_FIGURE = "long-context.svg"  # app/eval/figures.py writes it to doc/figures/ (make figures)
 REPEATED_LOG_LINES = ("created context checkpoint", "draft-mtp: #calls")  # one per request: counted, first few kept
 REPEATED_LOG_EXAMPLES = 4
 
@@ -462,7 +463,7 @@ def reading_sentences(v: dict, col: str, extra: dict) -> list[str]:
         else:
             out.append(("no decay beyond 0.05 at 128k (bootstrap bound)" if v["lo"] > -lc.MARGIN else f"a decay up to {abs(v['lo']):.4f} is not excluded")
                        + "; this rests on the bootstrap alone (no score interval applies to a mean of three positions)")
-        out.append(f"over-inclusion counts: {extra['over_inclusion']}")
+        out.append("over-inclusion counts: " + ", ".join(f"{k} {n}" for k, n in extra["over_inclusion"].items()))
     if col == "V0" and "category_counts" in extra:
         out.append(extra["category_counts"])
     if v["role"] != "primary" or LEVEL3_LABEL in v.get("label", ""):
@@ -523,8 +524,8 @@ def compute_verdicts(labels: dict, gold: Sequence[GoldQuestion], over: dict[tupl
             v["newcombe"] = {k: (lc._r(x) if isinstance(x, float) else x) for k, x in nc.items()}
         col = lc.READING_IDS.get(spec["id"])
         if col:
-            extra = {"over_inclusion": {f"{spec['a']}@{spec['model']}": over.get((spec["model"], spec["a"])),
-                                        f"{spec['b']}@{spec['model']}": over.get((spec["model"], spec["b"]))}}
+            extra = {"over_inclusion": {f"{c}@{spec['model']}": over.get((spec["model"], c), 0)  # a mean side: its three cells
+                                        for side in (spec["a"], spec["b"]) for c in side_cells(side)}}
             if col == "V0":
                 parts = []
                 for cat in ("aggregation", "staleness"):
@@ -1007,6 +1008,7 @@ def readme_block(body: dict) -> list[str]:
             lines += [f"| {x['id']} | `{x['config']}` − `{x['reference']}` | {_fmt(x['delta'])} [{_fmt(x['lo'])}, {_fmt(x['hi'])}] | {x['word']} | "
                       f"{x['sign_flip_p']:.4g} |" for x in pos]
             lines.append("")
+    lines += [f"![answer success against prompt tokens, one panel per model](doc/figures/{LONG_CONTEXT_FIGURE})", ""]  # make figures
     for pid in lc.PRIMARY_IDS:
         x = v[pid]
         lines.append(f"**{pid}** (`{x['config']}` − `{x['reference']}`, the bar declared before any run): "
