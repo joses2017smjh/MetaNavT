@@ -282,9 +282,9 @@ def sign_flip_p(deltas: Sequence[float], units: int) -> float:
     """Exact two-sided paired sign-flip p: P(|S| >= |s_obs|), S the sum of the per-question deltas with independent
     random signs. Deltas are multiples of 1/units (units = the scores averaged per question), so S is computed in
     integer units by convolution (exact integer counts over 2^m sign patterns, m the non-zero deltas). The counts are
-    Python integers: they sum to 2^m, and the int64 counts used before overflowed at m >= 63 (M53 saw p = -0.114 where
-    the exact p is 0.886). Up to m = 62 the float returned is bit-identical to the int64 counts' (the same integer,
-    rounded once to a double), so no committed p moved."""
+    Python integers: they sum to 2^m, and the int64 counts used before could overflow from m = 63 on (the p was wrong
+    when p * 2^m >= 2^63; M53 saw p = -0.114 where the exact p is 0.886). Up to m = 62 the float returned is
+    bit-identical to the int64 counts' (the same integer, rounded once to a double), so no committed p moved."""
     d = np.asarray(deltas, dtype=float) * units
     ints = np.rint(d).astype(np.int64)
     if not np.allclose(d, ints, atol=1e-6):

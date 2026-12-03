@@ -231,8 +231,9 @@ def test_sign_flip_examples_and_wilson():
 
 
 def _int64_sign_flip_p(deltas, units):
-    """sign_flip_p as it was before the overflow fix, verbatim: int64 counts. Every committed p was computed by it, so the
-    fix must return the same float wherever these counts could not overflow (at most 62 non-zero deltas)."""
+    """sign_flip_p as it was before the overflow fix, verbatim: int64 counts. Every committed p that M47's function
+    computed came from it (all at most 62 non-zero deltas; M53's rows past 62 used its own exact count), so the fix
+    must return the same float wherever these counts could not overflow (at most 62 non-zero deltas)."""
     d = np.asarray(deltas, dtype=float) * units
     ints = np.rint(d).astype(np.int64)
     if not np.allclose(d, ints, atol=1e-6):
@@ -307,8 +308,9 @@ def test_sign_flip_p_on_m53s_overflowed_row():
 
 
 def test_sign_flip_p_is_bit_identical_to_the_int64_counts_up_to_62_nonzero():
-    """The same float, bit for bit, as the counts every committed p came from, wherever they could not overflow: at 62
-    non-zero deltas with S = 0 the counts sum to 2^62, the most int64 held."""
+    """The same float, bit for bit, as the int64 counts behind every committed p M47's function computed, wherever they
+    could not overflow: at 62 non-zero deltas with S = 0 the counts sum to 2^62, the largest total reachable at m <= 62
+    (int64 holds up to 2^63 - 1)."""
     rng = np.random.RandomState(47)
     rows = [(np.array([1.0] * 31 + [-1.0] * 31), 1), (np.ones(62), 1), (np.array([0.2] * 31 + [-0.2] * 31), 5)]
     for units in (1, 3, 5):
