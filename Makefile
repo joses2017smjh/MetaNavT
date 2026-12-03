@@ -497,9 +497,13 @@ bench-hier: ## fixture v1: every M54 row and comparison from bench/hier and the 
 bench-hier-variants: ## the variant corpora, once (all 24 merged, or the completed seed prefix from the cut date; logged in bench/hier/declaration.json) -> bench/results/hier_summaries_variants.json and its sidecar
 	$(PYTHON) -m app.eval.hier_score --dataset variants
 
+# The variants' two-way bootstrap multiplies matrices through OpenBLAS, whose dgemm kernel depends on the CPU; the committed
+# values were computed with its SandyBridge kernel, so the exact re-score pins it (any x86-64 CPU runs it). Where OpenBLAS
+# is not the BLAS (macOS Accelerate), compare at the float tolerance: python -m app.eval.hier_bar --rescore --tolerance 1e-12.
+HIER_BLAS_KERNEL = OPENBLAS_CORETYPE=SandyBridge
 hier-rescore: ## every value of the M54 results files from bench/hier, the gold and the sidecars (CPU; no model, no corpus files); exit 1 unless all equal
-	$(PYTHON) -m app.eval.hier_bar --rescore
-	$(PYTHON) -m app.eval.hier_score --rescore-display
+	$(HIER_BLAS_KERNEL) $(PYTHON) -m app.eval.hier_bar --rescore
+	$(HIER_BLAS_KERNEL) $(PYTHON) -m app.eval.hier_score --rescore-display
 
 hier-bar: ## the declared bar, the chance states and the outcome from the committed files -> stdout
 	$(PYTHON) -m app.eval.hier_gen bar

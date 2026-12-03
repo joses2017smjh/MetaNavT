@@ -739,6 +739,33 @@ def test_generation_facts_count_node_records_requests_and_prompts_apart(toy):
     assert "determinism" not in g or g["determinism"]["corpora"] == len(TOY_SEEDS)  # the fake LLM re-issues nothing
 
 
+def test_the_committed_sidecar_check_allows_a_last_bit_but_no_word_or_real_move(toy, monkeypatch):
+    """per_question.differences (the CI-run committed-sidecar test) re-derives the M54 files at hier_bar's 1e-12 float
+    tolerance: the variants' two-way bootstrap multiplies matrices through OpenBLAS, whose dgemm kernel depends on the CPU,
+    so a raw bound may differ in its last bit on another CPU. A moved bound beyond 1e-12, or any changed word, is still a
+    difference (`make hier-rescore` stays exact, with the kernel pinned)."""
+    import copy
+
+    from app.eval import hier_score as sc
+    from app.eval.per_question import differences
+
+    root, _ = toy
+    monkeypatch.setattr(spec, "TEST_SEEDS", TOY_SEEDS)
+    blob, side = sc.score(root, "variants", today=date(2026, 12, 1), log=False)
+    blob = json.loads(json.dumps(blob))
+    assert differences(blob, side) == []
+    i = next(i for i, c in enumerate(blob["scopes"]["variants"]["comparisons"]) if isinstance(c.get("lo_raw"), float) and c["lo_raw"] != 0.0)
+
+    def edited(change):
+        out = copy.deepcopy(blob)
+        change(out["scopes"]["variants"]["comparisons"][i])
+        return out
+
+    assert differences(edited(lambda c: c.update(lo_raw=float(np.nextafter(c["lo_raw"], 1.0)))), side) == []
+    assert differences(edited(lambda c: c.update(lo_raw=c["lo_raw"] + 1e-6)), side)
+    assert differences(edited(lambda c: c.update(word="above zero" if c["word"] != "above zero" else "below zero")), side)
+
+
 def _toy_copy_without(src: Path, dst: Path, *, drop_ranking=lambda r: False, drop_answer=lambda a: False) -> Path:
     """A copy of a toy root whose bench/hier rankings or answers lack the records the predicates select."""
     import gzip

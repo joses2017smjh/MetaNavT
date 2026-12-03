@@ -85,6 +85,9 @@ def recompute(blob: dict, sidecar: dict) -> tuple[list[dict], dict]:
     return rows, settings
 
 
+HIER_FLOAT_TOLERANCE = 1e-12  # M54's raw bounds across CPU BLAS kernels (`python -m app.eval.hier_bar --rescore --tolerance 1e-12`)
+
+
 def _other_schema(blob: dict, sidecar: dict) -> list[str]:
     """A sidecar written by another runner is checked by that runner's own recomputation (M43: the small-rerankers
     fixture file and its BEIR files, `make small-rerankers-rescore`; M46: the LLM query arms' files, whose every scope
@@ -114,7 +117,10 @@ def _other_schema(blob: dict, sidecar: dict) -> list[str]:
     from app.eval import hier_bar
 
     if schema == hier_bar.SIDECAR_SCHEMA:  # M54: the hierarchy files, every comparison and mean (`make hier-rescore`)
-        return hier_bar.rescore_blob(blob, sidecar)
+        # at hier_bar's float tolerance: the variants' two-way bootstrap multiplies matrices through OpenBLAS, whose dgemm
+        # kernel depends on the CPU, so a raw bound can differ in its last bit elsewhere; words, counts and structure are
+        # still compared exactly. `make hier-rescore` stays exact (it pins the kernel the committed values were computed with).
+        return hier_bar.rescore_blob(blob, sidecar, tol=HIER_FLOAT_TOLERANCE)
     return [f"sidecar schema {schema!r}, expected {SCHEMA!r}"]
 
 
