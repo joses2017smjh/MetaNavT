@@ -111,6 +111,17 @@ def test_the_label_rule():
     assert res.label(sf, {"status": "defect"}, None, "")["success"] is None
 
 
+def test_success_by_gold_depth_bins_by_thirds_and_names_no_word():
+    cell = "pad-128k-mid"
+    ids = [q.id for q in GOLD[:6]]
+    depth = {i: {"first": f, "last": f} for i, f in zip(ids, (0.1, 0.2, 0.5, 0.6, 0.9, 0.95))}
+    labels = {(Q, cell, i): {"success": s} for i, s in zip(ids, (1.0, 0.0, 1.0, 1.0, 0.0, 0.0))}
+    out = res.success_by_gold_depth(labels, {"cells": {cell: {"gold_depth": depth}}}, GOLD[:6])[f"{cell}@{Q}"]
+    assert out["first third"]["n"] == 2 and out["first third"]["mean"] == 0.5
+    assert out["middle third"] == {"n": 2, "mean": 1.0, "lo": 1.0, "hi": 1.0} and out["last third"]["mean"] == 0.0
+    assert out["no depth"] == 0 and "word" not in json.dumps(out)
+
+
 def test_over_inclusion_counts_extra_values():
     q = next(q for q in GOLD if q.answer == "43")
     assert res.over_included(q, "43 and 47 [results/x.csv:0-10]") and not res.over_included(q, "run 43 [a:0-1]")

@@ -766,6 +766,32 @@ def _stat(xs: Sequence[float]) -> dict[str, Any]:
     return out
 
 
+DEPTH_BINS = ((0.0, 1 / 3, "first third"), (1 / 3, 2 / 3, "middle third"), (2 / 3, 1.0000001, "last third"))
+
+
+def success_by_gold_depth(labels: dict, layouts: dict, gold: Sequence[GoldQuestion]) -> dict[str, Any]:
+    """Descriptive only (the bar's list; no verdict word): per (model, padded cell), the questions binned by their gold
+    depth, the layouts file's offset of the first relevant source over the prompt's length (D25), into thirds of the
+    prompt; per bin n and success with mean_ci over that bin's questions. A question without a depth is counted apart."""
+    from app.eval.stats import mean_ci
+
+    out: dict[str, Any] = {}
+    for (model, cell) in sorted({(m, c) for (m, c, _) in labels if c in layouts.get("cells", {})}):
+        depth = layouts["cells"][cell]["gold_depth"]
+        bins: dict[str, Any] = {}
+        for lo, hi, name in DEPTH_BINS:
+            vals = [labels[(model, cell, q.id)]["success"] for q in gold
+                    if q.id in depth and lo <= depth[q.id]["first"] < hi and labels.get((model, cell, q.id), {}).get("success") is not None]
+            if vals:
+                m, a, b = mean_ci(vals, resample_indices(len(vals), lc.N_BOOT, lc.BOOT_SEED))
+                bins[name] = {"n": len(vals), "mean": lc._r(m), "lo": lc._r(a), "hi": lc._r(b)}
+            else:
+                bins[name] = {"n": 0}
+        bins["no depth"] = sum(1 for q in gold if q.id not in depth)
+        out[f"{cell}@{model}"] = bins
+    return out
+
+
 def assemble(root: Path) -> dict[str, Any]:
     if decisions_open(root):
         raise SystemExit("refusing to assemble while a recorded trigger has no committed decision: " + ", ".join(decisions_open(root)))
@@ -787,7 +813,8 @@ def assemble(root: Path) -> dict[str, Any]:
                                else "simple_factual by bounded exact match; the other 56 by the gated judge's correctness verdict"),
             "warm_cold_flips": {m: warm_cold_flips(rows, labels, gold, m) for m in MODEL_ORDER[:2]},
             "over_inclusion": {f"{c}@{m}": n for (m, c), n in sorted(over.items())}, "twin_identity": twin_identity(root, rows),
-            "guards": guards(root, rows, table, gold, judge)}
+            "guards": guards(root, rows, table, gold, judge),
+            "success_by_gold_depth": success_by_gold_depth(labels, json.loads((root / lc.LAYOUTS_FILE).read_text()), gold)}
     body["does_not_show"] = does_not_show(root, body)
     return body
 
@@ -911,6 +938,18 @@ DEVIATIONS = [
     "found in the same scratch assemble and fixed before any results file was committed (D23, presentation only): the margin "
     "readings print every cell's over-inclusion count (a mean side by its three cells, 0 for none), and the README block "
     "links the chart",
+    "success against gold depth (a declared descriptive output) was added after the first committed results file, with its "
+    "bins fixed before it was computed (D25: thirds of the prompt by the first gold source's offset); no verdict word",
+    "declared outputs NOT built: rag and rag-L search seconds charged at the preflight's median; memory per condition (the "
+    "pilot's probe value at the condition-sized context) and the in-run nvidia-smi peak as cell columns (the peaks are in the "
+    "segments sidecar, the probe values in the pilot files); the README cell table's per-cell delta against full and against "
+    "rag with words, and its memory column (the declared rows carry the comparisons); Leakage 6's per-cell count of distinct "
+    "values and paths against the gold's (the cells carry the median answer length and the over-inclusion counts)",
+    "the generation order on dgxh (D21): qwen3.5:122b's two tasks ran on the H200 node before the qwen3.5:27b and gemma4:26b "
+    "T1 tasks ran on the RTX 8000 lane, and its judge sets were exported after theirs; at most one M53 job ran on dgxh at a "
+    "time. The judge's gate segment ran on the H200 node and its two verdict segments on H100s, all in the declared vram80g lane",
+    "origin/main was merged a third time after M47's pull request landed (9875b17); none of the M47 names M53 imports changed "
+    "after e163d3c (M47's later code changes are its own reporting functions)",
 ]
 
 
@@ -1129,7 +1168,7 @@ def check(root: Path, verify_data_dir: Path | None = None) -> list[str]:
     blob = json.loads((root / lc.RESULTS_FILE).read_text())
     body = assemble(root)
     for k in ("labels_sha256", "judge", "cells", "verdicts", "n_declared", "warm_cold_flips", "over_inclusion", "twin_identity", "bar_population",
-              "bar_label_rule", "guards", "does_not_show"):
+              "bar_label_rule", "guards", "success_by_gold_depth", "does_not_show"):
         if json.loads(json.dumps(body[k], default=str)) != blob.get(k):
             probs.append(f"{k} differs from a recomputation")
     if json.loads(json.dumps(header(root), default=str)) != blob.get("header"):
