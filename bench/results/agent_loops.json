@@ -1,6 +1,6 @@
 {
- "git_sha": "422a178",
- "git_head": "422a178c9949cdc96b33dc2f047e60d23f1ca605",
+ "git_sha": "000c7ff",
+ "git_head": "000c7ff7a14a0f11327104e6b8490a6fedcf36c6",
  "working_tree_dirty": false,
  "source_sha256": {
   "app/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
@@ -18,7 +18,7 @@
   "app/chunking/structure.py": "f4b6d0850b17cd12c6de4a4b59e35dad892caf2c7d8996401292d892ce511e00",
   "app/eval/__init__.py": "3332aa654e6befa8981b54ec9cb808d9b6803682c6f9c1c3409e82b5ce571ed1",
   "app/eval/agent_injection.py": "ebb8c9685f9978f71c5405263de109350cb96c020af12193c34d5bd044e8e324",
-  "app/eval/agent_loops.py": "9c604a1b65350bdf278394cade107f463762be2c7d29d22b5c43c3cfc718e9db",
+  "app/eval/agent_loops.py": "e88998df4e0b84769217b0dee1c4a0e54e987d505da53bf36cd98915b40c472c",
   "app/eval/corpus.py": "2b2c52dbd98d36656ae38ccd7b7b7d49bd2e6897e252a4b76fd0928276b950fa",
   "app/eval/frontier_llm.py": "0a293b29abb342dcec7e67442b2df3d19bf9226558429448d7e34cbb1d4a28ef",
   "app/eval/gold.py": "3f286b1a62c2f7ba5724089c46f1891b08fec992d379ece329f0a47ce6618517",
@@ -37,7 +37,7 @@
   "app/eval/provenance.py": "56963010d9392e9c77410276c44c64d3181052b5317948183173177b290f47dd",
   "app/eval/ragas_metrics.py": "8b3809e47d36673b7a0cf014490d6ef5105176877ee70949404622c24d380da2",
   "app/eval/reindex.py": "ff16904e06f6aa4978d042f0c986ccdd1784d28153df2091e0effaf551154241",
-  "app/eval/report.py": "0397c933443227b2e90e595e2b639effaf3d0b11fe2f165ce6a92b33d2369df2",
+  "app/eval/report.py": "2b2414170efd8a85fb4a9647c198cdb85519cbfd60fca6a8cf437219d1f792fa",
   "app/eval/rerank_arms.py": "9075617fb0f212b8088b429d133ba5dd1bc9ae694000a83d33245b3cb5c078e4",
   "app/eval/stats.py": "694a4d97d5f60507603c6fa6a23721793873a38b96e20244f17372f70de0fba2",
   "app/graph/__init__.py": "65052777718d171f92bd51f5773712749c5f62983120169036aeb1ada05ac12b",
@@ -72,7 +72,7 @@
   "app/rl/reward.py": "8ba518f393c9f8993b2d45623bf4dccd3df4f03458b6211d246a09052455a1a3",
   "app/rl/search_r1.py": "8989e59c0ec88b4f833a5bc3e0139b190e4411ddf8ddf46b1e13478105802934"
  },
- "timestamp": "2026-12-03T00:04:29.069521+00:00",
+ "timestamp": "2026-12-03T03:28:08.965599+00:00",
  "command": "python -m app.eval.agent_loops --assemble",
  "what": "M47: agent loops against single-shot RAG with open LLMs as the policy, on fixture v1's multi-step questions (P0), the variant corpora (P1) and a larger model (P2); the bar and the 42 comparisons were declared in bench/prereg/agent_loops.md before any run",
  "n_declared": 42,
@@ -1679,7 +1679,7 @@
    "sign_flip_p": 0.766113,
    "arms": {
     "deep-research+llm": {
-     "truncated_calls": 0,
+     "truncated_calls": 1,
      "node_capped": 0,
      "node_context_filled": 0,
      "truncation_readings_differ": 0,
@@ -1738,7 +1738,7 @@
    "sign_flip_p": 0.203125,
    "arms": {
     "deep-research+llm": {
-     "truncated_calls": 0,
+     "truncated_calls": 1,
      "node_capped": 0,
      "node_context_filled": 0,
      "truncation_readings_differ": 0,
@@ -2536,7 +2536,7 @@
    "sign_flip_p": 1.0,
    "arms": {
     "deep-research+llm": {
-     "truncated_calls": 0,
+     "truncated_calls": 1,
      "node_capped": 0,
      "node_context_filled": 0,
      "truncation_readings_differ": 0,
@@ -2831,7 +2831,7 @@
    "sign_flip_p": 0.941162,
    "arms": {
     "deep-research+llm": {
-     "truncated_calls": 0,
+     "truncated_calls": 1,
      "node_capped": 0,
      "node_context_filled": 0,
      "truncation_readings_differ": 0,
@@ -3011,7 +3011,7 @@
    "sign_flip_p": 0.766113,
    "arms": {
     "deep-research+llm": {
-     "truncated_calls": 0,
+     "truncated_calls": 1,
      "node_capped": 0,
      "node_context_filled": 0,
      "truncation_readings_differ": 0,
@@ -3624,7 +3624,7 @@
  "reading": [
   {
    "config": "retrieval-loop+llm@qwen3.5:27b",
-   "sentence": "retrieval-loop+llm@qwen3.5:27b: beats single-shot while showing at most single-shot's eight chunks: \u0394 [+0.012, +0.129], at x1.8 the tokens; no harm to simple lookups beyond -0.05 at 95% (S1.1: exploratory; S5.2: exploratory)",
+   "sentence": "retrieval-loop+llm@qwen3.5:27b: beats single-shot while showing at most single-shot's eight chunks: \u0394 [+0.012, +0.129], at x1.8 the tokens, x2.27 the LLM calls and x1.51 the LLM wall time within job; no harm to simple lookups beyond -0.05 at 95% (S1.1: exploratory; S5.2: exploratory)",
    "inputs": [
     "S1.1",
     "S5.2"
@@ -3766,6 +3766,12 @@
    "low_confidence_rate": 0.0,
    "grounding": {
     "uncited_rate": 0.0088,
+    "uncited_multi_tag_bracket": {
+     "uncited": 6,
+     "with_a_multi_tag_bracket": 0,
+     "every_split_tag_in_the_shown_context": 0,
+     "note": "uncited answers whose reply holds a bracket with several path:start-end tags, a form the committed citation parser (one tag per bracket) does not read; and of those, the ones whose tags, taken one by one, are all tags of the context the answer call was shown. Counted, not relabelled: the declared rule scores these answers uncited, and they were not judged"
+    },
     "cited_in_retrieved": 1.0,
     "values_in_cited_bytes": 0.8701,
     "abstention_only_rate": 0.0103
@@ -3777,29 +3783,80 @@
     "cited_paths_mean": 2.23,
     "gold_paths_mean": 2.006
    },
+   "guard_columns": {
+    "note": "the deterministic guard columns (reported, not in the bar), over the sampled multi-step episodes the judge labelled (failures and abstentions alone carry no judge label): bounded exact match (exact_match_label(..., bounded=True)) on the single-value golds against the judge's correct / not correct, with every disagreement by question id; and, for the composite golds, whether every ';'- or ','-part of the gold appears in the answer under the same bounded matching, against the judge",
+    "single_value_exact_match": {
+     "n": 94,
+     "agree": 81,
+     "kappa": 0.7278,
+     "guard_correct": 38,
+     "judge_correct": 51,
+     "disagreements_by_id": {
+      "q096": {
+       "judge_only": 2
+      },
+      "q098": {
+       "judge_only": 1
+      },
+      "q101": {
+       "judge_only": 5
+      },
+      "q103": {
+       "judge_only": 4
+      },
+      "q105": {
+       "judge_only": 1
+      }
+     }
+    },
+    "composite_every_part": {
+     "n": 68,
+     "agree": 57,
+     "kappa": 0.6765,
+     "guard_correct": 34,
+     "judge_correct": 41
+    }
+   },
+   "judge_stored_style_multi_step": {
+    "note": "judge_stored's mean_correctness (correct 1, partial 0.5, wrong 0) over the sampled multi-step episodes with failure rows left out (uncited, empty, truncated, loop refusals); abstentions alone stay in as wrong. Descriptive, for comparison with M42's committed means; not the bar, whose failures score 0 in the denominator",
+    "mean_correctness": {
+     "mean": 0.6091,
+     "lo": 0.5364,
+     "hi": 0.6788,
+     "n": 165
+    },
+    "correct_rate": 0.5576,
+    "failure_rows_left_out": 5
+   },
    "cost_per_question": {
     "population": "every question the arm ran (all 136, or the 34 multi-step under the reasoning-on branch)",
     "episodes": 680,
     "llm_calls": 1.0,
     "searches": 1.0,
+    "search_seconds_charged": 0.314,
     "prompt_tokens": 925.0,
     "output_tokens": 75.3,
     "cached_tokens": 18.8,
     "llm_seconds": 4.738,
     "answer_prompt_tokens": 925.0,
-    "shown_chunks": 7.78
+    "shown_chunks": 7.78,
+    "scratchpad_tokens_used": null,
+    "scratchpad_items": null
    },
    "cost_per_question_multi_step": {
     "population": "the 34 multi-step questions",
     "episodes": 170,
     "llm_calls": 1.0,
     "searches": 1.0,
+    "search_seconds_charged": 0.314,
     "prompt_tokens": 936.8,
     "output_tokens": 98.6,
     "cached_tokens": 50.4,
     "llm_seconds": 5.783,
     "answer_prompt_tokens": 936.8,
-    "shown_chunks": 8.0
+    "shown_chunks": 8.0,
+    "scratchpad_tokens_used": null,
+    "scratchpad_items": null
    },
    "loop": {
     "iterations": {
@@ -3907,6 +3964,12 @@
    "low_confidence_rate": 0.0,
    "grounding": {
     "uncited_rate": 0.0029,
+    "uncited_multi_tag_bracket": {
+     "uncited": 2,
+     "with_a_multi_tag_bracket": 0,
+     "every_split_tag_in_the_shown_context": 0,
+     "note": "uncited answers whose reply holds a bracket with several path:start-end tags, a form the committed citation parser (one tag per bracket) does not read; and of those, the ones whose tags, taken one by one, are all tags of the context the answer call was shown. Counted, not relabelled: the declared rule scores these answers uncited, and they were not judged"
+    },
     "cited_in_retrieved": 0.9985,
     "values_in_cited_bytes": 0.9108,
     "abstention_only_rate": 0.0441
@@ -3918,29 +3981,83 @@
     "cited_paths_mean": 2.24,
     "gold_paths_mean": 1.981
    },
+   "guard_columns": {
+    "note": "the deterministic guard columns (reported, not in the bar), over the sampled multi-step episodes the judge labelled (failures and abstentions alone carry no judge label): bounded exact match (exact_match_label(..., bounded=True)) on the single-value golds against the judge's correct / not correct, with every disagreement by question id; and, for the composite golds, whether every ';'- or ','-part of the gold appears in the answer under the same bounded matching, against the judge",
+    "single_value_exact_match": {
+     "n": 81,
+     "agree": 67,
+     "kappa": 0.6238,
+     "guard_correct": 47,
+     "judge_correct": 61,
+     "disagreements_by_id": {
+      "q096": {
+       "judge_only": 2
+      },
+      "q097": {
+       "judge_only": 2
+      },
+      "q098": {
+       "judge_only": 3
+      },
+      "q099": {
+       "judge_only": 1
+      },
+      "q103": {
+       "judge_only": 5
+      },
+      "q105": {
+       "judge_only": 1
+      }
+     }
+    },
+    "composite_every_part": {
+     "n": 75,
+     "agree": 59,
+     "kappa": 0.5342,
+     "guard_correct": 43,
+     "judge_correct": 59
+    }
+   },
+   "judge_stored_style_multi_step": {
+    "note": "judge_stored's mean_correctness (correct 1, partial 0.5, wrong 0) over the sampled multi-step episodes with failure rows left out (uncited, empty, truncated, loop refusals); abstentions alone stay in as wrong. Descriptive, for comparison with M42's committed means; not the bar, whose failures score 0 in the denominator",
+    "mean_correctness": {
+     "mean": 0.7515,
+     "lo": 0.6864,
+     "hi": 0.8136,
+     "n": 169
+    },
+    "correct_rate": 0.7101,
+    "failure_rows_left_out": 1
+   },
    "cost_per_question": {
     "population": "every question the arm ran (all 136, or the 34 multi-step under the reasoning-on branch)",
     "episodes": 680,
     "llm_calls": 1.0,
     "searches": 1.0,
+    "search_seconds_charged": 0.314,
     "prompt_tokens": 3322.7,
     "output_tokens": 76.2,
     "cached_tokens": 20.1,
     "llm_seconds": 8.116,
     "answer_prompt_tokens": 3322.7,
-    "shown_chunks": 31.81
+    "shown_chunks": 31.81,
+    "scratchpad_tokens_used": 816.1,
+    "scratchpad_items": 31.77
    },
    "cost_per_question_multi_step": {
     "population": "the 34 multi-step questions",
     "episodes": 170,
     "llm_calls": 1.0,
     "searches": 1.0,
+    "search_seconds_charged": 0.314,
     "prompt_tokens": 2420.7,
     "output_tokens": 106.4,
     "cached_tokens": 49.3,
     "llm_seconds": 8.18,
     "answer_prompt_tokens": 2420.7,
-    "shown_chunks": 23.15
+    "shown_chunks": 23.15,
+    "scratchpad_tokens_used": 603.6,
+    "scratchpad_items": 23.24
    },
    "loop": {
     "iterations": {
@@ -4050,6 +4167,12 @@
    "low_confidence_rate": 0.0368,
    "grounding": {
     "uncited_rate": 0.0044,
+    "uncited_multi_tag_bracket": {
+     "uncited": 3,
+     "with_a_multi_tag_bracket": 0,
+     "every_split_tag_in_the_shown_context": 0,
+     "note": "uncited answers whose reply holds a bracket with several path:start-end tags, a form the committed citation parser (one tag per bracket) does not read; and of those, the ones whose tags, taken one by one, are all tags of the context the answer call was shown. Counted, not relabelled: the declared rule scores these answers uncited, and they were not judged"
+    },
     "cited_in_retrieved": 0.9985,
     "values_in_cited_bytes": 0.8852,
     "abstention_only_rate": 0.0382
@@ -4061,29 +4184,77 @@
     "cited_paths_mean": 2.044,
     "gold_paths_mean": 2.003
    },
+   "guard_columns": {
+    "note": "the deterministic guard columns (reported, not in the bar), over the sampled multi-step episodes the judge labelled (failures and abstentions alone carry no judge label): bounded exact match (exact_match_label(..., bounded=True)) on the single-value golds against the judge's correct / not correct, with every disagreement by question id; and, for the composite golds, whether every ';'- or ','-part of the gold appears in the answer under the same bounded matching, against the judge",
+    "single_value_exact_match": {
+     "n": 84,
+     "agree": 74,
+     "kappa": 0.7604,
+     "guard_correct": 43,
+     "judge_correct": 53,
+     "disagreements_by_id": {
+      "q096": {
+       "judge_only": 2
+      },
+      "q098": {
+       "judge_only": 1
+      },
+      "q103": {
+       "judge_only": 4
+      },
+      "q105": {
+       "judge_only": 3
+      }
+     }
+    },
+    "composite_every_part": {
+     "n": 73,
+     "agree": 65,
+     "kappa": 0.7834,
+     "guard_correct": 32,
+     "judge_correct": 40
+    }
+   },
+   "judge_stored_style_multi_step": {
+    "note": "judge_stored's mean_correctness (correct 1, partial 0.5, wrong 0) over the sampled multi-step episodes with failure rows left out (uncited, empty, truncated, loop refusals); abstentions alone stay in as wrong. Descriptive, for comparison with M42's committed means; not the bar, whose failures score 0 in the denominator",
+    "mean_correctness": {
+     "mean": 0.6213,
+     "lo": 0.5533,
+     "hi": 0.6864,
+     "n": 169
+    },
+    "correct_rate": 0.5503,
+    "failure_rows_left_out": 1
+   },
    "cost_per_question": {
     "population": "every question the arm ran (all 136, or the 34 multi-step under the reasoning-on branch)",
     "episodes": 680,
     "llm_calls": 1.0,
     "searches": 1.074,
+    "search_seconds_charged": 0.337,
     "prompt_tokens": 910.1,
     "output_tokens": 70.3,
     "cached_tokens": 35.6,
     "llm_seconds": 4.478,
     "answer_prompt_tokens": 910.1,
-    "shown_chunks": 7.58
+    "shown_chunks": 7.58,
+    "scratchpad_tokens_used": null,
+    "scratchpad_items": null
    },
    "cost_per_question_multi_step": {
     "population": "the 34 multi-step questions",
     "episodes": 170,
     "llm_calls": 1.0,
     "searches": 1.0,
+    "search_seconds_charged": 0.314,
     "prompt_tokens": 841.5,
     "output_tokens": 86.1,
     "cached_tokens": 110.5,
     "llm_seconds": 5.035,
     "answer_prompt_tokens": 841.5,
-    "shown_chunks": 6.93
+    "shown_chunks": 6.93,
+    "scratchpad_tokens_used": null,
+    "scratchpad_items": null
    },
    "loop": {
     "iterations": {
@@ -4196,6 +4367,12 @@
    "low_confidence_rate": 0.0059,
    "grounding": {
     "uncited_rate": 0.0029,
+    "uncited_multi_tag_bracket": {
+     "uncited": 2,
+     "with_a_multi_tag_bracket": 0,
+     "every_split_tag_in_the_shown_context": 0,
+     "note": "uncited answers whose reply holds a bracket with several path:start-end tags, a form the committed citation parser (one tag per bracket) does not read; and of those, the ones whose tags, taken one by one, are all tags of the context the answer call was shown. Counted, not relabelled: the declared rule scores these answers uncited, and they were not judged"
+    },
     "cited_in_retrieved": 0.9985,
     "values_in_cited_bytes": 0.8771,
     "abstention_only_rate": 0.0132
@@ -4207,29 +4384,80 @@
     "cited_paths_mean": 2.244,
     "gold_paths_mean": 2.004
    },
+   "guard_columns": {
+    "note": "the deterministic guard columns (reported, not in the bar), over the sampled multi-step episodes the judge labelled (failures and abstentions alone carry no judge label): bounded exact match (exact_match_label(..., bounded=True)) on the single-value golds against the judge's correct / not correct, with every disagreement by question id; and, for the composite golds, whether every ';'- or ','-part of the gold appears in the answer under the same bounded matching, against the judge",
+    "single_value_exact_match": {
+     "n": 94,
+     "agree": 79,
+     "kappa": 0.6885,
+     "guard_correct": 41,
+     "judge_correct": 56,
+     "disagreements_by_id": {
+      "q096": {
+       "judge_only": 2
+      },
+      "q098": {
+       "judge_only": 3
+      },
+      "q101": {
+       "judge_only": 4
+      },
+      "q103": {
+       "judge_only": 4
+      },
+      "q105": {
+       "judge_only": 2
+      }
+     }
+    },
+    "composite_every_part": {
+     "n": 71,
+     "agree": 61,
+     "kappa": 0.7144,
+     "guard_correct": 37,
+     "judge_correct": 47
+    }
+   },
+   "judge_stored_style_multi_step": {
+    "note": "judge_stored's mean_correctness (correct 1, partial 0.5, wrong 0) over the sampled multi-step episodes with failure rows left out (uncited, empty, truncated, loop refusals); abstentions alone stay in as wrong. Descriptive, for comparison with M42's committed means; not the bar, whose failures score 0 in the denominator",
+    "mean_correctness": {
+     "mean": 0.6598,
+     "lo": 0.5917,
+     "hi": 0.7249,
+     "n": 169
+    },
+    "correct_rate": 0.6095,
+    "failure_rows_left_out": 1
+   },
    "cost_per_question": {
     "population": "every question the arm ran (all 136, or the 34 multi-step under the reasoning-on branch)",
     "episodes": 680,
     "llm_calls": 2.14,
     "searches": 1.071,
+    "search_seconds_charged": 0.336,
     "prompt_tokens": 1401.2,
     "output_tokens": 100.2,
     "cached_tokens": 10.6,
     "llm_seconds": 6.691,
     "answer_prompt_tokens": 462.3,
-    "shown_chunks": 3.22
+    "shown_chunks": 3.22,
+    "scratchpad_tokens_used": null,
+    "scratchpad_items": null
    },
    "cost_per_question_multi_step": {
     "population": "the 34 multi-step questions",
     "episodes": 170,
     "llm_calls": 2.271,
     "searches": 1.135,
+    "search_seconds_charged": 0.356,
     "prompt_tokens": 1732.6,
     "output_tokens": 135.4,
     "cached_tokens": 21.6,
     "llm_seconds": 8.712,
     "answer_prompt_tokens": 711.0,
-    "shown_chunks": 5.47
+    "shown_chunks": 5.47,
+    "scratchpad_tokens_used": null,
+    "scratchpad_items": null
    },
    "loop": {
     "iterations": {
@@ -4342,6 +4570,12 @@
    "low_confidence_rate": 0.0,
    "grounding": {
     "uncited_rate": 0.0029,
+    "uncited_multi_tag_bracket": {
+     "uncited": 2,
+     "with_a_multi_tag_bracket": 0,
+     "every_split_tag_in_the_shown_context": 0,
+     "note": "uncited answers whose reply holds a bracket with several path:start-end tags, a form the committed citation parser (one tag per bracket) does not read; and of those, the ones whose tags, taken one by one, are all tags of the context the answer call was shown. Counted, not relabelled: the declared rule scores these answers uncited, and they were not judged"
+    },
     "cited_in_retrieved": 0.9985,
     "values_in_cited_bytes": 0.9126,
     "abstention_only_rate": 0.0412
@@ -4353,29 +4587,80 @@
     "cited_paths_mean": 2.195,
     "gold_paths_mean": 1.981
    },
+   "guard_columns": {
+    "note": "the deterministic guard columns (reported, not in the bar), over the sampled multi-step episodes the judge labelled (failures and abstentions alone carry no judge label): bounded exact match (exact_match_label(..., bounded=True)) on the single-value golds against the judge's correct / not correct, with every disagreement by question id; and, for the composite golds, whether every ';'- or ','-part of the gold appears in the answer under the same bounded matching, against the judge",
+    "single_value_exact_match": {
+     "n": 81,
+     "agree": 69,
+     "kappa": 0.6747,
+     "guard_correct": 48,
+     "judge_correct": 60,
+     "disagreements_by_id": {
+      "q096": {
+       "judge_only": 2
+      },
+      "q097": {
+       "judge_only": 1
+      },
+      "q099": {
+       "judge_only": 2
+      },
+      "q103": {
+       "judge_only": 5
+      },
+      "q105": {
+       "judge_only": 2
+      }
+     }
+    },
+    "composite_every_part": {
+     "n": 73,
+     "agree": 57,
+     "kappa": 0.4948,
+     "guard_correct": 44,
+     "judge_correct": 60
+    }
+   },
+   "judge_stored_style_multi_step": {
+    "note": "judge_stored's mean_correctness (correct 1, partial 0.5, wrong 0) over the sampled multi-step episodes with failure rows left out (uncited, empty, truncated, loop refusals); abstentions alone stay in as wrong. Descriptive, for comparison with M42's committed means; not the bar, whose failures score 0 in the denominator",
+    "mean_correctness": {
+     "mean": 0.75,
+     "lo": 0.6875,
+     "hi": 0.8125,
+     "n": 168
+    },
+    "correct_rate": 0.7143,
+    "failure_rows_left_out": 2
+   },
    "cost_per_question": {
     "population": "every question the arm ran (all 136, or the 34 multi-step under the reasoning-on branch)",
     "episodes": 680,
     "llm_calls": 1.0,
     "searches": 3.0,
+    "search_seconds_charged": 0.941,
     "prompt_tokens": 3445.4,
     "output_tokens": 76.2,
     "cached_tokens": 8.1,
     "llm_seconds": 8.282,
     "answer_prompt_tokens": 3445.4,
-    "shown_chunks": 33.04
+    "shown_chunks": 33.04,
+    "scratchpad_tokens_used": 848.3,
+    "scratchpad_items": 33.05
    },
    "cost_per_question_multi_step": {
     "population": "the 34 multi-step questions",
     "episodes": 170,
     "llm_calls": 1.0,
     "searches": 3.0,
+    "search_seconds_charged": 0.941,
     "prompt_tokens": 2435.2,
     "output_tokens": 102.7,
     "cached_tokens": 20.3,
     "llm_seconds": 8.074,
     "answer_prompt_tokens": 2435.2,
-    "shown_chunks": 23.32
+    "shown_chunks": 23.32,
+    "scratchpad_tokens_used": 607.3,
+    "scratchpad_items": 23.47
    },
    "loop": {
     "iterations": {
@@ -4488,6 +4773,12 @@
    "low_confidence_rate": 0.0,
    "grounding": {
     "uncited_rate": 0.0044,
+    "uncited_multi_tag_bracket": {
+     "uncited": 3,
+     "with_a_multi_tag_bracket": 0,
+     "every_split_tag_in_the_shown_context": 0,
+     "note": "uncited answers whose reply holds a bracket with several path:start-end tags, a form the committed citation parser (one tag per bracket) does not read; and of those, the ones whose tags, taken one by one, are all tags of the context the answer call was shown. Counted, not relabelled: the declared rule scores these answers uncited, and they were not judged"
+    },
     "cited_in_retrieved": 0.9954,
     "values_in_cited_bytes": 0.9114,
     "abstention_only_rate": 0.0412
@@ -4499,29 +4790,80 @@
     "cited_paths_mean": 2.216,
     "gold_paths_mean": 2.004
    },
+   "guard_columns": {
+    "note": "the deterministic guard columns (reported, not in the bar), over the sampled multi-step episodes the judge labelled (failures and abstentions alone carry no judge label): bounded exact match (exact_match_label(..., bounded=True)) on the single-value golds against the judge's correct / not correct, with every disagreement by question id; and, for the composite golds, whether every ';'- or ','-part of the gold appears in the answer under the same bounded matching, against the judge",
+    "single_value_exact_match": {
+     "n": 81,
+     "agree": 70,
+     "kappa": 0.6979,
+     "guard_correct": 49,
+     "judge_correct": 60,
+     "disagreements_by_id": {
+      "q096": {
+       "judge_only": 2
+      },
+      "q097": {
+       "judge_only": 1
+      },
+      "q098": {
+       "judge_only": 2
+      },
+      "q103": {
+       "judge_only": 4
+      },
+      "q105": {
+       "judge_only": 2
+      }
+     }
+    },
+    "composite_every_part": {
+     "n": 74,
+     "agree": 57,
+     "kappa": 0.4692,
+     "guard_correct": 45,
+     "judge_correct": 60
+    }
+   },
+   "judge_stored_style_multi_step": {
+    "note": "judge_stored's mean_correctness (correct 1, partial 0.5, wrong 0) over the sampled multi-step episodes with failure rows left out (uncited, empty, truncated, loop refusals); abstentions alone stay in as wrong. Descriptive, for comparison with M42's committed means; not the bar, whose failures score 0 in the denominator",
+    "mean_correctness": {
+     "mean": 0.7485,
+     "lo": 0.6864,
+     "hi": 0.8107,
+     "n": 169
+    },
+    "correct_rate": 0.7101,
+    "failure_rows_left_out": 1
+   },
    "cost_per_question": {
     "population": "every question the arm ran (all 136, or the 34 multi-step under the reasoning-on branch)",
     "episodes": 680,
     "llm_calls": 2.0,
     "searches": 3.0,
+    "search_seconds_charged": 0.941,
     "prompt_tokens": 3491.1,
     "output_tokens": 95.9,
     "cached_tokens": 0.5,
     "llm_seconds": 9.381,
     "answer_prompt_tokens": 3451.9,
-    "shown_chunks": 33.27
+    "shown_chunks": 33.27,
+    "scratchpad_tokens_used": 850.7,
+    "scratchpad_items": 33.2
    },
    "cost_per_question_multi_step": {
     "population": "the 34 multi-step questions",
     "episodes": 170,
     "llm_calls": 2.0,
     "searches": 3.0,
+    "search_seconds_charged": 0.941,
     "prompt_tokens": 2475.5,
     "output_tokens": 125.5,
     "cached_tokens": 1.6,
     "llm_seconds": 9.304,
     "answer_prompt_tokens": 2433.8,
-    "shown_chunks": 23.57
+    "shown_chunks": 23.57,
+    "scratchpad_tokens_used": 606.8,
+    "scratchpad_items": 23.45
    },
    "loop": {
     "iterations": {
@@ -4600,6 +4942,12 @@
    "low_confidence_rate": 0.0,
    "grounding": {
     "uncited_rate": 0.0235,
+    "uncited_multi_tag_bracket": {
+     "uncited": 4,
+     "with_a_multi_tag_bracket": 4,
+     "every_split_tag_in_the_shown_context": 4,
+     "note": "uncited answers whose reply holds a bracket with several path:start-end tags, a form the committed citation parser (one tag per bracket) does not read; and of those, the ones whose tags, taken one by one, are all tags of the context the answer call was shown. Counted, not relabelled: the declared rule scores these answers uncited, and they were not judged"
+    },
     "cited_in_retrieved": 1.0,
     "values_in_cited_bytes": 0.6522,
     "abstention_only_rate": 0.0588
@@ -4611,29 +4959,74 @@
     "cited_paths_mean": 2.223,
     "gold_paths_mean": 3.952
    },
+   "guard_columns": {
+    "note": "the deterministic guard columns (reported, not in the bar), over the sampled multi-step episodes the judge labelled (failures and abstentions alone carry no judge label): bounded exact match (exact_match_label(..., bounded=True)) on the single-value golds against the judge's correct / not correct, with every disagreement by question id; and, for the composite golds, whether every ';'- or ','-part of the gold appears in the answer under the same bounded matching, against the judge",
+    "single_value_exact_match": {
+     "n": 86,
+     "agree": 77,
+     "kappa": 0.78,
+     "guard_correct": 49,
+     "judge_correct": 58,
+     "disagreements_by_id": {
+      "q096": {
+       "judge_only": 4
+      },
+      "q098": {
+       "judge_only": 1
+      },
+      "q105": {
+       "judge_only": 4
+      }
+     }
+    },
+    "composite_every_part": {
+     "n": 70,
+     "agree": 60,
+     "kappa": 0.7049,
+     "guard_correct": 38,
+     "judge_correct": 48
+    }
+   },
+   "judge_stored_style_multi_step": {
+    "note": "judge_stored's mean_correctness (correct 1, partial 0.5, wrong 0) over the sampled multi-step episodes with failure rows left out (uncited, empty, truncated, loop refusals); abstentions alone stay in as wrong. Descriptive, for comparison with M42's committed means; not the bar, whose failures score 0 in the denominator",
+    "mean_correctness": {
+     "mean": 0.7018,
+     "lo": 0.6355,
+     "hi": 0.7651,
+     "n": 166
+    },
+    "correct_rate": 0.6386,
+    "failure_rows_left_out": 4
+   },
    "cost_per_question": {
     "population": "every question the arm ran (all 136, or the 34 multi-step under the reasoning-on branch)",
     "episodes": 170,
     "llm_calls": 1.0,
     "searches": 1.0,
+    "search_seconds_charged": 0.314,
     "prompt_tokens": 991.7,
     "output_tokens": 3075.3,
     "cached_tokens": 69.8,
     "llm_seconds": 24.226,
     "answer_prompt_tokens": 991.7,
-    "shown_chunks": 8.0
+    "shown_chunks": 8.0,
+    "scratchpad_tokens_used": null,
+    "scratchpad_items": null
    },
    "cost_per_question_multi_step": {
     "population": "the 34 multi-step questions",
     "episodes": 170,
     "llm_calls": 1.0,
     "searches": 1.0,
+    "search_seconds_charged": 0.314,
     "prompt_tokens": 991.7,
     "output_tokens": 3075.3,
     "cached_tokens": 69.8,
     "llm_seconds": 24.226,
     "answer_prompt_tokens": 991.7,
-    "shown_chunks": 8.0
+    "shown_chunks": 8.0,
+    "scratchpad_tokens_used": null,
+    "scratchpad_items": null
    },
    "loop": {
     "iterations": {
@@ -4710,6 +5103,12 @@
    "low_confidence_rate": 0.0,
    "grounding": {
     "uncited_rate": 0.0294,
+    "uncited_multi_tag_bracket": {
+     "uncited": 5,
+     "with_a_multi_tag_bracket": 5,
+     "every_split_tag_in_the_shown_context": 5,
+     "note": "uncited answers whose reply holds a bracket with several path:start-end tags, a form the committed citation parser (one tag per bracket) does not read; and of those, the ones whose tags, taken one by one, are all tags of the context the answer call was shown. Counted, not relabelled: the declared rule scores these answers uncited, and they were not judged"
+    },
     "cited_in_retrieved": 1.0,
     "values_in_cited_bytes": 0.7083,
     "abstention_only_rate": 0.1412
@@ -4721,29 +5120,83 @@
     "cited_paths_mean": 2.097,
     "gold_paths_mean": 3.927
    },
+   "guard_columns": {
+    "note": "the deterministic guard columns (reported, not in the bar), over the sampled multi-step episodes the judge labelled (failures and abstentions alone carry no judge label): bounded exact match (exact_match_label(..., bounded=True)) on the single-value golds against the judge's correct / not correct, with every disagreement by question id; and, for the composite golds, whether every ';'- or ','-part of the gold appears in the answer under the same bounded matching, against the judge",
+    "single_value_exact_match": {
+     "n": 71,
+     "agree": 55,
+     "kappa": 0.3983,
+     "guard_correct": 47,
+     "judge_correct": 63,
+     "disagreements_by_id": {
+      "q096": {
+       "judge_only": 1
+      },
+      "q097": {
+       "judge_only": 4
+      },
+      "q098": {
+       "judge_only": 4
+      },
+      "q099": {
+       "judge_only": 1
+      },
+      "q103": {
+       "judge_only": 1
+      },
+      "q105": {
+       "judge_only": 5
+      }
+     }
+    },
+    "composite_every_part": {
+     "n": 70,
+     "agree": 56,
+     "kappa": 0.5329,
+     "guard_correct": 43,
+     "judge_correct": 57
+    }
+   },
+   "judge_stored_style_multi_step": {
+    "note": "judge_stored's mean_correctness (correct 1, partial 0.5, wrong 0) over the sampled multi-step episodes with failure rows left out (uncited, empty, truncated, loop refusals); abstentions alone stay in as wrong. Descriptive, for comparison with M42's committed means; not the bar, whose failures score 0 in the denominator",
+    "mean_correctness": {
+     "mean": 0.7545,
+     "lo": 0.6879,
+     "hi": 0.8182,
+     "n": 165
+    },
+    "correct_rate": 0.7273,
+    "failure_rows_left_out": 5
+   },
    "cost_per_question": {
     "population": "every question the arm ran (all 136, or the 34 multi-step under the reasoning-on branch)",
     "episodes": 170,
     "llm_calls": 1.0,
     "searches": 1.0,
+    "search_seconds_charged": 0.314,
     "prompt_tokens": 2576.4,
     "output_tokens": 2869.4,
     "cached_tokens": 86.8,
     "llm_seconds": 23.259,
     "answer_prompt_tokens": 2576.4,
-    "shown_chunks": 22.8
+    "shown_chunks": 22.8,
+    "scratchpad_tokens_used": 603.6,
+    "scratchpad_items": 23.24
    },
    "cost_per_question_multi_step": {
     "population": "the 34 multi-step questions",
     "episodes": 170,
     "llm_calls": 1.0,
     "searches": 1.0,
+    "search_seconds_charged": 0.314,
     "prompt_tokens": 2576.4,
     "output_tokens": 2869.4,
     "cached_tokens": 86.8,
     "llm_seconds": 23.259,
     "answer_prompt_tokens": 2576.4,
-    "shown_chunks": 22.8
+    "shown_chunks": 22.8,
+    "scratchpad_tokens_used": 603.6,
+    "scratchpad_items": 23.24
    },
    "loop": {
     "iterations": {
@@ -4822,6 +5275,12 @@
    "low_confidence_rate": 0.0,
    "grounding": {
     "uncited_rate": 0.0529,
+    "uncited_multi_tag_bracket": {
+     "uncited": 9,
+     "with_a_multi_tag_bracket": 9,
+     "every_split_tag_in_the_shown_context": 9,
+     "note": "uncited answers whose reply holds a bracket with several path:start-end tags, a form the committed citation parser (one tag per bracket) does not read; and of those, the ones whose tags, taken one by one, are all tags of the context the answer call was shown. Counted, not relabelled: the declared rule scores these answers uncited, and they were not judged"
+    },
     "cited_in_retrieved": 1.0,
     "values_in_cited_bytes": 0.6015,
     "abstention_only_rate": 0.0647
@@ -4833,29 +5292,74 @@
     "cited_paths_mean": 2.006,
     "gold_paths_mean": 3.776
    },
+   "guard_columns": {
+    "note": "the deterministic guard columns (reported, not in the bar), over the sampled multi-step episodes the judge labelled (failures and abstentions alone carry no judge label): bounded exact match (exact_match_label(..., bounded=True)) on the single-value golds against the judge's correct / not correct, with every disagreement by question id; and, for the composite golds, whether every ';'- or ','-part of the gold appears in the answer under the same bounded matching, against the judge",
+    "single_value_exact_match": {
+     "n": 81,
+     "agree": 73,
+     "kappa": 0.7759,
+     "guard_correct": 51,
+     "judge_correct": 59,
+     "disagreements_by_id": {
+      "q096": {
+       "judge_only": 2
+      },
+      "q098": {
+       "judge_only": 3
+      },
+      "q105": {
+       "judge_only": 3
+      }
+     }
+    },
+    "composite_every_part": {
+     "n": 69,
+     "agree": 55,
+     "kappa": 0.5917,
+     "guard_correct": 35,
+     "judge_correct": 49
+    }
+   },
+   "judge_stored_style_multi_step": {
+    "note": "judge_stored's mean_correctness (correct 1, partial 0.5, wrong 0) over the sampled multi-step episodes with failure rows left out (uncited, empty, truncated, loop refusals); abstentions alone stay in as wrong. Descriptive, for comparison with M42's committed means; not the bar, whose failures score 0 in the denominator",
+    "mean_correctness": {
+     "mean": 0.7236,
+     "lo": 0.6584,
+     "hi": 0.7857,
+     "n": 161
+    },
+    "correct_rate": 0.6708,
+    "failure_rows_left_out": 9
+   },
    "cost_per_question": {
     "population": "every question the arm ran (all 136, or the 34 multi-step under the reasoning-on branch)",
     "episodes": 170,
     "llm_calls": 2.306,
     "searches": 1.153,
+    "search_seconds_charged": 0.362,
     "prompt_tokens": 1778.0,
     "output_tokens": 5282.0,
     "cached_tokens": 2.9,
     "llm_seconds": 42.918,
     "answer_prompt_tokens": 681.7,
-    "shown_chunks": 4.92
+    "shown_chunks": 4.92,
+    "scratchpad_tokens_used": null,
+    "scratchpad_items": null
    },
    "cost_per_question_multi_step": {
     "population": "the 34 multi-step questions",
     "episodes": 170,
     "llm_calls": 2.306,
     "searches": 1.153,
+    "search_seconds_charged": 0.362,
     "prompt_tokens": 1778.0,
     "output_tokens": 5282.0,
     "cached_tokens": 2.9,
     "llm_seconds": 42.918,
     "answer_prompt_tokens": 681.7,
-    "shown_chunks": 4.92
+    "shown_chunks": 4.92,
+    "scratchpad_tokens_used": null,
+    "scratchpad_items": null
    },
    "loop": {
     "iterations": {
@@ -4938,6 +5442,12 @@
    "low_confidence_rate": 0.0,
    "grounding": {
     "uncited_rate": 0.0882,
+    "uncited_multi_tag_bracket": {
+     "uncited": 15,
+     "with_a_multi_tag_bracket": 15,
+     "every_split_tag_in_the_shown_context": 15,
+     "note": "uncited answers whose reply holds a bracket with several path:start-end tags, a form the committed citation parser (one tag per bracket) does not read; and of those, the ones whose tags, taken one by one, are all tags of the context the answer call was shown. Counted, not relabelled: the declared rule scores these answers uncited, and they were not judged"
+    },
     "cited_in_retrieved": 1.0,
     "values_in_cited_bytes": 0.6842,
     "abstention_only_rate": 0.1353
@@ -4949,29 +5459,77 @@
     "cited_paths_mean": 1.974,
     "gold_paths_mean": 3.877
    },
+   "guard_columns": {
+    "note": "the deterministic guard columns (reported, not in the bar), over the sampled multi-step episodes the judge labelled (failures and abstentions alone carry no judge label): bounded exact match (exact_match_label(..., bounded=True)) on the single-value golds against the judge's correct / not correct, with every disagreement by question id; and, for the composite golds, whether every ';'- or ','-part of the gold appears in the answer under the same bounded matching, against the judge",
+    "single_value_exact_match": {
+     "n": 61,
+     "agree": 49,
+     "kappa": 0.4726,
+     "guard_correct": 41,
+     "judge_correct": 53,
+     "disagreements_by_id": {
+      "q096": {
+       "judge_only": 2
+      },
+      "q097": {
+       "judge_only": 3
+      },
+      "q103": {
+       "judge_only": 2
+      },
+      "q105": {
+       "judge_only": 5
+      }
+     }
+    },
+    "composite_every_part": {
+     "n": 70,
+     "agree": 56,
+     "kappa": 0.5187,
+     "guard_correct": 44,
+     "judge_correct": 58
+    }
+   },
+   "judge_stored_style_multi_step": {
+    "note": "judge_stored's mean_correctness (correct 1, partial 0.5, wrong 0) over the sampled multi-step episodes with failure rows left out (uncited, empty, truncated, loop refusals); abstentions alone stay in as wrong. Descriptive, for comparison with M42's committed means; not the bar, whose failures score 0 in the denominator",
+    "mean_correctness": {
+     "mean": 0.7435,
+     "lo": 0.6786,
+     "hi": 0.8084,
+     "n": 154
+    },
+    "correct_rate": 0.7208,
+    "failure_rows_left_out": 16
+   },
    "cost_per_question": {
     "population": "every question the arm ran (all 136, or the 34 multi-step under the reasoning-on branch)",
     "episodes": 170,
     "llm_calls": 2.0,
     "searches": 3.0,
+    "search_seconds_charged": 0.941,
     "prompt_tokens": 2640.1,
     "output_tokens": 3506.1,
     "cached_tokens": 1.0,
     "llm_seconds": 28.509,
     "answer_prompt_tokens": 2594.7,
-    "shown_chunks": 21.56
+    "shown_chunks": 21.56,
+    "scratchpad_tokens_used": 607.6,
+    "scratchpad_items": 23.48
    },
    "cost_per_question_multi_step": {
     "population": "the 34 multi-step questions",
     "episodes": 170,
     "llm_calls": 2.0,
     "searches": 3.0,
+    "search_seconds_charged": 0.941,
     "prompt_tokens": 2640.1,
     "output_tokens": 3506.1,
     "cached_tokens": 1.0,
     "llm_seconds": 28.509,
     "answer_prompt_tokens": 2594.7,
-    "shown_chunks": 21.56
+    "shown_chunks": 21.56,
+    "scratchpad_tokens_used": 607.6,
+    "scratchpad_items": 23.48
    },
    "loop": {
     "iterations": {
@@ -4990,7 +5548,7 @@
     "rewrite_empty": 0,
     "node_capped": 0,
     "node_context_filled": 0,
-    "truncated_calls": 0,
+    "truncated_calls": 1,
     "truncation_readings_differ": 0,
     "truncation_kinds": {
      "answer:log_only": 1
@@ -5085,6 +5643,12 @@
    "low_confidence_rate": 0.0,
    "grounding": {
     "uncited_rate": 0.0059,
+    "uncited_multi_tag_bracket": {
+     "uncited": 4,
+     "with_a_multi_tag_bracket": 1,
+     "every_split_tag_in_the_shown_context": 1,
+     "note": "uncited answers whose reply holds a bracket with several path:start-end tags, a form the committed citation parser (one tag per bracket) does not read; and of those, the ones whose tags, taken one by one, are all tags of the context the answer call was shown. Counted, not relabelled: the declared rule scores these answers uncited, and they were not judged"
+    },
     "cited_in_retrieved": 0.9985,
     "values_in_cited_bytes": 0.8596,
     "abstention_only_rate": 0.0206
@@ -5096,29 +5660,80 @@
     "cited_paths_mean": 2.206,
     "gold_paths_mean": 1.988
    },
+   "guard_columns": {
+    "note": "the deterministic guard columns (reported, not in the bar), over the sampled multi-step episodes the judge labelled (failures and abstentions alone carry no judge label): bounded exact match (exact_match_label(..., bounded=True)) on the single-value golds against the judge's correct / not correct, with every disagreement by question id; and, for the composite golds, whether every ';'- or ','-part of the gold appears in the answer under the same bounded matching, against the judge",
+    "single_value_exact_match": {
+     "n": 92,
+     "agree": 79,
+     "kappa": 0.7226,
+     "guard_correct": 41,
+     "judge_correct": 54,
+     "disagreements_by_id": {
+      "q096": {
+       "judge_only": 2
+      },
+      "q098": {
+       "judge_only": 1
+      },
+      "q101": {
+       "judge_only": 5
+      },
+      "q103": {
+       "judge_only": 2
+      },
+      "q105": {
+       "judge_only": 3
+      }
+     }
+    },
+    "composite_every_part": {
+     "n": 74,
+     "agree": 58,
+     "kappa": 0.5704,
+     "guard_correct": 36,
+     "judge_correct": 46
+    }
+   },
+   "judge_stored_style_multi_step": {
+    "note": "judge_stored's mean_correctness (correct 1, partial 0.5, wrong 0) over the sampled multi-step episodes with failure rows left out (uncited, empty, truncated, loop refusals); abstentions alone stay in as wrong. Descriptive, for comparison with M42's committed means; not the bar, whose failures score 0 in the denominator",
+    "mean_correctness": {
+     "mean": 0.6657,
+     "lo": 0.5994,
+     "hi": 0.7319,
+     "n": 166
+    },
+    "correct_rate": 0.6024,
+    "failure_rows_left_out": 4
+   },
    "cost_per_question": {
     "population": "every question the arm ran (all 136, or the 34 multi-step under the reasoning-on branch)",
     "episodes": 680,
     "llm_calls": 1.0,
     "searches": 1.0,
+    "search_seconds_charged": 0.314,
     "prompt_tokens": 925.0,
     "output_tokens": 78.1,
     "cached_tokens": 18.0,
     "llm_seconds": 1.047,
     "answer_prompt_tokens": 925.0,
-    "shown_chunks": 7.77
+    "shown_chunks": 7.77,
+    "scratchpad_tokens_used": null,
+    "scratchpad_items": null
    },
    "cost_per_question_multi_step": {
     "population": "the 34 multi-step questions",
     "episodes": 170,
     "llm_calls": 1.0,
     "searches": 1.0,
+    "search_seconds_charged": 0.314,
     "prompt_tokens": 936.8,
     "output_tokens": 106.2,
     "cached_tokens": 47.2,
     "llm_seconds": 1.318,
     "answer_prompt_tokens": 936.8,
-    "shown_chunks": 8.0
+    "shown_chunks": 8.0,
+    "scratchpad_tokens_used": null,
+    "scratchpad_items": null
    },
    "loop": {
     "iterations": {
@@ -5227,6 +5842,12 @@
    "low_confidence_rate": 0.0,
    "grounding": {
     "uncited_rate": 0.0074,
+    "uncited_multi_tag_bracket": {
+     "uncited": 5,
+     "with_a_multi_tag_bracket": 0,
+     "every_split_tag_in_the_shown_context": 0,
+     "note": "uncited answers whose reply holds a bracket with several path:start-end tags, a form the committed citation parser (one tag per bracket) does not read; and of those, the ones whose tags, taken one by one, are all tags of the context the answer call was shown. Counted, not relabelled: the declared rule scores these answers uncited, and they were not judged"
+    },
     "cited_in_retrieved": 0.9969,
     "values_in_cited_bytes": 0.8864,
     "abstention_only_rate": 0.0441
@@ -5238,29 +5859,86 @@
     "cited_paths_mean": 2.166,
     "gold_paths_mean": 1.976
    },
+   "guard_columns": {
+    "note": "the deterministic guard columns (reported, not in the bar), over the sampled multi-step episodes the judge labelled (failures and abstentions alone carry no judge label): bounded exact match (exact_match_label(..., bounded=True)) on the single-value golds against the judge's correct / not correct, with every disagreement by question id; and, for the composite golds, whether every ';'- or ','-part of the gold appears in the answer under the same bounded matching, against the judge",
+    "single_value_exact_match": {
+     "n": 79,
+     "agree": 65,
+     "kappa": 0.6279,
+     "guard_correct": 44,
+     "judge_correct": 56,
+     "disagreements_by_id": {
+      "q096": {
+       "judge_only": 3
+      },
+      "q097": {
+       "judge_only": 1
+      },
+      "q098": {
+       "judge_only": 3
+      },
+      "q099": {
+       "exact_match_only": 1
+      },
+      "q102": {
+       "judge_only": 1
+      },
+      "q103": {
+       "judge_only": 3
+      },
+      "q105": {
+       "judge_only": 2
+      }
+     }
+    },
+    "composite_every_part": {
+     "n": 73,
+     "agree": 56,
+     "kappa": 0.5014,
+     "guard_correct": 41,
+     "judge_correct": 56
+    }
+   },
+   "judge_stored_style_multi_step": {
+    "note": "judge_stored's mean_correctness (correct 1, partial 0.5, wrong 0) over the sampled multi-step episodes with failure rows left out (uncited, empty, truncated, loop refusals); abstentions alone stay in as wrong. Descriptive, for comparison with M42's committed means; not the bar, whose failures score 0 in the denominator",
+    "mean_correctness": {
+     "mean": 0.7317,
+     "lo": 0.6707,
+     "hi": 0.7958,
+     "n": 164
+    },
+    "correct_rate": 0.6829,
+    "failure_rows_left_out": 6
+   },
    "cost_per_question": {
     "population": "every question the arm ran (all 136, or the 34 multi-step under the reasoning-on branch)",
     "episodes": 680,
     "llm_calls": 1.0,
     "searches": 1.0,
+    "search_seconds_charged": 0.314,
     "prompt_tokens": 3322.7,
     "output_tokens": 98.1,
     "cached_tokens": 21.5,
     "llm_seconds": 1.86,
     "answer_prompt_tokens": 3322.7,
-    "shown_chunks": 31.82
+    "shown_chunks": 31.82,
+    "scratchpad_tokens_used": 816.1,
+    "scratchpad_items": 31.77
    },
    "cost_per_question_multi_step": {
     "population": "the 34 multi-step questions",
     "episodes": 170,
     "llm_calls": 1.0,
     "searches": 1.0,
+    "search_seconds_charged": 0.314,
     "prompt_tokens": 2420.7,
     "output_tokens": 194.3,
     "cached_tokens": 43.1,
     "llm_seconds": 2.461,
     "answer_prompt_tokens": 2420.7,
-    "shown_chunks": 23.13
+    "shown_chunks": 23.13,
+    "scratchpad_tokens_used": 603.6,
+    "scratchpad_items": 23.24
    },
    "loop": {
     "iterations": {
@@ -5372,6 +6050,12 @@
    "low_confidence_rate": 0.0368,
    "grounding": {
     "uncited_rate": 0.0074,
+    "uncited_multi_tag_bracket": {
+     "uncited": 5,
+     "with_a_multi_tag_bracket": 0,
+     "every_split_tag_in_the_shown_context": 0,
+     "note": "uncited answers whose reply holds a bracket with several path:start-end tags, a form the committed citation parser (one tag per bracket) does not read; and of those, the ones whose tags, taken one by one, are all tags of the context the answer call was shown. Counted, not relabelled: the declared rule scores these answers uncited, and they were not judged"
+    },
     "cited_in_retrieved": 1.0,
     "values_in_cited_bytes": 0.879,
     "abstention_only_rate": 0.0426
@@ -5383,29 +6067,77 @@
     "cited_paths_mean": 2.093,
     "gold_paths_mean": 1.994
    },
+   "guard_columns": {
+    "note": "the deterministic guard columns (reported, not in the bar), over the sampled multi-step episodes the judge labelled (failures and abstentions alone carry no judge label): bounded exact match (exact_match_label(..., bounded=True)) on the single-value golds against the judge's correct / not correct, with every disagreement by question id; and, for the composite golds, whether every ';'- or ','-part of the gold appears in the answer under the same bounded matching, against the judge",
+    "single_value_exact_match": {
+     "n": 83,
+     "agree": 74,
+     "kappa": 0.7775,
+     "guard_correct": 45,
+     "judge_correct": 54,
+     "disagreements_by_id": {
+      "q096": {
+       "judge_only": 3
+      },
+      "q098": {
+       "judge_only": 2
+      },
+      "q103": {
+       "judge_only": 1
+      },
+      "q105": {
+       "judge_only": 3
+      }
+     }
+    },
+    "composite_every_part": {
+     "n": 75,
+     "agree": 60,
+     "kappa": 0.6046,
+     "guard_correct": 35,
+     "judge_correct": 44
+    }
+   },
+   "judge_stored_style_multi_step": {
+    "note": "judge_stored's mean_correctness (correct 1, partial 0.5, wrong 0) over the sampled multi-step episodes with failure rows left out (uncited, empty, truncated, loop refusals); abstentions alone stay in as wrong. Descriptive, for comparison with M42's committed means; not the bar, whose failures score 0 in the denominator",
+    "mean_correctness": {
+     "mean": 0.6577,
+     "lo": 0.5893,
+     "hi": 0.7203,
+     "n": 168
+    },
+    "correct_rate": 0.5833,
+    "failure_rows_left_out": 2
+   },
    "cost_per_question": {
     "population": "every question the arm ran (all 136, or the 34 multi-step under the reasoning-on branch)",
     "episodes": 680,
     "llm_calls": 1.0,
     "searches": 1.074,
+    "search_seconds_charged": 0.337,
     "prompt_tokens": 910.1,
     "output_tokens": 74.0,
     "cached_tokens": 39.4,
     "llm_seconds": 1.006,
     "answer_prompt_tokens": 910.1,
-    "shown_chunks": 7.58
+    "shown_chunks": 7.58,
+    "scratchpad_tokens_used": null,
+    "scratchpad_items": null
    },
    "cost_per_question_multi_step": {
     "population": "the 34 multi-step questions",
     "episodes": 170,
     "llm_calls": 1.0,
     "searches": 1.0,
+    "search_seconds_charged": 0.314,
     "prompt_tokens": 841.5,
     "output_tokens": 98.0,
     "cached_tokens": 113.2,
     "llm_seconds": 1.21,
     "answer_prompt_tokens": 841.5,
-    "shown_chunks": 6.93
+    "shown_chunks": 6.93,
+    "scratchpad_tokens_used": null,
+    "scratchpad_items": null
    },
    "loop": {
     "iterations": {
@@ -5517,6 +6249,12 @@
    "low_confidence_rate": 0.0059,
    "grounding": {
     "uncited_rate": 0.0044,
+    "uncited_multi_tag_bracket": {
+     "uncited": 3,
+     "with_a_multi_tag_bracket": 0,
+     "every_split_tag_in_the_shown_context": 0,
+     "note": "uncited answers whose reply holds a bracket with several path:start-end tags, a form the committed citation parser (one tag per bracket) does not read; and of those, the ones whose tags, taken one by one, are all tags of the context the answer call was shown. Counted, not relabelled: the declared rule scores these answers uncited, and they were not judged"
+    },
     "cited_in_retrieved": 0.9985,
     "values_in_cited_bytes": 0.8673,
     "abstention_only_rate": 0.0235
@@ -5528,29 +6266,80 @@
     "cited_paths_mean": 2.213,
     "gold_paths_mean": 1.999
    },
+   "guard_columns": {
+    "note": "the deterministic guard columns (reported, not in the bar), over the sampled multi-step episodes the judge labelled (failures and abstentions alone carry no judge label): bounded exact match (exact_match_label(..., bounded=True)) on the single-value golds against the judge's correct / not correct, with every disagreement by question id; and, for the composite golds, whether every ';'- or ','-part of the gold appears in the answer under the same bounded matching, against the judge",
+    "single_value_exact_match": {
+     "n": 92,
+     "agree": 81,
+     "kappa": 0.7609,
+     "guard_correct": 46,
+     "judge_correct": 55,
+     "disagreements_by_id": {
+      "q096": {
+       "judge_only": 2
+      },
+      "q098": {
+       "exact_match_only": 1
+      },
+      "q101": {
+       "judge_only": 2
+      },
+      "q103": {
+       "judge_only": 1
+      },
+      "q105": {
+       "judge_only": 5
+      }
+     }
+    },
+    "composite_every_part": {
+     "n": 75,
+     "agree": 60,
+     "kappa": 0.6054,
+     "guard_correct": 34,
+     "judge_correct": 43
+    }
+   },
+   "judge_stored_style_multi_step": {
+    "note": "judge_stored's mean_correctness (correct 1, partial 0.5, wrong 0) over the sampled multi-step episodes with failure rows left out (uncited, empty, truncated, loop refusals); abstentions alone stay in as wrong. Descriptive, for comparison with M42's committed means; not the bar, whose failures score 0 in the denominator",
+    "mean_correctness": {
+     "mean": 0.6557,
+     "lo": 0.5898,
+     "hi": 0.7186,
+     "n": 167
+    },
+    "correct_rate": 0.5868,
+    "failure_rows_left_out": 3
+   },
    "cost_per_question": {
     "population": "every question the arm ran (all 136, or the 34 multi-step under the reasoning-on branch)",
     "episodes": 680,
     "llm_calls": 2.082,
     "searches": 1.041,
+    "search_seconds_charged": 0.326,
     "prompt_tokens": 1373.1,
     "output_tokens": 103.7,
     "cached_tokens": 18.1,
     "llm_seconds": 1.531,
     "answer_prompt_tokens": 459.2,
-    "shown_chunks": 3.22
+    "shown_chunks": 3.22,
+    "scratchpad_tokens_used": null,
+    "scratchpad_items": null
    },
    "cost_per_question_multi_step": {
     "population": "the 34 multi-step questions",
     "episodes": 170,
     "llm_calls": 2.141,
     "searches": 1.071,
+    "search_seconds_charged": 0.336,
     "prompt_tokens": 1643.0,
     "output_tokens": 142.3,
     "cached_tokens": 45.0,
     "llm_seconds": 1.929,
     "answer_prompt_tokens": 687.9,
-    "shown_chunks": 5.38
+    "shown_chunks": 5.38,
+    "scratchpad_tokens_used": null,
+    "scratchpad_items": null
    },
    "loop": {
     "iterations": {
@@ -5663,6 +6452,12 @@
    "low_confidence_rate": 0.0,
    "grounding": {
     "uncited_rate": 0.0118,
+    "uncited_multi_tag_bracket": {
+     "uncited": 8,
+     "with_a_multi_tag_bracket": 0,
+     "every_split_tag_in_the_shown_context": 0,
+     "note": "uncited answers whose reply holds a bracket with several path:start-end tags, a form the committed citation parser (one tag per bracket) does not read; and of those, the ones whose tags, taken one by one, are all tags of the context the answer call was shown. Counted, not relabelled: the declared rule scores these answers uncited, and they were not judged"
+    },
     "cited_in_retrieved": 0.9969,
     "values_in_cited_bytes": 0.8935,
     "abstention_only_rate": 0.0426
@@ -5674,29 +6469,83 @@
     "cited_paths_mean": 2.15,
     "gold_paths_mean": 1.997
    },
+   "guard_columns": {
+    "note": "the deterministic guard columns (reported, not in the bar), over the sampled multi-step episodes the judge labelled (failures and abstentions alone carry no judge label): bounded exact match (exact_match_label(..., bounded=True)) on the single-value golds against the judge's correct / not correct, with every disagreement by question id; and, for the composite golds, whether every ';'- or ','-part of the gold appears in the answer under the same bounded matching, against the judge",
+    "single_value_exact_match": {
+     "n": 82,
+     "agree": 66,
+     "kappa": 0.5903,
+     "guard_correct": 45,
+     "judge_correct": 61,
+     "disagreements_by_id": {
+      "q096": {
+       "judge_only": 3
+      },
+      "q097": {
+       "judge_only": 3
+      },
+      "q098": {
+       "judge_only": 3
+      },
+      "q099": {
+       "judge_only": 1
+      },
+      "q103": {
+       "judge_only": 3
+      },
+      "q105": {
+       "judge_only": 3
+      }
+     }
+    },
+    "composite_every_part": {
+     "n": 70,
+     "agree": 55,
+     "kappa": 0.5374,
+     "guard_correct": 40,
+     "judge_correct": 53
+    }
+   },
+   "judge_stored_style_multi_step": {
+    "note": "judge_stored's mean_correctness (correct 1, partial 0.5, wrong 0) over the sampled multi-step episodes with failure rows left out (uncited, empty, truncated, loop refusals); abstentions alone stay in as wrong. Descriptive, for comparison with M42's committed means; not the bar, whose failures score 0 in the denominator",
+    "mean_correctness": {
+     "mean": 0.7531,
+     "lo": 0.6914,
+     "hi": 0.8179,
+     "n": 162
+    },
+    "correct_rate": 0.7037,
+    "failure_rows_left_out": 8
+   },
    "cost_per_question": {
     "population": "every question the arm ran (all 136, or the 34 multi-step under the reasoning-on branch)",
     "episodes": 680,
     "llm_calls": 1.0,
     "searches": 3.0,
+    "search_seconds_charged": 0.941,
     "prompt_tokens": 3445.4,
     "output_tokens": 75.6,
     "cached_tokens": 15.4,
     "llm_seconds": 1.685,
     "answer_prompt_tokens": 3445.4,
-    "shown_chunks": 33.15
+    "shown_chunks": 33.15,
+    "scratchpad_tokens_used": 848.3,
+    "scratchpad_items": 33.05
    },
    "cost_per_question_multi_step": {
     "population": "the 34 multi-step questions",
     "episodes": 170,
     "llm_calls": 1.0,
     "searches": 3.0,
+    "search_seconds_charged": 0.941,
     "prompt_tokens": 2435.2,
     "output_tokens": 108.5,
     "cached_tokens": 45.7,
     "llm_seconds": 1.711,
     "answer_prompt_tokens": 2435.2,
-    "shown_chunks": 23.42
+    "shown_chunks": 23.42,
+    "scratchpad_tokens_used": 607.3,
+    "scratchpad_items": 23.47
    },
    "loop": {
     "iterations": {
@@ -5809,6 +6658,12 @@
    "low_confidence_rate": 0.0,
    "grounding": {
     "uncited_rate": 0.0118,
+    "uncited_multi_tag_bracket": {
+     "uncited": 8,
+     "with_a_multi_tag_bracket": 0,
+     "every_split_tag_in_the_shown_context": 0,
+     "note": "uncited answers whose reply holds a bracket with several path:start-end tags, a form the committed citation parser (one tag per bracket) does not read; and of those, the ones whose tags, taken one by one, are all tags of the context the answer call was shown. Counted, not relabelled: the declared rule scores these answers uncited, and they were not judged"
+    },
     "cited_in_retrieved": 0.9953,
     "values_in_cited_bytes": 0.8976,
     "abstention_only_rate": 0.0397
@@ -5820,29 +6675,80 @@
     "cited_paths_mean": 2.118,
     "gold_paths_mean": 1.997
    },
+   "guard_columns": {
+    "note": "the deterministic guard columns (reported, not in the bar), over the sampled multi-step episodes the judge labelled (failures and abstentions alone carry no judge label): bounded exact match (exact_match_label(..., bounded=True)) on the single-value golds against the judge's correct / not correct, with every disagreement by question id; and, for the composite golds, whether every ';'- or ','-part of the gold appears in the answer under the same bounded matching, against the judge",
+    "single_value_exact_match": {
+     "n": 77,
+     "agree": 66,
+     "kappa": 0.6711,
+     "guard_correct": 48,
+     "judge_correct": 59,
+     "disagreements_by_id": {
+      "q096": {
+       "judge_only": 4
+      },
+      "q097": {
+       "judge_only": 1
+      },
+      "q098": {
+       "judge_only": 3
+      },
+      "q103": {
+       "judge_only": 1
+      },
+      "q105": {
+       "judge_only": 2
+      }
+     }
+    },
+    "composite_every_part": {
+     "n": 71,
+     "agree": 53,
+     "kappa": 0.4809,
+     "guard_correct": 37,
+     "judge_correct": 55
+    }
+   },
+   "judge_stored_style_multi_step": {
+    "note": "judge_stored's mean_correctness (correct 1, partial 0.5, wrong 0) over the sampled multi-step episodes with failure rows left out (uncited, empty, truncated, loop refusals); abstentions alone stay in as wrong. Descriptive, for comparison with M42's committed means; not the bar, whose failures score 0 in the denominator",
+    "mean_correctness": {
+     "mean": 0.7485,
+     "lo": 0.684,
+     "hi": 0.8067,
+     "n": 163
+    },
+    "correct_rate": 0.6994,
+    "failure_rows_left_out": 7
+   },
    "cost_per_question": {
     "population": "every question the arm ran (all 136, or the 34 multi-step under the reasoning-on branch)",
     "episodes": 680,
     "llm_calls": 2.0,
     "searches": 3.0,
+    "search_seconds_charged": 0.941,
     "prompt_tokens": 3452.5,
     "output_tokens": 96.8,
     "cached_tokens": 1.9,
     "llm_seconds": 1.995,
     "answer_prompt_tokens": 3413.3,
-    "shown_chunks": 32.92
+    "shown_chunks": 32.92,
+    "scratchpad_tokens_used": 841.9,
+    "scratchpad_items": 32.83
    },
    "cost_per_question_multi_step": {
     "population": "the 34 multi-step questions",
     "episodes": 170,
     "llm_calls": 2.0,
     "searches": 3.0,
+    "search_seconds_charged": 0.941,
     "prompt_tokens": 2479.1,
     "output_tokens": 129.0,
     "cached_tokens": 6.3,
     "llm_seconds": 2.027,
     "answer_prompt_tokens": 2437.4,
-    "shown_chunks": 23.61
+    "shown_chunks": 23.61,
+    "scratchpad_tokens_used": 607.8,
+    "scratchpad_items": 23.49
    },
    "loop": {
     "iterations": {
@@ -6288,90 +7194,274 @@
  },
  "costs": {
   "population": "the 34 multi-step questions (the bar's), sampled trials: cost_per_question_multi_step",
+  "wall_time": "LLM wall seconds are the sum of an episode's client-measured call durations. Every arm of a question ran in the same job (same node, GPU and threads), so the ratios compare arms within a model; the models ran on different GPUs (segments[].gpu), so LLM seconds do not compare models",
+  "search_time": "search_seconds_charged: searches per question x the preflight's median search time on the corpus (Quadro RTX 8000, one search at a time; bench/results/agent_loops.search_cache.json.gz corpora.<corpus>.search_seconds_median), labelled, not measured: searches served from the cache cost no time in the job, and LLM-written queries searched in the job are charged the same median",
   "qwen3.5:27b": {
    "single-shot": {
     "tokens_per_question": 1035.4,
     "tokens_ratio_to_control": 1.0,
-    "tokens_ratio_to_parent": 1.0
+    "tokens_ratio_to_parent": 1.0,
+    "llm_calls_per_question": 1.0,
+    "llm_calls_ratio_to_control": 1.0,
+    "llm_calls_ratio_to_parent": 1.0,
+    "llm_seconds_per_question": 5.783,
+    "llm_seconds_ratio_to_control": 1.0,
+    "llm_seconds_ratio_to_parent": 1.0,
+    "searches_per_question": 1.0,
+    "search_seconds_charged_per_question": 0.314
    },
    "single-shot-wide": {
     "tokens_per_question": 2527.1,
     "tokens_ratio_to_control": 2.44,
-    "tokens_ratio_to_parent": 2.44
+    "tokens_ratio_to_parent": 2.44,
+    "llm_calls_per_question": 1.0,
+    "llm_calls_ratio_to_control": 1.0,
+    "llm_calls_ratio_to_parent": 1.0,
+    "llm_seconds_per_question": 8.18,
+    "llm_seconds_ratio_to_control": 1.41,
+    "llm_seconds_ratio_to_parent": 1.41,
+    "searches_per_question": 1.0,
+    "search_seconds_charged_per_question": 0.314
    },
    "retrieval-loop": {
     "tokens_per_question": 927.6,
     "tokens_ratio_to_control": 0.9,
-    "tokens_ratio_to_parent": 0.9
+    "tokens_ratio_to_parent": 0.9,
+    "llm_calls_per_question": 1.0,
+    "llm_calls_ratio_to_control": 1.0,
+    "llm_calls_ratio_to_parent": 1.0,
+    "llm_seconds_per_question": 5.035,
+    "llm_seconds_ratio_to_control": 0.87,
+    "llm_seconds_ratio_to_parent": 0.87,
+    "searches_per_question": 1.0,
+    "search_seconds_charged_per_question": 0.314
    },
    "retrieval-loop+llm": {
     "tokens_per_question": 1868.0,
     "tokens_ratio_to_control": 1.8,
-    "tokens_ratio_to_parent": 1.8
+    "tokens_ratio_to_parent": 1.8,
+    "llm_calls_per_question": 2.271,
+    "llm_calls_ratio_to_control": 2.27,
+    "llm_calls_ratio_to_parent": 2.27,
+    "llm_seconds_per_question": 8.712,
+    "llm_seconds_ratio_to_control": 1.51,
+    "llm_seconds_ratio_to_parent": 1.51,
+    "searches_per_question": 1.135,
+    "search_seconds_charged_per_question": 0.356
    },
    "deep-research": {
     "tokens_per_question": 2537.9,
     "tokens_ratio_to_control": 1.0,
-    "tokens_ratio_to_parent": 2.45
+    "tokens_ratio_to_parent": 2.45,
+    "llm_calls_per_question": 1.0,
+    "llm_calls_ratio_to_control": 1.0,
+    "llm_calls_ratio_to_parent": 1.0,
+    "llm_seconds_per_question": 8.074,
+    "llm_seconds_ratio_to_control": 0.99,
+    "llm_seconds_ratio_to_parent": 1.4,
+    "searches_per_question": 3.0,
+    "search_seconds_charged_per_question": 0.941
    },
    "deep-research+llm": {
     "tokens_per_question": 2601.0,
     "tokens_ratio_to_control": 1.03,
-    "tokens_ratio_to_parent": 2.51
+    "tokens_ratio_to_parent": 2.51,
+    "llm_calls_per_question": 2.0,
+    "llm_calls_ratio_to_control": 2.0,
+    "llm_calls_ratio_to_parent": 2.0,
+    "llm_seconds_per_question": 9.304,
+    "llm_seconds_ratio_to_control": 1.14,
+    "llm_seconds_ratio_to_parent": 1.61,
+    "searches_per_question": 3.0,
+    "search_seconds_charged_per_question": 0.941
    }
   },
   "gemma4:26b-think": {
    "single-shot": {
     "tokens_per_question": 4067.0,
     "tokens_ratio_to_control": 1.0,
-    "tokens_ratio_to_parent": 1.0
+    "tokens_ratio_to_parent": 1.0,
+    "llm_calls_per_question": 1.0,
+    "llm_calls_ratio_to_control": 1.0,
+    "llm_calls_ratio_to_parent": 1.0,
+    "llm_seconds_per_question": 24.226,
+    "llm_seconds_ratio_to_control": 1.0,
+    "llm_seconds_ratio_to_parent": 1.0,
+    "searches_per_question": 1.0,
+    "search_seconds_charged_per_question": 0.314
    },
    "single-shot-wide": {
     "tokens_per_question": 5445.8,
     "tokens_ratio_to_control": 1.34,
-    "tokens_ratio_to_parent": 1.34
+    "tokens_ratio_to_parent": 1.34,
+    "llm_calls_per_question": 1.0,
+    "llm_calls_ratio_to_control": 1.0,
+    "llm_calls_ratio_to_parent": 1.0,
+    "llm_seconds_per_question": 23.259,
+    "llm_seconds_ratio_to_control": 0.96,
+    "llm_seconds_ratio_to_parent": 0.96,
+    "searches_per_question": 1.0,
+    "search_seconds_charged_per_question": 0.314
    },
    "retrieval-loop+llm": {
     "tokens_per_question": 7060.0,
     "tokens_ratio_to_control": 1.74,
-    "tokens_ratio_to_parent": 1.74
+    "tokens_ratio_to_parent": 1.74,
+    "llm_calls_per_question": 2.306,
+    "llm_calls_ratio_to_control": 2.31,
+    "llm_calls_ratio_to_parent": 2.31,
+    "llm_seconds_per_question": 42.918,
+    "llm_seconds_ratio_to_control": 1.77,
+    "llm_seconds_ratio_to_parent": 1.77,
+    "searches_per_question": 1.153,
+    "search_seconds_charged_per_question": 0.362
    },
    "deep-research+llm": {
     "tokens_per_question": 6146.2,
     "tokens_ratio_to_control": 1.13,
-    "tokens_ratio_to_parent": 1.51
+    "tokens_ratio_to_parent": 1.51,
+    "llm_calls_per_question": 2.0,
+    "llm_calls_ratio_to_control": 2.0,
+    "llm_calls_ratio_to_parent": 2.0,
+    "llm_seconds_per_question": 28.509,
+    "llm_seconds_ratio_to_control": 1.23,
+    "llm_seconds_ratio_to_parent": 1.18,
+    "searches_per_question": 3.0,
+    "search_seconds_charged_per_question": 0.941
    }
   },
   "qwen3.5:122b": {
    "single-shot": {
     "tokens_per_question": 1043.0,
     "tokens_ratio_to_control": 1.0,
-    "tokens_ratio_to_parent": 1.0
+    "tokens_ratio_to_parent": 1.0,
+    "llm_calls_per_question": 1.0,
+    "llm_calls_ratio_to_control": 1.0,
+    "llm_calls_ratio_to_parent": 1.0,
+    "llm_seconds_per_question": 1.318,
+    "llm_seconds_ratio_to_control": 1.0,
+    "llm_seconds_ratio_to_parent": 1.0,
+    "searches_per_question": 1.0,
+    "search_seconds_charged_per_question": 0.314
    },
    "single-shot-wide": {
     "tokens_per_question": 2615.0,
     "tokens_ratio_to_control": 2.51,
-    "tokens_ratio_to_parent": 2.51
+    "tokens_ratio_to_parent": 2.51,
+    "llm_calls_per_question": 1.0,
+    "llm_calls_ratio_to_control": 1.0,
+    "llm_calls_ratio_to_parent": 1.0,
+    "llm_seconds_per_question": 2.461,
+    "llm_seconds_ratio_to_control": 1.87,
+    "llm_seconds_ratio_to_parent": 1.87,
+    "searches_per_question": 1.0,
+    "search_seconds_charged_per_question": 0.314
    },
    "retrieval-loop": {
     "tokens_per_question": 939.5,
     "tokens_ratio_to_control": 0.9,
-    "tokens_ratio_to_parent": 0.9
+    "tokens_ratio_to_parent": 0.9,
+    "llm_calls_per_question": 1.0,
+    "llm_calls_ratio_to_control": 1.0,
+    "llm_calls_ratio_to_parent": 1.0,
+    "llm_seconds_per_question": 1.21,
+    "llm_seconds_ratio_to_control": 0.92,
+    "llm_seconds_ratio_to_parent": 0.92,
+    "searches_per_question": 1.0,
+    "search_seconds_charged_per_question": 0.314
    },
    "retrieval-loop+llm": {
     "tokens_per_question": 1785.3,
     "tokens_ratio_to_control": 1.71,
-    "tokens_ratio_to_parent": 1.71
+    "tokens_ratio_to_parent": 1.71,
+    "llm_calls_per_question": 2.141,
+    "llm_calls_ratio_to_control": 2.14,
+    "llm_calls_ratio_to_parent": 2.14,
+    "llm_seconds_per_question": 1.929,
+    "llm_seconds_ratio_to_control": 1.46,
+    "llm_seconds_ratio_to_parent": 1.46,
+    "searches_per_question": 1.071,
+    "search_seconds_charged_per_question": 0.336
    },
    "deep-research": {
     "tokens_per_question": 2543.7,
     "tokens_ratio_to_control": 0.97,
-    "tokens_ratio_to_parent": 2.44
+    "tokens_ratio_to_parent": 2.44,
+    "llm_calls_per_question": 1.0,
+    "llm_calls_ratio_to_control": 1.0,
+    "llm_calls_ratio_to_parent": 1.0,
+    "llm_seconds_per_question": 1.711,
+    "llm_seconds_ratio_to_control": 0.7,
+    "llm_seconds_ratio_to_parent": 1.3,
+    "searches_per_question": 3.0,
+    "search_seconds_charged_per_question": 0.941
    },
    "deep-research+llm": {
     "tokens_per_question": 2608.1,
     "tokens_ratio_to_control": 1.0,
-    "tokens_ratio_to_parent": 2.5
+    "tokens_ratio_to_parent": 2.5,
+    "llm_calls_per_question": 2.0,
+    "llm_calls_ratio_to_control": 2.0,
+    "llm_calls_ratio_to_parent": 2.0,
+    "llm_seconds_per_question": 2.027,
+    "llm_seconds_ratio_to_control": 0.82,
+    "llm_seconds_ratio_to_parent": 1.54,
+    "searches_per_question": 3.0,
+    "search_seconds_charged_per_question": 0.941
+   }
+  }
+ },
+ "context_match": {
+  "note": "the declared primary's comparison and its gemma (S2) and 122B (X0) analogues are context-matched by design; per arm, over the sampled multi-step episodes: the answer call's prompt tokens (the shown context, server counts), the scratchpad tokens used (tokenize() counts of the full chunks, budget 2048) and items, and the chunks shown",
+  "V0": {
+   "status": "computed",
+   "arms": {
+    "deep-research+llm@qwen3.5:27b": {
+     "answer_prompt_tokens": 2433.8,
+     "scratchpad_tokens_used": 606.8,
+     "scratchpad_items": 23.45,
+     "shown_chunks": 23.57
+    },
+    "single-shot-wide@qwen3.5:27b": {
+     "answer_prompt_tokens": 2420.7,
+     "scratchpad_tokens_used": 603.6,
+     "scratchpad_items": 23.24,
+     "shown_chunks": 23.15
+    }
+   }
+  },
+  "S2": {
+   "status": "computed",
+   "arms": {
+    "deep-research+llm@gemma4:26b-think": {
+     "answer_prompt_tokens": 2594.7,
+     "scratchpad_tokens_used": 607.6,
+     "scratchpad_items": 23.48,
+     "shown_chunks": 21.56
+    },
+    "single-shot-wide@gemma4:26b-think": {
+     "answer_prompt_tokens": 2576.4,
+     "scratchpad_tokens_used": 603.6,
+     "scratchpad_items": 23.24,
+     "shown_chunks": 22.8
+    }
+   }
+  },
+  "X0": {
+   "status": "computed",
+   "arms": {
+    "deep-research+llm@qwen3.5:122b": {
+     "answer_prompt_tokens": 2437.4,
+     "scratchpad_tokens_used": 607.8,
+     "scratchpad_items": 23.49,
+     "shown_chunks": 23.61
+    },
+    "single-shot-wide@qwen3.5:122b": {
+     "answer_prompt_tokens": 2420.7,
+     "scratchpad_tokens_used": 603.6,
+     "scratchpad_items": 23.24,
+     "shown_chunks": 23.13
+    }
    }
   }
  },
@@ -6403,7 +7493,7 @@
    "P2|qwen3.5:122b|deep-research": 0,
    "P2|qwen3.5:122b|deep-research+llm": 0
   },
-  "note": "episodes_differ_by_arm counts, over the sampled trials, the episodes that fail under the 53cb7ff reading and not under the bar's: an episode whose only truncation is a grader, rewriter or expander call whose generation filled the context. Every verdict carries truncation_sensitivity, recomputed under the 53cb7ff reading where that count is non-zero. A call the server log flagged whose own counts show neither a cut nor a filled context (log_only) fails under both readings; per_arm.<config>.loop.truncation_kinds counts every kind, by role"
+  "note": "episodes_differ_by_arm counts, over the sampled trials, the episodes that fail under the 53cb7ff reading and not under the bar's: an episode whose only truncation is a grader, rewriter or expander call whose generation filled the context. Every verdict carries truncation_sensitivity, recomputed under the 53cb7ff reading where that count is non-zero. A call the server log flagged whose own counts show neither a cut nor a filled context (log_only) fails under both readings; per_arm.<config>.loop.truncation_kinds counts every kind, by role. truncated_calls (per arm, and in each verdict's arms block) counts the episodes with a truncated call under the bar's reading whatever failure kind the episode is scored under: an answer call that ended at its length limit with an empty reply is scored empty_reply and counted here"
  },
  "m42_comparison": {
   "m42_file": "bench/results/jury_v3_answers_qwen3.5-27b_think-off.json",
@@ -6470,6 +7560,24 @@
    "failed": [
     "answers_empty_or_uncited_below"
    ]
+  },
+  "pilot_answer_forms": {
+   "source": "bench/results/agent_loops_pilot.trajectories.jsonl.gz",
+   "by_model": {
+    "gemma4:26b": {
+     "answers": 240,
+     "empty_or_uncited": 26,
+     "empty": 1,
+     "uncited_with_a_multi_tag_bracket": 25
+    },
+    "qwen3.5:27b": {
+     "answers": 240,
+     "empty_or_uncited": 2,
+     "empty": 0,
+     "uncited_with_a_multi_tag_bracket": 0
+    }
+   },
+   "note": "the pilot's think-false answers counted by the think-mode rule as empty or uncited; the rule and its outcome (bench/results/agent_loops_pilot.json) are as committed at F2"
   }
  },
  "configuration": {
@@ -6637,6 +7745,24 @@
   "excluded_reason": "app/rl/corpora.py rule (b): the answer is a constant of the builder, the same string for every corpus, so it repeats a fixture gold; not run",
   "same_text_note": "listed, not removed: harmless for evaluation since nothing is trained (leakage risk 7); these questions keep the fixture's wording over other run ids, names and values"
  },
+ "disclosures": [
+  {
+   "id": "p1_judge_rates_seen_before_the_p0_results_commit",
+   "text": "The pre-registration says P1 is read after P0 is committed. On resuming after the pause (2026-12-02, before e0c364e, the first commit of that session), the logs of judge segments 22155023 and 22155229 were read to confirm they had completed. judge_stored prints a per-set summary there: the mean correctness, its interval and the label counts of the exported rows of the twelve P1 answer sets of trials 3 to 5. The P0 results commit d9a21b7 (2026-12-02T15:33:32-08:00) came after that. No rule, prompt, parser, label or code changed afterwards: app/eval/agent_loops.py, app/eval/agent_loops_run.py, app/agent/llm_nodes.py, app/agent/retrieval_loop.py and bench/prereg/agent_loops.md are byte-identical from 92dfe6b (2026-11-25T22:11:03-08:00, before the first judge verdict on any answer set: judge job 22154117 started 2026-11-26T18:14) to c0ff0d7, and V0 and every P0 verdict of the final results file (01cac80) equal d9a21b7's field by field."
+  },
+  {
+   "id": "truncation_reading_restored_after_f2",
+   "text": "53cb7ff (2026-11-25T14:06:20-08:00), a runner commit before F2, fixed the truncation detector and also made scored_answer fail an episode for any call the server log flagged or whose generation filled the context, grader, rewriter and expander calls included: a stricter reading than F1's failure taxonomy, and not one F2 listed. 93454d2 (2026-11-25T21:18:30-08:00) restored F1's reading in the assembler, after F2 (19:21:00) and after the first fixture job was submitted (19:35:51). At that time the qwen3.5:27b fixture episodes of array tasks 0 and 1 existed, no judge verdict existed, no fixture row had been packed into the repository (the first pack is c6f4149), a mechanical check had read those episodes' failure kinds (no truncated call), and no gemma4:26b fixture episode existed. The stricter reading is kept as a labelled sensitivity: truncation.episodes_differ_by_arm and each verdict's truncation_sensitivity."
+  },
+  {
+   "id": "unattended_pause",
+   "text": "The owner paused the work from 2026-11-26 to 2026-12-02. In that time judge segments 22154117, 22155023 and 22155229 and the P2 jobs 22153706 and 22153707 ran unattended, from control files and dependency chains written before the pause (their start and end times are in sacct); their outputs were read on 2026-12-02. Earlier on 2026-11-26 the coordinator had edited the queued judge segments' control files so that the resume copy of the judge file, an untracked file in the job's clean clone, passes the freeze check's clean-tree test (git status.showUntrackedFiles=no for the job only; a tracked change still refuses): plumbing, recorded in 41f218c's message."
+  },
+  {
+   "id": "reporting_fixes_after_the_results",
+   "text": "After the final results file (01cac80) and c0ff0d7, two reviews found reporting gaps; the commits after c0ff0d7 change reporting and disclosure only. The truncated-call count beside each verdict (arms.<arm>.truncated_calls) and per arm (per_arm.<config>.loop.truncated_calls) now counts every episode with a truncated call under the bar's reading: gemma4:26b's deep-research+llm answer to q102 in trial 3 ended at its length limit (done_reason length) with an empty reply, was scored empty_reply, and had been left out of that count. Added: outputs F1 declares that the file lacked (the exact-match guard columns, the judge_stored-style mean without failures, search time charged at the preflight's median, the scratchpad tokens of the context-matched comparisons, LLM-call and wall-time ratios, and the call and wall-time multipliers of reading rules 1 and 4), the count of uncited answers that put several citation tags in one bracket, and these disclosures; the README block shows every declared verdict. No rule, prompt, parser, label, stored word or interval changed: every verdict's a, b, delta, lo, hi, raw bounds, word and sign-flip p equal 01cac80's."
+  }
+ ],
  "does_not_show": [
   "agents in general: the two loops as built with an LLM at the named nodes; the retrieval loop replaces evidence instead of accumulating it, neither loop has an LLM verifier or critic, and no ReAct or Search-R1 tool loop ran; a loss is a loss of these loops",
   "a treatment free of fixture rules: deep-research+llm keeps the as-built expander's identifier and 'current' additions whenever the LLM yields too few lines; the N rows bound their effect and do not remove it from the main rows",
@@ -6654,6 +7780,7 @@
   "the committed jury rows: the single-shot rows here show post-staleness chunks; M42's answers were generated from pre-staleness chunks (harness._retrieve), so the two are not the same measurement",
   "a comparison with M44: a 1.5B model under strict exact match; its numbers are not placed beside these",
   "memorisation: whether a policy model saw the synthetic corpus in training cannot be checked; the replication corpora are generated fresh from unused seeds",
-  "cited_in_corpus for P1 rows: judge_stored computes it against fixture v1's MANIFEST, so it is meaningless there and not published"
+  "cited_in_corpus for P1 rows: judge_stored computes it against fixture v1's MANIFEST, so it is meaningless there and not published",
+  "citation form: the declared uncited rule reads one citation tag per bracket (generate.cited_answer), so an answer that puts several tags in one bracket is uncited and scores 0; that form is 33 of the 33 uncited sampled answers of gemma4:26b-think; 1 of the 33 uncited sampled answers of qwen3.5:122b; and 25 of the 26 empty-or-uncited think-false pilot answers of gemma4:26b, the count its think-mode rule read; such answers were not judged, and every verdict over those configurations counts them as failures, as declared (per arm: per_arm.<config>.grounding.uncited_multi_tag_bracket)"
  ]
 }
