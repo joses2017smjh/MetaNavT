@@ -1,0 +1,27 @@
+{
+ "declaration": "2a4a7840760dea73239d536c11b504f6d02ec550",
+ "declaration_note": "the rule, the declared calls and the code, committed before any re-judge call (bench/prereg/jury_v3_truncation_audit.md)",
+ "tokenizer_job": {
+  "job": "22209606",
+  "submit": "2026-12-03T08:38:58",
+  "note": "the tokenizer cross-check, before the declaration commit"
+ },
+ "rejudge_jobs": [
+  {
+   "job": "22209734",
+   "shard": "0/3",
+   "submit": "2026-12-03T09:17:48"
+  },
+  {
+   "job": "22209735",
+   "shard": "1/3",
+   "submit": "2026-12-03T09:17:48"
+  },
+  {
+   "job": "22209736",
+   "shard": "2/3",
+   "submit": "2026-12-03T09:17:48"
+  }
+ ],
+ "clock": "the cluster's local time (PST), as sacct prints Submit"
+}

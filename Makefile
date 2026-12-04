@@ -120,7 +120,7 @@ bench-jury-v2-rescore: ## recompute the deterministic checks + summary of bench/
 # gated on the calibration answers stored in jury_v2.json (never regenerated), then labels jury_v2's stored answers
 # and each generator's. Both need an Ollama server at OLLAMA_BASE_URL that has the models; stage 1 also needs .[ml].
 # Nothing here rewrites jury.json or jury_v2.json.
-.PHONY: bench-jury-v3-answers bench-jury-v3-answers-rescore bench-jury-v3-judge bench-jury-v3-check bench-judge-stored
+.PHONY: bench-jury-v3-answers bench-jury-v3-answers-rescore bench-jury-v3-judge bench-jury-v3-check bench-judge-stored bench-jury-v3-trunc-audit-check
 # GENERATOR: the Ollama model that answers. THINK=off sends `think: false` with every generation call, for a model
 # whose reasoning does not end inside the context (file suffix _think-off). ANSWERS_LIMIT=N answers the first N
 # questions only (file suffix _firstN): a record of a configuration that fails, never judged.
@@ -154,7 +154,12 @@ bench-jury-v3-judge: ## M42 stage 2: JUDGE over jury_v2.json's stored answers an
 	$(PYTHON) -m app.eval.judge_stored --judge $(JUDGE) --answers $(subst $(space),$(comma),$(strip bench/results/jury_v2.json $(jury_v3_answers_full))) --out $(call jury_v3_judge,$(JUDGE)) $(JUDGE_FLAGS)
 
 bench-jury-v3-check: ## recompute the gate and every summary of each jury_v3 judge file present from its stored verdicts and its inputs' hashes (no model call, no retrieval); exit 1 if anything differs
-	for f in $(sort $(wildcard bench/results/jury_v3_judge_*.json)); do $(PYTHON) -m app.eval.judge_stored --check $$f || exit 1; done
+	for f in $(sort $(filter-out %_truncation_audit.json,$(wildcard bench/results/jury_v3_judge_*.json))); do $(PYTHON) -m app.eval.judge_stored --check $$f || exit 1; done
+
+# The audit of gemma4:26b's AB/BA pair calls cut at the server's context (declared in bench/prereg/jury_v3_truncation_audit.md;
+# the GPU re-judge and the assembly run `python -m app.eval.judge_truncation_audit rejudge|assemble` next to the server logs).
+bench-jury-v3-trunc-audit-check: ## recompute the truncation audit's per-call identification counts, its re-judge configuration and counts, and its readings from the committed judge file, the declared calls and the audit's per-call sidecar (no model call, no server log: the sidecar's server-side fields and the log-only counts are taken as recorded); exit 1 if anything differs
+	$(PYTHON) -m app.eval.judge_truncation_audit --check bench/results/jury_v3_judge_gemma4-26b_truncation_audit.json
 
 bench-jury-heuristic: ## the pre-M4 jury columns on the hash table (heuristic judge; not for the README)
 	$(PYTHON) -m app.eval.harness --jury
