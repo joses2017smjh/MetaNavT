@@ -246,6 +246,12 @@ tags, runs `/opt/metanavit/deploy.sh <digest>` there through Run Command and pri
 public URL: the page, `GET /health`, `POST /api/retrieve/` with hits, and `POST /api/answer/` with an answer or a
 reason. A rollback does not undo a schema migration: migrations only move forward.
 
+A run waiting for your approval holds the `deploy-single-host` concurrency group, so every later deploy queues behind
+it (a newer pending run replaces an older pending one, but never a waiting one). Approve it, or cancel it with
+`gh run cancel <run id>`, so the next one can start: a run left waiting for days kept the live host on an older image
+while `main` moved on. The weekly scheduled CI run also starts this workflow; its gate skips, because only a push to
+`main` deploys.
+
 ### What only an apply can prove
 
 Checked here: `terraform fmt`, `validate` and tflint with the AWS rules; the tests that read the Terraform, the Compose
