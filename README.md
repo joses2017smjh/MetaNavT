@@ -10,9 +10,9 @@ Started as our six-person Oregon State capstone (I built the retrieval and data 
 
 **Live demo: [d26sc4g7hhx8h3.cloudfront.net](https://d26sc4g7hhx8h3.cloudfront.net)** on AWS, searching the project's synthetic 61-file<!-- num: bench/results/main.json#/n_files --> benchmark fixture. Search works now; Claude answers stay off until I store an Anthropic API key, and once on they are rate-limited per caller and budget-capped.
 
-![Live demo: a question about a training run's learning rate returns ranked excerpts from config and log files, each with its file path, byte range and lexical, dense and fused scores](docs/media/demo-search.gif)
+![Live demo: a question about a training run's learning rate returns ranked excerpts from config and log files, each with its file path, byte range and lexical, dense and fused scores; then one of the page's example questions is searched the same way](docs/media/demo-search.gif)
 
-[TODO: re-record this GIF from the live site once Claude answers are on, showing Ask with its citations.]
+_Recorded from the live demo on 2026-12-16. Claude answers are off there, so it shows Search only._ [TODO: re-record this GIF from the live site once Claude answers are on, showing Ask with its citations.]
 
 ## Highlights
 
@@ -68,6 +68,10 @@ flowchart LR
 ```
 
 An index step chunks each file, embeds the chunks with bge-small and stores them in PostgreSQL with their byte ranges; the source text stays separate from any search context added to a chunk. A request reaches CloudFront, which adds a secret header the app checks, and then FastAPI on one EC2 host. FastAPI embeds the query and runs one SQL statement: the dense list comes from the pgvector HNSW index, the lexical list from PostgreSQL full text (`ts_rank_cd`, not BM25), and reciprocal rank fusion merges them. A router can answer exact-path questions without embedding, a filter drops superseded file versions, and a cross-encoder reranks the top of the list when one is configured (the live host has none). For an answer, Claude receives the retrieved excerpts, and the answer is delivered only when it cites one of them. Redis holds the per-caller quotas, the daily dollar budget and the answer cache.
+
+![The live demo's Pipeline section stepping through its stages, route, lexical, dense, fuse, rerank and cited answer, each with the settings the page read from the server's /health: the retrieval mode, the ts_rank_cd lexical backend, the bge-small embedder on the CPU with pgvector, the reranker off, and what the cited-answer stage does](docs/media/demo-pipeline.gif)
+
+_Recorded from the live demo on 2026-12-16: its Pipeline section shows each stage with the settings the server's `/health` reported; the reranker is off there._
 
 The benchmark runs the same pipeline in memory, with true BM25 and no database. A parity job in CI replays the benchmark questions through the API and reports the gap with its interval. Details: [how the app is put together](doc/engineering-reference.md#how-the-app-is-put-together) and [the deploy runbook](doc/deploy.md).
 

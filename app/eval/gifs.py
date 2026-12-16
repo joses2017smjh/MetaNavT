@@ -1,4 +1,4 @@
-"""Looping README GIFs that replay the live demo. Palette matches globals.css."""
+"""Drawn (illustrated) GIFs for the engineering reference, in the web client's earlier dark palette; not recordings."""
 
 from __future__ import annotations
 
@@ -208,37 +208,6 @@ def gif_router(out: Path) -> None:
     _save(out, frames, durs)
 
 
-def gif_mcp(out: Path) -> None:
-    w, h = 860, 360
-    steps = [
-        (0, "1  propose_move", "logs/run_040.out\n-> archive/", "pending_approval", GOLD, False),
-        (1, "2  apply_plan", "approved missing", "ApprovalRequired", PINK, False),
-        (2, "3  apply_plan", "approved=True", "applied", SKY, True),
-    ]
-    frames, durs = [], []
-    for active, *_ in steps:
-        img = _chrome(_canvas(w, h), "localhost:8000  /  MCP human interrupt")
-        d = ImageDraw.Draw(img)
-        d.text((40, 72), "A move that will not execute", fill=TEXT, font=_font(SANS_B, 18))
-        d.text((40, 100), "propose_move never writes. apply_plan is a no-op until approved=true.", fill=MUTED, font=_font(SANS, 13))
-        for j, (_, title, body, status, color, _) in enumerate(steps):
-            x = 40 + j * 270
-            on = j <= active
-            outline = color if on else LINE
-            _round_rect(d, (x, 140, x + 250, 300), 12, fill=BG, outline=outline, width=2)
-            d.text((x + 16, 160), title, fill=color if on else MUTED, font=_font(MONO_B, 13))
-            lines = body.split("\n")
-            yy = 196
-            for line in lines:
-                d.text((x + 16, yy), line, fill=TEXT if on else MUTED, font=_font(SANS, 13))
-                yy += 20
-            if on:
-                d.text((x + 16, 250), status, fill=color, font=_font(MONO_B, 16))
-        frames.append(img.convert("RGB"))
-        durs.append(1100 if active < 2 else 1700)
-    _save(out, frames, durs)
-
-
 def gif_graph(out: Path) -> None:
     w, h = 860, 360
     lines = [
@@ -445,10 +414,10 @@ def write_all(root: Path | None = None) -> list[Path]:
     baseline = root / "bench" / "results" / "main.json"
     recall_text = recall50_bm25_to_hybrid(json.loads(baseline.read_text()) if baseline.exists() else None, arrow="->")
     jobs = [
-        ("ask.gif", gif_ask),
+        # No ask.gif (the reference shows a recording of the live demo, docs/media/) and no mcp.gif (its approved=True
+        # flow no longer authorizes a write: apply_plan needs a signed approval_token).
         ("hybrid.gif", lambda path: gif_hybrid(path, recall_text)),
         ("router.gif", gif_router),
-        ("mcp.gif", gif_mcp),
         ("graph.gif", gif_graph),
         ("hard-graph.gif", lambda path: gif_hard_graph(path, payload)),
         ("hard-staleness.gif", lambda path: gif_hard_staleness(path, payload)),
