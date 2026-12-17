@@ -412,7 +412,7 @@ route      semantic
 search     BM25 + dense  →  RRF k=60  →  top-50
 rerank     overlap teacher in CI; bge-reranker-v2-m3 when loaded
 staleness  drop  configs/archive/run_047_v1.yaml   (1e-5, superseded)
-cite       configs/run_047.yaml   bytes 0–312
+cite       configs/run_047.yaml   bytes 0–256
 answer     3e-4
 gold       3e-4
 ```
