@@ -225,7 +225,7 @@ export default function DemoSection({
 
         <aside
           aria-label="About the answers"
-          className="rounded-2xl border border-brand/25 bg-peach/70 px-4 py-3.5 text-sm leading-relaxed text-ink/85"
+          className="rounded-2xl border border-brand/25 bg-cloud/70 px-4 py-3.5 text-sm leading-relaxed text-ink/85"
         >
           Answers come from Claude, Anthropic’s model
           {model ? (

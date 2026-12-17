@@ -14,7 +14,7 @@ const STAGES: [keyof StageScores, string][] = [
 ];
 const SNIPPET_CHARS = 280;
 const EXCERPT =
-  "whitespace-pre-wrap break-words rounded-xl bg-peach/70 px-3.5 py-3 font-mono text-xs leading-relaxed text-ink/85";
+  "whitespace-pre-wrap break-words rounded-xl bg-cloud/70 px-3.5 py-3 font-mono text-xs leading-relaxed text-ink/85";
 
 // Byte offsets in the file, the end exclusive (app/engine/ingest.py).
 export function byteRange(start: number | null, end: number | null): string {
