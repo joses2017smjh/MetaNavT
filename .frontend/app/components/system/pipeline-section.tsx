@@ -126,7 +126,7 @@ export default function PipelineSection({
     <section
       id="pipeline"
       aria-labelledby="pipeline-title"
-      className="space-y-10 rounded-[2rem] bg-sage/35 px-5 py-10 sm:rounded-[2.75rem] sm:px-12 sm:py-16"
+      className="space-y-10 rounded-[2rem] bg-mist/35 px-5 py-10 sm:rounded-[2.75rem] sm:px-12 sm:py-16"
     >
       <div className="max-w-2xl space-y-5">
         <p className="eyebrow">Pipeline</p>
@@ -179,7 +179,7 @@ export default function PipelineSection({
             {stage.summary}
           </p>
           {stage.note && (
-            <p className="rounded-xl border border-brand/25 bg-peach/70 px-3.5 py-2.5 text-sm leading-relaxed text-ink/85">
+            <p className="rounded-xl border border-brand/25 bg-cloud/70 px-3.5 py-2.5 text-sm leading-relaxed text-ink/85">
               {stage.note}
             </p>
           )}

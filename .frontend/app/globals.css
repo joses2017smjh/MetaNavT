@@ -3,49 +3,50 @@
 @tailwind utilities;
 
 @layer base {
-  /* One light theme: white and peach grounds, a deep brown for headings and filled buttons, one burnt orange accent
-     (decoration and focus only: it is too light for body text on white), warm greys, a sage panel and a dark green
-     footer. Each value is an HSL triplet, as tailwind.config.ts reads them. */
+  /* One light theme taken from the logo (public/metanavit.jpeg): its sky blue for grounds, washes and selection,
+     cloud white for the page and cards, and a deep navy for headings, filled buttons and text. The sky blue is too
+     light for text on white (about 1.6:1), and --brand (#1399ec, about 3.1:1) is for decoration and focus only.
+     A steel-blue panel and a night-navy footer. Each value is an HSL triplet, as tailwind.config.ts reads them. */
   :root {
-    --background: 30 100% 99%;
-    --foreground: 20 14% 14%;
+    --background: 204 100% 99%;
+    --foreground: 218 28% 13%;
 
-    --muted: 24 33% 96%;
-    --muted-foreground: 20 6% 40%;
+    --muted: 204 70% 96%;
+    --muted-foreground: 214 14% 38%;
 
     --popover: 0 0% 100%;
-    --popover-foreground: 20 14% 14%;
+    --popover-foreground: 218 28% 13%;
 
-    --border: 24 16% 89%;
-    --input: 24 16% 84%;
+    --border: 204 45% 88%;
+    --input: 204 40% 82%;
 
     --card: 0 0% 100%;
-    --card-foreground: 20 14% 14%;
+    --card-foreground: 218 28% 13%;
 
-    --primary: 18 75% 21%;
+    --primary: 210 65% 24%;
     --primary-foreground: 0 0% 100%;
 
-    --secondary: 24 33% 95%;
-    --secondary-foreground: 18 75% 21%;
+    --secondary: 204 70% 95%;
+    --secondary-foreground: 210 65% 24%;
 
-    --accent: 19 100% 96%;
-    --accent-foreground: 18 75% 21%;
+    --accent: 202 90% 95%;
+    --accent-foreground: 210 65% 24%;
 
     --destructive: 0 72% 42%;
     --destructive-foreground: 0 0% 100%;
 
-    --ring: 22 81% 55%;
+    --ring: 203 85% 50%;
 
     --radius: 0.75rem;
 
-    --brand: 22 81% 55%;
-    --brand-soft: 22 100% 77%;
-    --brand-deep: 18 75% 21%;
-    --peach: 19 100% 96%;
-    --ink: 30 20% 4%;
-    --stone: 20 4% 49%;
-    --sage: 140 5% 78%;
-    --meadow: 140 19% 15%;
+    --brand: 203 85% 50%;
+    --brand-soft: 202 89% 79%;
+    --brand-deep: 210 65% 24%;
+    --cloud: 202 90% 95%;
+    --ink: 220 30% 8%;
+    --stone: 214 10% 44%;
+    --mist: 207 54% 85%;
+    --night: 218 45% 16%;
   }
 }
 
@@ -116,24 +117,29 @@
 }
 
 @layer components {
-  /* The top of the page: a peach ground with two soft orange glows, fading into the page's white. */
+  /* The top of the page: the logo's sky, with a few soft white clouds, fading into the page's cloud white. */
   .page-wash {
     background-image: radial-gradient(
+        26rem 9rem at 18% 9rem,
+        rgb(255 255 255 / 0.85),
+        transparent 70%
+      ),
+      radial-gradient(
+        20rem 7rem at 30% 11rem,
+        rgb(255 255 255 / 0.7),
+        transparent 70%
+      ),
+      radial-gradient(
+        30rem 10rem at 84% 5rem,
+        rgb(255 255 255 / 0.8),
+        transparent 70%
+      ),
+      radial-gradient(
         58rem 30rem at 50% -10rem,
-        hsl(var(--brand-soft) / 0.6),
+        hsl(var(--brand-soft) / 0.75),
         transparent 70%
       ),
-      radial-gradient(
-        34rem 22rem at 92% 6rem,
-        hsl(var(--brand) / 0.16),
-        transparent 70%
-      ),
-      radial-gradient(
-        30rem 20rem at 4% 14rem,
-        hsl(var(--brand-soft) / 0.28),
-        transparent 70%
-      ),
-      linear-gradient(180deg, hsl(var(--peach)) 0, hsl(var(--background)) 52rem);
+      linear-gradient(180deg, hsl(var(--cloud)) 0, hsl(var(--background)) 52rem);
     background-repeat: no-repeat;
   }
 
@@ -148,7 +154,7 @@
     box-shadow:
       inset 0 1px rgb(255 255 255 / 0.7),
       inset 0 -1px rgb(0 0 0 / 0.04),
-      0 8px 24px rgb(60 30 10 / 0.1);
+      0 8px 24px rgb(20 50 90 / 0.1);
     -webkit-backdrop-filter: blur(22px) saturate(145%);
     backdrop-filter: blur(22px) saturate(145%);
   }

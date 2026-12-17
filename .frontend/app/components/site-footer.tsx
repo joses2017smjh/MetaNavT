@@ -11,7 +11,7 @@ const LINKS: [string, string][] = [
 
 export default function SiteFooter() {
   return (
-    <footer className="mt-24 rounded-t-[2.5rem] bg-meadow text-white sm:mt-32 sm:rounded-t-[4rem]">
+    <footer className="mt-24 rounded-t-[2.5rem] bg-night text-white sm:mt-32 sm:rounded-t-[4rem]">
       <div className="mx-auto flex w-[92%] max-w-6xl flex-col gap-10 py-14 sm:py-20 md:flex-row md:items-end md:justify-between">
         <div className="max-w-md space-y-4">
           <p className="font-serif text-5xl leading-none tracking-[-0.03em] sm:text-6xl">

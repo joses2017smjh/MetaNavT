@@ -197,7 +197,7 @@ export default function PlansPanel() {
               <summary className="w-fit cursor-pointer rounded text-muted-foreground underline-offset-4 hover:text-ink hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
                 Review manifest
               </summary>
-              <pre className="my-2 max-h-64 overflow-auto whitespace-pre-wrap rounded-xl bg-peach/70 px-3.5 py-3 font-mono text-xs leading-relaxed text-ink/85">
+              <pre className="my-2 max-h-64 overflow-auto whitespace-pre-wrap rounded-xl bg-cloud/70 px-3.5 py-3 font-mono text-xs leading-relaxed text-ink/85">
                 {JSON.stringify(plan.review, null, 2)}
               </pre>
               <Button
