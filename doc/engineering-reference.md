@@ -378,7 +378,7 @@ a change on purpose: `make bench-baseline`, review
 Keep the committed corpus when comparing against the published table. Use
 `make freeze-corpus` only when intentionally rebuilding that benchmark input.
 
-GitHub does not run `doc/demo.html` (it shows the source, which is why that link looked dead). The GIFs below are the preview. After clone: `open doc/demo.html`. The chrome is the web client's earlier dark look (`#121212`, lavender / gold / sky / pink radials); the client itself now has a light palette ([`globals.css`](../.frontend/app/globals.css)).
+GitHub does not run `doc/demo.html` (it shows the source, which is why that link looked dead). The GIFs below labelled illustrated are the drawn preview; the one under One question is a recording of the live demo. After clone: `open doc/demo.html`. The drawn GIFs' chrome is the web client's earlier dark look (`#121212`, lavender / gold / sky / pink radials); the client itself now has a light palette ([`globals.css`](../.frontend/app/globals.css)).
 
 ---
 
@@ -389,14 +389,14 @@ GitHub does not run `doc/demo.html` (it shows the source, which is why that link
 Three copies of that config exist. One still says `1e-5`. The live one says `3e-4`. The retrieval trace must identify which version is current and show its source.
 
 <p align="center">
-  <img src="../doc/gifs/ask.gif" alt="Animated retrieval: type the learning-rate question, drop the archive, cite 3e-4" width="820"/>
+  <img src="../docs/media/demo-staleness-question.gif" alt="Recorded from the live demo on 2026-12-16: the question typed into Search returns eight excerpts, with configs/run_047.yaml and its learning_rate 0.0003 ranked first" width="820"/><br/><em>Recorded from the live demo on 2026-12-16: Search ranks the live config, <code>configs/run_047.yaml</code>, first. Claude answers are off there, so no answer is shown.</em>
 </p>
 
 <p align="center">
   <img src="../doc/figures/staleness.svg" alt="Version cluster: archive 1e-5 vs current 3e-4" width="820"/>
 </p>
 
-This illustrated trace shows the intended interaction. Still frames of the same trace:
+The version-cluster figure above is illustrated, and so is this trace of the intended interaction. Its still frames:
 
 <p align="center">
   <img src="../doc/figures/query-trace.svg" alt="Illustrated retrieval trace over the fixture corpus" width="820"/>
@@ -463,7 +463,7 @@ The polished trace above is not the only case. [`bench/demo/manifest.json`](../b
 ### Staleness under contradiction
 
 <p align="center">
-  <img src="../doc/gifs/hard-staleness.gif" alt="Hard staleness cases q115 and q117, before and after current-version filtering" width="820"/>
+  <img src="../doc/gifs/hard-staleness.gif" alt="Illustrated: Hard staleness cases q115 and q117, before and after current-version filtering" width="820"/><br/><em>Illustrated (drawn), not a screen recording.</em>
 </p>
 
 - `q115`: the archived `1e-5` config starts above the live config; Tier 1 removes it and surfaces the structural disagreement before answering `3e-4`.
@@ -511,7 +511,7 @@ The frozen demo tree is 61 files<!-- num: bench/results/main.json#/n_files -->: 
 File search is full of tokens embeddings smear: `run_047`, `--num_pairs=3`, `.sbatch`. BM25 catches those. Dense catches “the run where fusion was off.” Fuse with reciprocal rank fusion, `k=60`. Retrieve 50, rerank, keep 8<!-- num: app/retrieval/hybrid.py:"retrieve_k: int = {}"; app/retrieval/hybrid.py:"rerank_n: int = {}" -->.
 
 <p align="center">
-  <img src="../doc/gifs/hybrid.gif" alt="BM25 vs dense then RRF on the fusion-module question" width="820"/>
+  <img src="../doc/gifs/hybrid.gif" alt="Illustrated: BM25 vs dense then RRF on the fusion-module question" width="820"/><br/><em>Illustrated (drawn), not a screen recording.</em>
 </p>
 
 The benchmark's lexical list is Okapi BM25 in memory; the served path uses Postgres full text, `ts_rank_cd` (`LEXICAL_BACKEND`, whose default it is; a ParadeDB BM25 variant of the statement exists, and no test or results file has run it). Dense is `<=>` on pgvector. Same query, two lists, one RRF ranking. That is the coverage jump in the table below, read next to its random-list baseline.
@@ -523,7 +523,7 @@ The benchmark's lexical list is Okapi BM25 in memory; the served path uses Postg
 ### A router that skips work
 
 <p align="center">
-  <img src="../doc/gifs/router.gif" alt="Router cycling lexical, aggregation, and semantic paths" width="820"/>
+  <img src="../doc/gifs/router.gif" alt="Illustrated: Router cycling lexical, aggregation, and semantic paths" width="820"/><br/><em>Illustrated (drawn), not a screen recording.</em>
 </p>
 
 The GIF's text was written for the first README; the routes are as it shows them, and its counts and its exact-path figure (measured against plain RRF) are superseded by this paragraph and the generated tables.
@@ -559,9 +559,9 @@ The same gate is exposed to the web UI as `/api/plans` (propose, list, approve, 
 
 The Next.js app type-checks and exports statically (`npm run build` in `.frontend/`); CI's web workflow (`.github/workflows/web.yml`) runs its tests and that build on every push to `main` and every pull request into `main` (Frontend, under How the app is put together). The Docker frontend stage (`WITH_FRONTEND=1`) is built together with the CPU real-model stack: by the `image-ml` CI job on every push to `main` and every manual run, and by the `docker-ml-smoke` job once a week and when CI is started by hand with `ml_smoke`; never on a pull request.
 
-<p align="center">
-  <img src="../doc/gifs/mcp.gif" alt="propose_move pending, apply_plan blocked, then applied" width="820"/>
-</p>
+The approval gate is the contract in the table below: `propose_move` returns a plan and never writes, and
+`apply_plan` moves the file only with an externally signed, single-use `approval_token`; `approved=true` alone
+does not authorize a write.
 
 Any MCP client can drive the corpus over stdio, through either server. Each indexes its root when it starts, with the hash embedder (unless `--embedder` names another) and the overlap reranker, neither of which is a learned model; `--no-index` skips the index for roots too large to index at start, and then search and `propose_artifact` refuse. The index is a snapshot taken at start: it does not follow applied moves or patches. Files reached through a symlink are left out of the index and of `collect_run_artifact`'s packs, and `read_file` and `stat` refuse their paths: the shared scanner already rejects a link whose real path leaves the root (`outside_root`, see the indexing section), the server also drops a link that stays inside it, and the start-up line on stderr counts both. OverlayFS already sandboxed file edits in the original app. The contract is now explicit in the tool:
 
@@ -3180,7 +3180,7 @@ _The GIF is a demo of the community summary. As benchmark arms, community routin
 
 
 <p align="center">
-  <img src="../doc/gifs/graph.gif" alt="GraphRAG community summary typing out" width="820"/>
+  <img src="../doc/gifs/graph.gif" alt="Illustrated: GraphRAG community summary typing out" width="820"/><br/><em>Illustrated (drawn), not a screen recording.</em>
 </p>
 
 Asked “what is in this corpus”:
@@ -3197,7 +3197,7 @@ _Hand-picked demo cases from the gold set, replayed with typed PPR rank fusion b
 
 
 <p align="center">
-  <img src="../doc/gifs/hard-graph.gif" alt="Hard graph cases q107 q108 q114: single-query hybrid against the method list of each trace, typed PPR rank fusion where the router selects it" width="820"/>
+  <img src="../doc/gifs/hard-graph.gif" alt="Illustrated: Hard graph cases q107 q108 q114: single-query hybrid against the method list of each trace, typed PPR rank fusion where the router selects it" width="820"/><br/><em>Illustrated (drawn), not a screen recording.</em>
 </p>
 
 - `q107`: the router routes it to aggregation, so PPR runs; config/log evidence for the baseline→minimum-RMSE→bark→config chain ranks higher than in the control.
@@ -3213,7 +3213,7 @@ _A deterministic scenario outside the retrieval gold set; labelled synthetic, no
 
 
 <p align="center">
-  <img src="../doc/gifs/artifacts.gif" alt="Paper2Code current evidence, claim audit, sandbox execution, and approval-gated apply" width="820"/>
+  <img src="../doc/gifs/artifacts.gif" alt="Illustrated: Paper2Code current evidence, claim audit, sandbox execution, and approval-gated apply" width="820"/><br/><em>Illustrated (drawn), not a screen recording.</em>
 </p>
 
 `reproduce run 47 from the paper` now cites the live config, current draft, and source code; excludes `archive/` and `draft_v1`; executes in the restricted sandbox; and remains `pending_approval` until a human applies it. This is a deterministic scenario outside the retrieval gold set, so it is labeled synthetic rather than reported as retrieval accuracy.
@@ -3246,7 +3246,7 @@ _One frozen CSV, one trace, one chart; a demo of the approval checkpoint, not an
 The chatbot does not expose hidden chain-of-thought. It emits an **auditable decision trace**: observed schema → proposed aggregation → visualization rationale → alternatives → approval/override. Nothing is written before that checkpoint.
 
 <p align="center">
-  <img src="../doc/gifs/visualization.gif" alt="Spreadsheet inspection, aggregation, chart recommendation, user approval, generated MATLAB code, and local chart" width="820"/>
+  <img src="../doc/gifs/visualization.gif" alt="Illustrated: Spreadsheet inspection, aggregation, chart recommendation, user approval, generated MATLAB code, and local chart" width="820"/><br/><em>Illustrated (drawn), not a screen recording.</em>
 </p>
 
 For the frozen `results/ablation.csv`, the local trace finds eight rows and five columns, proposes `mean(val_rmse) by encoder`, and recommends a dot plot because the task compares point estimates with a `0.055` reference threshold. The user may override it with a bar or line chart.
@@ -3748,8 +3748,9 @@ bench/corpus/      frozen files + MANIFEST
 bench/gold/        136 questions
 bench/results/     one JSON per git sha
 doc/demo.html      clickable tour (open locally; GitHub will not run it)
-doc/gifs/          looping previews that play in the README
+doc/gifs/          drawn (illustrated) GIFs shown in this reference
 doc/figures/       still charts
+docs/media/        recordings of the live demo (README and this reference)
 ```
 
 ---

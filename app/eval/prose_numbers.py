@@ -110,6 +110,7 @@ NOT_RESULTS: dict[str, tuple[tuple[str, str], ...]] = {
         ("Phase 10", "a section number of PLAN.md"),
         ("2026 open models", "a year: the open models current in 2026, the agents of M50's injection run"),
         ("Quadro RTX 8000", "a GPU's name (M46B: where the bar models' outputs were generated)"),
+        ("live demo on 2026-12-16", "the date a recording of the live demo was made"),
     ),
     README: (
         ("independent 2026 work", "a year"),
@@ -119,6 +120,7 @@ NOT_RESULTS: dict[str, tuple[tuple[str, str], ...]] = {
         ("results sha 2583576", "a commit id"),
         ("GeForce RTX 2080 Ti", "a GPU's name"),
         ("the 2026 open models as the agent", "a year: the open models current in 2026 (M50's injection run)"),
+        ("live demo on 2026-12-16", "the date a recording of the live demo was made"),
     ),
 }
 
