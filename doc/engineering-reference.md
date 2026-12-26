@@ -3597,8 +3597,8 @@ sections and their links are left out. Capabilities lists what the project does 
 public demo, the full application, the repository), marks the ones the API behind the page serves, and carries no
 measurement. `.frontend/tests/sections.test.tsx` checks the links, the values, the fallbacks' wording and the marks
 against a mocked API. The look is in `.frontend/app/globals.css` and `.frontend/tailwind.config.ts` (a light
-palette; a serif for headings, a sans for text and a mono for paths, scores and excerpts, which
-`.frontend/app/layout.tsx` downloads at build time, so the browser asks no font host for them).
+palette from the logo: sky blue, cloud white and navy; a serif for headings, a sans for text and a mono for paths,
+scores and excerpts, which `.frontend/app/layout.tsx` downloads at build time, so the browser asks no font host for them).
 
 The deploy contract, the names the production Compose file, the AWS ECS stack and the single host set
 (`ORIGIN_VERIFY_SECRET` on the single host only: the ECS stack's load balancer checks CloudFront's header itself):
